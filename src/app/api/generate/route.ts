@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateLandingPage, GENERATION_MODEL } from '@/lib/generation/generate'
-import { scrapeProduct, cleanProduct, looksHallucinated, ScrapeError, publicScrapeWarning } from '@/lib/scraper'
+import { scrapeProduct, cleanProduct, looksHallucinated, ScrapeError, publicScrapeWarning, SCRAPE_BUDGET_WITH_GENERATION_MS } from '@/lib/scraper'
 import { MOCK_PRODUCT } from '@/lib/mock/product'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: check.error }, { status: check.status })
       }
       try {
-        const raw = await scrapeProduct(check.parsed.toString())
+        const raw = await scrapeProduct(check.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
         product = cleanProduct(raw)
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'erreur inconnue'

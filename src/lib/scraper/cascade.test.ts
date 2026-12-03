@@ -127,6 +127,26 @@ describe('scrapeProduct — pays et langue demandés', () => {
   })
 })
 
+describe('scrapeProduct — budget temps global', () => {
+  it('coupe le fournisseur lent au budget et ne lance pas les suivants', async () => {
+    const called: string[] = []
+    const hang: Route = (url, init) => {
+      called.push(new URL(url).hostname)
+      return new Promise<Response>((_, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new Error('The operation was aborted due to timeout')))
+      })
+    }
+    stubNetwork({ brightdata: hang, firecrawl: hang, scrapingbee: hang, site: hang })
+    const started = Date.now()
+    await expect(
+      scrapeProduct('https://www.aliexpress.com/item/1005009682170066.html', { budgetMs: 5_500 }),
+    ).rejects.toBeInstanceOf(ScrapeError)
+    const elapsed = Date.now() - started
+    expect(elapsed).toBeLessThan(7_000)
+    expect(called).toEqual(['api.brightdata.com'])
+  }, 10_000)
+})
+
 describe('isJunkText', () => {
   it.each([
     WIDGET_DESC,

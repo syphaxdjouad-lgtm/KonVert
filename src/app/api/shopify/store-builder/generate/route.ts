@@ -26,7 +26,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { validateScrapeUrl } from '@/lib/security/url-allow'
-import { scrapeProduct, cleanProduct, ScrapeError } from '@/lib/scraper'
+import { scrapeProduct, cleanProduct, ScrapeError, SCRAPE_BUDGET_WITH_GENERATION_MS } from '@/lib/scraper'
 import { cleanProductName } from '@/lib/generation/product-name'
 import {
   generateStoreBuilderContent,
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
     // ── 1. Scrape (cascade Firecrawl → ScrapingBee → Bright Data → fetch) ──
     let product
     try {
-      const raw = await scrapeProduct(urlCheck.parsed.toString())
+      const raw = await scrapeProduct(urlCheck.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
       product = cleanProduct(raw)
     } catch (err) {
       if (err instanceof ScrapeError) {

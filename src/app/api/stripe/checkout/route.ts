@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json() as { plan: PaidPlan; interval?: BillingInterval; coupon?: string }
     const { plan } = body
     const interval: BillingInterval = body.interval === 'annual' ? 'annual' : 'monthly'
-    // Coupon promo (LAUNCH50, etc.) — Stripe gere la validite cote serveur, on
+    // Code promo optionnel — Stripe gere la validite cote serveur, on
     // pre-applique seulement le code via discounts pour eviter au user de
     // retaper. Si invalide, Stripe affiche une erreur user-friendly.
     const couponCode = typeof body.coupon === 'string' && body.coupon.length < 50
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     }
     if (couponCode) {
       // Stripe attend un Promotion Code (commence par `promo_`) pas un nom de
-      // coupon. On lookup le promotion code via le code humain (LAUNCH50).
+      // coupon. On lookup le promotion code via le code humain saisi.
       try {
         const promoCodes = await stripe.promotionCodes.list({ code: couponCode, active: true, limit: 1 })
         if (promoCodes.data[0]) {

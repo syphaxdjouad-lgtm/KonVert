@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Check, Clock, ShoppingBag, Store, Bot, CreditCard, Package, Zap, BarChart2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-export const metadata = { title: 'Intégrations — Konvert' }
+export const metadata = { title: 'Intégrations', alternates: { canonical: '/integrations' } }
 
 const INTEGRATIONS: { name: string; desc: string; status: string; Icon: LucideIcon; color: string; bg: string; href: string | null }[] = [
   {
@@ -24,8 +24,8 @@ const INTEGRATIONS: { name: string; desc: string; status: string; Icon: LucideIc
     href: '/dashboard/stores',
   },
   {
-    name: 'Claude AI',
-    desc: 'Génération automatique de copy optimisé conversion via Claude Sonnet (Anthropic).',
+    name: 'Génération IA',
+    desc: 'Génération automatique de copy optimisé conversion par IA.',
     status: 'available',
     Icon: Bot,
     color: '#5B47F5',

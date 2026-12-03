@@ -11,6 +11,7 @@ import { Check, Lock, CreditCard, ShieldCheck } from 'lucide-react'
 import TrustBadges from '@/components/marketing/TrustBadges'
 import { TEMPLATE_COUNT } from '@/lib/templates'
 import { readJson } from '@/lib/http/read-json'
+import { pagesPerMonth, connectedStores } from '@/lib/plan-limits-copy'
 
 function addRipple(e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
   const el = e.currentTarget
@@ -38,8 +39,8 @@ const PLANS = [
     tagline:      'Pour valider un produit, vite.',
     desc:         'Publie tes premières pages produit sans mobiliser ton équipe design. De quoi valider si un produit mérite un vrai budget ad avant d\'investir plus loin.',
     features: [
-      '75 pages / mois',
-      '2 stores connectés',
+      pagesPerMonth('starter'),
+      connectedStores('starter'),
       `${TEMPLATE_COUNT}+ templates`,
       'Génération copy AI',
       'Export HTML',
@@ -58,8 +59,8 @@ const PLANS = [
     tagline:      'Pour scaler au rythme de tes campagnes.',
     desc:         'Publie autant de pages que tes campagnes l\'exigent, avec analytics et A/B test intégrés. Ton time-to-market arrête de dépendre du planning de quelqu\'un d\'autre.',
     features: [
-      '300 pages / mois',
-      '7 stores connectés',
+      pagesPerMonth('pro'),
+      connectedStores('pro'),
       'Tous les templates',
       'Copy AI ton de marque',
       'Analytics de conversion',
@@ -79,8 +80,8 @@ const PLANS = [
     tagline:      'Pour livrer plus vite que tes concurrents facturés à l\'heure.',
     desc:         'Produis des pages pour plusieurs clients sans embaucher un designer de plus. Ce que tu factures en "délai de livraison" devient ton avantage concurrentiel, pas ton goulot d\'étranglement.',
     features: [
-      'Pages illimitées',
-      'Stores illimités',
+      pagesPerMonth('agency'),
+      connectedStores('agency'),
       'Tous les templates',
       'White-label (logo + couleurs)',
       'Dashboard multi-clients',
@@ -112,6 +113,12 @@ const PLANS = [
   },
 ]
 
+// Remise annuelle affichée = plus petite remise réelle parmi les plans payants,
+// arrondie à l'entier inférieur (jamais annoncer plus que ce que paie le client).
+const ANNUAL_DISCOUNT_PCT = Math.min(
+  ...PLANS.filter(p => !p.enterprise).map(p => Math.floor((1 - p.priceAnnual / p.priceMonthly) * 100)),
+)
+
 /* ─── PRICING CONTENT ───────────────────────────────────────────────────── */
 function withStoreBuilder(plans: typeof PLANS, lines: { pro: string; agency: string } | null): typeof PLANS {
   if (!lines) return plans
@@ -129,10 +136,6 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
   const router                  = useRouter()
   const searchParams            = useSearchParams()
   const canceled                = searchParams.get('canceled')
-  // Coupon transmis via /pricing?coupon=LAUNCH50 (depuis /producthunt ou
-  // /launch-day) — passé tel quel à /api/stripe/checkout qui resout le
-  // promotion code Stripe et l'applique automatiquement.
-  const couponFromUrl           = searchParams.get('coupon')
   // autocheckout : flag posé par le emailRedirectTo de signup. Quand l'user
   // confirme son email, Supabase le redirige ici avec ce param + une session
   // valide → on relance handleCheckout automatiquement pour reprendre le funnel
@@ -161,11 +164,9 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
         headers: { 'Content-Type': 'application/json' },
         // interval explicite : sans ce champ, l'API tombait par défaut sur le
         // price mensuel et le toggle "Annuel" ne servait à rien (perte revenu).
-        // coupon : auto-appliqué si /pricing?coupon=LAUNCH50 (lien depuis /producthunt).
         body: JSON.stringify({
           plan,
           interval: annual ? 'annual' : 'monthly',
-          ...(couponFromUrl && { coupon: couponFromUrl }),
         }),
       })
       const json = await readJson(res)
@@ -176,7 +177,6 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
           const params = new URLSearchParams({
             plan,
             interval: annual ? 'annual' : 'monthly',
-            ...(couponFromUrl && { coupon: couponFromUrl }),
           })
           router.push(`/signup?${params.toString()}`)
           return
@@ -197,7 +197,7 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
   }
 
   // Auto-resume checkout après confirmation email Supabase.
-  // Le signup pose emailRedirectTo=/pricing?autocheckout=PLAN&interval=INT&coupon=X
+  // Le signup pose emailRedirectTo=/pricing?autocheckout=PLAN&interval=INT
   // → quand l'user clique le magic link, il atterrit ici avec une session valide
   // → on relance handleCheckout pour finaliser le funnel sans re-cliquer.
   // autoFiredRef évite la double-exécution en cas de re-render React.
@@ -259,7 +259,7 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
                     : { background: '#dcfce7', color: '#16a34a' }
                 }
               >
-                -25%
+                -{ANNUAL_DISCOUNT_PCT}&nbsp;%
               </span>
             </button>
           </div>
@@ -276,15 +276,6 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
               Compte confirmé — redirection vers le paiement <span className="capitalize">{autoCheckoutPlan}</span>...
-            </div>
-          )}
-          {couponFromUrl && (
-            <div
-              className="mt-6 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border"
-              style={{ background: 'rgba(91,71,245,0.08)', borderColor: 'rgba(91,71,245,0.25)', color: '#5B47F5' }}
-            >
-              <span className="text-base">🎁</span>
-              Code <code className="font-black px-2 py-0.5 rounded bg-white">{couponFromUrl.toUpperCase()}</code> sera appliqué au checkout
             </div>
           )}
         </div>

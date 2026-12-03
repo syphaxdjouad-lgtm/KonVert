@@ -1,3 +1,6 @@
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
+
 // ─── Base layout ────────────────────────────────────────────────────────────
 
 function layout(content: string) {
@@ -157,9 +160,9 @@ export function emailDay10(name: string) {
 
       <table style="width:100%;margin:20px 0;border-collapse:collapse;">
         ${[
-          ['Starter — 39€/mois', 'Jusqu\'à 50 pages actives, scraper inclus'],
-          ['Pro — 79€/mois', '200 pages, multi-boutiques, analytics avancés'],
-          ['Agency — 199€/mois', '500 pages, clients illimités, mode agence'],
+          ['Starter — 39€/mois', `${PLAN_LIMITS.starter.pages} pages / mois, scraper inclus`],
+          ['Pro — 79€/mois', `${PLAN_LIMITS.pro.pages} pages / mois, multi-boutiques, analytics avancés`],
+          ['Agency — 199€/mois', `${formatCount(PLAN_LIMITS.agency.pages)} pages / mois, ${PLAN_LIMITS.agency.stores} boutiques, mode agence`],
         ].map(([plan, desc]) => `
         <tr>
           <td style="padding:12px;border-bottom:1px solid rgba(139,92,246,0.1);">

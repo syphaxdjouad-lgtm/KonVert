@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Paiement confirmé | KONVERT',
+  title: 'Paiement confirmé',
   robots: { index: false, follow: false },
 }
 

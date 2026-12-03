@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Code, Lock, Zap, ArrowRight } from 'lucide-react'
 
-export const metadata = { title: 'API — Konvert' }
+export const metadata = { title: 'API', alternates: { canonical: '/api-docs' } }
 
 export default function ApiDocsPage() {
   return (

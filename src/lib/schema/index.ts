@@ -5,7 +5,8 @@
 // citer le site avec précision (tarifs, FAQ, offres). Avec Schema, on devient
 // réutilisable comme source.
 
-import { LAUNCH_DATE_ISO } from '@/lib/launch'
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'
 
@@ -37,7 +38,7 @@ export function softwareApplicationSchema() {
   const PLANS = [
     { name: 'Starter', monthly: 39, annual: 31, desc: '75 pages/mois, 2 stores' },
     { name: 'Pro', monthly: 79, annual: 63, desc: '300 pages/mois, 7 stores' },
-    { name: 'Agency', monthly: 199, annual: 159, desc: 'Pages illimitées, white-label' },
+    { name: 'Agency', monthly: 199, annual: 159, desc: `${formatCount(PLAN_LIMITS.agency.pages)} pages/mois, ${PLAN_LIMITS.agency.stores} stores, white-label` },
   ]
 
   const offers = PLANS.flatMap((p) => [
@@ -69,7 +70,7 @@ export function softwareApplicationSchema() {
         billingDuration: 'P1Y',
         unitText: 'MONTH',
       },
-      description: `${p.desc} — facturé annuellement, économie 25 %`,
+      description: `${p.desc} — facturé annuellement, économie ${Math.floor((1 - p.annual / p.monthly) * 100)} %`,
       availability: 'https://schema.org/InStock',
       url: `${APP_URL}/pricing`,
     },
@@ -145,36 +146,4 @@ export function productSchema(p: {
 // Helper rendu : sérialise + escape les </script> qui peuvent casser le parsing
 export function jsonLd(schema: unknown): string {
   return JSON.stringify(schema).replace(/</g, '\\u003c')
-}
-
-// SaleEvent — ProductHunt launch day. Permet à Google AI Overviews et aux
-// crawlers Bing/Copilot de comprendre que c'est un événement promotionnel
-// avec date + offre — meilleure visibilité dans "what's launching today" type
-// queries.
-export function launchEventSchema() {
-  // Source unique partagée avec launch-day/page.tsx (cf @/lib/launch).
-  const launchDate = LAUNCH_DATE_ISO
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SaleEvent',
-    name: 'KONVERT Launch — ProductHunt',
-    description: 'Launch officiel KONVERT sur ProductHunt avec 50 % de réduction sur le premier mois (code LAUNCH50, 100 premiers signups).',
-    startDate: launchDate,
-    eventStatus: 'https://schema.org/EventScheduled',
-    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-    location: {
-      '@type': 'VirtualLocation',
-      url: `${APP_URL}/producthunt`,
-    },
-    organizer: { '@id': `${APP_URL}/#organization` },
-    offers: {
-      '@type': 'Offer',
-      name: '50 % off premier mois — code LAUNCH50',
-      url: `${APP_URL}/producthunt`,
-      price: '0',
-      priceCurrency: 'EUR',
-      availability: 'https://schema.org/LimitedAvailability',
-      validFrom: launchDate,
-    },
-  } as const
 }

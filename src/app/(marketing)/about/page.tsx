@@ -144,7 +144,7 @@ export default function AboutPage() {
                 Alors on a construit KONVERT. D&apos;abord pour nous. Puis on a décidé de l&apos;ouvrir à tous les e-commerçants.
               </p>
               <Link
-                href="/demo"
+                href="/essai"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-white"
                 style={{ background: 'linear-gradient(135deg, #5B47F5, #7c6af7)' }}
               >

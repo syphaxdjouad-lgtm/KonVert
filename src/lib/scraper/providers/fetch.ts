@@ -1,6 +1,7 @@
 import type { ScrapedProduct } from '@/types'
 import { ProviderError, parseProductFromHtml } from './_shared'
 import { isPublicHttpUrl } from '@/lib/security/url-allow'
+import { safeFetch, readTextCapped } from '@/lib/security/safe-fetch'
 
 const MAX_REDIRECTS = 3
 
@@ -15,7 +16,8 @@ export async function scrapeViaFetch(url: string): Promise<ScrapedProduct> {
   let res: Response | null = null
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!(await isPublicHttpUrl(current))) throw new ProviderError('fetch — URL non autorisée')
-    res = await fetch(current, {
+    // safeFetch : l'IP est revalidée à la connexion (anti DNS rebinding)
+    res = await safeFetch(current, {
       headers: {
         // UA Chrome desktop récent — moins de chances d'être servi un bot-page
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
@@ -36,7 +38,7 @@ export async function scrapeViaFetch(url: string): Promise<ScrapedProduct> {
 
   if (!res.ok) throw new ProviderError(`fetch HTTP ${res.status} ${res.statusText}`)
 
-  const html = await res.text()
+  const html = await readTextCapped(res)
   const parsed = parseProductFromHtml(html)
   if (!parsed) throw new ProviderError('fetch — aucun titre trouvé (page bloquée ou structure non reconnue)')
   return { ...parsed, source_url: url }

@@ -5,6 +5,7 @@
 
 import { lookup as dnsLookup } from 'node:dns/promises'
 import { isPrivateHost } from './private-host'
+import { isPublicIp, safeFetch, readTextCapped } from './safe-fetch'
 
 // Whitelist exacte des hosts e-commerce supportés.
 // Pas de includes() ni endsWith() — sinon "amazon.attacker.com" passerait.
@@ -135,6 +136,23 @@ function normalizeAliExpressHost(parsed: URL): void {
 
 const SHOPIFY_PRODUCT_PATH = /\/products\/([A-Za-z0-9][A-Za-z0-9._%-]*)\/?$/
 const PROBE_TIMEOUT_MS = 5000
+const DNS_TIMEOUT_MS = 3000
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('DNS timeout')), ms).unref?.()),
+  ])
+}
+
+// Hostname = IP littérale (v4 normalisée par le parseur URL — 2130706433,
+// 0x7f.1 → 127.0.0.1 — ou v6 entre crochets). Jamais légitime pour une fiche
+// produit : refusé d'office, ce qui évite aussi les formes IPv6 qui
+// embarquent une IPv4 privée ([::ffff:a9fe:a9fe]).
+function isIpLiteralHost(hostname: string): boolean {
+  const h = hostname.replace(/^\[|\]$/g, '')
+  return h.includes(':') || /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || /^[\d.]+$/.test(h) || /^0x/i.test(h)
+}
 
 export type ShopifyProbeDeps = {
   resolve: (host: string) => Promise<string[]>
@@ -142,8 +160,9 @@ export type ShopifyProbeDeps = {
 }
 
 const defaultDeps: ShopifyProbeDeps = {
-  resolve: async host => (await dnsLookup(host, { all: true })).map(a => a.address),
-  fetch: (...args) => fetch(...args),
+  resolve: async host => (await withTimeout(dnsLookup(host, { all: true }), DNS_TIMEOUT_MS)).map(a => a.address),
+  // safeFetch revalide les IP au moment de la connexion (anti DNS rebinding)
+  fetch: ((url: string | URL, init?: RequestInit) => safeFetch(url, init as never)) as typeof fetch,
 }
 
 function looksShopify(headers: Headers): boolean {
@@ -164,12 +183,10 @@ export async function isPublicHttpUrl(
 ): Promise<boolean> {
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return false
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '')
-  if (isPrivateHost(host) || BLOCKED_PATTERNS.some(p => p.test(host))) return false
-  // IP littérale publique : pas de DNS à faire
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')) return true
+  if (isIpLiteralHost(url.hostname) || isPrivateHost(host) || BLOCKED_PATTERNS.some(p => p.test(host))) return false
   try {
     const addresses = await resolve(host)
-    return addresses.length > 0 && !addresses.some(a => isPrivateHost(a))
+    return addresses.length > 0 && addresses.every(isPublicIp)
   } catch {
     return false
   }
@@ -182,7 +199,7 @@ export async function isShopifyCustomDomainProduct(
   if (parsed.protocol !== 'https:' || parsed.port !== '' || parsed.username || parsed.password) return false
   const host = parsed.hostname.toLowerCase()
   if (!host.includes('.') || isPrivateHost(host) || BLOCKED_PATTERNS.some(p => p.test(host))) return false
-  if (/^[\d.]+$/.test(host) || host.includes(':')) return false
+  if (isIpLiteralHost(parsed.hostname)) return false
   const handle = parsed.pathname.match(SHOPIFY_PRODUCT_PATH)?.[1]
   if (!handle) return false
 
@@ -192,7 +209,7 @@ export async function isShopifyCustomDomainProduct(
   } catch {
     return false
   }
-  if (addresses.length === 0 || addresses.some(a => isPrivateHost(a))) return false
+  if (addresses.length === 0 || !addresses.every(isPublicIp)) return false
 
   const probe = async (path: string, accept: string): Promise<Response | null> => {
     try {
@@ -224,7 +241,7 @@ export async function isShopifyCustomDomainProduct(
     return false
   }
   try {
-    const body = await json.json() as { product?: { handle?: unknown } }
+    const body = JSON.parse(await readTextCapped(json)) as { product?: { handle?: unknown } }
     return typeof body?.product?.handle === 'string'
   } catch {
     return false

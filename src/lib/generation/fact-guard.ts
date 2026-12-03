@@ -85,7 +85,7 @@ export function buildSourceFacts(product: ScrapedProduct): SourceFacts {
   const parts = [
     product.title ?? '',
     product.description ?? '',
-    ...(product.variants ?? []).flatMap(v => [v.name, ...v.values]),
+    ...(product.variants ?? []).flatMap(v => [v.name, ...(v.values ?? [])]),
   ]
   const text = fold(parts.join(' \n '))
   const numbers = extractNumbers(parts.join(' \n '))
@@ -95,7 +95,7 @@ export function buildSourceFacts(product: ScrapedProduct): SourceFacts {
   }
   if (product.rating != null) numbers.push(product.rating)
   if (product.reviews_count != null) numbers.push(product.reviews_count)
-  for (const v of product.variants ?? []) numbers.push(v.values.length)
+  for (const v of product.variants ?? []) numbers.push((v.values ?? []).length)
 
   const families = new Set<ClaimFamily>()
   for (const [family, re] of Object.entries(FAMILY_PATTERNS) as [ClaimFamily, RegExp][]) {

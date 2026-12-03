@@ -13,7 +13,6 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { decryptToken } from '@/lib/shopify'
 import { DEFAULT_STORE_BUILDER_API_VERSION, updateProductField, type StoreBuilderContext } from '@/lib/shopify/store-builder'
@@ -31,13 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { id } = await params
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Authentification requise' } }, { status: 401 })
-  }
+  const { user } = gate
 
   const rawBody = await req.json().catch(() => ({}))
   const parsed = bodySchema.safeParse(rawBody)

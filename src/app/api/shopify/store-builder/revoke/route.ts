@@ -19,7 +19,6 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { decryptToken } from '@/lib/shopify'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { guardStoreBuilderUserRoute } from '@/lib/store-builder/access'
@@ -34,13 +33,9 @@ export async function POST(req: NextRequest) {
   const gate = await guardStoreBuilderUserRoute({ allowUpgrade: true })
   if (!gate.ok) return gate.response
 
-  try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'Authentification requise' }, { status: 401 })
-    }
+  const { user, supabase } = gate
 
+  try {
     const rl = await rateLimitAsync(`store-builder-revoke:${user.id}`, 10, 60_000)
     if (!rl.allowed) {
       const retryAfter = Math.ceil(rl.retryAfterMs / 1000)

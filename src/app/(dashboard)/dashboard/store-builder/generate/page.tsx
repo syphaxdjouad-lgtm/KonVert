@@ -7,7 +7,7 @@ import {
   ShieldAlert, Info, Rocket, Circle, CheckCircle, XCircle, Link2,
 } from 'lucide-react'
 import { useStoreBuilderConnections } from '../_lib/useConnections'
-import { hasStoreBuilderScopes, htmlToParagraphs } from '../_lib/format'
+import { hasStoreBuilderScopes, htmlToParagraphs, resolveInstallProduct } from '../_lib/format'
 import { EmptyState } from '../_components/EmptyState'
 import { ConnectionPicker } from '../_components/ConnectionPicker'
 import type {
@@ -265,6 +265,13 @@ function InstallPanel({
   generated: GenerateResponseData
   scopesOk: boolean
 }) {
+  const { scraped } = generated
+  // Formulaire manuel uniquement pour ce que le scrape n'a pas trouvé ; le
+  // marchand peut toujours l'ouvrir pour corriger (prix fournisseur ≠ prix
+  // de vente, par exemple).
+  const [editing, setEditing] = useState(false)
+  const showPriceFields = editing || !scraped.price
+  const showImagesField = editing || scraped.images.length === 0
   const [price, setPrice] = useState('')
   const [compareAtPrice, setCompareAtPrice] = useState('')
   const [imagesText, setImagesText] = useState('')
@@ -276,16 +283,16 @@ function InstallPanel({
 
   async function submitInstall(e: React.FormEvent) {
     e.preventDefault()
-    if (!price.trim()) return
+    const resolved = resolveInstallProduct({
+      scraped,
+      manualPrice: showPriceFields ? price : '',
+      manualCompareAtPrice: showPriceFields ? compareAtPrice : '',
+      manualImagesText: showImagesField ? imagesText : '',
+    })
+    if (!resolved.price) return
     setInstalling(true)
     setResult(null)
     setSteps({ upload_theme: 'active', create_product: 'pending', activate_theme: 'pending' })
-
-    const images = imagesText
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((src) => ({ src }))
 
     try {
       const res = await fetch('/api/shopify/store-builder/install', {
@@ -299,11 +306,11 @@ function InstallPanel({
             productType: VERTICAL_LABELS[generated.vertical],
             variants: [{
               title: 'Défaut',
-              price: price.trim(),
-              compareAtPrice: compareAtPrice.trim() || undefined,
+              price: resolved.price,
+              compareAtPrice: resolved.compareAtPrice,
               optionValues: [],
             }],
-            images,
+            images: resolved.images,
           },
           theme: { name: 'Konvert CRO - V1' },
         }),
@@ -354,15 +361,45 @@ function InstallPanel({
         </div>
       )}
 
-      <div
-        className="flex items-start gap-2 rounded-xl p-3 text-xs mb-4"
-        style={{ background: 'rgba(124,58,237,0.06)', color: '#6d28d9' }}
-      >
-        <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-        Le générateur IA ne récupère pas encore le prix ni les images du produit scrapé — complète-les ici avant l&apos;installation (limitation connue, cf. rapport).
-      </div>
+      {(scraped.price || scraped.images.length > 0) && !editing && (
+        <div className="rounded-xl p-3 text-xs mb-4 space-y-1.5" style={{ background: 'rgba(124,58,237,0.06)', color: '#6d28d9' }}>
+          <div className="flex items-start gap-2">
+            <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+            <span>
+              Repris de la page produit :{' '}
+              {scraped.price ? <>prix {scraped.price} €{scraped.compareAtPrice ? <> (barré {scraped.compareAtPrice} €)</> : null}</> : 'prix introuvable'}
+              {' · '}
+              {scraped.images.length} image{scraped.images.length > 1 ? 's' : ''}.
+              {' '}Vérifie que c&apos;est bien ton prix de vente.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setPrice(scraped.price ?? '')
+              setCompareAtPrice(scraped.compareAtPrice ?? '')
+              setImagesText(scraped.images.map((i) => i.src).join('\n'))
+              setEditing(true)
+            }}
+            className="font-bold underline"
+          >
+            Modifier le prix ou les images
+          </button>
+        </div>
+      )}
+
+      {!scraped.price && scraped.images.length === 0 && (
+        <div
+          className="flex items-start gap-2 rounded-xl p-3 text-xs mb-4"
+          style={{ background: 'rgba(124,58,237,0.06)', color: '#6d28d9' }}
+        >
+          <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+          Le prix et les images n&apos;ont pas pu être récupérés sur la page produit — complète-les ici avant l&apos;installation.
+        </div>
+      )}
 
       <form onSubmit={submitInstall} className="space-y-3">
+        {showPriceFields && (
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold mb-1.5" htmlFor="sb-price" style={{ color: '#374151' }}>Prix (€)</label>
@@ -381,6 +418,8 @@ function InstallPanel({
             />
           </div>
         </div>
+        )}
+        {showImagesField && (
         <div>
           <label className="block text-xs font-bold mb-1.5" htmlFor="sb-images" style={{ color: '#374151' }}>
             Images produit (une URL par ligne, optionnel)
@@ -391,6 +430,7 @@ function InstallPanel({
             className="w-full rounded-xl px-3 py-2 text-sm focus:outline-none resize-none" style={{ border: '1px solid #e5e7eb', background: '#fafafa' }}
           />
         </div>
+        )}
 
         {result && (
           <div
@@ -618,6 +658,8 @@ export default function StoreBuilderGeneratePage() {
           <GeneratedPreview data={generated} />
           {activeConnection && (
             <InstallPanel
+              // Nouvelle génération → nouveau produit : on repart d'un état vierge.
+              key={`${generated.productFields.title}|${generated.scraped.price ?? ''}`}
               connectionId={activeConnection.id}
               generated={generated}
               scopesOk={hasStoreBuilderScopes(activeConnection.scopes)}

@@ -9,7 +9,6 @@
 // ⚠️ CODÉ MAIS NON VALIDÉ EN CONDITIONS RÉELLES (Sprint 8, 2026-07-27).
 
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { guardStoreBuilderUserRoute } from '@/lib/store-builder/access'
 
@@ -21,13 +20,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Authentification requise' } }, { status: 401 })
-  }
+  const { user } = gate
 
   const { data: test } = await supabaseAdmin
     .from('store_builder_ab_tests')

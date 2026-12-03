@@ -113,7 +113,17 @@ const PLANS = [
 ]
 
 /* ─── PRICING CONTENT ───────────────────────────────────────────────────── */
-function PricingHeroAndPlansContent() {
+function withStoreBuilder(plans: typeof PLANS, lines: { pro: string; agency: string } | null): typeof PLANS {
+  if (!lines) return plans
+  return plans.map((plan) =>
+    plan.id === 'pro' || plan.id === 'agency'
+      ? { ...plan, features: [...plan.features, `Store Builder : ${lines[plan.id]}`] }
+      : plan,
+  )
+}
+
+function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: string; agency: string } | null }) {
+  const plans                   = withStoreBuilder(PLANS, storeBuilder)
   const [loading, setLoading]   = useState<string | null>(null)
   const [annual, setAnnual]     = useState(false)
   const router                  = useRouter()
@@ -284,7 +294,7 @@ function PricingHeroAndPlansContent() {
       <div className="py-16 px-6 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-center">
-            {PLANS.map(plan => {
+            {plans.map(plan => {
               const price = annual ? plan.priceAnnual : plan.priceMonthly
               return (
                 <div
@@ -479,10 +489,17 @@ function PricingHeroAndPlansContent() {
   )
 }
 
-export default function PricingHeroAndPlans() {
+// `storeBuilder` : lignes calculées CÔTÉ SERVEUR (flag STORE_BUILDER_ENABLED,
+// cf. src/lib/store-builder/pricing-copy.ts) ; null = module masqué, rien
+// n'est annoncé.
+export default function PricingHeroAndPlans({
+  storeBuilder = null,
+}: {
+  storeBuilder?: { pro: string; agency: string } | null
+}) {
   return (
     <Suspense fallback={null}>
-      <PricingHeroAndPlansContent />
+      <PricingHeroAndPlansContent storeBuilder={storeBuilder} />
     </Suspense>
   )
 }

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import type { Page, Store } from '@/types'
 import { decodeHtmlEntities } from '@/lib/utils/html'
+import { formatPagesCount } from './pages-count'
 
 type SortKey = 'created_desc' | 'created_asc' | 'views_desc' | 'title_asc'
 type StatusFilter = 'all' | 'draft' | 'published' | 'archived'
@@ -83,7 +84,7 @@ export default function PagesClient({ pages, stores }: { pages: Page[]; stores: 
         <div>
           <h1 className="text-2xl font-black" style={{ color: '#111' }}>Mes pages</h1>
           <p className="text-sm mt-1" style={{ color: '#6b7280' }}>
-            {filtered.length} / {pages.length} page{pages.length !== 1 ? 's' : ''}
+            {formatPagesCount(filtered.length, pages.length)}
           </p>
         </div>
         <Link

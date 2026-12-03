@@ -62,3 +62,22 @@ describe('POST /api/generate — rollback quota (bug 4)', () => {
     )
   })
 })
+
+describe('POST /api/generate — pas de fuite de détails internes (bug 7)', () => {
+  it('ne renvoie ni debug ni noms de fournisseurs / variables d’env quand le scraping échoue', async () => {
+    mocks.rpc.mockResolvedValue({ data: true, error: null })
+    mocks.scrapeProduct.mockRejectedValue(
+      new ScrapeError('Scraping impossible — toutes les méthodes ont échoué', {
+        firecrawl: 'FIRECRAWL_API_KEY absent',
+        brightdata: 'BRIGHTDATA_ZONE manquant',
+        fetch: 'HTTP 403',
+      }),
+    )
+    const res = await POST(req({ url: 'https://fr.aliexpress.com/item/1005001.html' }))
+    const json = await res.json()
+    expect(res.status).toBe(422)
+    expect(json).not.toHaveProperty('debug')
+    expect(JSON.stringify(json)).not.toMatch(/FIRECRAWL|BRIGHTDATA|firecrawl|brightdata|scrapingbee/i)
+    expect(json.needsManualInput).toBe(true)
+  })
+})

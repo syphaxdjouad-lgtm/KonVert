@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateLandingPage, GENERATION_MODEL } from '@/lib/generation/generate'
-import { scrapeProduct, cleanProduct, looksHallucinated, ScrapeError } from '@/lib/scraper'
+import { scrapeProduct, cleanProduct, looksHallucinated, ScrapeError, publicScrapeWarning } from '@/lib/scraper'
 import { MOCK_PRODUCT } from '@/lib/mock/product'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
@@ -110,19 +110,27 @@ export async function POST(req: NextRequest) {
         const detail = err instanceof ScrapeError ? err.detail : undefined
         console.warn('[/api/generate] scraping échoué:', msg, detail)
         await rollbackQuota()
-        // Message court côté UI (le détail technique part en debug pour Sentry).
+        // Le détail technique (fournisseurs, variables d'env) reste côté
+        // serveur : log + Sentry, jamais dans la réponse.
+        try {
+          const Sentry = await import('@sentry/nextjs').catch(() => null)
+          Sentry?.captureMessage?.('Scraping échoué (generate)', {
+            level: 'warning',
+            tags: { route: 'api/generate', phase: 'scrape_failed' },
+            extra: { message: msg, detail },
+          })
+        } catch { /* monitoring best-effort */ }
         // Sur AliExpress/Amazon, c'est presque toujours un anti-bot ou un
         // timeout > 22s — pas un bug de notre côté.
         const isTimeout = /timeout|aborted/i.test(msg)
         const userMsg = isTimeout
           ? `Le site a été trop lent à répondre (anti-bot AliExpress/Amazon). Bascule en saisie manuelle — c'est plus rapide pour ce type d'URL.`
-          : `Scraping impossible (${msg.slice(0, 80)}). Bascule en saisie manuelle.`
+          : `Impossible de récupérer cette fiche produit automatiquement. Bascule en saisie manuelle.`
         return NextResponse.json(
           {
             error: userMsg,
             needsManualInput: true,
             partialData: { title: '', description: '', price: '', images: [] },
-            debug: detail,
           },
           { status: 422 }
         )
@@ -337,7 +345,7 @@ export async function POST(req: NextRequest) {
       // 5. Render HTML and return.
       // Adaptive sections — garde-fou de rendu : sectionOrder filtré (discouraged
       // retirés) et tronqué à sectionPolicy.max, indépendamment de ce que
-      // DeepSeek a produit (cf buildV3SectionOrder plus haut).
+      // DeepSeek a produit (cf section-order.ts).
       const sectionOrder = buildV3SectionOrder(v3Recommended, v3Discouraged, sectionPolicy.max)
       const html = renderPageV3(styleId, v3Data, sectionOrder)
 
@@ -346,7 +354,7 @@ export async function POST(req: NextRequest) {
         data: v3Data,
         engine: 'v3',
         partial: product.partial === true,
-        warning: product.scrape_warning,
+        warning: publicScrapeWarning(product),
         meta: {
           model: 'deepseek-chat',
           styleId,
@@ -376,7 +384,7 @@ export async function POST(req: NextRequest) {
       // l'user devrait jeter un œil au résultat. Le wizard affiche un
       // bandeau warning non-bloquant au-dessus de l'éditeur.
       partial: product.partial === true,
-      warning: product.scrape_warning,
+      warning: publicScrapeWarning(product),
       meta: {
         model: GENERATION_MODEL,
         product_source: body.url ? 'scraped' : body.product ? 'provided' : 'mock',

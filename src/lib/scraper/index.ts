@@ -183,6 +183,24 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
   throw new ScrapeError(`Scraping impossible — toutes les méthodes ont échoué`, errors)
 }
 
+// ─── Exposition client ───────────────────────────────────────────────────────
+// scrape_warning et ScrapeError.detail contiennent des noms de fournisseurs et
+// de variables d'env ("BRIGHTDATA_ZONE manquant"…) : utiles en log serveur,
+// jamais à renvoyer au navigateur.
+
+export const PUBLIC_PARTIAL_SCRAPE_WARNING =
+  'certaines informations du produit n\'ont pas pu être récupérées'
+
+export function publicScrapeWarning(product: ScrapedProduct): string | undefined {
+  return product.partial || product.scrape_warning ? PUBLIC_PARTIAL_SCRAPE_WARNING : undefined
+}
+
+export function toPublicProduct(product: ScrapedProduct): Omit<ScrapedProduct, 'scrape_warning'> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { scrape_warning, ...rest } = product
+  return rest
+}
+
 // ─── Nettoyage données (post-extraction) ────────────────────────────────────
 
 function cleanPrice(p: string | null | undefined): string | null {

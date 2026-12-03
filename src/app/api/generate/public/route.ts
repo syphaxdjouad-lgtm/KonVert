@@ -7,6 +7,7 @@ import { templateEtecBlue } from '@/lib/templates/etec-blue'
 import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { verifyTurnstile } from '@/lib/security/turnstile'
 import { sanitizeDeep } from '@/lib/security/sanitize'
+import { rateLimitAsync } from '@/lib/security/ratelimit'
 import type { ScrapedProduct } from '@/types'
 
 // Limite anti-abus sur productInput manuel : DeepSeek se fait facturer au token,
@@ -21,6 +22,21 @@ export const maxDuration = 90
 // Stocke la preview en base avec expiration 7 jours
 export async function POST(req: NextRequest) {
   try {
+    // Rate limit par IP AVANT toute validation (captcha, sondes Shopify,
+    // scraping, LLM) : chaque requête compte, échecs de validation inclus,
+    // sinon on peut marteler les sondes réseau avec des URLs refusées.
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      || req.headers.get('x-real-ip')
+      || 'unknown'
+    const rl = await rateLimitAsync(`generate-public:${ip}`, 5, 10 * 60_000)
+    if (!rl.allowed) {
+      const retryAfter = Math.max(1, Math.ceil(rl.retryAfterMs / 1000))
+      return NextResponse.json(
+        { error: 'Trop de tentatives. Réessaie dans quelques minutes.' },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } },
+      )
+    }
+
     const body = await req.json().catch(() => ({}))
 
     const { email, name, url, product: productInput, turnstileToken } = body
@@ -31,8 +47,7 @@ export async function POST(req: NextRequest) {
 
     // Captcha — bloque les bots avant la facture LLM. Bypass automatique
     // si TURNSTILE_SECRET_KEY n'est pas configurée (dev local / preview).
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null
-    const captcha = await verifyTurnstile(turnstileToken, ip)
+    const captcha = await verifyTurnstile(turnstileToken, ip === 'unknown' ? null : ip)
     if (!captcha.ok) {
       return NextResponse.json({ error: captcha.error || 'Captcha invalide' }, { status: 400 })
     }

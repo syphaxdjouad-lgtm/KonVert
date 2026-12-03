@@ -38,11 +38,12 @@
 // héberge tant que l'URL est publique) ; sinon, fallback (d) avec les assets
 // fournis en paramètre.
 //
-// CE QUI RESTE À TRANCHER PAR LE FOUNDER : quelle option d'hébergement retenir
-// entre (a)/(b)/(c) pour la prod, et qui configure le pipeline qui régénère le
-// .zip à chaque changement du thème (CI GitHub Actions sur `konvert-dawn` →
-// Vercel Blob recommandé par ANNA, mais décision finale founder + à valider
-// avec SASORI côté CI/CD).
+// DÉCISION 2026-12-04 : variante de (c) sur Supabase Storage plutôt que
+// Vercel Blob — bucket PRIVÉ `store-builder-themes`, alimenté par la CI
+// `konvert-dawn/.github/workflows/release-zip.yml`, et URL signée 10 min
+// générée à chaque install (cf. ./theme-zip-url.ts, appelé par la route
+// /install qui passe ici un `zipUrl` déjà résolu). KONVERT_THEME_ZIP_URL
+// reste prioritaire si elle est définie.
 // ─────────────────────────────────────────────────────────────────────────
 
 import type {

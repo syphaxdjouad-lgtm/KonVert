@@ -31,6 +31,8 @@ import {
   type StoreBuilderContext,
 } from '@/lib/shopify/store-builder'
 import { guardStoreBuilderUserRoute } from '@/lib/store-builder/access'
+import { supabaseAdmin } from '@/lib/supabase/admin'
+import { THEME_BUCKET, resolveThemeZipUrl } from '@/lib/shopify/store-builder/theme-zip-url'
 
 export const maxDuration = 60
 
@@ -150,7 +152,21 @@ export async function POST(req: NextRequest) {
 
     let currentStep: InstallStep = 'upload_theme'
 
-    const themeResult = await uploadTheme(ctx, { name: theme.name, zipUrl: theme.zipUrl })
+    // zipUrl explicite > KONVERT_THEME_ZIP_URL > URL signée 10 min du bucket
+    // privé store-builder-themes (cf. theme-zip-url.ts).
+    const zip = await resolveThemeZipUrl({
+      requested: theme.zipUrl,
+      getStorage: () => supabaseAdmin.storage.from(THEME_BUCKET),
+    })
+    if (!zip.ok) {
+      console.error('[shopify/store-builder/install] theme zip unavailable:', zip.message)
+      return NextResponse.json(
+        { success: false, step: currentStep, error: { code: 'THEME_UNAVAILABLE', message: zip.message } },
+        { status: 503 }
+      )
+    }
+
+    const themeResult = await uploadTheme(ctx, { name: theme.name, zipUrl: zip.url })
     if (!themeResult.ok) {
       return NextResponse.json(
         { success: false, step: currentStep, error: themeResult.error },

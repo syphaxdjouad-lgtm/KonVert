@@ -65,7 +65,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - **Shopify** : OAuth 2.0, sync automatique des produits, push de la page sur ta boutique
 - **WooCommerce** : REST API, import produits + variations
 - **YouCan** : intégration API
-- **Stripe** : paiements abonnements + facturation annuelle (-25 %)
+- **Stripe** : paiements abonnements + facturation annuelle (-20 %)
 - **Resend** : emails transactionnels
 - **Google Analytics 4** + **Meta Pixel** : tracking conversions
 - **PostHog** : analytics produit pour l'utilisateur

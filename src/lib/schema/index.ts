@@ -69,7 +69,7 @@ export function softwareApplicationSchema() {
         billingDuration: 'P1Y',
         unitText: 'MONTH',
       },
-      description: `${p.desc} — facturé annuellement, économie 25 %`,
+      description: `${p.desc} — facturé annuellement, économie ${Math.floor((1 - p.annual / p.monthly) * 100)} %`,
       availability: 'https://schema.org/InStock',
       url: `${APP_URL}/pricing`,
     },

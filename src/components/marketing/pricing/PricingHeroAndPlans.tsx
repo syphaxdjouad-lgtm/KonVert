@@ -112,6 +112,12 @@ const PLANS = [
   },
 ]
 
+// Remise annuelle affichée = plus petite remise réelle parmi les plans payants,
+// arrondie à l'entier inférieur (jamais annoncer plus que ce que paie le client).
+const ANNUAL_DISCOUNT_PCT = Math.min(
+  ...PLANS.filter(p => !p.enterprise).map(p => Math.floor((1 - p.priceAnnual / p.priceMonthly) * 100)),
+)
+
 /* ─── PRICING CONTENT ───────────────────────────────────────────────────── */
 function withStoreBuilder(plans: typeof PLANS, lines: { pro: string; agency: string } | null): typeof PLANS {
   if (!lines) return plans
@@ -259,7 +265,7 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
                     : { background: '#dcfce7', color: '#16a34a' }
                 }
               >
-                -25%
+                -{ANNUAL_DISCOUNT_PCT}&nbsp;%
               </span>
             </button>
           </div>

@@ -15,7 +15,6 @@ export default function robots(): MetadataRoute.Robots {
           '/test-builder',
           '/test-generate',
           '/framer-test',
-          '/framer-demo',
           '/preview/',
         ],
       },

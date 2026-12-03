@@ -267,12 +267,12 @@ function SignupContent() {
         {/* Showcase central */}
         <div className="flex-1 flex flex-col justify-center py-8 relative z-10">
           <div className="mb-8">
-            <h2 className="text-3xl font-black text-white leading-tight mb-3">
+            <h1 className="text-3xl font-black text-white leading-tight mb-3">
               Des pages qui<br />
               <span style={{ background: 'linear-gradient(135deg,#a78bfa,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 donnent envie d&apos;acheter.
               </span>
-            </h2>
+            </h1>
             <p className="text-sm" style={{ color: 'rgba(167,139,250,0.55)' }}>
               Ta première page produit gratuite, prête en 30 secondes.
             </p>
@@ -476,6 +476,8 @@ function SignupContent() {
       {/* ── Colonne droite — formulaire ─────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-sm">
+          {/* The showcase h1 is hidden under lg, so mobile gets its own (screen-reader only). */}
+          <h1 className="sr-only lg:hidden">Créer un compte KONVERT</h1>
           {/* Logo mobile uniquement */}
           <div className="text-center mb-8 lg:hidden">
             <span className="font-black text-2xl tracking-tight" style={{ letterSpacing: '-0.03em' }}>

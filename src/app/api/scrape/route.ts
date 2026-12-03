@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { scrapeProduct, cleanProduct, ScrapeError } from '@/lib/scraper'
+import { scrapeProduct, cleanProduct, ScrapeError, publicScrapeWarning, toPublicProduct } from '@/lib/scraper'
 import { createClient } from '@/lib/supabase/server'
 import { validateScrapeUrl } from '@/lib/security/url-allow'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
@@ -51,11 +51,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: product,
+      data: toPublicProduct(product),
       // partial: true → l'extraction est incomplète, le front affiche un
       // warning et propose à l'user de compléter manuellement avant génération.
       partial: product.partial === true,
-      warning: product.scrape_warning,
+      warning: publicScrapeWarning(product),
       meta: {
         duration_ms: duration,
         platform: parsedUrl.hostname,
@@ -63,15 +63,25 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (err) {
-    console.error('[/api/scrape]', err)
     const msg = err instanceof Error ? err.message : 'Erreur inconnue'
     const detail = err instanceof ScrapeError ? err.detail : undefined
+    // Détail par fournisseur (noms, variables d'env) : log serveur + Sentry
+    // uniquement, jamais dans la réponse.
+    console.error('[/api/scrape]', msg, detail)
+    try {
+      const Sentry = await import('@sentry/nextjs').catch(() => null)
+      Sentry?.captureMessage?.('Scraping échoué (scrape)', {
+        level: 'warning',
+        tags: { route: 'api/scrape', phase: 'scrape_failed' },
+        extra: { message: msg, detail },
+      })
+    } catch { /* monitoring best-effort */ }
+    const isTimeout = /timeout|aborted/i.test(msg)
     return NextResponse.json(
       {
-        error: detail
-          ? `Scraping échoué : ${msg}. Détail : Firecrawl ${detail.firecrawl ? `→ ${detail.firecrawl}` : 'OK'} | fetch ${detail.fetch ? `→ ${detail.fetch}` : 'OK'}.`
-          : `Scraping échoué : ${msg}`,
-        debug: detail,
+        error: isTimeout
+          ? 'Le site a mis trop de temps à répondre. Réessaie ou complète la fiche manuellement.'
+          : 'Impossible de récupérer cette fiche produit automatiquement. Complète-la manuellement.',
       },
       { status: 500 }
     )

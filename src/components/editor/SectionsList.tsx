@@ -24,6 +24,7 @@ import { CSS } from '@dnd-kit/utilities'
 import type { SectionInstance } from '@/types/editor'
 import { IconDragHandle, IconEye, IconEyeOff, IconKebab } from './Icons'
 import KebabMenu from './KebabMenu'
+import { SECTION_LABELS } from './section-labels'
 
 // Labels i18n inline
 const T = {
@@ -49,28 +50,7 @@ const T = {
 const lang = 'fr'
 const t = T[lang]
 
-export const SECTION_LABELS: Record<string, string> = {
-  social_proof_bar:      'Bandeau social proof',
-  story:                 'Histoire (PAS)',
-  target_audience:       "Pour qui c'est",
-  features:              'Caracteristiques',
-  gallery:               'Galerie produit',
-  unique_mechanism:      'Mecanisme unique',
-  how_it_works:          'Comment ca marche',
-  before_after:          'Avant / Apres',
-  comparison:            'Comparaison',
-  competitor_comparison: 'Vs concurrents',
-  testimonials:          'Temoignages',
-  press_mentions:        'Mentions presse',
-  founder_note:          'Mot du fondateur',
-  value_stack:           'Recap valeur',
-  bonuses:               'Bonus',
-  guarantee:             'Garantie',
-  risk_reversal:         'Reassurance',
-  objections:            'Objections',
-  community_callout:     'Communaute',
-  final_pitch:           'Pitch final',
-}
+export { SECTION_LABELS } from './section-labels'
 
 // ─── SectionRow ──────────────────────────────────────────────────────────────
 

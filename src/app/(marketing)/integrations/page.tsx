@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Check, Clock, ShoppingBag, Store, Bot, CreditCard, Package, Zap, BarChart2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-export const metadata = { title: 'Intégrations — Konvert', alternates: { canonical: '/integrations' } }
+export const metadata = { title: 'Intégrations', alternates: { canonical: '/integrations' } }
 
 const INTEGRATIONS: { name: string; desc: string; status: string; Icon: LucideIcon; color: string; bg: string; href: string | null }[] = [
   {

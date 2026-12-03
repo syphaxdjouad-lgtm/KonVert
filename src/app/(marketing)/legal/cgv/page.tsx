@@ -5,7 +5,7 @@ import { formatCount } from '@/lib/plan-limits-copy'
 import { PLAN_LIMITS } from '@/types'
 
 export const metadata: Metadata = {
-  title: 'Conditions Générales de Vente — Konvert',
+  title: 'Conditions Générales de Vente',
   description: 'CGV du service Konvert — konvertpilot.com',
   alternates: { canonical: '/legal/cgv' },
 }

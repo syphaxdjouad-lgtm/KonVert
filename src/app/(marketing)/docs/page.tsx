@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { BookOpen, Zap, Globe, Code, ArrowRight } from 'lucide-react'
 
-export const metadata = { title: 'Documentation — Konvert', alternates: { canonical: '/docs' } }
+export const metadata = { title: 'Documentation', alternates: { canonical: '/docs' } }
 
 const GUIDES = [
   {

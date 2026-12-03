@@ -20,7 +20,6 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { decryptToken } from '@/lib/shopify'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import {
@@ -80,13 +79,9 @@ export async function POST(req: NextRequest) {
   const gate = await guardStoreBuilderUserRoute()
   if (!gate.ok) return gate.response
 
-  try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'Authentification requise' }, { status: 401 })
-    }
+  const { user, supabase } = gate
 
+  try {
     // Flow d'installation coûteux côté Shopify (plusieurs appels API
     // enchaînés) — throttle par user pour éviter qu'un double-clic ou un
     // retry client agressif ne déclenche des installs en boucle.

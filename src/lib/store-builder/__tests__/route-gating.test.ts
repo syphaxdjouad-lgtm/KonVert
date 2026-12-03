@@ -53,6 +53,7 @@ const { GET: activeGET } = await import('@/app/api/shopify/ab-tests/active/route
 const { POST: eventsPOST } = await import('@/app/api/shopify/events/route')
 const { POST: ordersPaidPOST } = await import('@/app/api/shopify/webhooks/orders-paid/route')
 const { GET: auditCronGET } = await import('@/app/api/cron/store-builder-audit/route')
+const { GET: callbackGET } = await import('@/app/api/shopify/store-builder/callback/route')
 
 const BASE = 'https://konvertpilot.com'
 
@@ -103,9 +104,32 @@ describe('flag OFF', () => {
   it.each([
     ['ab-tests/active', () => activeGET(new NextRequest(`${BASE}/api/shopify/ab-tests/active?shop=a.myshopify.com&product_id=1`))],
     ['events', () => eventsPOST(new NextRequest(`${BASE}/api/shopify/events`, { method: 'POST', body: '{}' }))],
-    ['webhooks/orders-paid', () => ordersPaidPOST(new NextRequest(`${BASE}/api/shopify/webhooks/orders-paid`, { method: 'POST', body: '{}' }))],
   ])('route publique %s → 404 sans toucher la DB', async (_name, call) => {
     const res = await call()
+    expect(res.status).toBe(404)
+  })
+
+  it('webhook orders-paid non signé → 401 (jamais 404, sinon Shopify désactive le webhook)', async () => {
+    const res = await ordersPaidPOST(new NextRequest(`${BASE}/api/shopify/webhooks/orders-paid`, { method: 'POST', body: '{}' }))
+    expect(res.status).toBe(401)
+  })
+
+  it('callback OAuth sans session (admins configurés) → redirect /login?next=', async () => {
+    state.user = null
+    const res = await callbackGET(new NextRequest(`${BASE}/api/shopify/store-builder/callback?shop=a.myshopify.com&code=c&state=s`))
+    expect(res.status).toBe(307)
+    expect(res.headers.get('location')).toBe(`${BASE}/login?next=/dashboard/store-builder`)
+  })
+
+  it('callback OAuth flag OFF sans admin configuré → 404 (module fermé à tous)', async () => {
+    vi.stubEnv('STORE_BUILDER_ADMIN_EMAILS', '')
+    state.user = null
+    const res = await callbackGET(new NextRequest(`${BASE}/api/shopify/store-builder/callback?shop=a.myshopify.com&code=c&state=s`))
+    expect(res.status).toBe(404)
+  })
+
+  it('callback OAuth avec session mais non admin → 404', async () => {
+    const res = await callbackGET(new NextRequest(`${BASE}/api/shopify/store-builder/callback?shop=a.myshopify.com&code=c&state=s`))
     expect(res.status).toBe(404)
   })
 
@@ -135,6 +159,21 @@ describe('flag ON', () => {
     const res = await connectGET(new NextRequest(`${BASE}/api/shopify/store-builder/connect?shop=a.myshopify.com`))
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ error: { code: 'PLAN_REQUIRED' } })
+  })
+
+  it('generate (Pro) : une seule lecture de session — le guard transmet le user', async () => {
+    const res = await generatePOST(
+      new NextRequest(`${BASE}/api/shopify/store-builder/generate`, { method: 'POST', body: JSON.stringify({ url: 'nope' }) }),
+    )
+    expect(res.status).toBe(400)
+    expect(state.getUserCalls).toBe(1)
+  })
+
+  it('callback OAuth sans session → redirect /login?next=/dashboard/store-builder', async () => {
+    state.user = null
+    const res = await callbackGET(new NextRequest(`${BASE}/api/shopify/store-builder/callback?shop=a.myshopify.com&code=c&state=s`))
+    expect(res.status).toBe(307)
+    expect(res.headers.get('location')).toBe(`${BASE}/login?next=/dashboard/store-builder`)
   })
 
   it('Pro avec déjà 1 boutique → redirect store_limit_reached sur une 2e', async () => {

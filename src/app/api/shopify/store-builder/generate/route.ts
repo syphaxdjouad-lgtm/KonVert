@@ -24,7 +24,6 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { validateScrapeUrl } from '@/lib/security/url-allow'
 import { scrapeProduct, cleanProduct, ScrapeError } from '@/lib/scraper'
@@ -51,16 +50,9 @@ export async function POST(req: NextRequest) {
   const gate = await guardStoreBuilderUserRoute()
   if (!gate.ok) return gate.response
 
-  try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      return NextResponse.json(
-        { ok: false, error: { code: 'UNAUTHORIZED', message: 'Authentification requise' } },
-        { status: 401 },
-      )
-    }
+  const { user } = gate
 
+  try {
     // Coûte un scrape + un appel LLM par requête — throttle par user pour
     // éviter qu'un double-clic/retry agressif ne fasse exploser la facture
     // Firecrawl/Bright Data/DeepSeek (même doctrine que /api/scrape et

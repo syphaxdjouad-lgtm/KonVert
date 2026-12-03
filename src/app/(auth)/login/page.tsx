@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { Loader2, ArrowRight, Zap, Star, TrendingUp, MousePointerClick } from 'lucide-react'
 import { toast } from 'sonner'
 import { track } from '@/lib/analytics'
+import { safeNextPath } from '@/lib/security/safe-next-path'
 
 export default function LoginPage() {
   const [email, setEmail]       = useState('')
@@ -27,7 +28,10 @@ export default function LoginPage() {
       setLoading(false)
     } else {
       track.loginCompleted()
-      router.push('/dashboard')
+      // `?next=` posé par ex. par le callback OAuth Store Builder quand la
+      // session avait expiré. Lu au submit (pas via useSearchParams) pour ne
+      // pas imposer de Suspense boundary à la page.
+      router.push(safeNextPath(new URLSearchParams(window.location.search).get('next')))
     }
   }
 

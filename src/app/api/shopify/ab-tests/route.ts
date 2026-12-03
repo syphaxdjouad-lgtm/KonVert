@@ -16,7 +16,6 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { decryptToken } from '@/lib/shopify'
@@ -59,13 +58,7 @@ export async function POST(req: NextRequest) {
   const gate = await guardStoreBuilderUserRoute()
   if (!gate.ok) return gate.response
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Authentification requise' } }, { status: 401 })
-  }
+  const { user } = gate
 
   const rl = await rateLimitAsync(`ab-test-create:${user.id}`, 10, 60_000)
   if (!rl.allowed) {
@@ -180,13 +173,7 @@ export async function GET(req: NextRequest) {
   const gate = await guardStoreBuilderUserRoute()
   if (!gate.ok) return gate.response
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Authentification requise' } }, { status: 401 })
-  }
+  const { user } = gate
 
   const connectionId = req.nextUrl.searchParams.get('connection_id')
   if (!connectionId) {

@@ -17,12 +17,14 @@ const commonHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ]
 
+// GA4 (gtag.js) : script servi par googletagmanager.com, hits envoyés vers
+// *.google-analytics.com / *.analytics.google.com. img-src accepte déjà https:.
 const cspBase = {
   styleSrc: "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   imgSrc: "img-src 'self' data: blob: https:",
   fontSrc: "font-src 'self' data: https://fonts.gstatic.com",
   connectSrc:
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://api.anthropic.com https://client.crisp.chat wss://client.relay.crisp.chat https://eu.i.posthog.com https://eu-assets.i.posthog.com https://us.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://api.anthropic.com https://client.crisp.chat wss://client.relay.crisp.chat https://eu.i.posthog.com https://eu-assets.i.posthog.com https://us.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
   frameSrc: 'frame-src https://js.stripe.com https://hooks.stripe.com https://game.crisp.chat',
   workerSrc: "worker-src 'self' blob:",
 }
@@ -31,7 +33,7 @@ const cspBase = {
 const strictCsp = [
   "default-src 'self'",
   // Cloudflare Turnstile requis pour /essai (challenge.js + iframe challenge)
-  "script-src 'self' 'unsafe-inline' https://js.stripe.com https://client.crisp.chat https://eu-assets.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' https://js.stripe.com https://client.crisp.chat https://eu-assets.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com https://challenges.cloudflare.com https://www.googletagmanager.com",
   cspBase.styleSrc,
   cspBase.imgSrc,
   cspBase.fontSrc,
@@ -45,7 +47,7 @@ const strictCsp = [
 // Limitée aux routes builder uniquement.
 const builderCsp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://client.crisp.chat https://eu-assets.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://client.crisp.chat https://eu-assets.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com https://challenges.cloudflare.com https://www.googletagmanager.com",
   cspBase.styleSrc,
   cspBase.imgSrc,
   cspBase.fontSrc,

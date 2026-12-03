@@ -88,11 +88,15 @@ export async function scrapeViaScrapingBee(
 // Budget : ScrapingBee premium_proxy + render_js peut prendre 15-25s sur
 // AliExpress (proxy résidentiel + rendering React lourd). On donne 35s d'abort
 // pour absorber ces pics — total avec Firecrawl 1er essai 25s = 60s pile (Vercel).
-export async function scrapeWithScrapingBee(url: string, apiKey: string): Promise<ScrapedProduct> {
+export async function scrapeWithScrapingBee(
+  url: string,
+  apiKey: string,
+  opts: { abortMs?: number; countryCode?: string } = {},
+): Promise<ScrapedProduct> {
   return scrapeViaScrapingBee(url, apiKey, {
-    abortMs:       35000,
+    abortMs:       opts.abortMs ?? 35000,
     wait:          3000,
-    countryCode:   'fr',
+    countryCode:   opts.countryCode ?? 'fr',
     premiumProxy:  true,
   })
 }

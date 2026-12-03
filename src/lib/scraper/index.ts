@@ -70,6 +70,42 @@ export function normalizeProductUrl(input: string): string {
   }
 }
 
+// ─── Pays / langue demandés aux fournisseurs ────────────────────────────────
+// Vérifié le 04/12/2026 : amazon.fr/dp/B09B8RF4PY renvoie le titre anglais
+// avec Accept-Language en-US et le titre français avec fr-FR. Firecrawl
+// navigue par défaut depuis les US en en-US (doc `location`, défaut 'US'),
+// d'où les titres anglais et la redirection AliExpress vers aliexpress.us.
+
+export type ScrapeLocale = { country: string; language: string }
+
+const AMAZON_TLD_LOCALE: Record<string, ScrapeLocale> = {
+  fr: { country: 'FR', language: 'fr-FR' },
+  de: { country: 'DE', language: 'de-DE' },
+  es: { country: 'ES', language: 'es-ES' },
+  it: { country: 'IT', language: 'it-IT' },
+  'co.uk': { country: 'GB', language: 'en-GB' },
+  com: { country: 'US', language: 'en-US' },
+}
+
+export function scrapeLocale(url: string): ScrapeLocale | undefined {
+  let host: string
+  try {
+    host = new URL(url).hostname.toLowerCase()
+  } catch {
+    return undefined
+  }
+  const platform = detectPlatform(url)
+  // Clientèle KONVERT = France : on veut la fiche AliExpress en euros et en
+  // français quel que soit le sous-domaine collé (www., fr., aliexpress.us).
+  if (platform === 'aliexpress') return { country: 'FR', language: 'fr-FR' }
+  if (platform === 'amazon') {
+    const tld = host.replace(/^.*?amazon\./, '')
+    return AMAZON_TLD_LOCALE[tld]
+  }
+  if (host.endsWith('.fr')) return { country: 'FR', language: 'fr-FR' }
+  return undefined
+}
+
 // ─── Erreur publique : compat ancienne signature (firecrawl/fetch/jsonld) ───
 // L'API /api/scrape utilise detail.firecrawl/detail.fetch dans le message
 // d'erreur. On garde la shape mais on ajoute scrapingbee.
@@ -111,6 +147,8 @@ type ProviderName = 'firecrawl' | 'scrapingbee' | 'brightdata' | 'fetch'
 export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
   const cleanUrl = normalizeProductUrl(url)
   const platform = detectPlatform(cleanUrl)
+  const locale = scrapeLocale(cleanUrl)
+  const firecrawlLocation = locale ? { country: locale.country, languages: [locale.language] } : undefined
 
   const firecrawlKey = process.env.FIRECRAWL_API_KEY
   const scrapingbeeKey = process.env.SCRAPINGBEE_API_KEY
@@ -133,8 +171,8 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
       // de Firecrawl pour préserver le budget temps Vercel.
       const hasFallback = !!scrapingbeeKey || !!(brightdataToken && brightdataZone)
       return hasFallback
-        ? await scrapeViaFirecrawl(cleanUrl, firecrawlKey, { waitFor: 10000, abortMs: 22000, mobile: true })
-        : await scrapeWithFirecrawlRetry(cleanUrl, firecrawlKey)
+        ? await scrapeViaFirecrawl(cleanUrl, firecrawlKey, { waitFor: 10000, abortMs: 22000, mobile: true, location: firecrawlLocation })
+        : await scrapeWithFirecrawlRetry(cleanUrl, firecrawlKey, firecrawlLocation)
     } catch (err) {
       errors.firecrawl = (err as Error).message
       collectPartial((err as ProviderError).partial)
@@ -148,7 +186,7 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
       return null
     }
     try {
-      return await scrapeWithScrapingBee(cleanUrl, scrapingbeeKey)
+      return await scrapeWithScrapingBee(cleanUrl, scrapingbeeKey, { countryCode: locale?.country.toLowerCase() })
     } catch (err) {
       errors.scrapingbee = (err as Error).message
       collectPartial((err as ProviderError).partial)
@@ -162,7 +200,7 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
       return null
     }
     try {
-      return await scrapeWithBrightData(cleanUrl, brightdataToken, brightdataZone)
+      return await scrapeWithBrightData(cleanUrl, brightdataToken, brightdataZone, { countryCode: locale?.country.toLowerCase() })
     } catch (err) {
       errors.brightdata = (err as Error).message
       collectPartial((err as ProviderError).partial)
@@ -172,7 +210,9 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
 
   const tryFetch = async (): Promise<ScrapedProduct | null> => {
     try {
-      return await scrapeViaFetch(cleanUrl)
+      return await scrapeViaFetch(cleanUrl, {
+        acceptLanguage: locale ? `${locale.language},${locale.language.slice(0, 2)};q=0.9,en;q=0.5` : undefined,
+      })
     } catch (err) {
       errors.fetch = (err as Error).message
       return null

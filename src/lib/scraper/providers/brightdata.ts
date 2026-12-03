@@ -102,10 +102,12 @@ export async function scrapeWithBrightData(
   url: string,
   apiToken: string,
   zone: string,
+  opts: { abortMs?: number; countryCode?: string } = {},
 ): Promise<ScrapedProduct> {
   return scrapeViaBrightData(url, apiToken, {
     zone,
-    abortMs: 38000,
+    abortMs: opts.abortMs ?? 38000,
+    countryCode: opts.countryCode,
   })
 }
 

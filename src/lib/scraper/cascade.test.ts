@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { scrapeProduct, ScrapeError } from './index'
+import { scrapeProduct, ScrapeError, scrapeLocale } from './index'
 import { isJunkText } from './junk'
 import { assessScrapedProduct } from './quality'
 import { parseProductFromMarkdown } from './providers/_shared'
@@ -85,6 +85,45 @@ describe('scrapeProduct — contrôle qualité de la cascade', () => {
     expect(p.title).toBe('Echo Dot (modèle 2022)')
     expect(p.description).toBe('')
     expect(p.images).toEqual(['https://m.media-amazon.com/images/I/61NxL-t-EFL.jpg'])
+  })
+})
+
+describe('scrapeProduct — pays et langue demandés', () => {
+  it('amazon.fr : Firecrawl reçoit location FR / fr-FR', async () => {
+    const bodies: Record<string, unknown>[] = []
+    stubNetwork({
+      firecrawl: (_url, init) => {
+        bodies.push(JSON.parse(String(init?.body)))
+        return Response.json({ data: { json: { title: 'Echo Dot (modèle 2022)', description: 'Enceinte connectée', images: ['https://m.media-amazon.com/images/I/61NxL-t-EFL.jpg'] } } })
+      },
+    })
+    await scrapeProduct('https://www.amazon.fr/dp/B09B8RF4PY')
+    expect(bodies[0]?.location).toEqual({ country: 'FR', languages: ['fr-FR'] })
+  })
+
+  it('AliExpress : Bright Data reçoit country fr (évite la redirection aliexpress.us)', async () => {
+    const bodies: Record<string, unknown>[] = []
+    stubNetwork({
+      brightdata: (_url, init) => {
+        bodies.push(JSON.parse(String(init?.body)))
+        return new Response(GOOD_HTML, { status: 200 })
+      },
+    })
+    await scrapeProduct('https://www.aliexpress.com/item/1005009682170066.html')
+    expect(bodies[0]?.country).toBe('fr')
+  })
+
+  it.each([
+    ['https://www.amazon.fr/dp/B09B8RF4PY', 'fr-FR'],
+    ['https://www.amazon.de/dp/B09B8RF4PY', 'de-DE'],
+    ['https://www.amazon.co.uk/dp/B09B8RF4PY', 'en-GB'],
+    ['https://www.aliexpress.us/item/1.html', 'fr-FR'],
+  ])('scrapeLocale(%s) = %s', (url, lang) => {
+    expect(scrapeLocale(url)?.language).toBe(lang)
+  })
+
+  it('domaine non géré : aucune langue imposée', () => {
+    expect(scrapeLocale('https://shop.example.com/p/1')).toBeUndefined()
   })
 })
 

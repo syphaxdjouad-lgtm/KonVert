@@ -5,15 +5,32 @@ import { scrapeViaFirecrawl, scrapeWithFirecrawlRetry } from './providers/firecr
 import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
+import { parsePrice } from '@/lib/price/parse-price'
 
 // ─── Détection de la plateforme ──────────────────────────────────────────────
 
 export type SupportedPlatform = 'aliexpress' | 'amazon' | 'alibaba' | 'unknown'
 
+// Basé sur le hostname uniquement : un `includes` sur l'URL complète matchait
+// le path ou la query ("example.com/?ref=aliexpress.com") et ratait
+// aliexpress.us / aliexpress.ru.
+// TLD : "com", "fr", "co.uk", "com.br"… — un label court, ou co./com. + 2 lettres.
+const PLATFORM_HOSTS: [SupportedPlatform, RegExp][] = [
+  ['aliexpress', /(^|\.)aliexpress\.(?:[a-z]{2,3}|(?:co|com)\.[a-z]{2})$/],
+  ['amazon',     /(^|\.)amazon\.(?:[a-z]{2,3}|(?:co|com)\.[a-z]{2})$/],
+  ['alibaba',    /(^|\.)alibaba\.com$/],
+]
+
 export function detectPlatform(url: string): SupportedPlatform {
-  if (url.includes('aliexpress.com')) return 'aliexpress'
-  if (url.includes('amazon.')) return 'amazon'
-  if (url.includes('alibaba.com')) return 'alibaba'
+  let host: string
+  try {
+    host = new URL(url).hostname.toLowerCase()
+  } catch {
+    return 'unknown'
+  }
+  for (const [platform, re] of PLATFORM_HOSTS) {
+    if (re.test(host)) return platform
+  }
   return 'unknown'
 }
 
@@ -182,23 +199,28 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
   throw new ScrapeError(`Scraping impossible — toutes les méthodes ont échoué`, errors)
 }
 
+// ─── Exposition client ───────────────────────────────────────────────────────
+// scrape_warning et ScrapeError.detail contiennent des noms de fournisseurs et
+// de variables d'env ("BRIGHTDATA_ZONE manquant"…) : utiles en log serveur,
+// jamais à renvoyer au navigateur.
+
+export const PUBLIC_PARTIAL_SCRAPE_WARNING =
+  'certaines informations du produit n\'ont pas pu être récupérées'
+
+export function publicScrapeWarning(product: ScrapedProduct): string | undefined {
+  return product.partial || product.scrape_warning ? PUBLIC_PARTIAL_SCRAPE_WARNING : undefined
+}
+
+export function toPublicProduct(product: ScrapedProduct): Omit<ScrapedProduct, 'scrape_warning'> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { scrape_warning, ...rest } = product
+  return rest
+}
+
 // ─── Nettoyage données (post-extraction) ────────────────────────────────────
 
 function cleanPrice(p: string | null | undefined): string | null {
-  if (!p) return null
-  const cleaned = String(p)
-    .replace(/[^\d,.\-]/g, '')
-    .replace(/,/g, '.')
-    .replace(/^\.+/, '')
-    .trim()
-  if (!cleaned) return null
-  const parts = cleaned.split('.')
-  const normalized = parts.length > 1
-    ? parts.slice(0, -1).join('') + '.' + parts[parts.length - 1]
-    : cleaned
-  const n = parseFloat(normalized)
-  if (!Number.isFinite(n) || n < 0) return null
-  return String(n)
+  return parsePrice(p)
 }
 
 export function cleanProduct(product: ScrapedProduct): ScrapedProduct {

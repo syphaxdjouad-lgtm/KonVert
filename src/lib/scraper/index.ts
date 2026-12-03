@@ -6,6 +6,7 @@ import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
 import { parsePrice } from '@/lib/price/parse-price'
+import { normalizeProductImages } from './images'
 
 // ─── Détection de la plateforme ──────────────────────────────────────────────
 
@@ -231,7 +232,7 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
   const safeDescription = (p.description ?? p.subtitle ?? p.headline ?? '').toString()
   const safeImages = Array.isArray(product.images) ? product.images : []
 
-  const cleanImages = safeImages
+  const cleanImages = normalizeProductImages(safeImages
     .map((img) => safeImageUrl(img))
     .filter((img): img is string => img !== null)
     .filter((img) => {
@@ -243,7 +244,7 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
       if (lower.includes('pixel.gif')) return false
       if (lower.endsWith('.gif') && (lower.includes('icon') || lower.includes('spinner'))) return false
       return true
-    })
+    }))
     .slice(0, 8)
 
   return {

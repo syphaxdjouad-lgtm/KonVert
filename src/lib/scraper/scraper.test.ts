@@ -138,3 +138,31 @@ describe('detectPlatform', () => {
     expect(detectPlatform('https://shop.example.com/p/123')).toBe('unknown')
   })
 })
+
+describe('detectPlatform — basé sur le hostname (bug 8)', () => {
+  it.each([
+    ['https://fr.aliexpress.com/item/1.html', 'aliexpress'],
+    ['https://www.aliexpress.us/item/1.html', 'aliexpress'],
+    ['https://aliexpress.us/item/1.html', 'aliexpress'],
+    ['https://fr.aliexpress.ru/item/1.html', 'aliexpress'],
+    ['https://WWW.ALIEXPRESS.COM/item/1.html', 'aliexpress'],
+    ['https://www.amazon.de/dp/B08XYZ', 'amazon'],
+    ['https://www.amazon.com.br/dp/B08XYZ', 'amazon'],
+    ['https://www.alibaba.com/product-detail/x.html', 'alibaba'],
+    ['https://french.alibaba.com/p/1', 'alibaba'],
+  ] as const)('%s → %s', (url, expected) => {
+    expect(detectPlatform(url)).toBe(expected)
+  })
+
+  it.each([
+    'https://shop.example.com/redirect?to=aliexpress.com/item/1.html',
+    'https://evil.example.com/amazon.fr/dp/B08',
+    'https://example.com/?ref=alibaba.com',
+    'https://notaliexpress.com/item/1.html',
+    'https://amazon.evil.com/dp/B08',
+    'pas une url',
+    '',
+  ])('%s → unknown (path/query/sous-chaîne ignorés)', (url) => {
+    expect(detectPlatform(url)).toBe('unknown')
+  })
+})

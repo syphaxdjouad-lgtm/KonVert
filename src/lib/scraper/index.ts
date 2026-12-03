@@ -11,10 +11,26 @@ import { parsePrice } from '@/lib/price/parse-price'
 
 export type SupportedPlatform = 'aliexpress' | 'amazon' | 'alibaba' | 'unknown'
 
+// Basé sur le hostname uniquement : un `includes` sur l'URL complète matchait
+// le path ou la query ("example.com/?ref=aliexpress.com") et ratait
+// aliexpress.us / aliexpress.ru.
+// TLD : "com", "fr", "co.uk", "com.br"… — un label court, ou co./com. + 2 lettres.
+const PLATFORM_HOSTS: [SupportedPlatform, RegExp][] = [
+  ['aliexpress', /(^|\.)aliexpress\.(?:[a-z]{2,3}|(?:co|com)\.[a-z]{2})$/],
+  ['amazon',     /(^|\.)amazon\.(?:[a-z]{2,3}|(?:co|com)\.[a-z]{2})$/],
+  ['alibaba',    /(^|\.)alibaba\.com$/],
+]
+
 export function detectPlatform(url: string): SupportedPlatform {
-  if (url.includes('aliexpress.com')) return 'aliexpress'
-  if (url.includes('amazon.')) return 'amazon'
-  if (url.includes('alibaba.com')) return 'alibaba'
+  let host: string
+  try {
+    host = new URL(url).hostname.toLowerCase()
+  } catch {
+    return 'unknown'
+  }
+  for (const [platform, re] of PLATFORM_HOSTS) {
+    if (re.test(host)) return platform
+  }
   return 'unknown'
 }
 

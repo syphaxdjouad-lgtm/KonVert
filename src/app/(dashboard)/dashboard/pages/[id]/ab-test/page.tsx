@@ -8,6 +8,7 @@ import ABTestStats from '@/components/dashboard/ABTestStats'
 import type { ABTest, ABVariantRow, ABVariantLetter } from '@/types'
 import { ArrowLeft, FlaskConical, Play } from 'lucide-react'
 import { readJson } from '@/lib/http/read-json'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 
 interface PageData {
   id: string
@@ -181,7 +182,7 @@ export default function ABTestPage() {
           Mes pages
         </Link>
         <span className="text-gray-300">/</span>
-        <span className="text-sm text-gray-500 truncate max-w-[200px]">{page.title || 'Sans titre'}</span>
+        <span className="text-sm text-gray-500 truncate max-w-[200px]">{decodeHtmlEntities(page.title || '') || 'Sans titre'}</span>
         <span className="text-gray-300">/</span>
         <span className="text-sm font-semibold text-gray-700">A/B Test</span>
       </div>

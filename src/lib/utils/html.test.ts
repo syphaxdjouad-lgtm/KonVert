@@ -1,5 +1,27 @@
 import { describe, it, expect } from 'vitest'
-import { escapeHtml, escapeAttr } from './html'
+import { escapeHtml, escapeAttr, decodeHtmlEntities } from './html'
+
+describe('decodeHtmlEntities', () => {
+  it('decodes the common entities', () => {
+    expect(decodeHtmlEntities('&amp; &lt; &gt; &quot; &#39; &#x27;')).toBe('& < > " \' \'')
+  })
+
+  it('decodes single-escaped titles', () => {
+    expect(decodeHtmlEntities('Men&#39;s Watch')).toBe("Men's Watch")
+  })
+
+  it('decodes double-escaped titles', () => {
+    expect(decodeHtmlEntities('Pince pour l&amp;#39;oreille')).toBe("Pince pour l'oreille")
+  })
+
+  it('stops after 3 passes', () => {
+    expect(decodeHtmlEntities('&amp;amp;amp;amp;lt;')).toBe('&amp;lt;')
+  })
+
+  it('leaves plain text and unknown entities untouched', () => {
+    expect(decodeHtmlEntities('Marshall & sons &nbsp;')).toBe('Marshall & sons &nbsp;')
+  })
+})
 
 describe('escapeHtml', () => {
   it('escapes &, <, >, "', () => {

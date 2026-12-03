@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { Eye, MousePointerClick, TrendingUp, BarChart2, ArrowUpRight } from 'lucide-react'
 import AnalyticsCharts, { type DailyPoint } from '@/components/dashboard/AnalyticsCharts'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 
 // Fenêtre temporelle pour la requête analytics_events. Sorti du composant :
 // Date.now() est un appel impur que le React Compiler refuse dans le corps
@@ -186,7 +187,7 @@ export default async function AnalyticsPage() {
                 }}
               >
                 <div>
-                  <div className="font-bold text-sm truncate max-w-xs" style={{ color: '#111' }}>{page.title}</div>
+                  <div className="font-bold text-sm truncate max-w-xs" style={{ color: '#111' }}>{decodeHtmlEntities(page.title || '')}</div>
                   <div className="text-xs mt-0.5" style={{ color: '#9ca3af' }}>{new Date(page.created_at).toLocaleDateString('fr-FR')}</div>
                 </div>
                 <div className="text-right font-bold text-sm" style={{ color: '#374151' }}>{views.toLocaleString()}</div>

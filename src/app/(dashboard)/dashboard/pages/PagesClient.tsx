@@ -7,6 +7,7 @@ import {
   FlaskConical, Search, X, ChevronDown, SlidersHorizontal, Globe,
 } from 'lucide-react'
 import type { Page, Store } from '@/types'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 
 type SortKey = 'created_desc' | 'created_asc' | 'views_desc' | 'title_asc'
 type StatusFilter = 'all' | 'draft' | 'published' | 'archived'
@@ -40,7 +41,7 @@ export default function PagesClient({ pages, stores }: { pages: Page[]; stores: 
 
     if (search.trim()) {
       const q = search.trim().toLowerCase()
-      list = list.filter(p => (p.title || '').toLowerCase().includes(q))
+      list = list.filter(p => decodeHtmlEntities(p.title || '').toLowerCase().includes(q))
     }
 
     if (status !== 'all') {
@@ -308,7 +309,7 @@ function PageRow({ page, last }: { page: Page; last: boolean }) {
           <FileText className="w-4 h-4" style={{ color: '#7c3aed' }} />
         </div>
         <div className="min-w-0">
-          <div className="font-bold text-sm truncate" style={{ color: '#111' }}>{page.title || 'Sans titre'}</div>
+          <div className="font-bold text-sm truncate" style={{ color: '#111' }}>{decodeHtmlEntities(page.title || '') || 'Sans titre'}</div>
           <div className="text-xs truncate mt-0.5 flex items-center gap-1" style={{ color: '#9ca3af' }}>
             <Clock className="w-3 h-3" />
             {new Date(page.created_at).toLocaleDateString('fr-FR')}

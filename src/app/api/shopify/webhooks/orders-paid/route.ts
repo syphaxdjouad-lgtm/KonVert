@@ -19,7 +19,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import * as Sentry from '@sentry/nextjs'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { verifyShopifyWebhookHmac, extractAbAttribution, getStoreBuilderApiSecret } from '@/lib/shopify/store-builder'
-import { guardStoreBuilderPublicRoute } from '@/lib/store-builder/access'
 
 export const maxDuration = 30
 export const runtime = 'nodejs'
@@ -30,10 +29,12 @@ interface ShopifyOrderPaidPayload {
   note_attributes?: { name: string; value: string }[]
 }
 
+// Pas de gate sur STORE_BUILDER_ENABLED ici, volontairement : un 404 flag
+// OFF ferait retenter Shopify puis désactiver l'abonnement webhook (achats
+// attribués perdus pour de bon). On vérifie toujours le HMAC, puis on répond
+// 200 ; l'événement n'est enregistré que si la boutique émettrice a une
+// connexion Store Builder existante, sinon il est ignoré proprement.
 export async function POST(req: NextRequest) {
-  const disabled = guardStoreBuilderPublicRoute()
-  if (disabled) return disabled
-
   const rawBody = await req.text()
   const hmacHeader = req.headers.get('x-shopify-hmac-sha256')
   const shopHeader = req.headers.get('x-shopify-shop-domain')
@@ -52,6 +53,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    if (!shopHeader) {
+      return NextResponse.json({ received: true, attributed: false })
+    }
+
+    const { data: connections, error: connErr } = await supabaseAdmin
+      .from('shopify_store_connections')
+      .select('id')
+      .eq('shop_domain', shopHeader.toLowerCase())
+      .limit(1)
+    if (connErr) throw new Error(connErr.message)
+    if (!connections || connections.length === 0) {
+      // Boutique déconnectée (revoke) ou inconnue : rien à enregistrer.
+      return NextResponse.json({ received: true, attributed: false })
+    }
+
     const attribution = extractAbAttribution(payload.note_attributes)
     if (!attribution) {
       // Commande hors test A/B — rien à faire, ce n'est pas une erreur.

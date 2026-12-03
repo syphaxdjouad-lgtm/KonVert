@@ -23,6 +23,7 @@ import { track } from '@/lib/analytics'
 import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
+import { buildPageJsonContent } from '@/lib/pages/json-content'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _Palette = Palette
@@ -1096,7 +1097,7 @@ function NewPageInner() {
   // silencieux (EditorRoot C2, redirect:false) qui ne doit jamais faire
   // naviguer l'user hors de l'éditeur (bug prod : auto-save fantôme au mount
   // éjectait l'user avant qu'il ait pu éditer quoi que ce soit).
-  async function savePage(savedHtml: string, options?: { redirect?: boolean }) {
+  async function savePage(savedHtml: string, options?: { redirect?: boolean }, editorJson?: object) {
     const { redirect = true } = options ?? {}
     setSaving(true)
     try {
@@ -1108,10 +1109,14 @@ function NewPageInner() {
       // le slug 'etec-blue' (sinon Postgres rejette). Le slug est conservé
       // dans json_content._template_slug pour la réouverture (cf F5).
       // _solo_accent : idem pour l'accent adaptatif de Solo (cf generate()).
-      const soloAccentField = selectedStyle === 'etec-solo' && soloAccent ? { _solo_accent: soloAccent } : {}
-      const jsonWithSlug = landingData
-        ? { ...landingData, _template_slug: selectedStyle, ...soloAccentField }
-        : { _template_slug: selectedStyle, ...soloAccentField }
+      // editorJson (éditeur sections) porte _editor_state : sections masquées,
+      // ordre, réglages. Sans lui, le rechargement les perdait.
+      const jsonWithSlug = buildPageJsonContent({
+        editorJson,
+        landingData,
+        templateSlug: selectedStyle,
+        soloAccent,
+      })
 
       if (pageId) {
         // Mode édition — mise à jour de la page existante
@@ -1245,10 +1250,8 @@ function NewPageInner() {
               }
               defaultTemplateId={selectedStyle}
               staticHtml={html}
-              onSave={async (savedHtml, _jsonForDb, options) => {
-                // savePage gere son propre assemblage du json_content.
-                // Le jsonForDb du nouvel editeur sera utilise en C2+.
-                await savePage(savedHtml, options)
+              onSave={async (savedHtml, jsonForDb, options) => {
+                await savePage(savedHtml, options, jsonForDb)
               }}
               saving={saving}
             />

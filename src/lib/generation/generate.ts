@@ -84,6 +84,7 @@ function safeImageUrl(url: string): boolean {
 }
 
 import { ALLOWED_LANGS, LANGUAGE_NAMES } from '@/lib/i18n/languages'
+import { parsePrice } from '@/lib/price/parse-price'
 
 function clampRating(n: unknown): number {
   const v = typeof n === 'number' ? n : Number(n)
@@ -92,25 +93,9 @@ function clampRating(n: unknown): number {
 }
 
 // Normalise un prix en string numérique pur ("29.99", "1499", "0.99").
-// Les templates font tous parseFloat(price)/+price → un prix qui contient
-// "€", "29,99", "29.99€" etc. produit NaN et casse le rendu (€NaN affiché,
-// calculs de réduction NaN, etc.). On force ici un format universel.
+// Parseur partagé avec le scraper (fourchettes, séparateurs de milliers).
 export function normalizePrice(p: string | number | null | undefined): string | undefined {
-  if (p == null || p === '') return undefined
-  const cleaned = String(p)
-    .replace(/[^\d,.\-]/g, '') // retire €, $, £, espaces, lettres…
-    .replace(/,/g, '.')        // virgule décimale → point
-    .replace(/^\.+/, '')       // retire les points en début
-    .trim()
-  if (!cleaned) return undefined
-  // Si plusieurs points (ex: "1.299.99"), garde le dernier comme décimal
-  const parts = cleaned.split('.')
-  const normalized = parts.length > 1
-    ? parts.slice(0, -1).join('') + '.' + parts[parts.length - 1]
-    : cleaned
-  const n = parseFloat(normalized)
-  if (!Number.isFinite(n) || n < 0) return undefined
-  return String(n)
+  return parsePrice(p) ?? undefined
 }
 
 // Exportée pour les tests unitaires — ne pas appeler directement depuis le front.

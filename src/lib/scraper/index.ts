@@ -5,6 +5,7 @@ import { scrapeViaFirecrawl, scrapeWithFirecrawlRetry } from './providers/firecr
 import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
+import { parsePrice } from '@/lib/price/parse-price'
 
 // ─── Détection de la plateforme ──────────────────────────────────────────────
 
@@ -185,20 +186,7 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
 // ─── Nettoyage données (post-extraction) ────────────────────────────────────
 
 function cleanPrice(p: string | null | undefined): string | null {
-  if (!p) return null
-  const cleaned = String(p)
-    .replace(/[^\d,.\-]/g, '')
-    .replace(/,/g, '.')
-    .replace(/^\.+/, '')
-    .trim()
-  if (!cleaned) return null
-  const parts = cleaned.split('.')
-  const normalized = parts.length > 1
-    ? parts.slice(0, -1).join('') + '.' + parts[parts.length - 1]
-    : cleaned
-  const n = parseFloat(normalized)
-  if (!Number.isFinite(n) || n < 0) return null
-  return String(n)
+  return parsePrice(p)
 }
 
 export function cleanProduct(product: ScrapedProduct): ScrapedProduct {

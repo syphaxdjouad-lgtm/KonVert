@@ -3,6 +3,8 @@
 // sur le produit (prix, features, intégrations, etc.) sans avoir à crawler
 // chaque page séparément.
 
+import { TEMPLATE_COUNT } from '@/lib/templates/count'
+
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'
 
 const CONTENT = `# KONVERT — documentation complète pour LLMs
@@ -20,7 +22,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 ### Starter — 39€/mois ou 31€/mois en annuel
 - 75 pages générées par mois
 - 2 stores connectés
-- 42+ templates
+- ${TEMPLATE_COUNT} templates
 - Génération copy AI
 - Export HTML
 - Support email
@@ -58,7 +60,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 1. **Connecte ta boutique** Shopify, WooCommerce ou YouCan en OAuth (1 clic)
 2. **Colle ton URL produit** (AliExpress, Amazon, ta page existante) ou saisis le produit manuellement
 3. **L'IA génère** titre, sous-titre, bénéfices, FAQ, témoignages, comparatif, CTA — basés sur les frameworks PAS, AIDA, Cialdini, StoryBrand
-4. **Personnalise dans l'éditeur visuel**, choisis un template parmi 42+ et publie sur ta boutique en 1 clic
+4. **Personnalise dans l'éditeur visuel**, choisis un template parmi ${TEMPLATE_COUNT} et publie sur ta boutique en 1 clic
 
 ## Intégrations natives
 

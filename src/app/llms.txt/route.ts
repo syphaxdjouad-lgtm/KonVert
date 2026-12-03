@@ -2,6 +2,8 @@
 // Claude, Bing Copilot, Google AI Overviews) à comprendre le site.
 // Spec : https://llmstxt.org
 
+import { TEMPLATE_COUNT } from '@/lib/templates/count'
+
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'
 
 const CONTENT = `# KONVERT
@@ -16,7 +18,7 @@ E-commerçants débutants à avancés (17-38 ans) sur les marchés francophone (
 
 - Scrape une URL produit (AliExpress, Amazon, Alibaba, votre site) et génère automatiquement une fiche produit + landing page complète
 - Copy IA (DeepSeek) optimisée frameworks PAS, AIDA, Cialdini, StoryBrand
-- 42+ templates produit haute conversion (Beauté, Tech, Fashion, Gaming, Bundle, Apple-style)
+- ${TEMPLATE_COUNT} templates produit haute conversion (Beauté, Tech, Fashion, Gaming, Bundle, Apple-style)
 - A/B testing intégré jusqu'à 4 variantes
 - Connexion OAuth Shopify, WooCommerce REST API, YouCan
 - Analytics conversion en temps réel
@@ -28,7 +30,7 @@ E-commerçants débutants à avancés (17-38 ans) sur les marchés francophone (
 - [Accueil](${APP_URL}/) : présentation du produit + démo interactive
 - [Essai gratuit](${APP_URL}/essai) : 1 page générée gratuitement sans carte bancaire
 - [Tarifs](${APP_URL}/pricing) : Starter 39€/mo, Pro 79€/mo, Agency 199€/mo, Enterprise sur devis
-- [Templates](${APP_URL}/templates) : galerie des 42+ templates par industrie
+- [Templates](${APP_URL}/templates) : galerie des ${TEMPLATE_COUNT} templates par industrie
 - [Fonctionnalités](${APP_URL}/features) : détail des features
 - [Affilié](${APP_URL}/affiliate) : programme 20-30 % commission récurrente
 - [Blog](${APP_URL}/blog) : guides e-commerce, dropshipping, copywriting

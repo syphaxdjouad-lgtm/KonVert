@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { X, CheckCircle } from 'lucide-react'
+import { TEMPLATE_COUNT } from '@/lib/templates/count'
 
 const SESSION_KEY = 'konvert-exit-intent-shown'
 const EXCLUDED_PATHS = ['/essai', '/signup', '/login']
@@ -152,7 +153,7 @@ export default function ExitIntentPopup() {
                   Ce que tu obtiens gratuitement :
                 </p>
                 <ul className="text-sm space-y-1" style={{ color: '#4a3fa0' }}>
-                  <li>✓ 42 templates haute conversion</li>
+                  <li>✓ {TEMPLATE_COUNT} templates haute conversion</li>
                   <li>✓ 1 page produit générée par l&apos;IA — résultat immédiat</li>
                   <li>✓ Aucune carte bancaire requise</li>
                 </ul>

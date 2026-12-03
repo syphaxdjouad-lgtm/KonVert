@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { TEMPLATE_COUNT } from '@/lib/templates/count'
 
 /* ─── CSS injecté (identique à /about) ──────────────────────────────────── */
 const GLOBAL_CSS = `
@@ -165,7 +166,7 @@ const SCREENSHOTS = [
   { n: 2, label: 'Wizard étape 3 — saisie du lien produit' },
   { n: 3, label: 'Page générée — preview en temps réel' },
   { n: 4, label: 'Dashboard — liste des pages créées' },
-  { n: 5, label: 'Templates — galerie 42 designs' },
+  { n: 5, label: `Templates — galerie ${TEMPLATE_COUNT} designs` },
   { n: 6, label: 'Pricing — toggle annuel -20 %' },
 ]
 

@@ -7,7 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin'
 import { validateScrapeUrl } from '@/lib/security/url-allow'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { renderPageV3 } from '@/lib/sections-v3/render-page'
-import { DEFAULT_SECTION_ORDER_V3, type V3SectionKey } from '@/lib/sections-v3'
+import { buildV3SectionOrder } from './section-order'
 import { suggestStyle } from '@/lib/styles/auto-pick'
 import { autoPickTone } from '@/lib/ai/auto-pick-tone'
 import { generateV3Copy } from '@/lib/ai/deepseek-v3'
@@ -24,26 +24,6 @@ import { getSectionPolicy, policyToV3Keys } from '@/lib/generation/section-polic
 
 // Vercel Pro + Fluid Compute = 90s — Bright Data AliExpress 50-65s + DeepSeek 18-22s
 export const maxDuration = 90
-
-// ─── Adaptive sections (V3) ────────────────────────────────────────────────
-// Garde-fou de rendu indépendant de l'IA : retire les sections discouraged de
-// l'ordre par défaut puis tronque à `max`, en priorisant les sections
-// recommandées par la policy. Appliqué même si DeepSeek ignore la consigne du
-// system prompt (le schema V3 impose de toujours produire les 13 champs JSON).
-function buildV3SectionOrder(
-  recommended: V3SectionKey[],
-  discouraged: V3SectionKey[],
-  max: number,
-): V3SectionKey[] {
-  const discouragedSet = new Set(discouraged)
-  const remaining = DEFAULT_SECTION_ORDER_V3.filter(key => !discouragedSet.has(key))
-  if (remaining.length <= max) return remaining
-
-  const recommendedSet = new Set(recommended)
-  const prioritized = remaining.filter(key => recommendedSet.has(key))
-  const rest = remaining.filter(key => !recommendedSet.has(key))
-  return [...prioritized, ...rest].slice(0, max)
-}
 
 export async function POST(req: NextRequest) {
   try {

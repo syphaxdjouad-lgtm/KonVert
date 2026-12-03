@@ -18,6 +18,12 @@ function chain(result: unknown) {
   return c
 }
 
+// Hermétique : en CI, UPSTASH_* est défini et le rate limiter appellerait le
+// fetch global mocké ci-dessous (faux appel compté). On le neutralise.
+vi.mock('@/lib/security/ratelimit', () => ({
+  rateLimitAsync: vi.fn(async () => ({ allowed: true, remaining: 4, retryAfterMs: 0 })),
+}))
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u-inst', email: 'pro@x.io' } } }) },

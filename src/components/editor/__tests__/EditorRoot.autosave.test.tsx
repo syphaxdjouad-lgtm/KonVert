@@ -132,4 +132,40 @@ describe('EditorRoot — auto-save vs hydratation (bug prod C2)', () => {
     const [, , options] = onSave.mock.calls[0] as [string, object, { redirect: boolean } | undefined]
     expect(options).toEqual({ redirect: false })
   })
+
+  it('déclenche l’auto-save quand on masque une section, avec _editor_state à jour', async () => {
+    vi.useFakeTimers()
+    const onSave = vi.fn().mockResolvedValue(undefined)
+
+    render(
+      <EditorRoot
+        jsonContent={existingJsonContent}
+        defaultTemplateId="etec-blue"
+        onSave={onSave}
+        saving={false}
+      />
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(onSave).not.toHaveBeenCalled()
+
+    await act(async () => {
+      useEditorStore.getState().toggleVisible('sec-1')
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3100)
+    })
+
+    expect(onSave).toHaveBeenCalledTimes(1)
+    const [, json, options] = onSave.mock.calls[0] as [
+      string,
+      { _editor_state: { sectionOrder: SectionInstance[] } },
+      { redirect: boolean },
+    ]
+    expect(options).toEqual({ redirect: false })
+    expect(json._editor_state.sectionOrder[0]?.visible).toBe(false)
+  })
 })

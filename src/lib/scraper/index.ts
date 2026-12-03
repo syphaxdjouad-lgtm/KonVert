@@ -7,6 +7,7 @@ import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
 import { parsePrice } from '@/lib/price/parse-price'
 import { normalizeProductImages } from './images'
+import { assessScrapedProduct, stripJunk } from './quality'
 
 // ─── Détection de la plateforme ──────────────────────────────────────────────
 
@@ -99,8 +100,13 @@ export class ScrapeError extends Error {
 // Autres plateformes (Amazon, Shopify, Etsy, eBay, Cdiscount, Alibaba…) =
 // cascade économique standard Firecrawl → ScrapingBee → Bright Data → fetch.
 //
-// → si tout échoue mais qu'on a un partial utile (title OU image), on dégrade.
-// → sinon throw ScrapeError, le front affiche "saisie manuelle".
+// Chaque réponse passe le contrôle qualité (assessScrapedProduct) : un 200
+// avec titre vide, widget ou vignettes seules = échec du fournisseur, on passe
+// au suivant. Si tous échouent, on ne renvoie un résultat partiel que s'il a
+// un vrai titre et une image pleine taille ; sinon ScrapeError → le front
+// bascule en saisie manuelle avec un message.
+
+type ProviderName = 'firecrawl' | 'scrapingbee' | 'brightdata' | 'fetch'
 
 export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
   const cleanUrl = normalizeProductUrl(url)
@@ -111,12 +117,10 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
   const brightdataToken = process.env.BRIGHTDATA_API_TOKEN
   const brightdataZone = process.env.BRIGHTDATA_ZONE
 
-  const errors: { firecrawl?: string; scrapingbee?: string; brightdata?: string; fetch?: string } = {}
-
-  let bestPartial: ScrapedProduct | null = null
+  const errors: Partial<Record<ProviderName, string>> = {}
+  const partials: ScrapedProduct[] = []
   const collectPartial = (p: ScrapedProduct | null | undefined) => {
-    if (!p) return
-    if (!bestPartial || scorePartial(p) > scorePartial(bestPartial)) bestPartial = p
+    if (p) partials.push(stripJunk(p))
   }
 
   const tryFirecrawl = async (): Promise<ScrapedProduct | null> => {
@@ -126,7 +130,7 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
     }
     try {
       // Si on a un Tier 2/3 dispo, on saute le retry mobile→desktop interne
-      // de Firecrawl pour préserver le budget temps Vercel (60s).
+      // de Firecrawl pour préserver le budget temps Vercel.
       const hasFallback = !!scrapingbeeKey || !!(brightdataToken && brightdataZone)
       return hasFallback
         ? await scrapeViaFirecrawl(cleanUrl, firecrawlKey, { waitFor: 10000, abortMs: 22000, mobile: true })
@@ -176,24 +180,28 @@ export async function scrapeProduct(url: string): Promise<ScrapedProduct> {
   }
 
   // Ordre des providers selon la plateforme
-  const order: Array<() => Promise<ScrapedProduct | null>> = platform === 'aliexpress'
-    ? [tryBrightData, tryFirecrawl, tryScrapingBee, tryFetch]
-    : [tryFirecrawl, tryScrapingBee, tryBrightData, tryFetch]
+  const order: Array<[ProviderName, () => Promise<ScrapedProduct | null>]> = platform === 'aliexpress'
+    ? [['brightdata', tryBrightData], ['firecrawl', tryFirecrawl], ['scrapingbee', tryScrapingBee], ['fetch', tryFetch]]
+    : [['firecrawl', tryFirecrawl], ['scrapingbee', tryScrapingBee], ['brightdata', tryBrightData], ['fetch', tryFetch]]
 
-  for (const attempt of order) {
+  for (const [name, attempt] of order) {
     const product = await attempt()
-    if (product) return product
+    if (!product) continue
+    const verdict = assessScrapedProduct(product)
+    if (verdict.ok) return product
+    errors[name] = `réponse rejetée par le contrôle qualité : ${verdict.reason}`
+    collectPartial(product)
   }
 
-  // ── Dégradation gracieuse ─────────────────────────────────────────────
-  if (bestPartial) {
-    const safe: ScrapedProduct = bestPartial
-    if (safe.title || safe.images.length > 0) {
-      return {
-        ...safe,
-        partial: true,
-        scrape_warning: errors.brightdata || errors.scrapingbee || errors.firecrawl || errors.fetch || 'extraction incomplète',
-      }
+  // ── Dégradation : seulement si le partiel a un vrai titre + une image ──
+  const usable = partials
+    .filter((p) => assessScrapedProduct(p).ok)
+    .sort((a, b) => scorePartial(b) - scorePartial(a))[0]
+  if (usable) {
+    return {
+      ...usable,
+      partial: true,
+      scrape_warning: errors.brightdata || errors.scrapingbee || errors.firecrawl || errors.fetch || 'extraction incomplète',
     }
   }
 

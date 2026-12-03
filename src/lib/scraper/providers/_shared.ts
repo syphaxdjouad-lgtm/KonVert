@@ -1,4 +1,5 @@
 import type { ScrapedProduct } from '@/types'
+import { isJunkText } from '../junk'
 
 // ─── Détection titres génériques (page bloquée / hallucination LLM) ─────────
 // Un titre = nom du domaine signifie qu'on a hit une page splash anti-bot.
@@ -38,7 +39,9 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
 
   const paragraphs = md.split('\n\n').filter(p => {
     const t = p.trim()
-    return t && !t.startsWith('#') && !t.startsWith('![') && !t.startsWith('|') && t.length > 20
+    // isJunkText : sans lui, le premier bloc venu (lien d'accessibilité
+    // « - [I'm shopping for...](…) » sur AliExpress) devenait la description.
+    return t && !t.startsWith('#') && !t.startsWith('![') && !t.startsWith('|') && t.length > 20 && !isJunkText(t)
   })
   const description = paragraphs[0]?.replace(/[*_`]/g, '').trim().slice(0, 500) || ''
 

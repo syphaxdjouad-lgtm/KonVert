@@ -22,6 +22,7 @@ type StoreOption = Pick<Store, 'id' | 'name' | 'platform' | 'store_url'>
 import { track } from '@/lib/analytics'
 import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
+import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _Palette = Palette
@@ -787,11 +788,13 @@ function NewPageInner() {
         const imagesOk = Array.isArray(scraped.images) && scraped.images.length >= 1
         if (!titleOk || !imagesOk) {
           setInputMode('manual')
+          // Texte décodé et sans widget/menu (cas prod 04/12 : « I'm shopping for... »).
+          const prefill = manualPrefillFromScrape(scraped)
           setManual(prev => ({
             ...prev,
-            product_name: scraped.title || prev.product_name,
-            subtitle:     scraped.description?.slice(0, 200) || prev.subtitle,
-            price:        scraped.price || prev.price,
+            product_name: prefill.product_name || prev.product_name,
+            subtitle:     prefill.subtitle || prev.subtitle,
+            price:        prefill.price || prev.price,
           }))
           if (Array.isArray(scraped.images) && scraped.images.length > 0) {
             setUploadedPhotos(prev => [...scraped.images!, ...prev])
@@ -890,11 +893,12 @@ function NewPageInner() {
       if (!res.ok && res.status === 422 && json.needsManualInput) {
         const partial = json.partialData || {}
         setInputMode('manual')
+        const prefill = manualPrefillFromScrape(partial)
         setManual(prev => ({
           ...prev,
-          product_name: partial.title || prev.product_name,
-          subtitle:     partial.description?.slice(0, 200) || prev.subtitle,
-          price:        partial.price || prev.price,
+          product_name: prefill.product_name || prev.product_name,
+          subtitle:     prefill.subtitle || prev.subtitle,
+          price:        prefill.price || prev.price,
         }))
         if (Array.isArray(partial.images) && partial.images.length > 0) {
           setUploadedPhotos(prev => [...partial.images, ...prev])
@@ -1392,6 +1396,15 @@ function NewPageInner() {
       </div>
 
       <div className="max-w-2xl mx-auto px-6 py-8">
+
+        {/* Erreur visible à toutes les étapes : un scrape raté renvoie à
+            l'étape 1, où le bandeau de l'étape 8 n'est pas rendu. */}
+        {error && step !== 8 && (
+          <div role="alert" className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-[13px] mb-6">
+            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
         {/* ── STEP 1 : Source ── */}
         {step === 1 && (

@@ -420,7 +420,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Outils recommandés : <strong>Tidio</strong>, <strong>Gorgias</strong> (spécialisé e-commerce), <strong>Intercom</strong>.</p>
 
-<figure class="my-8"><img src="https://images.unsplash.com/photo-1531746790095-e5523aef9006?w=1200&q=80" alt="Interface chatbot IA pour assistance client e-commerce" class="w-full rounded-2xl" /><figcaption class="text-sm text-gray-400 mt-2 text-center">Les chatbots IA gèrent 80% des demandes clients automatiquement</figcaption></figure>
+<figure class="my-8"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=80" alt="Personne sur un ordinateur portable en train d'acheter en ligne" class="w-full rounded-2xl" /></figure>
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">4. Pricing dynamique : le bon prix au bon moment</h2>
 

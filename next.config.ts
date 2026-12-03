@@ -70,6 +70,9 @@ const nextConfig: NextConfig = {
     return [
       // Ancienne démo simulée retirée (R5 / L122-1) → vraie génération gratuite
       { source: '/demo', destination: '/essai', permanent: true },
+      // Pages de lancement (juin 2026) périmées : code et urgence expirés
+      { source: '/launch-day', destination: '/pricing', permanent: true },
+      { source: '/producthunt', destination: '/pricing', permanent: true },
     ]
   },
   async headers() {

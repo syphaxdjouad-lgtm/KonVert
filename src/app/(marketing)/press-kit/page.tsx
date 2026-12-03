@@ -44,13 +44,13 @@ Le marché cible est double et délibérément underserved par les outils US : l
 
 KONVERT est un projet indie, bootstrappé, développé par Luna Corporation Ltd (London) avec une philosophie de produit minimaliste : faire une seule chose parfaitement, pour les gens qui ont besoin de résultats aujourd'hui, pas dans six mois. La vision long terme est de devenir l'infrastructure copywriting de l'e-commerce en Europe et au MENA — démocratiser l'accès à l'optimisation conversion pour n'importe quelle boutique, quelle que soit sa taille ou son budget.`
 
-const BIO_SHORT = `KONVERT est un SaaS développé par Luna Corporation Ltd (London), spécialisé dans la génération automatique de pages produit e-commerce optimisées conversion. Lancé officiellement en mai 2026, il cible les e-commerçants francophones et arabophones MENA.`
+const BIO_SHORT = `KONVERT est un SaaS développé par Luna Corporation Ltd (London), spécialisé dans la génération automatique de pages produit e-commerce optimisées conversion. Il cible les e-commerçants francophones et arabophones MENA.`
 
 const BIO_LONG = `KONVERT est né d'une frustration concrète : créer une bonne page produit e-commerce prenait des heures, nécessitait un designer, un copywriter et un développeur, et coûtait plusieurs centaines d'euros par unité. La plupart des marchands s'en passaient — et perdaient des ventes en silence.
 
 Luna Corporation Ltd (London) a fondé KONVERT avec une conviction simple : l'optimisation conversion ne doit pas être un luxe réservé aux grandes enseignes. En combinant de l'IA générative et des frameworks de copywriting éprouvés (AIDA, PAS, Cialdini), KONVERT automatise en 30 secondes ce qu'un freelance facture 400 € et livre en 5 jours.
 
-Le produit supporte 9 langues dont l'arabe natif, cible un marché double FR + MENA gigantesque et ignoré par les SaaS américains, et s'intègre directement à Shopify, WooCommerce et YouCan. Bootstrappé, sans levée de fonds, KONVERT est construit sur la philosophie indie : être profondément utile à une cible précise plutôt que médiocrement généraliste pour tous. Lancé en mai 2026, pricing dès 39 €/mois, premier essai gratuit sans carte de crédit.`
+Le produit supporte 9 langues dont l'arabe natif, cible un marché double FR + MENA gigantesque et ignoré par les SaaS américains, et s'intègre directement à Shopify, WooCommerce et YouCan. Bootstrappé, sans levée de fonds, KONVERT est construit sur la philosophie indie : être profondément utile à une cible précise plutôt que médiocrement généraliste pour tous. Pricing dès 39 €/mois, premier essai gratuit sans carte de crédit.`
 
 const QUOTES = [
   {
@@ -236,7 +236,7 @@ export default function PressKitPage() {
           </h1>
 
           <p className="reveal delay-2 text-lg max-w-xl mx-auto leading-relaxed mb-10" style={{ color: '#8b8baa' }}>
-            Launch officiel le 20 mai 2026. Assets, pitches, logos, stats — tout est ici, prêt à utiliser.
+            Assets, pitches, logos, stats — tout est ici, prêt à utiliser.
           </p>
 
           <div className="reveal delay-3 flex flex-col sm:flex-row gap-3 justify-center">
@@ -451,9 +451,6 @@ export default function PressKitPage() {
           <div className="text-center mb-12">
             <p className="reveal text-xs font-bold uppercase tracking-widest text-[#5B47F5] mb-3">Screenshots</p>
             <h2 className="reveal delay-1 text-3xl font-black text-gray-900">Captures d&apos;écran officielles.</h2>
-            <p className="reveal delay-2 text-sm text-gray-500 mt-3 max-w-md mx-auto">
-              Les screenshots finaux seront disponibles dès le 20 mai au lancement. Téléchargez les placeholders en attendant.
-            </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -612,22 +609,14 @@ export default function PressKitPage() {
       <section className="py-24" style={{ background: '#111827' }}>
         <div className="max-w-2xl mx-auto px-5 sm:px-8 text-center">
 
-          <div className="reveal inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold mb-8 border"
-            style={{ background: 'rgba(91,71,245,0.15)', borderColor: 'rgba(91,71,245,0.3)', color: '#a78bfa' }}>
-            Launch · 20 mai 2026
-          </div>
-
-          <h2 className="reveal delay-1 text-3xl sm:text-4xl font-black text-white mb-4">
-            Tu couvres le launch ?
+          <h2 className="reveal delay-1 text-3xl sm:text-4xl font-black text-white mb-10">
+            Tu écris sur KONVERT ?
           </h2>
-          <p className="reveal delay-2 text-base mb-10" style={{ color: '#8b8baa' }}>
-            Préviens-nous, on te file le scoop et un accès preview avant lundi 9h.
-          </p>
 
           <div className="reveal delay-3">
             <a
               href="mailto:press@konvertpilot.com"
-              aria-label="Écrire à l'équipe presse pour le launch"
+              aria-label="Écrire à l'équipe presse"
               className="btn-shimmer inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-white font-bold text-sm"
               style={{ boxShadow: '0 8px 24px rgba(91,71,245,0.4)' }}
             >

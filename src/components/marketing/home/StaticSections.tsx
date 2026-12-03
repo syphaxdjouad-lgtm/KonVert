@@ -613,7 +613,6 @@ const DEMO_BEAUTY_DATA = {
     'https://images.unsplash.com/photo-1560869713-7d0a29430803?w=800&q=80',
     'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=800&q=80',
     'https://images.unsplash.com/photo-1519415387722-a1c3bbef716c?w=800&q=80',
-    'https://images.unsplash.com/photo-1527799820374-87591a16f5e6?w=800&q=80',
   ],
 }
 const AI_BUILDER_DEMO_HTML = templateEtecBeauty(DEMO_BEAUTY_DATA)

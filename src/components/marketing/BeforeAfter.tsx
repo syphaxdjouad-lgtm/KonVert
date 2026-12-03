@@ -146,7 +146,7 @@ function AfterSide() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=600&q=80"
-          alt="Ecouteurs sans fil haut de gamme"
+          alt="Écouteurs sans fil haut de gamme"
           className="w-full h-full object-cover"
         />
         <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
@@ -172,21 +172,21 @@ function AfterSide() {
           SoundPro X5 — 40h de musique sans recharger
         </h3>
         <p className="text-[9px] sm:text-[10px] text-gray-400 mb-2 leading-relaxed">
-          Le son studio dans votre poche. Reduction de bruit active -35dB, Bluetooth 5.3.
+          Le son studio dans votre poche. Réduction de bruit active -35dB, Bluetooth 5.3.
         </p>
 
         {/* Price */}
         <div className="flex items-baseline gap-2 mb-2 sm:mb-3">
           <span className="text-base sm:text-xl font-black text-gray-900">29,90€</span>
           <span className="text-[10px] sm:text-sm text-gray-400 line-through">49,90€</span>
-          <span className="text-[8px] sm:text-[10px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">Economisez 20€</span>
+          <span className="text-[8px] sm:text-[10px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">Économisez 20€</span>
         </div>
 
         {/* Benefits */}
         <div className="space-y-1 sm:space-y-1.5 mb-2 sm:mb-3">
           {[
             '40h d\'autonomie — 1 semaine sans charger',
-            'Reduction de bruit active -35dB',
+            'Réduction de bruit active -35dB',
             'Waterproof IPX5 — sport & pluie',
             'Charge rapide — 10min = 3h',
           ].map((b) => (
@@ -207,7 +207,7 @@ function AfterSide() {
 
         {/* Trust */}
         <div className="flex items-center justify-center gap-2 sm:gap-3 mt-1.5 sm:mt-2">
-          {['Paiement securise', 'Garanti 2 ans', 'Retour 30j'].map((b) => (
+          {['Paiement sécurisé', 'Garanti 2 ans', 'Retour 30j'].map((b) => (
             <span key={b} className="flex items-center gap-0.5 text-[7px] sm:text-[9px] text-gray-400">
               <CheckIcon />{b}
             </span>
@@ -253,10 +253,10 @@ export default function BeforeAfter() {
             Transformation visuelle
           </div>
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight mb-3 sm:mb-4">
-            Avant vs Apres KONVERT
+            Avant vs Après KONVERT
           </h2>
           <p className="text-sm sm:text-lg text-gray-500 max-w-xl mx-auto">
-            Glisse le curseur pour voir la difference entre une fiche produit brute et une landing page KONVERT.
+            Glisse le curseur pour voir la différence entre une fiche produit brute et une landing page KONVERT.
           </p>
         </div>
 
@@ -312,7 +312,7 @@ export default function BeforeAfter() {
           <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30 flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md pointer-events-none"
                style={{ background: 'rgba(91,71,245,0.85)', backdropFilter: 'blur(8px)' }}>
             <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-            <span className="text-[9px] sm:text-xs font-bold text-white">Apres KONVERT</span>
+            <span className="text-[9px] sm:text-xs font-bold text-white">Après KONVERT</span>
           </div>
         </div>
 

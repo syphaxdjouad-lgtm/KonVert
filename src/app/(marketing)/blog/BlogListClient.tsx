@@ -77,7 +77,7 @@ export default function BlogListClient({ articles, categories }: Props) {
                 className="text-4xl sm:text-5xl font-black mb-5 leading-tight"
                 style={{ color: '#0f0f2e' }}
               >
-                Apprenez a vendre plus,
+                Apprenez à vendre plus,
                 <br />
                 <span style={{ color: '#5B47F5' }}>sans travailler plus.</span>
               </h1>

@@ -902,7 +902,22 @@ export async function generateLandingPage(
   ) {
     langDriftRetries++
     console.warn(`[generateLandingPage] drift langue détecté (${language}) — retry ${langDriftRetries}/${MAX_LANG_DRIFT_RETRIES}`)
-    data = await generateOnce()
+    try {
+      data = await generateOnce()
+    } catch (retryErr) {
+      // Le retry est un bonus : s'il échoue (timeout, 5xx, JSON invalide), on
+      // garde la 1re sortie, valide mais en drift, plutôt que de perdre la
+      // génération et le crédit de l'utilisateur.
+      console.error('[generateLandingPage] retry lang_drift en échec — 1re sortie conservée', retryErr)
+      try {
+        const Sentry = await import('@sentry/nextjs').catch(() => null)
+        Sentry?.captureException?.(retryErr, {
+          tags: { phase: 'lang_drift_retry_failed' },
+          extra: { language, retriesUsed: langDriftRetries },
+        })
+      } catch { /* monitoring best-effort */ }
+      break
+    }
   }
   if (detectLangDrift(`${data.headline ?? ''} ${data.subtitle ?? ''}`, language)) {
     console.warn(`[generateLandingPage] drift langue toujours présent après ${langDriftRetries} retry(s) (${language}) — sortie acceptée quand même`)

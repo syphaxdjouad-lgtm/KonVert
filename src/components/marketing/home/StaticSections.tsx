@@ -131,7 +131,7 @@ const FEATURES = [
     bg: 'rgba(91,71,245,0.08)',
     title: 'Page générée en 30 secondes',
     desc: 'Colle l\'URL du produit. L\'IA analyse, rédige le titre, les bénéfices, la FAQ et le CTA. Ta page est prête avant ton café.',
-    tooltip: 'IA Claude génère titre, bénéfices, FAQ et CTA',
+    tooltip: 'L\'IA génère titre, bénéfices, FAQ et CTA',
   },
   {
     Icon: Palette,
@@ -631,7 +631,7 @@ export function AIBuilderDemoSection() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold mb-5"
             style={{ background: 'rgba(181,242,61,0.08)', color: '#b5f23d', border: '1px solid rgba(181,242,61,0.18)' }}
           >
-            ✦ Propulsé par Claude AI
+            ✦ Propulsé par l&apos;IA
           </div>
           <h2 className="reveal text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-4 leading-tight">
             Génère. Modifie. Teste.<br />

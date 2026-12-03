@@ -11,7 +11,7 @@ const SERVICES = [
   { name: 'Paiements (Stripe)', status: 'operational', uptime: '100%' },
   { name: 'Intégration Shopify', status: 'operational', uptime: '99.7%' },
   { name: 'Intégration WooCommerce', status: 'operational', uptime: '99.7%' },
-  { name: 'Claude AI (génération)', status: 'operational', uptime: '99.5%' },
+  { name: 'IA (génération)', status: 'operational', uptime: '99.5%' },
 ]
 
 export default function StatusPage() {

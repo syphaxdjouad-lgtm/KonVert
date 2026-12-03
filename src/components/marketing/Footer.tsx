@@ -134,7 +134,7 @@ export default function Footer() {
           </p>
           <p className="text-xs" style={{ color: '#4a4a66' }}>
             Propulsé par{' '}
-            <span style={{ color: '#8b77ff' }}>Claude AI</span>
+            <span style={{ color: '#8b77ff' }}>l&apos;IA</span>
             {' '}·{' '}
             Hébergé en France 🇫🇷
           </p>

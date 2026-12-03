@@ -392,7 +392,7 @@ export const articlesPart2: BlogArticle[] = [
 <li><strong>Multilingue</strong> — adaptation instantanée en plusieurs langues</li>
 </ul>
 
-<div class="my-8 p-6 rounded-2xl border-l-4" style="background:#f3f0ff;border-color:#5B47F5"><p class="font-bold text-gray-900 mb-1">A retenir</p><p class="text-sm text-gray-700"><a href="/features" class="text-[#5B47F5] font-semibold hover:underline">KONVERT</a> utilise Claude AI (le modèle le plus avancé d'Anthropic) pour générer des landing pages e-commerce complètes : titre, description, FAQ, preuves sociales, le tout optimisé pour la conversion et le SEO. <a href="/essai" class="text-[#5B47F5] font-semibold hover:underline">Testez gratuitement</a>.</p></div>
+<div class="my-8 p-6 rounded-2xl border-l-4" style="background:#f3f0ff;border-color:#5B47F5"><p class="font-bold text-gray-900 mb-1">A retenir</p><p class="text-sm text-gray-700"><a href="/features" class="text-[#5B47F5] font-semibold hover:underline">KONVERT</a> utilise l'IA pour générer des landing pages e-commerce complètes : titre, description, FAQ, preuves sociales, le tout optimisé pour la conversion et le SEO. <a href="/essai" class="text-[#5B47F5] font-semibold hover:underline">Testez gratuitement</a>.</p></div>
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">2. Personnalisation : chaque visiteur voit une expérience unique</h2>
 
@@ -476,7 +476,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quel budget prévoir pour les outils IA ?</summary><p class="mt-2 text-gray-600 text-sm">Beaucoup d'outils ont des plans gratuits ou abordables. KONVERT propose une page gratuite pour tester, Tidio a un plan gratuit, Google Analytics est gratuit. Pour une stack complète (contenu + chatbot + analytics), comptez 50-200€/mois selon votre taille.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Claude AI ou ChatGPT pour le e-commerce ?</summary><p class="mt-2 text-gray-600 text-sm">Les deux sont excellents. Claude (utilisé par KONVERT) excelle particulièrement en copywriting long format, en nuance et en respect des instructions. ChatGPT est plus polyvalent. Pour la génération de fiches produit et landing pages, Claude produit généralement des résultats plus naturels et mieux structurés.</p></details>
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Claude AI ou ChatGPT pour le e-commerce ?</summary><p class="mt-2 text-gray-600 text-sm">Les deux sont excellents. Claude excelle particulièrement en copywriting long format, en nuance et en respect des instructions. ChatGPT est plus polyvalent. Pour la génération de fiches produit et landing pages, Claude produit généralement des résultats plus naturels et mieux structurés.</p></details>
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">L'IA fonctionne-t-elle pour les petites boutiques ?</summary><p class="mt-2 text-gray-600 text-sm">C'est même là qu'elle a le plus d'impact. Une petite boutique avec un fondateur solo peut utiliser l'IA pour faire le travail de 3 personnes : génération de contenu, support client, analyse de données. C'est un avantage compétitif qui nivelle les chances face aux gros acteurs.</p></details>`
   },

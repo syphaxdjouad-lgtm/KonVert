@@ -24,8 +24,8 @@ const INTEGRATIONS: { name: string; desc: string; status: string; Icon: LucideIc
     href: '/dashboard/stores',
   },
   {
-    name: 'Claude AI',
-    desc: 'Génération automatique de copy optimisé conversion via Claude Sonnet (Anthropic).',
+    name: 'Génération IA',
+    desc: 'Génération automatique de copy optimisé conversion par IA.',
     status: 'available',
     Icon: Bot,
     color: '#5B47F5',

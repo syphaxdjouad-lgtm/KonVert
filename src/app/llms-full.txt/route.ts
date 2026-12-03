@@ -128,7 +128,6 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - Essai gratuit : ${APP_URL}/essai
 - Tarifs : ${APP_URL}/pricing
 - Templates : ${APP_URL}/templates
-- Démo interactive : ${APP_URL}/demo
 - Blog : ${APP_URL}/blog
 - Programme affilié : ${APP_URL}/affiliate
 - Documentation : ${APP_URL}/docs

@@ -93,7 +93,7 @@ function Slide1() {
               Génère ta première page (30s, sans compte) <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/demo"
+              href="/essai"
               className="btn-ripple inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-bold text-sm text-white transition-all hover:bg-white/10"
               style={{ border: '1.5px solid rgba(255,255,255,0.25)' }}
               onClick={addRipple}

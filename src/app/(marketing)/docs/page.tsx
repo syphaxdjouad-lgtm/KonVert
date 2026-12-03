@@ -8,7 +8,7 @@ const GUIDES = [
     icon: Zap,
     title: 'Démarrer en 5 minutes',
     desc: 'Connectez votre boutique et créez votre première landing page.',
-    href: '/demo',
+    href: '/essai',
     cta: 'Voir la démo',
   },
   {

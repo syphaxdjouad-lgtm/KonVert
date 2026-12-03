@@ -522,7 +522,7 @@ export default function FeaturesPage() {
           </p>
           <div className="reveal delay-3">
             <Link
-              href="/demo"
+              href="/essai"
               className="focus-konvert btn-shimmer inline-flex items-center gap-2 px-8 py-4 rounded-full text-white font-bold text-sm"
               style={{ boxShadow: '0 8px 24px rgba(91,71,245,0.35)' }}
             >
@@ -682,7 +682,7 @@ export default function FeaturesPage() {
               <ArrowRight className="w-4 h-4" weight="bold" />
             </Link>
             <Link
-              href="/demo"
+              href="/essai"
               className="focus-konvert inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-bold text-sm border transition-colors"
               style={{ borderColor: 'rgba(91,71,245,0.3)', color: '#5B47F5' }}
             >

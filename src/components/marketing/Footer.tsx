@@ -12,7 +12,7 @@ const COLS = [
       { label: 'Fonctionnalités',  href: '/features' },
       { label: 'Templates',        href: '/templates' },
       { label: 'Tarifs',           href: '/pricing' },
-      { label: 'Démo',             href: '/demo' },
+      { label: 'Essai gratuit',    href: '/essai' },
       { label: 'Changelog',        href: '/changelog' },
     ],
   },

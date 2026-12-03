@@ -127,8 +127,8 @@ test('CookieBanner s\'affiche au premier visit + a11y touch targets', async ({ p
   expect(box!.height).toBeGreaterThanOrEqual(44)
 })
 
-test('pages /about + /features + /demo retournent 200', async ({ request }) => {
-  for (const path of ['/about', '/features', '/demo', '/templates', '/blog', '/contact']) {
+test('pages /about + /features + /essai retournent 200', async ({ request }) => {
+  for (const path of ['/about', '/features', '/essai', '/templates', '/blog', '/contact']) {
     const res = await request.get(path)
     expect(res.status(), `${path} doit être 200`).toBe(200)
   }

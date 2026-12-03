@@ -29,7 +29,6 @@ E-commerçants débutants à avancés (17-38 ans) sur les marchés francophone (
 - [Essai gratuit](${APP_URL}/essai) : 1 page générée gratuitement sans carte bancaire
 - [Tarifs](${APP_URL}/pricing) : Starter 39€/mo, Pro 79€/mo, Agency 199€/mo, Enterprise sur devis
 - [Templates](${APP_URL}/templates) : galerie des 42+ templates par industrie
-- [Démo](${APP_URL}/demo) : démo interactive en direct
 - [Fonctionnalités](${APP_URL}/features) : détail des features
 - [Affilié](${APP_URL}/affiliate) : programme 20-30 % commission récurrente
 - [Blog](${APP_URL}/blog) : guides e-commerce, dropshipping, copywriting

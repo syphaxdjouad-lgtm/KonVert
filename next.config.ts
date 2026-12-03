@@ -66,6 +66,12 @@ const builderHeaders = [
 
 const nextConfig: NextConfig = {
   compress: true,
+  async redirects() {
+    return [
+      // Ancienne démo simulée retirée (R5 / L122-1) → vraie génération gratuite
+      { source: '/demo', destination: '/essai', permanent: true },
+    ]
+  },
   async headers() {
     return [
       // Builder GrapesJS — unsafe-eval requis (priorité d'évaluation : la 1re entrée matchante gagne)

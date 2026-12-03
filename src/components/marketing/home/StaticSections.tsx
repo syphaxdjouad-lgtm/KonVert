@@ -938,7 +938,7 @@ export function BuilderSection() {
             <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed mb-10">
               Zéro dev, zéro designer. Tu colles l&apos;URL de ton produit, tu choisis un template, tu personnalises en 2 clics. Ta page convertit — aujourd&apos;hui.
             </p>
-            <Link href="/demo" className="reveal delay-2 inline-flex items-center gap-4 group">
+            <Link href="/essai" className="reveal delay-2 inline-flex items-center gap-4 group">
               <span className="font-bold text-gray-900 text-sm">Créer des pages optimisées</span>
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"

@@ -37,6 +37,7 @@ import {
   isVertical,
 } from '@/lib/store-builder'
 import { guardStoreBuilderUserRoute } from '@/lib/store-builder/access'
+import { buildInstallDefaults } from '@/lib/store-builder/install-defaults'
 
 export const maxDuration = 90
 
@@ -153,6 +154,9 @@ export async function POST(req: NextRequest) {
         flags,
         scrapeWarning: product.scrape_warning,
         partial: product.partial === true,
+        // Prix + images scrapés : /install les exige, le dashboard pré-remplit
+        // et ne montre le formulaire manuel que pour ce qui manque.
+        scraped: buildInstallDefaults(product),
       },
     })
   } catch (err) {

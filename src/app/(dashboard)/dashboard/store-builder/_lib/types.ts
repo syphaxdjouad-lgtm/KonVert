@@ -78,6 +78,15 @@ export interface GenerateResponseData {
   flags: HallucinationFlag[]
   scrapeWarning?: string
   partial: boolean
+  // Prix + images trouvés par le scrape (null / [] si rien d'exploitable).
+  scraped: ScrapedInstallDefaults
+}
+
+// Miroir de ScrapedInstallDefaults (src/lib/store-builder/install-defaults.ts).
+export interface ScrapedInstallDefaults {
+  price: string | null
+  compareAtPrice: string | null
+  images: { src: string }[]
 }
 
 export interface ApiError {

@@ -100,7 +100,10 @@ export async function POST(req: NextRequest) {
       try {
         // Idem check_and_increment_quota : appel via service_role
         // (migration 20260531_grants_hardening).
-        await supabaseAdmin.rpc('decrement_quota', { p_user_id: user.id })
+        // supabase-js ne throw pas sur une erreur RPC : il renvoie { error }.
+        // Sans ce test, un rollback raté passait inaperçu (crédit perdu).
+        const { error } = await supabaseAdmin.rpc('decrement_quota', { p_user_id: user.id })
+        if (error) throw new Error(`decrement_quota: ${error.message}`)
       } catch (rbErr) {
         console.error('[/api/generate] decrement_quota échoué:', rbErr)
         const Sentry = await import('@sentry/nextjs').catch(() => null)

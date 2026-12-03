@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { IconEdit, IconCopy, IconTrash } from './Icons'
 
 // Labels i18n inline
@@ -12,6 +13,34 @@ const T = {
 } as const
 const lang = 'fr'
 const t = T[lang]
+
+const MENU_MIN_WIDTH = 188
+const MENU_EST_HEIGHT = 120
+const VIEWPORT_MARGIN = 8
+
+const noopSubscribe = () => () => {}
+
+type AnchorRect = { top: number; bottom: number; left: number; right: number }
+
+/**
+ * Computes a fixed position (viewport coords) for the menu, right-aligned on
+ * the anchor, flipped above it when there is no room below and clamped so the
+ * whole menu stays inside the viewport.
+ */
+export function computeMenuPosition(
+  anchor: AnchorRect,
+  viewport: { width: number; height: number },
+  menu: { width: number; height: number } = { width: MENU_MIN_WIDTH, height: MENU_EST_HEIGHT },
+): { top: number; left: number } {
+  const maxLeft = viewport.width - menu.width - VIEWPORT_MARGIN
+  const left = Math.max(VIEWPORT_MARGIN, Math.min(anchor.right - menu.width, maxLeft))
+  const below = anchor.bottom + 4
+  const fitsBelow = below + menu.height <= viewport.height - VIEWPORT_MARGIN
+  const above = anchor.top - 4 - menu.height
+  const top = fitsBelow || above < VIEWPORT_MARGIN ? below : above
+  const maxTop = viewport.height - menu.height - VIEWPORT_MARGIN
+  return { top: Math.max(VIEWPORT_MARGIN, Math.min(top, maxTop)), left }
+}
 
 interface KebabMenuProps {
   sectionLabel: string
@@ -80,17 +109,36 @@ export default function KebabMenu({
         return
       }
       const rect = anchorRef.current.getBoundingClientRect()
-      setMenuStyle({
-        position: 'fixed',
-        top: rect.bottom + 4,
-        right: window.innerWidth - rect.right,
-        minWidth: 188,
-      })
+      const measured = menuRef.current?.getBoundingClientRect()
+      const menu = {
+        width: Math.max(MENU_MIN_WIDTH, measured?.width ?? 0),
+        height: measured && measured.height > 0 ? measured.height : MENU_EST_HEIGHT,
+      }
+      const { top, left } = computeMenuPosition(
+        rect,
+        { width: window.innerWidth, height: window.innerHeight },
+        menu,
+      )
+      setMenuStyle({ position: 'fixed', top, left, minWidth: MENU_MIN_WIDTH })
     }
     computeMenuStyle()
+    if (!isOpen) return
+    window.addEventListener('resize', computeMenuStyle)
+    window.addEventListener('scroll', computeMenuStyle, true)
+    return () => {
+      window.removeEventListener('resize', computeMenuStyle)
+      window.removeEventListener('scroll', computeMenuStyle, true)
+    }
   }, [isOpen, anchorRef])
 
-  return (
+  // The menu is position:fixed, but the sortable row ancestors carry a CSS
+  // transform, which turns them into the containing block for fixed elements
+  // and threw the menu ~1000px off-screen. Portal it to <body> so viewport
+  // coordinates are really viewport coordinates.
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false)
+  if (!isClient) return null
+
+  return createPortal(
     <>
       {/* Invisible overlay to catch outside clicks (before the menu, z below) */}
       {isOpen && (
@@ -203,6 +251,7 @@ export default function KebabMenu({
           {t.delete}
         </button>
       </div>
-    </>
+    </>,
+    document.body,
   )
 }

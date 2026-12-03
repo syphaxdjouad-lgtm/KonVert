@@ -7,6 +7,7 @@ import { PLAN_LIMITS } from '@/types'
 export const metadata: Metadata = {
   title: 'Conditions Générales de Vente — Konvert',
   description: 'CGV du service Konvert — konvertpilot.com',
+  alternates: { canonical: '/legal/cgv' },
 }
 
 export default function CGVPage() {

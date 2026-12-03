@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Sparkles } from 'lucide-react'
 
-export const metadata = { title: 'Changelog — Konvert' }
+export const metadata = { title: 'Changelog — Konvert', alternates: { canonical: '/changelog' } }
 
 const VERSIONS = [
   {

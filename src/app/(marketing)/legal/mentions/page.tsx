@@ -4,6 +4,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Mentions légales — Konvert',
   description: 'Mentions légales du site konvertpilot.com',
+  alternates: { canonical: '/legal/mentions' },
 }
 
 export default function MentionsLegalesPage() {

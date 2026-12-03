@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Check, Activity } from 'lucide-react'
 
-export const metadata = { title: 'Status — Konvert' }
+export const metadata = { title: 'Status — Konvert', alternates: { canonical: '/status' } }
 
 const SERVICES = [
   { name: 'Application web', status: 'operational', uptime: '99.9%' },

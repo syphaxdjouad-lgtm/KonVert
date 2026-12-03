@@ -58,9 +58,8 @@ export const metadata: Metadata = {
     ],
   },
   manifest: '/site.webmanifest',
-  alternates: {
-    canonical: APP_URL,
-  },
+  // Pas de canonical ici : hérité par toutes les pages, il pointait chacune
+  // vers la home. Chaque page déclare le sien (cf. lib/metadata.ts).
 };
 
 export default function RootLayout({

@@ -4,6 +4,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Politique de confidentialité — Konvert',
   description: 'Politique de confidentialité et RGPD du service Konvert — konvertpilot.com',
+  alternates: { canonical: '/legal/privacy' },
 }
 
 export default function PrivacyPage() {

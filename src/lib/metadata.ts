@@ -5,12 +5,13 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'
 export function generateMetadata({
   title,
   description,
-  path = '',
+  path,
   image,
 }: {
   title: string
   description: string
-  path?: string
+  // Obligatoire : sans path, le canonical pointait vers la home.
+  path: string
   image?: string
 }): Metadata {
   const url = `${APP_URL}${path}`

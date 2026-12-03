@@ -104,8 +104,10 @@ export async function POST(req: NextRequest) {
       product = cleanProduct(raw)
     } catch (err) {
       if (err instanceof ScrapeError) {
+        // Détail technique (fournisseurs, env) : logs serveur uniquement.
+        console.warn('[shopify/store-builder/generate] scrape échoué:', err.message)
         return NextResponse.json(
-          { ok: false, error: { code: 'NOT_FOUND', message: 'Impossible d\'extraire les données du produit depuis cette URL', detail: err.message } },
+          { ok: false, error: { code: 'NOT_FOUND', message: 'Impossible d\'extraire les données du produit depuis cette URL' } },
           { status: 502 },
         )
       }
@@ -173,7 +175,7 @@ export async function POST(req: NextRequest) {
     const Sentry = await import('@sentry/nextjs').catch(() => null)
     Sentry?.captureException(err, { tags: { route: 'api/shopify/store-builder/generate' } })
     return NextResponse.json(
-      { ok: false, error: { code: 'UNKNOWN', message: err instanceof Error ? err.message : 'Erreur génération Store Builder' } },
+      { ok: false, error: { code: 'UNKNOWN', message: 'Erreur génération Store Builder, réessaie dans un instant.' } },
       { status: 500 },
     )
   }

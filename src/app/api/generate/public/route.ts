@@ -4,7 +4,7 @@ import { generateLandingPage } from '@/lib/generation/generate'
 import { scrapeProduct, cleanProduct, looksHallucinated } from '@/lib/scraper'
 import { MOCK_PRODUCT } from '@/lib/mock/product'
 import { templateEtecBlue } from '@/lib/templates/etec-blue'
-import { validateScrapeUrl } from '@/lib/security/url-allow'
+import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { verifyTurnstile } from '@/lib/security/turnstile'
 import { sanitizeDeep } from '@/lib/security/sanitize'
 import type { ScrapedProduct } from '@/types'
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
 
     if (url) {
       // Anti-SSRF — même whitelist que /api/scrape (sinon route ouverte SSRF Puppeteer)
-      const check = validateScrapeUrl(url)
+      const check = await validateScrapeUrlWithShopify(url)
       if (!check.ok) {
         return NextResponse.json({ error: check.error }, { status: check.status })
       }

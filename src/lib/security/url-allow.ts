@@ -3,6 +3,9 @@
  * Utilisé par /api/scrape, /api/generate, /api/generate/public.
  */
 
+import { lookup as dnsLookup } from 'node:dns/promises'
+import { isPrivateHost } from './private-host'
+
 // Whitelist exacte des hosts e-commerce supportés.
 // Pas de includes() ni endsWith() — sinon "amazon.attacker.com" passerait.
 const ALLOWED_HOSTS = new Set([
@@ -114,4 +117,136 @@ function normalizeAliExpressHost(parsed: URL): void {
   } else if (isAliexpressUs && host !== 'www.aliexpress.us') {
     parsed.hostname = 'www.aliexpress.us'
   }
+}
+
+// ─── Boutiques Shopify sur domaine personnalisé ──────────────────────────────
+//
+// Une boutique Shopify sur son propre domaine (allbirds.com…) n'est pas dans
+// la whitelist. Plutôt qu'ouvrir tous les domaines, on n'accepte un domaine
+// inconnu que si :
+//   1. l'URL a la forme d'une fiche produit Shopify (/products/<handle>),
+//      en https, port par défaut, sans identifiants, hostname non-IP ;
+//   2. le hostname ne résout QUE vers des IP publiques (anti-SSRF) ;
+//   3. le serveur se déclare Shopify (en-tête `powered-by: Shopify` /
+//      `x-shopid` / `x-shardid` sur la racine, ou JSON `/products/<h>.json`).
+// Les sondes ne suivent aucune redirection (redirect: 'manual') et expirent
+// en 5 s. Le scraping lui-même passe ensuite par la cascade habituelle.
+
+
+const SHOPIFY_PRODUCT_PATH = /\/products\/([A-Za-z0-9][A-Za-z0-9._%-]*)\/?$/
+const PROBE_TIMEOUT_MS = 5000
+
+export type ShopifyProbeDeps = {
+  resolve: (host: string) => Promise<string[]>
+  fetch: typeof fetch
+}
+
+const defaultDeps: ShopifyProbeDeps = {
+  resolve: async host => (await dnsLookup(host, { all: true })).map(a => a.address),
+  fetch: (...args) => fetch(...args),
+}
+
+function looksShopify(headers: Headers): boolean {
+  return /shopify/i.test(headers.get('powered-by') ?? '')
+    || headers.has('x-shopid')
+    || headers.has('x-shardid')
+}
+
+/**
+ * Vrai si l'URL est http(s), sans identifiants, et que son hostname ne
+ * pointe QUE vers des IP publiques (résolution DNS incluse). À appeler avant
+ * chaque requête serveur vers une URL d'origine utilisateur, y compris à
+ * chaque saut de redirection.
+ */
+export async function isPublicHttpUrl(
+  url: URL,
+  resolve: ShopifyProbeDeps['resolve'] = defaultDeps.resolve,
+): Promise<boolean> {
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return false
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  if (isPrivateHost(host) || BLOCKED_PATTERNS.some(p => p.test(host))) return false
+  // IP littérale publique : pas de DNS à faire
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')) return true
+  try {
+    const addresses = await resolve(host)
+    return addresses.length > 0 && !addresses.some(a => isPrivateHost(a))
+  } catch {
+    return false
+  }
+}
+
+export async function isShopifyCustomDomainProduct(
+  parsed: URL,
+  deps: ShopifyProbeDeps = defaultDeps,
+): Promise<boolean> {
+  if (parsed.protocol !== 'https:' || parsed.port !== '' || parsed.username || parsed.password) return false
+  const host = parsed.hostname.toLowerCase()
+  if (!host.includes('.') || isPrivateHost(host) || BLOCKED_PATTERNS.some(p => p.test(host))) return false
+  if (/^[\d.]+$/.test(host) || host.includes(':')) return false
+  const handle = parsed.pathname.match(SHOPIFY_PRODUCT_PATH)?.[1]
+  if (!handle) return false
+
+  let addresses: string[]
+  try {
+    addresses = await deps.resolve(host)
+  } catch {
+    return false
+  }
+  if (addresses.length === 0 || addresses.some(a => isPrivateHost(a))) return false
+
+  const probe = async (path: string, accept: string): Promise<Response | null> => {
+    try {
+      return await deps.fetch(`https://${host}${path}`, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: { Accept: accept, 'User-Agent': 'Mozilla/5.0 (compatible; KonvertBot/1.0)' },
+        signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+      })
+    } catch {
+      return null
+    }
+  }
+
+  const root = await probe('/', 'text/html')
+  if (root) {
+    await root.body?.cancel().catch(() => {})
+    if (looksShopify(root.headers)) return true
+  }
+
+  const json = await probe(`/products/${handle}.json`, 'application/json')
+  if (!json) return false
+  if (looksShopify(json.headers)) {
+    await json.body?.cancel().catch(() => {})
+    return true
+  }
+  if (json.status !== 200 || !/json/i.test(json.headers.get('content-type') ?? '')) {
+    await json.body?.cancel().catch(() => {})
+    return false
+  }
+  try {
+    const body = await json.json() as { product?: { handle?: unknown } }
+    return typeof body?.product?.handle === 'string'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Comme validateScrapeUrl, mais accepte aussi une fiche produit Shopify
+ * hébergée sur un domaine personnalisé (détection serveur, cf. ci-dessus).
+ */
+export async function validateScrapeUrlWithShopify(
+  input: unknown,
+  deps: ShopifyProbeDeps = defaultDeps,
+): Promise<UrlValidationResult> {
+  const sync = validateScrapeUrl(input)
+  if (sync.ok || sync.status !== 403 || typeof input !== 'string') return sync
+  let parsed: URL
+  try {
+    parsed = new URL(input)
+  } catch {
+    return sync
+  }
+  if (BLOCKED_PATTERNS.some(p => p.test(parsed.hostname))) return sync
+  return (await isShopifyCustomDomainProduct(parsed, deps)) ? { ok: true, parsed } : sync
 }

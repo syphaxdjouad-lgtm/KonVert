@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { scrapeProduct, cleanProduct, ScrapeError } from '@/lib/scraper'
 import { createClient } from '@/lib/supabase/server'
-import { validateScrapeUrl } from '@/lib/security/url-allow'
+import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 
 // Vercel Pro + Fluid Compute = 90s — Bright Data AliExpress peut prendre 50-65s
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json()
 
-    const check = validateScrapeUrl(body?.url)
+    const check = await validateScrapeUrlWithShopify(body?.url)
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: check.status })
     }

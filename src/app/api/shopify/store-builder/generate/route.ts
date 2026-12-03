@@ -39,6 +39,9 @@ import {
 import { guardStoreBuilderUserRoute } from '@/lib/store-builder/access'
 import { buildInstallDefaults } from '@/lib/store-builder/install-defaults'
 
+const PUBLIC_SCRAPE_WARNING =
+  'Certaines infos produit n\'ont pas pu être récupérées, complète-les à la main.'
+
 export const maxDuration = 90
 
 const requestBodySchema = z.object({
@@ -138,6 +141,10 @@ export async function POST(req: NextRequest) {
       })
     }
 
+    if (product.scrape_warning) {
+      console.warn('[store-builder/generate] scrape warning', { warning: product.scrape_warning })
+    }
+
     // ── 5. Assemblage — mapping vers le template Dawn-compatible (§9) ──────
     const { template, productFields } = assembleProductTemplate(output, vertical)
 
@@ -152,7 +159,9 @@ export async function POST(req: NextRequest) {
         // Non-bloquant : le dashboard affiche une bannière de vérification si
         // flags.length > 0, ne bloque jamais la génération (spec §8.2).
         flags,
-        scrapeWarning: product.scrape_warning,
+        // Raw scrape_warning can name scraping providers or env settings:
+        // log it server-side, send the merchant a generic message only.
+        scrapeWarning: product.scrape_warning ? PUBLIC_SCRAPE_WARNING : undefined,
         partial: product.partial === true,
         // Prix + images scrapés : /install les exige, le dashboard pré-remplit
         // et ne montre le formulaire manuel que pour ce qui manque.

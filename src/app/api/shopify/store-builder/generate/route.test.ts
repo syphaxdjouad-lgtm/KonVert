@@ -91,4 +91,29 @@ describe('POST /api/shopify/store-builder/generate — données d’installation
       scraped.product = original
     }
   })
+
+  it('ne renvoie jamais le scrape_warning brut (fournisseurs, env) au navigateur', async () => {
+    const original = scraped.product
+    const raw = 'Firecrawl 402 — FIRECRAWL_API_KEY quota, fallback jsdom used'
+    scraped.product = { ...original, scrape_warning: raw }
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const res = await call()
+      const body = await res.text()
+      expect(body).not.toContain('Firecrawl')
+      expect(body).not.toContain('FIRECRAWL_API_KEY')
+      expect(JSON.parse(body).data.scrapeWarning).toBe(
+        'Certaines infos produit n\'ont pas pu être récupérées, complète-les à la main.',
+      )
+      expect(warn).toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+      scraped.product = original
+    }
+  })
+
+  it('pas de scrape_warning → pas de scrapeWarning', async () => {
+    const json = await (await call()).json()
+    expect(json.data.scrapeWarning).toBeUndefined()
+  })
 })

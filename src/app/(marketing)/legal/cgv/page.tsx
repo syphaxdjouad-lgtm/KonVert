@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { TEMPLATE_COUNT } from '@/lib/templates'
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 export const metadata: Metadata = {
   title: 'Conditions Générales de Vente — Konvert',
@@ -54,7 +56,7 @@ export default function CGVPage() {
                 <tr className="border-b border-gray-100">
                   <td className="py-3 pr-4 font-semibold">Agency</td>
                   <td className="py-3 pr-4">199 euros/mois</td>
-                  <td className="py-3">Pages illimitées, boutiques illimitées, white-label, support prioritaire</td>
+                  <td className="py-3">{formatCount(PLAN_LIMITS.agency.pages)} pages/mois, {PLAN_LIMITS.agency.stores} boutiques, white-label, support prioritaire</td>
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 font-semibold">Enterprise</td>

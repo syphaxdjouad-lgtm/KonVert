@@ -11,6 +11,7 @@ import { Check, Lock, CreditCard, ShieldCheck } from 'lucide-react'
 import TrustBadges from '@/components/marketing/TrustBadges'
 import { TEMPLATE_COUNT } from '@/lib/templates'
 import { readJson } from '@/lib/http/read-json'
+import { pagesPerMonth, connectedStores } from '@/lib/plan-limits-copy'
 
 function addRipple(e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
   const el = e.currentTarget
@@ -38,8 +39,8 @@ const PLANS = [
     tagline:      'Pour valider un produit, vite.',
     desc:         'Publie tes premières pages produit sans mobiliser ton équipe design. De quoi valider si un produit mérite un vrai budget ad avant d\'investir plus loin.',
     features: [
-      '75 pages / mois',
-      '2 stores connectés',
+      pagesPerMonth('starter'),
+      connectedStores('starter'),
       `${TEMPLATE_COUNT}+ templates`,
       'Génération copy AI',
       'Export HTML',
@@ -58,8 +59,8 @@ const PLANS = [
     tagline:      'Pour scaler au rythme de tes campagnes.',
     desc:         'Publie autant de pages que tes campagnes l\'exigent, avec analytics et A/B test intégrés. Ton time-to-market arrête de dépendre du planning de quelqu\'un d\'autre.',
     features: [
-      '300 pages / mois',
-      '7 stores connectés',
+      pagesPerMonth('pro'),
+      connectedStores('pro'),
       'Tous les templates',
       'Copy AI ton de marque',
       'Analytics de conversion',
@@ -79,8 +80,8 @@ const PLANS = [
     tagline:      'Pour livrer plus vite que tes concurrents facturés à l\'heure.',
     desc:         'Produis des pages pour plusieurs clients sans embaucher un designer de plus. Ce que tu factures en "délai de livraison" devient ton avantage concurrentiel, pas ton goulot d\'étranglement.',
     features: [
-      'Pages illimitées',
-      'Stores illimités',
+      pagesPerMonth('agency'),
+      connectedStores('agency'),
       'Tous les templates',
       'White-label (logo + couleurs)',
       'Dashboard multi-clients',

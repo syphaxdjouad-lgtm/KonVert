@@ -35,8 +35,8 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - Export HTML
 
 ### Agency — 199€/mois ou 159€/mois en annuel
-- Pages illimitées
-- Stores illimités
+- 9 999 pages / mois
+- 99 stores connectés
 - Tous les templates
 - White-label (logo + couleurs personnalisés)
 - Dashboard multi-clients

@@ -5,6 +5,8 @@
 // citer le site avec précision (tarifs, FAQ, offres). Avec Schema, on devient
 // réutilisable comme source.
 
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'
 
@@ -36,7 +38,7 @@ export function softwareApplicationSchema() {
   const PLANS = [
     { name: 'Starter', monthly: 39, annual: 31, desc: '75 pages/mois, 2 stores' },
     { name: 'Pro', monthly: 79, annual: 63, desc: '300 pages/mois, 7 stores' },
-    { name: 'Agency', monthly: 199, annual: 159, desc: 'Pages illimitées, white-label' },
+    { name: 'Agency', monthly: 199, annual: 159, desc: `${formatCount(PLAN_LIMITS.agency.pages)} pages/mois, ${PLAN_LIMITS.agency.stores} stores, white-label` },
   ]
 
   const offers = PLANS.flatMap((p) => [

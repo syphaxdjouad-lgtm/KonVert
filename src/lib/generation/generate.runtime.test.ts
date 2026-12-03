@@ -14,7 +14,7 @@ vi.mock('./product-name', () => ({
   sanitizeTitleFallback: (t: string) => t,
 }))
 
-import { generateLandingPage } from './generate'
+import { generateLandingPage, stripDiscouragedSections, sanitizeLandingPageData } from './generate'
 
 const baseProduct: ScrapedProduct = {
   title: 'Montre connectée sport',
@@ -74,5 +74,59 @@ describe('generateLandingPage — retry lang_drift (bug 3)', () => {
       expect.any(Error),
       expect.objectContaining({ tags: expect.objectContaining({ phase: 'lang_drift_retry_failed' }) }),
     )
+  })
+})
+
+describe('generateLandingPage — gate presse (bug 5)', () => {
+  const pressPayload: Partial<LandingPageData> = {
+    ...frenchPayload,
+    press_logos: [{ publication: 'Vogue' }],
+    press_mentions: ['Vogue'],
+  }
+
+  it('vide press_logos / press_mentions quand reviews_count est null (fail-closed)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(deepSeekResponse(pressPayload)))
+    const out = await generateLandingPage(
+      { ...baseProduct, reviews_count: null },
+      { language: 'fr' },
+    )
+    expect(out.press_logos ?? []).toEqual([])
+    expect(out.press_mentions ?? []).toEqual([])
+  })
+
+  it('vide la presse quand reviews_count < 5000', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(deepSeekResponse(pressPayload)))
+    const out = await generateLandingPage({ ...baseProduct, reviews_count: 4999 }, { language: 'fr' })
+    expect(out.press_logos ?? []).toEqual([])
+    expect(out.press_mentions ?? []).toEqual([])
+  })
+})
+
+describe('stripDiscouragedSections — presse (bug 5)', () => {
+  it('retire press_logos ET press_mentions quand "press" est discouraged', () => {
+    const data = {
+      ...frenchPayload,
+      press_logos: [{ publication: 'Vogue' }],
+      press_mentions: ['Vogue'],
+    } as LandingPageData
+    stripDiscouragedSections(data, { recommended: [], discouraged: ['press'], min: 0, max: 10 })
+    expect(data.press_logos).toBeUndefined()
+    expect(data.press_mentions).toBeUndefined()
+  })
+
+  it('sanitizeLandingPageData ne réinjecte aucun champ strippé par la policy', () => {
+    const allKeys = ['hero', 'social_proof', 'why', 'features', 'materials', 'how_it_works',
+      'before_after', 'comparison', 'reviews', 'press', 'faq', 'guarantee', 'story', 'gallery'] as const
+    const data = {
+      ...frenchPayload,
+      press_logos: [{ publication: 'Vogue' }],
+      press_mentions: ['Vogue'],
+      guarantee: { title: 'Garantie', description: '30 jours' },
+    } as LandingPageData
+    stripDiscouragedSections(data, { recommended: [], discouraged: [...allKeys], min: 0, max: 10 })
+    const out = sanitizeLandingPageData(data) as unknown as Record<string, unknown>
+    for (const k of ['press_logos', 'press_mentions', 'story', 'guarantee', 'testimonials', 'features']) {
+      expect(out[k], k).toBeUndefined()
+    }
   })
 })

@@ -29,27 +29,27 @@ import { detectLangDrift } from './lang-drift'
 // donc vider le champ suffit à empêcher le rendu, sans toucher au renderer.
 // `gallery` est piloté par le nombre d'images scrapées (>= 8), pas un champ
 // texte généré par l'IA — rien à stripper ici sans casser le hero.
-const LEGACY_KEY_TO_DATA_FIELD: Partial<Record<SectionKey, keyof LandingPageData>> = {
-  social_proof_bar:      'social_proof',
-  story:                 'story',
-  target_audience:       'target_audience',
-  features:              'features',
-  unique_mechanism:      'unique_mechanism',
-  how_it_works:          'how_it_works',
-  before_after:          'before_after',
-  comparison:            'comparison',
-  competitor_comparison: 'competitor_comparison',
-  testimonials:          'testimonials',
-  press_mentions:        'press_mentions',
-  founder_note:          'founder_note',
-  value_stack:           'value_stack',
-  bonuses:               'bonuses',
-  guarantee:             'guarantee',
-  trust_badges_payment:  'payment_methods',
-  risk_reversal:         'risk_reversal',
-  objections:            'objections',
-  community_callout:     'community_callout',
-  final_pitch:           'final_pitch',
+const LEGACY_KEY_TO_DATA_FIELD: Partial<Record<SectionKey, (keyof LandingPageData)[]>> = {
+  social_proof_bar:      ['social_proof'],
+  story:                 ['story'],
+  target_audience:       ['target_audience'],
+  features:              ['features'],
+  unique_mechanism:      ['unique_mechanism'],
+  how_it_works:          ['how_it_works'],
+  before_after:          ['before_after'],
+  comparison:            ['comparison'],
+  competitor_comparison: ['competitor_comparison'],
+  testimonials:          ['testimonials'],
+  press_mentions:        ['press_mentions', 'press_logos'], // même bandeau presse, deux formats
+  founder_note:          ['founder_note'],
+  value_stack:           ['value_stack'],
+  bonuses:               ['bonuses'],
+  guarantee:             ['guarantee'],
+  trust_badges_payment:  ['payment_methods'],
+  risk_reversal:         ['risk_reversal'],
+  objections:            ['objections'],
+  community_callout:     ['community_callout'],
+  final_pitch:           ['final_pitch'],
 }
 
 // Défense en profondeur (Task 4) : même si DeepSeek ignore la consigne de
@@ -59,8 +59,9 @@ const LEGACY_KEY_TO_DATA_FIELD: Partial<Record<SectionKey, keyof LandingPageData
 export function stripDiscouragedSections(data: LandingPageData, policy: SectionPolicy): void {
   const discouragedLegacyKeys = policyToLegacyKeys(policy.discouraged)
   for (const key of discouragedLegacyKeys) {
-    const field = LEGACY_KEY_TO_DATA_FIELD[key]
-    if (field) delete (data as unknown as Record<string, unknown>)[field]
+    for (const field of LEGACY_KEY_TO_DATA_FIELD[key] ?? []) {
+      delete (data as unknown as Record<string, unknown>)[field]
+    }
   }
 }
 
@@ -952,16 +953,19 @@ export async function generateLandingPage(
     data.images = product.images
   }
 
-  // ─── Gate v2.2 : reviews_count < 5000 → press_logos/mentions = [] ───────
+  // ─── Gate v2.2 : reviews_count < 5000 ou inconnu → press_logos/mentions = [] ─
   // Défense en profondeur côté code : même si DeepSeek ignore la règle 28
   // brand-based ("DTC > 5000 avis"), on stripe systématiquement les
   // publications presse pour les boutiques no-name / dropshipping AliExpress.
   // Whitelist seule (sanitizeLandingPageData) laisse passer Vogue/Marie Claire
   // sans connaître la notoriété de la marque — ce gate la connaît.
   // Threshold 5000 aligné sur la règle prompt v2.1 (cf. PROMPT_VERSION).
+  // Fail-closed : reviews_count inconnu (Shopify, saisie manuelle) = notoriété
+  // non prouvée → pas de presse. Afficher Vogue sur une marque inconnue est un
+  // risque de pratique commerciale trompeuse (L121-2), pas une perte de CRO.
   const SMALL_BRAND_THRESHOLD = 5000
   if (
-    product.reviews_count != null &&
+    product.reviews_count == null ||
     product.reviews_count < SMALL_BRAND_THRESHOLD
   ) {
     data.press_logos = []

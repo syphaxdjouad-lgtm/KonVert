@@ -9,22 +9,28 @@ import { Loader2, ArrowRight, Zap, Star, TrendingUp, MousePointerClick } from 'l
 import { toast } from 'sonner'
 import { track } from '@/lib/analytics'
 import { safeNextPath } from '@/lib/security/safe-next-path'
+import { translateAuthError } from '@/lib/supabase/auth-errors'
 
 export default function LoginPage() {
   const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState<string | null>(null)
+  const [unconfirmed, setUnconfirmed] = useState(false)
+  const [resending, setResending] = useState(false)
   const router = useRouter()
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setUnconfirmed(false)
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
-      setError(error.message === 'Invalid login credentials' ? 'Email ou mot de passe incorrect' : error.message)
+      const t = translateAuthError(error)
+      setError(t.message)
+      setUnconfirmed(t.kind === 'unconfirmed')
       setLoading(false)
     } else {
       track.loginCompleted()
@@ -32,6 +38,24 @@ export default function LoginPage() {
       // session avait expiré. Lu au submit (pas via useSearchParams) pour ne
       // pas imposer de Suspense boundary à la page.
       router.push(safeNextPath(new URLSearchParams(window.location.search).get('next')))
+    }
+  }
+
+  async function resendConfirmation() {
+    if (!email) return
+    setResending(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+    })
+    setResending(false)
+    if (error) {
+      setError(translateAuthError(error).message)
+      toast.error('Impossible de renvoyer l\'email de confirmation.')
+    } else {
+      toast.success('Email de confirmation renvoyé. Vérifie ta boîte mail (et les spams).')
     }
   }
 
@@ -92,7 +116,7 @@ export default function LoginPage() {
                       redirectTo: `${window.location.origin}/dashboard/settings`,
                     })
                     if (error) {
-                      setError(error.message)
+                      setError(translateAuthError(error).message)
                       toast.error('Impossible d\'envoyer le lien de réinitialisation.')
                     } else {
                       setError(null)
@@ -123,7 +147,20 @@ export default function LoginPage() {
             {error && (
               <div className="rounded-xl p-3 text-sm flex items-center gap-2"
                 style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5' }}>
-                {error}
+                <div className="flex flex-col gap-2">
+                  <span>{error}</span>
+                  {unconfirmed && (
+                    <button
+                      type="button"
+                      onClick={resendConfirmation}
+                      disabled={resending}
+                      className="self-start text-[13px] font-bold underline disabled:opacity-60"
+                      style={{ color: '#c4b5fd' }}
+                    >
+                      {resending ? 'Envoi…' : 'Renvoyer l\'email de confirmation'}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 

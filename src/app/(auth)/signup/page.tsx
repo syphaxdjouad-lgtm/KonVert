@@ -10,6 +10,7 @@ import { track } from '@/lib/analytics'
 import { readUtmCookie } from '@/lib/analytics/utm'
 import { pixels } from '@/lib/tracking/pixels'
 import { readJson } from '@/lib/http/read-json'
+import { translateAuthError } from '@/lib/supabase/auth-errors'
 
 function SignupContent() {
   const router = useRouter()
@@ -88,7 +89,7 @@ function SignupContent() {
     })
 
     if (authError) {
-      setError(authError.message)
+      setError(translateAuthError(authError).message)
       setLoading(false)
       return
     }

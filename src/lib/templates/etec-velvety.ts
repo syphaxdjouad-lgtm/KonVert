@@ -1,6 +1,8 @@
 import type { LandingPageData } from '@/types'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { exampleAttr } from './example-marker'
 import {
   renderRichSections,
   type SectionTheme,
@@ -75,11 +77,9 @@ export function templateEtecVelvety(data: LandingPageData): string {
     ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length])
     : FALLBACK_IMGS
 
-  const price         = data.price         || '34.90'
-  const originalPrice = data.original_price || ''
-  const savePct       = price && originalPrice
-    ? Math.round((1 - parseFloat(price) / parseFloat(originalPrice)) * 100)
-    : 0
+  const prices        = resolveDisplayPrices(data.price, data.original_price, undefined, lang)
+  const price         = priceHtml(prices)
+  const savePct       = prices.percent
 
   const benefits = [
     data.benefits?.[0] || 'Formulated with 100% certified organic ingredients — no parabens, no sulfates, no compromise.',
@@ -95,11 +95,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
     data.product_name,
     data.product_name,
   ]
-  const productPrices = [
-    `€${price}`,
-    `€${(parseFloat(price) + 5).toFixed(2)}`,
-    `€${Math.max(9.9, parseFloat(price) - 3).toFixed(2)}`,
-  ]
+  const productPrices = [price, price, price]
   const productRatings = [
     { stars: '★★★★★', score: '4.9' },
     { stars: '★★★★☆', score: '4.8' },
@@ -125,7 +121,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
   // ── ALL PRODUCTS GRID (4 items) ─────────────────────────────────
   const allProductsHTML = [0, 1, 2, 3].map(i => {
     const pname = data.product_name
-    const pprice = `€${(parseFloat(price) + (i * 4 - 3)).toFixed(2)}`
+    const pprice = price
     const pratings = ['4.9', '4.7', '5.0', '4.8']
     return `
     <div style="background:${C.card};border:1px solid ${C.border};border-radius:18px;overflow:hidden;" onmouseover="this.style.boxShadow='0 8px 28px rgba(30,61,47,.12)'" onmouseout="this.style.boxShadow='none'" style="transition:box-shadow .25s;">
@@ -285,12 +281,12 @@ export function templateEtecVelvety(data: LandingPageData): string {
         </p>
 
         <!-- Prix -->
-        ${price ? `
+        ${`
         <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:36px;">
-          <span style="font-family:'Playfair Display',Georgia,serif;font-size:42px;font-weight:600;color:#fff;">€${price}</span>
-          ${originalPrice ? `<span style="font-size:20px;color:rgba(255,255,255,.4);text-decoration:line-through;font-family:'DM Sans',sans-serif;">€${originalPrice}</span>` : ''}
+          <span style="font-family:'Playfair Display',Georgia,serif;font-size:42px;font-weight:600;color:#fff;">${price}</span>
+          ${prices.originalPrice ? `<span style="font-size:20px;color:rgba(255,255,255,.4);text-decoration:line-through;font-family:'DM Sans',sans-serif;">${prices.originalPrice}</span>` : ''}
           ${savePct > 0 ? `<span style="background:${C.gold};color:${C.accentDark};padding:4px 12px;border-radius:100px;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
-        </div>` : ''}
+        </div>`}
 
         <!-- CTA -->
         <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px;">
@@ -497,7 +493,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
      8. TESTIMONIALS — fond crème
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
 <section style="background:${C.bg};padding:96px 0;border-top:1px solid ${C.border};">
-  <div style="max-width:860px;margin:0 auto;padding:0 32px;text-align:center;" id="testimonials-v">
+  <div style="max-width:860px;margin:0 auto;padding:0 32px;text-align:center;" id="testimonials-v"${exampleAttr(!data.testimonials?.length)}>
 
     <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};font-family:'DM Sans',sans-serif;margin-bottom:16px;">Product Testimonials</p>
 

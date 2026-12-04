@@ -15,6 +15,27 @@ import {
   DensityField,
 } from '../../fields'
 
+describe('TextField / TextAreaField — entités HTML (prod : « qu&#x27;elle » affiché)', () => {
+  for (const [name, Field] of [['TextField', TextField], ['TextAreaField', TextAreaField]] as const) {
+    it(`${name} affiche le texte décodé`, () => {
+      render(<Field value="qu&#x27;elle &amp; lui" onChange={() => {}} label="Texte" />)
+      expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe("qu'elle & lui")
+    })
+
+    it(`${name} aller-retour : une seule couche d'échappement, stable`, () => {
+      const onChange = vi.fn()
+      const { rerender } = render(<Field value="qu&#39;elle" onChange={onChange} label="Texte" />)
+      const input = screen.getByRole('textbox') as HTMLInputElement
+      fireEvent.change(input, { target: { value: "qu'elle aime" } })
+      const saved = onChange.mock.calls[0]?.[0] as string
+      expect(saved).toBe('qu&#39;elle aime')
+      // Rechargé depuis la base : affiché à l'identique, sans entité visible.
+      rerender(<Field value={saved} onChange={onChange} label="Texte" />)
+      expect(input.value).toBe("qu'elle aime")
+    })
+  }
+})
+
 describe('TextField', () => {
   it('rend le label', () => {
     render(<TextField value="" onChange={() => {}} label="Titre" />)

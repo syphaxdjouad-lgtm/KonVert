@@ -27,6 +27,7 @@ const C = {
 }
 
 const ENERGY_THEME: SectionTheme = {
+  native: ['testimonials'],
   primary:    '#e63000',
   accent:     '#fdeeeb',
   text:       '#1a1a2e',

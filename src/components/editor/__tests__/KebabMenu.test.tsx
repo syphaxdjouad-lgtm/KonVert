@@ -45,15 +45,15 @@ describe('KebabMenu', () => {
     const props = { isOpen: true, onClose: vi.fn(), onEdit: vi.fn(), onDuplicate: vi.fn(), onDelete: vi.fn() }
     render(<KebabMenuWithAnchor {...props} />)
     // hidden:true car le menu peut etre visuellement hors viewport dans jsdom
-    expect(screen.getByRole('menuitem', { name: /editer/i, hidden: true })).toBeDefined()
+    expect(screen.getByRole('menuitem', { name: /^Éditer$/, hidden: true })).toBeDefined()
     expect(screen.getByRole('menuitem', { name: /dupliquer/i, hidden: true })).toBeDefined()
     expect(screen.getByRole('menuitem', { name: /supprimer/i, hidden: true })).toBeDefined()
   })
 
-  it('click Editer appelle onEdit puis onClose', () => {
+  it('click Éditer (accentué) appelle onEdit puis onClose', () => {
     const props = { isOpen: true, onClose: vi.fn(), onEdit: vi.fn(), onDuplicate: vi.fn(), onDelete: vi.fn() }
     render(<KebabMenuWithAnchor {...props} />)
-    fireEvent.click(screen.getByRole('menuitem', { name: /editer/i, hidden: true }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Éditer$/, hidden: true }))
     expect(props.onEdit).toHaveBeenCalledOnce()
     expect(props.onClose).toHaveBeenCalledOnce()
   })

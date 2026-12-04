@@ -17,6 +17,7 @@ const BEFORE_IMG = 'https://images.pexels.com/photos/3683074/pexels-photo-368307
 const AFTER_IMG  = 'https://images.pexels.com/photos/3683056/pexels-photo-3683056.jpeg?auto=compress&cs=tinysrgb&w=600'
 
 const BOOST_THEME: SectionTheme = {
+  native: ['features'],
   primary:    '#ff2277',
   accent:     '#ffedf4',
   text:       '#1a1a2e',

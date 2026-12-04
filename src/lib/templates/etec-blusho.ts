@@ -1,4 +1,6 @@
 import type { LandingPageData } from '@/types'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -187,6 +189,7 @@ function avatarCircle(name: string, size = 48): string {
 // ─── MAIN EXPORT ─────────────────────────────────────────────────────────────
 
 const BLUSHO_THEME: SectionTheme = {
+  native: ['testimonials'],
   primary:    '#7a8c6e',
   accent:     '#f4f6f3',
   text:       '#1a1a2e',
@@ -213,11 +216,9 @@ export function templateEtecBlusho(data: LandingPageData): string {
   // Cat images : priorité data.images rotatif, sinon fallback Unsplash par index
   const catImg = (i: number) => _real[i] || CAT_IMGS_FALLBACK[i % CAT_IMGS_FALLBACK.length]
 
-  const price         = data.price         || '29.90'
-  const originalPrice = data.original_price || '59.90'
-  const savePct       = price && originalPrice
-    ? Math.round((1 - parseFloat(price) / parseFloat(originalPrice)) * 100)
-    : 50
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '59.90', lang)
+  const price         = priceHtml(prices)
+  const savePct       = prices.percent
 
   const benefitFallbacks = [
     _('cat_name_0'), // "Best Sellers" generic fallback
@@ -238,12 +239,12 @@ export function templateEtecBlusho(data: LandingPageData): string {
 
   // produit cards — 6 entrées
   const productCards = [
-    { name: productName, img: imgs[0], price, orig: originalPrice, rating: 4.8, reviews: 89,  badge: 'SALE' },
-    { name: productName, img: imgs[1], price: (parseFloat(price)+5).toFixed(2),  orig:'', rating: 4.9, reviews: 134, badge: 'NEW'  },
-    { name: productName, img: imgs[2], price: (parseFloat(price)+8).toFixed(2),  orig:'', rating: 4.7, reviews: 62,  badge: ''     },
-    { name: productName, img: imgs[3], price: (parseFloat(price)+3).toFixed(2),  orig:'', rating: 4.6, reviews: 47,  badge: 'SALE' },
-    { name: productName, img: imgs[0], price: (parseFloat(price)-2).toFixed(2),  orig:'', rating: 4.8, reviews: 105, badge: ''     },
-    { name: productName, img: imgs[1], price: (parseFloat(price)+12).toFixed(2), orig:'', rating: 5.0, reviews: 218, badge: 'NEW'  },
+    { name: productName, img: imgs[0], price, orig: prices.originalPrice, rating: 4.8, reviews: 89,  badge: 'SALE' },
+    { name: productName, img: imgs[1], price,  orig:'', rating: 4.9, reviews: 134, badge: 'NEW'  },
+    { name: productName, img: imgs[2], price,  orig:'', rating: 4.7, reviews: 62,  badge: ''     },
+    { name: productName, img: imgs[3], price,  orig:'', rating: 4.6, reviews: 47,  badge: 'SALE' },
+    { name: productName, img: imgs[0], price,  orig:'', rating: 4.8, reviews: 105, badge: ''     },
+    { name: productName, img: imgs[1], price, orig:'', rating: 5.0, reviews: 218, badge: 'NEW'  },
   ]
 
   const testiData = data.testimonials?.slice(0, 3) ?? []
@@ -498,11 +499,11 @@ export function templateEtecBlusho(data: LandingPageData): string {
 <!-- ══════════════════════════════════════════════════════════ -->
 <div class="announce-barb" role="marquee" aria-live="off">
   <div class="announce-trackb">
-    <span class="announce-itemb">${_('ann_sale')} ${savePct}% ${_('ann_off')}<span class="announce-sepb"> ✦</span></span>
+    ${savePct > 0 ? `<span class="announce-itemb">${_('ann_sale')} ${savePct}% ${_('ann_off')}<span class="announce-sepb"> ✦</span></span>` : ''}
     <span class="announce-itemb">${_('ann_shipping')}<span class="announce-sepb"> ✦</span></span>
     <span class="announce-itemb">${_('ann_limited')}<span class="announce-sepb"> ✦</span></span>
     <span class="announce-itemb">${_('ann_opening')}<span class="announce-sepb"> ✦</span></span>
-    <span class="announce-itemb">${_('ann_sale')} ${savePct}% ${_('ann_off')}<span class="announce-sepb"> ✦</span></span>
+    ${savePct > 0 ? `<span class="announce-itemb">${_('ann_sale')} ${savePct}% ${_('ann_off')}<span class="announce-sepb"> ✦</span></span>` : ''}
     <span class="announce-itemb">${_('ann_shipping')}<span class="announce-sepb"> ✦</span></span>
     <span class="announce-itemb">${_('ann_limited')}<span class="announce-sepb"> ✦</span></span>
     <span class="announce-itemb">${_('ann_opening')}<span class="announce-sepb"> ✦</span></span>
@@ -648,12 +649,12 @@ export function templateEtecBlusho(data: LandingPageData): string {
           <div class="pcard-bodyb">
             <p class="pcard-nameb">${p.name}</p>
             <div class="pcard-priceb">
-              <span class="pcard-price-currentb">$${p.price}</span>
-              ${p.orig ? `<span class="pcard-price-origb">$${p.orig}</span>` : ''}
+              <span class="pcard-price-currentb">${p.price}</span>
+              ${p.orig ? `<span class="pcard-price-origb"${exampleAttr(prices.originalIsDefault)}>${p.orig}</span>` : ''}
             </div>
             <div class="pcard-ratingb">
               ${starsHtml(Math.floor(p.rating))}
-              <span>${p.rating} (${p.reviews})</span>
+              <span ${EXAMPLE_ATTR}>${p.rating} (${p.reviews})</span>
             </div>
           </div>
           <button class="pcard-atcb" aria-label="${_('add_to_cart')} ${p.name}">${_('add_to_cart')}</button>
@@ -662,9 +663,9 @@ export function templateEtecBlusho(data: LandingPageData): string {
     </div>
     <!-- Right: sale banner -->
     <aside class="sale-bannerb" aria-label="Sale promotion">
-      <div class="sale-bigb">${savePct}%<br/>SALE!</div>
+      <div class="sale-bigb">${savePct > 0 ? `${savePct}%<br/>` : ''}SALE!</div>
       <p class="sale-sublabelb">${_('sale_offer')}</p>
-      <div class="sale-timerb" id="countdown-blusho" aria-live="polite">
+      <div class="sale-timerb" id="countdown-blusho" aria-live="polite" ${EXAMPLE_ATTR}>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-d">00</span><span class="timer-labelb">${_('sale_days')}</span></div>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-h">00</span><span class="timer-labelb">${_('sale_hrs')}</span></div>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-m">00</span><span class="timer-labelb">${_('sale_mns')}</span></div>
@@ -705,12 +706,12 @@ export function templateEtecBlusho(data: LandingPageData): string {
         <div class="bscard-bodyb">
           <p class="bscard-nameb">${p.name}</p>
           <div class="bscard-priceb">
-            <span class="bscard-price-currentb">$${p.price}</span>
-            ${p.orig ? `<span class="bscard-price-origb">$${p.orig}</span>` : ''}
+            <span class="bscard-price-currentb">${p.price}</span>
+            ${p.orig ? `<span class="bscard-price-origb"${exampleAttr(prices.originalIsDefault)}>${p.orig}</span>` : ''}
           </div>
           <div class="bscard-ratingb">
             ${starsHtml(Math.floor(p.rating))}
-            <span>${p.reviews} ${_('bs_reviews')}</span>
+            <span ${EXAMPLE_ATTR}>${p.reviews} ${_('bs_reviews')}</span>
           </div>
         </div>
       </article>`).join('')}
@@ -735,7 +736,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
 <!-- ══════════════════════════════════════════════════════════ -->
 <!-- 10. TESTIMONIALS                                            -->
 <!-- ══════════════════════════════════════════════════════════ -->
-<section class="testimonialsb" aria-label="Customer reviews">
+<section class="testimonialsb" aria-label="Customer reviews" ${EXAMPLE_ATTR}>
   <div class="testi-innerb">
     <div class="section-headerb">
       <div class="section-tagsb">

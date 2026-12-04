@@ -1,5 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -93,6 +95,7 @@ const RESULTS_STATS_FALLBACK = [
 ]
 
 const PRIME_THEME: SectionTheme = {
+  native: ['features'],
   primary:    '#2d7a22',
   accent:     '#eef4ed',
   text:       '#1a1a2e',
@@ -113,8 +116,9 @@ export function templateEtecPrime(data: LandingPageData): string {
   const subtitle      = data.subtitle       || '75 science-backed nutrients in one daily supplement. No guesswork, no compromise — just everything your body needs to thrive.'
   const ctaText       = data.cta            || 'Start Your Transformation →'
   const urgency       = data.urgency        || '🔥 Save 20% on first order · Free shipping · Cancel anytime'
-  const price         = data.price          || '79'
-  const originalPrice = data.original_price || '99'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '99', lang)
+  // Valeurs injectées dans le script du sélecteur de formule (échappées pour <script>).
+  const jsHtml = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c')
   const benefits      = data.benefits       || []
 
   const rawFaq = data.faq || []
@@ -497,11 +501,11 @@ export function templateEtecPrime(data: LandingPageData): string {
   <div class="ticker-track">
     <span>✦ Free shipping on all orders</span>
     <span>✦ 30-day money-back guarantee</span>
-    <span>✦ 12,000+ five-star reviews</span>
+    <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
     <span>✦ NSF Certified & Third-Party Tested</span>
     <span>✦ Free shipping on all orders</span>
     <span>✦ 30-day money-back guarantee</span>
-    <span>✦ 12,000+ five-star reviews</span>
+    <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
     <span>✦ NSF Certified & Third-Party Tested</span>
   </div>
 </div>
@@ -517,9 +521,9 @@ export function templateEtecPrime(data: LandingPageData): string {
     </ul>
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.9/5</strong> · 12,000+ verified reviews</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 12,000+ verified reviews</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div style="height:16px"></div>
     <div class="hero-cta">
       <a href="javascript:void(0)" class="hero-btn">${ctaText}</a>
@@ -585,12 +589,12 @@ export function templateEtecPrime(data: LandingPageData): string {
       <p class="product-tagline">${data.hero_badges?.join(' · ') || 'Supplément quotidien · Qualité premium'}</p>
       <div class="product-rating-row">
         <div class="product-stars">${stars(5)}</div>
-        <span class="product-rating-text">4.9 (12,847 reviews)</span>
+        <span class="product-rating-text" ${EXAMPLE_ATTR}>4.9 (12,847 reviews)</span>
       </div>
 
       <div class="plan-toggle">
         <button class="plan-btn active" onclick="setPlan(this,'subscribe')">
-          Subscribe &amp; Save <span class="plan-save">−20%</span>
+          Subscribe &amp; Save${prices.percent > 0 ? ` <span class="plan-save">−${prices.percent}%</span>` : ''}
         </button>
         <button class="plan-btn" onclick="setPlan(this,'once')">
           One-time purchase
@@ -598,8 +602,8 @@ export function templateEtecPrime(data: LandingPageData): string {
       </div>
 
       <div class="price-row">
-        <span class="price-main" id="price-main">${price.includes('$') ? price : '$' + price}</span>
-        <span class="price-orig" id="price-orig">${originalPrice.includes('$') ? originalPrice : '$' + originalPrice}</span>
+        <span class="price-main" id="price-main">${priceHtml(prices)}</span>
+        <span class="price-orig" id="price-orig"${exampleAttr(prices.originalIsDefault)}${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
       </div>
       <p class="price-note" id="price-note">Billed monthly · Free shipping · Cancel anytime</p>
 
@@ -612,7 +616,7 @@ export function templateEtecPrime(data: LandingPageData): string {
         </div>
       </div>
 
-      <button class="add-btn">Add to Cart — $${price.replace(/[^0-9.]/g, '')}/mo</button>
+      <button class="add-btn">Add to Cart${prices.price ? ` — ${prices.price}` : ''}</button>
       <button class="wishlist-btn">${ICON_HEART} Save to Wishlist</button>
 
       <div class="trust-row">
@@ -650,7 +654,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 </section>
 
 <!-- REVIEWS -->
-<section class="reviews-section">
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div class="reviews-header">
     <div class="reviews-score">
       <div class="reviews-big-num">4.9</div>
@@ -754,8 +758,9 @@ ${renderRichSections(data, PRIME_THEME)}
 
   // Plan toggle
   let currentPlan = 'subscribe';
-  const basePrice = ${JSON.stringify(price.replace(/[^0-9.]/g, '') || '79')};
-  const origPrice = ${JSON.stringify(originalPrice.replace(/[^0-9.]/g, '') || '99')};
+  // Même prix réel dans les deux formules : jamais de prix dérivé inventé.
+  const mainPriceHtml = ${jsHtml(priceHtml(prices))};
+  const origPriceText = ${jsHtml(prices.originalPrice)};
 
   function setPlan(btn, plan) {
     currentPlan = plan;
@@ -765,13 +770,12 @@ ${renderRichSections(data, PRIME_THEME)}
     const po = document.getElementById('price-orig');
     const pn = document.getElementById('price-note');
     if (plan === 'subscribe') {
-      pm.textContent = '$' + basePrice;
-      po.textContent = '$' + origPrice;
-      po.style.display = '';
+      pm.innerHTML = mainPriceHtml;
+      po.textContent = origPriceText;
+      po.style.display = origPriceText ? '' : 'none';
       pn.textContent = 'Billed monthly · Free shipping · Cancel anytime';
     } else {
-      const oneTime = Math.round(parseFloat(origPrice));
-      pm.textContent = '$' + oneTime;
+      pm.innerHTML = mainPriceHtml;
       po.style.display = 'none';
       pn.textContent = 'One-time purchase · Free shipping';
     }

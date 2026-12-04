@@ -17,6 +17,7 @@ const BEFORE_IMG = 'https://images.pexels.com/photos/2533266/pexels-photo-253326
 const AFTER_IMG  = 'https://images.pexels.com/photos/3373716/pexels-photo-3373716.jpeg?auto=compress&cs=tinysrgb&w=600'
 
 const GLOWUP_THEME: SectionTheme = {
+  native: ['features', 'testimonials'],
   primary:    '#d4508b',
   accent:     '#fcf1f6',
   text:       '#1a1a2e',

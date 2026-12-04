@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react'
 import { useEditorStore } from './store'
 import { IconX, IconImage } from './Icons'
 import { SECTION_LABELS } from './SectionsList'
+import { decodeHtmlEntities } from '@/lib/utils/html'
+import { escapeHtmlText } from '@/lib/security/sanitize'
 
 // Labels i18n inline
 const T = {
   fr: {
-    editing: 'Editer',
+    editing: 'Éditer',
     titleLabel: 'Titre',
     titlePlaceholder: 'Titre de la section',
     subtitleLabel: 'Sous-titre',
@@ -184,8 +186,8 @@ export default function SubPanelEdit() {
           <input
             id="edit-title"
             type="text"
-            value={draft.title}
-            onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
+            value={decodeHtmlEntities(draft.title)}
+            onChange={e => setDraft(d => ({ ...d, title: escapeHtmlText(e.target.value) }))}
             placeholder={t.titlePlaceholder}
             style={{
               width: '100%',
@@ -215,8 +217,8 @@ export default function SubPanelEdit() {
           </label>
           <textarea
             id="edit-subtitle"
-            value={draft.subtitle}
-            onChange={e => setDraft(d => ({ ...d, subtitle: e.target.value }))}
+            value={decodeHtmlEntities(draft.subtitle)}
+            onChange={e => setDraft(d => ({ ...d, subtitle: escapeHtmlText(e.target.value) }))}
             placeholder={t.subtitlePlaceholder}
             rows={4}
             style={{

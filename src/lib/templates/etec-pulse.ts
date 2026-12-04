@@ -1,6 +1,8 @@
 import type { LandingPageData } from '@/types'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -37,67 +39,18 @@ const C = {
 // ─── SVG ICONS ──────────────────────────────────────────────────────────
 
 const ICON_CHECK  = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
-const ICON_X      = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
 const ICON_STAR   = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
 const ICON_BOLT   = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
 const ICON_SHIELD = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
 const ICON_TRUCK  = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`
-const ICON_CHIP   = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>`
-const ICON_WIFI   = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`
 const ICON_PLUS   = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
-const ICON_ZAP    = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
 const ICON_ROTATE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3"/></svg>`
 
 // ─── STATIC DATA ─────────────────────────────────────────────────────────
 
-const SPECS = [
-  { icon: ICON_CHIP,   label: 'Processeur', value: 'IA',       desc: 'Puce intelligente intégrée' },
-  { icon: ICON_BOLT,   label: 'Autonomie',  value: '72h',      desc: 'Usage continu certifié' },
-  { icon: ICON_SHIELD, label: 'Protection', value: '★★★',     desc: 'Eau & poussière certifié' },
-  { icon: ICON_WIFI,   label: 'Connexion',  value: 'BT',       desc: 'Latence ultra-faible' },
-  { icon: ICON_ZAP,    label: 'Charge',     value: '30 min',   desc: 'Charge complète rapide' },
-  { icon: ICON_ROTATE, label: 'Garantie',   value: '2 ans',    desc: 'Retours gratuits' },
-]
-
-const FEATURES_TABS = [
-  {
-    id: 'performance',
-    label: 'Performance',
-    items: [
-      { title: 'Puce intelligente embarquée', desc: 'Intelligence artificielle intégrée — traitement local, zéro latence, zéro données envoyées.' },
-      { title: 'Batterie Longue Durée',       desc: '72 heures d\'autonomie réelle. Charge en 30 minutes via USB-C. Compatible charge sans fil.' },
-      { title: 'Thermal Control',             desc: 'Système de dissipation thermique breveté. Performances maximales sans throttling même en usage intensif.' },
-    ],
-  },
-  {
-    id: 'design',
-    label: 'Design',
-    items: [
-      { title: 'Aluminium Aerospace',    desc: 'Alliage haut de gamme usiné CNC. Légèreté et robustesse combinées.' },
-      { title: 'Verre haute résistance', desc: 'Résistant aux rayures du quotidien. Solidité de qualité premium.' },
-      { title: 'Design ultra-mince',     desc: 'Le plus fin de sa catégorie. Poids plume — on oublie qu\'on le porte.' },
-    ],
-  },
-  {
-    id: 'connectivity',
-    label: 'Connectivité',
-    items: [
-      { title: 'Connexion sans fil ultra-stable', desc: 'Portée étendue en champ libre. Connexion instantanée multi-appareils. Zéro coupure.' },
-      { title: 'Compatibilité universelle',       desc: 'Compatible iOS 15+ et Android 10+. Intégration avec les principaux écosystèmes.' },
-      { title: 'OTA Updates',                     desc: 'Mises à jour automatiques over-the-air. Chaque update améliore les performances.' },
-    ],
-  },
-]
-
-const COMPARE = [
-  { feature: 'Autonomie',            ours: '72h',       comp1: '36h',     comp2: '48h'  },
-  { feature: 'Protection eau',       ours: 'Certifiée', comp1: 'Partielle', comp2: 'Standard' },
-  { feature: 'Charge rapide',        ours: '30 min',    comp1: '2h',      comp2: '1h30' },
-  { feature: 'Puce IA intégrée',     ours: true,        comp1: false,     comp2: false  },
-  { feature: 'Verre haute résistance', ours: true,      comp1: false,     comp2: true   },
-  { feature: 'Garantie',             ours: '2 ans',     comp1: '1 an',    comp2: '1 an' },
-  { feature: 'Prix',                 ours: 'Meilleur',  comp1: '+22%',    comp2: '+40%' },
-]
+// Specs / onglets / comparatif de démo (produit électronique) retirés le
+// 05/12 : ils décrivaient un autre produit. Les caractéristiques et le
+// comparatif viennent désormais des données IA via renderRichSections.
 
 const REVIEWS = [
   { name: 'Mehdi B.',   rating: 5, text: 'Ce produit m\'a sincèrement surpris — qualité de build digne du double du prix.' },
@@ -112,13 +65,6 @@ function stars(n: number): string {
   return Array.from({ length: 5 }, (_, i) =>
     `<span style="color:${i < n ? C.cyan : 'rgba(255,255,255,0.2)'}">${ICON_STAR}</span>`
   ).join('')
-}
-
-function calcDiscount(price: string, orig: string): number {
-  const p = parseFloat(price.replace(/[^0-9.]/g, ''))
-  const o = parseFloat(orig.replace(/[^0-9.]/g, '') || '1')
-  if (!p || !o || o <= p) return 0
-  return Math.round((1 - p / o) * 100)
 }
 
 // ─── TEMPLATE ────────────────────────────────────────────────────────────
@@ -148,68 +94,21 @@ export function templateEtecPulse(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'La technologie qui change tout'
   const ctaText       = data.cta || trans(lang, 'cta.orderNow')
   const urgency       = data.urgency        || 'Offre de lancement — Stock limité à 300 unités'
-  const price         = data.price          || '89'
-  const originalPrice = data.original_price || '149'
-  const discount      = calcDiscount(price, originalPrice)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '149', lang)
 
-  const benefitsList = benefits.length > 0 ? benefits : [
-    'Puce IA embarquée — traitement local, zéro latence',
-    '72h d\'autonomie — charge en 30 minutes',
-    'Protection certifiée — eau, poussière, chocs',
-    'Connexion sans fil ultra-stable',
-    'Verre haute résistance — résistant aux rayures',
-  ]
-
-  const faqs = faq.length > 0 ? faq : [
-    { question: 'Avec quels appareils est-il compatible ?',  answer: 'Compatible iOS 15+ et Android 10+. Toutes les fonctionnalités sont disponibles sur les deux plateformes via notre application gratuite.' },
-    { question: 'Quelle est la durée de la garantie ?',      answer: '2 ans de garantie mondiale. Si un problème survient, nous le remplaçons sans question. Retour gratuit inclus.' },
-    { question: 'Quelle est la politique de retour ?',       answer: '30 jours d\'essai sans risque. Pas satisfait ? Retour intégral remboursé. Frais de retour offerts.' },
-    { question: 'Quel est le délai de livraison ?',          answer: 'Expédition express en 24h ouvrées. Commande avant 14h = expédition le jour même.' },
-    { question: 'La charge sans fil est-elle incluse ?',     answer: 'Oui, compatible Qi 15W. Le chargeur USB-C rapide (30min) est inclus dans la boîte.' },
-  ]
+  // Pas de bénéfices / FAQ de démo : ils décrivaient un gadget électronique
+  // (« Puce IA embarquée », « compatible iOS 15+ »). Liste vide → bloc masqué.
+  const benefitsList = benefits
+  const faqs = faq
+  // Avis : la démo du template reste (décision founder), sauf si l'IA ou le
+  // marchand fournit de vrais avis — rendus alors par renderRichSections.
+  const showDemoReviews = !(data.testimonials && data.testimonials.length > 0)
 
   // ─── HTML FRAGMENTS ─────────────────────────────────────────────
 
   const benefitsHTML = benefitsList.map(b =>
     `<li class="fpls-benefit"><span class="fpls-benefit-ico">${ICON_CHECK}</span><span>${b}</span></li>`
   ).join('')
-
-  const specsHTML = SPECS.map(s => `
-    <div class="fpls-spec-card">
-      <div class="fpls-spec-icon">${s.icon}</div>
-      <div class="fpls-spec-value">${s.value}</div>
-      <div class="fpls-spec-label">${s.label === 'Garantie' ? trans(lang, 'style.footer_guarantee') : s.label}</div>
-      <div class="fpls-spec-desc">${s.desc}</div>
-    </div>`).join('')
-
-  const tabsNavHTML = FEATURES_TABS.map((t, i) =>
-    `<button class="fpls-tab${i === 0 ? ' fpls-tab-active' : ''}" onclick="switchTab('${t.id}')" data-tab="${t.id}">${t.label}</button>`
-  ).join('')
-
-  const tabsPanelsHTML = FEATURES_TABS.map((t, i) => `
-    <div class="fpls-tab-panel${i === 0 ? ' fpls-tab-panel-active' : ''}" id="tab-panel-${t.id}">
-      ${t.items.map(item => `
-        <div class="fpls-feature-item">
-          <div class="fpls-feature-dot"></div>
-          <div>
-            <div class="fpls-feature-title">${item.title}</div>
-            <div class="fpls-feature-desc">${item.desc}</div>
-          </div>
-        </div>`).join('')}
-    </div>`).join('')
-
-  const compareHTML = COMPARE.map(r => {
-    const oursVal   = typeof r.ours  === 'boolean' ? (r.ours  ? `<span class="fpls-check">${ICON_CHECK}</span>` : `<span class="fpls-cross">${ICON_X}</span>`) : `<span class="fpls-compare-ours-val">${r.ours} ${ICON_CHECK}</span>`
-    const comp1Val  = typeof r.comp1 === 'boolean' ? (r.comp1 ? `<span class="fpls-check-dim">${ICON_CHECK}</span>` : `<span class="fpls-cross">${ICON_X}</span>`) : `<span class="fpls-compare-dim">${r.comp1}</span>`
-    const comp2Val  = typeof r.comp2 === 'boolean' ? (r.comp2 ? `<span class="fpls-check-dim">${ICON_CHECK}</span>` : `<span class="fpls-cross">${ICON_X}</span>`) : `<span class="fpls-compare-dim">${r.comp2}</span>`
-    return `
-    <tr class="fpls-compare-row">
-      <td class="fpls-compare-feature">${r.feature === 'Garantie' ? trans(lang, 'style.footer_guarantee') : r.feature}</td>
-      <td class="fpls-compare-ours">${oursVal}</td>
-      <td class="fpls-compare-other">${comp1Val}</td>
-      <td class="fpls-compare-other">${comp2Val}</td>
-    </tr>`
-  }).join('')
 
   const reviewsHTML = REVIEWS.map((r, i) => `
     <div class="fpls-review-card fils-review-${i}">
@@ -1243,21 +1142,21 @@ button{font-family:inherit}
     <h1 class="fpls-hero-h1">${headline}</h1>
     <p class="fpls-hero-sub">${subtitle}</p>
     <div class="fpls-price-row">
-      <span class="fpls-price-main">${price.replace(/[^0-9.,]/g, '')}€</span>
-      ${originalPrice ? `<span class="fpls-price-orig">${originalPrice.replace(/[^0-9.,]/g, '')}€</span>` : ''}
-      ${discount > 0 ? `<span class="fpls-price-badge">-${discount}%</span>` : ''}
+      <span class="fpls-price-main">${priceHtml(prices)}</span>
+      ${prices.originalPrice ? `<span class="fpls-price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+      ${prices.percent > 0 ? `<span class="fpls-price-badge">-${prices.percent}%</span>` : ''}
     </div>
-    <ul class="fpls-hero-benefits">${benefitsHTML}</ul>
+    ${benefitsList.length > 0 ? `<ul class="fpls-hero-benefits">${benefitsHTML}</ul>` : ''}
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">
       ${ICON_BOLT} ${ctaText}
     </a>
-    <div class="fpls-urgency">
+    <div class="fpls-urgency"${exampleAttr(!data.urgency)}>
       <span class="fpls-urgency-dot"></span>
       ${urgency}
     </div>
     <div class="fpls-trust-row">
-      <div class="fpls-trust-item">${ICON_TRUCK} trans(lang, 'trust.freeShippingOffered')</div>
-      <div class="fpls-trust-item">${ICON_SHIELD} trans(lang, 'hero.securePayment')</div>
+      <div class="fpls-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
+      <div class="fpls-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
       <div class="fpls-trust-item">${ICON_ROTATE} Retours 30 jours</div>
     </div>
   </div>
@@ -1278,54 +1177,8 @@ button{font-family:inherit}
   </div>
 </section>
 
-<!-- SPECS GRID -->
-<section class="fpls-specs-section" aria-label="Spécifications techniques">
-  <div class="fpls-section-inner">
-    <div class="fpls-section-label fpls-fade">${trans(lang, 'bespoke.nav.specs')}</div>
-    <h2 class="fpls-section-title fpls-fade">Les chiffres parlent d'eux-mêmes.</h2>
-    <div class="fpls-specs-grid">
-      ${specsHTML}
-    </div>
-  </div>
-</section>
-
-<!-- FEATURES TABS -->
-<section class="fpls-features-section" aria-label="Fonctionnalités">
-  <div class="fpls-section-inner">
-    <div class="fpls-section-label fpls-fade">${trans(lang, 'legacy.features.eyebrow')}</div>
-    <h2 class="fpls-section-title fpls-fade">Conçu pour dépasser vos attentes.</h2>
-    <div class="fpls-tabs-nav fpls-fade" role="tablist">
-      ${tabsNavHTML}
-    </div>
-    <div class="fpls-tabs-content fpls-fade">
-      ${tabsPanelsHTML}
-    </div>
-  </div>
-</section>
-
-<!-- COMPARISON TABLE -->
-<section class="fpls-compare-section" aria-label="Comparatif">
-  <div class="fpls-section-inner" style="max-width:820px">
-    <div class="fpls-section-label fpls-fade">${trans(lang, 'legacy.competitorComparison.eyebrow')}</div>
-    <h2 class="fpls-section-title fpls-fade">Pourquoi nous gagnons.</h2>
-    <table class="fpls-compare-table fpls-fade" role="table">
-      <thead>
-        <tr>
-          <th style="text-align:left">Critère</th>
-          <th class="fpls-th-ours">${productName.split(' ')[0]}</th>
-          <th>Concurrent A</th>
-          <th>Concurrent B</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${compareHTML}
-      </tbody>
-    </table>
-  </div>
-</section>
-
 <!-- COUNTDOWN -->
-<section class="fpls-countdown-section" aria-label="Offre limitée">
+<section class="fpls-countdown-section" aria-label="Offre limitée" ${EXAMPLE_ATTR}>
   <div class="fpls-countdown-label fpls-fade">${trans(lang, 'bespoke.badge.limitedOffer')}</div>
   <h2 class="fpls-countdown-title fpls-fade">Cette offre expire dans</h2>
   <div class="fpls-countdown-digits fpls-fade" id="fpls-countdown" aria-live="polite">
@@ -1346,7 +1199,7 @@ button{font-family:inherit}
   </div>
 </section>
 
-<!-- BENEFITS -->
+${benefitsList.length > 0 ? `<!-- BENEFITS -->
 <section class="fpls-benefits-section" aria-label="Avantages">
   <div class="fpls-section-inner" style="max-width:860px">
     <div class="fpls-section-label fpls-fade">Pourquoi nous choisir</div>
@@ -1359,10 +1212,10 @@ button{font-family:inherit}
       </div>`).join('')}
     </div>
   </div>
-</section>
+</section>` : ''}
 
-<!-- TESTIMONIALS -->
-<section class="fpls-reviews-section" aria-label="Avis clients">
+${showDemoReviews ? `<!-- TESTIMONIALS -->
+<section class="fpls-reviews-section" aria-label="Avis clients" ${EXAMPLE_ATTR}>
   <div class="fpls-section-inner" style="max-width:940px">
     <div class="fpls-section-label fpls-fade">${trans(lang, 'reviews.eyebrow')}</div>
     <h2 class="fpls-section-title fpls-fade">Ils ont sauté le pas.</h2>
@@ -1370,34 +1223,34 @@ button{font-family:inherit}
       ${reviewsHTML}
     </div>
   </div>
-</section>
+</section>` : ''}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
 ${renderRichSections(data, PULSE_THEME)}
 
-<!-- FAQ ACCORDION -->
+${faqs.length > 0 ? `<!-- FAQ ACCORDION -->
 <section class="fpls-faq-section" aria-label="Questions fréquentes">
   <div class="fpls-faq-inner">
     <div class="fpls-section-label fpls-fade" style="text-align:center">${trans(lang, 'bespoke.faqShort')}</div>
     <h2 class="fpls-section-title fpls-fade" style="margin-bottom:40px">Questions fréquentes.</h2>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 <!-- CTA FINAL -->
 <section class="fpls-final-cta" aria-label="Commande finale">
   <div class="fpls-final-glow"></div>
   <div class="fpls-final-cta-inner fpls-fade">
     <h2>Prêt à passer au niveau supérieur ?</h2>
-    <p>trans(lang, 'bespoke.pulse.finalTrustSentence')</p>
+    <p>${trans(lang, 'bespoke.pulse.finalTrustSentence')}</p>
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn" style="margin:0 auto">
       ${ICON_BOLT} ${ctaText}
     </a>
     <div class="fpls-final-trust">
-      <div class="fpls-final-trust-item">${ICON_TRUCK} trans(lang, 'trust.freeShippingOffered')</div>
-      <div class="fpls-final-trust-item">${ICON_SHIELD} Paiement 100% sécurisé</div>
-      <div class="fpls-final-trust-item">${ICON_ROTATE} trans(lang, 'trust.freeReturn') trans(lang, 'trust.returnDaysShort', { n: 30 })</div>
+      <div class="fpls-final-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
+      <div class="fpls-final-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
+      <div class="fpls-final-trust-item">${ICON_ROTATE} ${trans(lang, 'trust.freeReturn')} ${trans(lang, 'trust.returnDaysShort', { n: 30 })}</div>
       <div class="fpls-final-trust-item">${ICON_CHECK} ${trans(lang, 'trust.warrantyYears', { n: 2 })}</div>
     </div>
   </div>

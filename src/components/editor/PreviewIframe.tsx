@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditorStore } from './store'
 import { renderTemplate } from '@/lib/templates'
+import { withExampleBadges } from '@/lib/templates/example-marker'
 import { createClient } from '@/lib/supabase/client'
 
 // postMessage types (strict discriminated union)
@@ -150,7 +151,7 @@ export default function PreviewIframe() {
     // Fallback : fetch html_content depuis Supabase via page_id de l'URL
     if (V3_STYLE_IDS.has(templateId)) {
       if (staticHtml) {
-        setSrcdoc(withV3EditScript(staticHtml))
+        setSrcdoc(withExampleBadges(withV3EditScript(staticHtml)))
         return
       }
       const pageIdMatch = typeof window !== 'undefined'
@@ -172,7 +173,7 @@ export default function PreviewIframe() {
         .single()
         .then(({ data, error }: { data: { html_content?: string } | null; error: unknown }) => {
           if (!error && data?.html_content) {
-            setSrcdoc(withV3EditScript(data.html_content))
+            setSrcdoc(withExampleBadges(withV3EditScript(data.html_content)))
           } else {
             setSrcdoc(`<!doctype html><html><body style="font-family:system-ui;padding:60px 40px;text-align:center;color:#5c5c7a">
               <h2>Style V3 — ${templateId}</h2>
@@ -193,7 +194,8 @@ export default function PreviewIframe() {
           globalStyles,
           editMode: true,
         })
-        setSrcdoc(html)
+        // Badges « Exemple — à remplacer » : aperçu éditeur uniquement.
+        setSrcdoc(withExampleBadges(html))
       } catch (err) {
         console.error('[PreviewIframe] renderTemplate failed', err)
       }

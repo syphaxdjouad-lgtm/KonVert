@@ -1,5 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -38,20 +40,7 @@ function stars(n: number) {
   return Array.from({length:5}, (_,i) => `<span style="color:${i<n?C.gold:'#D2D2D7'}">${ICON_STAR}</span>`).join('')
 }
 
-const SPECS_FALLBACK = [
-  { label: 'Battery Life',   value: '36h',     unit: 'continuous' },
-  { label: 'Weight',         value: '28g',      unit: 'ultra-light' },
-  { label: 'Water Resist.',  value: 'Certified', unit: 'protection' },
-  { label: 'Connectivity',   value: 'BT',       unit: 'ultra-low latency' },
-  { label: 'Charging',       value: '45min',    unit: 'to full charge' },
-  { label: 'Warranty',       value: '2 years',  unit: 'worldwide' },
-]
 
-const FEATURES_FALLBACK = [
-  { icon: ICON_BOLT,   title: 'Unmatched Performance', desc: 'Next-gen design delivers superior performance with optimal efficiency.' },
-  { icon: ICON_SHIELD, title: 'Built to Last',          desc: 'Military-grade durability. Tested to survive drops, dust, and water.' },
-  { icon: ICON_TRUCK,  title: 'Precision Engineered',   desc: 'Every component crafted for perfect fit and feel.' },
-]
 
 const COLORS = [
   { name: 'Midnight Black', hex: '#1D1D1F' },
@@ -59,14 +48,6 @@ const COLORS = [
   { name: 'Ocean Blue',     hex: '#0066CC' },
 ]
 
-const COMPARE = [
-  { feature: 'Battery Life',        ours: '36h',    comp1: '20h',   comp2: '24h'   },
-  { feature: 'Water Resistance',    ours: 'IP68',   comp1: 'IP54',  comp2: 'IP67'  },
-  { feature: 'Charging Speed',      ours: '45min',  comp1: '2h',    comp2: '90min' },
-  { feature: 'Warranty',            ours: '2 years',comp1: '1 year',comp2: '1 year'},
-  { feature: 'App Compatibility',   ours: '✓',      comp1: '✓',     comp2: '✗'     },
-  { feature: 'Price',               ours: 'Best',   comp1: '+20%',  comp2: '+35%'  },
-]
 
 const REVIEWS_FALLBACK = [
   { name: 'Alex T.',    rating: 5, text: 'The battery life is absolutely insane. 3 days without charging on normal use. Never seen anything like it.' },
@@ -76,6 +57,7 @@ const REVIEWS_FALLBACK = [
 ]
 
 const GADGET_THEME: SectionTheme = {
+  native: ['features', 'testimonials'],
   primary:    '#0066cc',
   accent:     '#ebf3fb',
   text:       '#1a1a2e',
@@ -96,36 +78,17 @@ export function templateEtecGadget(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'The most advanced wearable tech we\'ve ever built. Engineered to the millimeter. Designed to last a decade.'
   const ctaText       = data.cta            || 'Order Now — Ships in 24h'
   const urgency       = data.urgency        || '⚡ Launch offer — Save 30% · Only 247 units left'
-  const price         = data.price          || '149'
-  const originalPrice = data.original_price || '219'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '219', lang)
 
   const benefitsRaw = data.benefits || []
-  const benefitsList = [
-    benefitsRaw[0] || 'Exceptional battery life — charge less, use more',
-    benefitsRaw[1] || 'Waterproof & dustproof — built for any condition',
-    benefitsRaw[2] || 'Military-grade drop protection — tested to the extreme',
-    benefitsRaw[3] || 'Ultra-stable wireless connection — zero dropouts',
-    benefitsRaw[4] || '2-year worldwide warranty included',
-  ]
+  // Pas de bénéfices de démo (ils décrivaient un autre produit) : vide → masqué.
+  const benefitsList = benefitsRaw.filter(Boolean)
 
   const faqRaw = data.faq || []
-  const faqs = faqRaw.length > 0 ? faqRaw : [
-    { question: 'Which devices is it compatible with?', answer: 'Works with iOS 14+ and Android 8+. Full feature support on both platforms via our free companion app.' },
-    { question: 'How long does the warranty last?',     answer: '2 years worldwide warranty. If anything goes wrong, we replace it — no questions asked.' },
-    { question: 'What\'s the return policy?',           answer: '30-day risk-free trial. Don\'t love it? Return for a full refund. Free return shipping included.' },
-    { question: 'How fast is shipping?',                answer: 'Express shipping in 1–3 business days. Order before 2pm for same-day dispatch.' },
-  ]
+  const faqs = faqRaw
 
-  const specsHTML = SPECS_FALLBACK.map(s => `
-    <div class="spec-card">
-      <div class="spec-value">${s.value}</div>
-      <div class="spec-label">${s.label}</div>
-      <div class="spec-unit">${s.unit}</div>
-    </div>`).join('')
 
-  const gadgetFeatures = data.features && data.features.length > 0
-    ? data.features.slice(0, 3).map((f, i) => ({ icon: [ICON_BOLT, ICON_SHIELD, ICON_TRUCK][i % 3], title: f.title, desc: f.description }))
-    : FEATURES_FALLBACK
+  const gadgetFeatures = (data.features ?? []).slice(0, 3).map((f, i) => ({ icon: [ICON_BOLT, ICON_SHIELD, ICON_TRUCK][i % 3], title: f.title, desc: f.description }))
   const featuresHTML = gadgetFeatures.map(f => `
     <div class="feature-card">
       <div class="feature-icon">${f.icon}</div>
@@ -133,13 +96,6 @@ export function templateEtecGadget(data: LandingPageData): string {
       <p class="feature-desc">${f.desc}</p>
     </div>`).join('')
 
-  const compareHTML = COMPARE.map(r => `
-    <tr class="compare-row">
-      <td class="compare-feature">${r.feature}</td>
-      <td class="compare-ours"><span class="compare-ours-val">${r.ours} ${ICON_CHECK}</span></td>
-      <td class="compare-other">${r.comp1}</td>
-      <td class="compare-other">${r.comp2}</td>
-    </tr>`).join('')
 
   const gadgetReviews = data.testimonials && data.testimonials.length > 0
     ? data.testimonials.slice(0, 4).map(t => ({ name: t.name, rating: t.rating, text: t.text }))
@@ -371,12 +327,12 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     <div class="hero-badge">${ICON_BOLT} 2025 Award Winner</div>
     <h1 class="hero-h1">${headline}</h1>
     <p class="hero-sub">${subtitle}</p>
-    <ul class="hero-benefits">${benefitsHTML}</ul>
+    ${benefitsList.length > 0 ? `<ul class="hero-benefits">${benefitsHTML}</ul>` : ''}
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.9/5</strong> · 8,400+ verified reviews</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 8,400+ verified reviews</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
       <a href="javascript:void(0)" class="btn-primary">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-secondary">See Full Specs</a>
@@ -386,28 +342,22 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     <img class="hero-img" src="${img(0)}" alt="${productName}" id="hero-main-img">
     ${renderHeroThumbs(data.images ?? [], GADGET_THEME, 'hero-main-img')}
     <div class="hero-chip">
-      <div class="hero-chip-price">$${price.replace(/[^0-9.]/g,'')}</div>
-      <div class="hero-chip-orig">$${originalPrice.replace(/[^0-9.]/g,'')}</div>
-      <div class="hero-chip-save">Save ${Math.round((1-parseFloat(price.replace(/[^0-9.]/g,''))/parseFloat(originalPrice.replace(/[^0-9.]/g,'')||'1'))*100)}%</div>
+      <div class="hero-chip-price">${priceHtml(prices)}</div>
+      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
+      ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
 </section>
 
-<section class="features-section">
+${gadgetFeatures.length > 0 ? `<section class="features-section">
   <div class="features-inner">
     <div class="section-label">Why It's Different</div>
     <h2 class="section-title">Engineered for the extraordinary.</h2>
     <div class="features-grid">${featuresHTML}</div>
   </div>
-</section>
+</section>` : ''}
 
-<section class="specs-section">
-  <div class="specs-inner">
-    <div class="section-label" style="color:${C.cyan};text-align:center">Technical Specs</div>
-    <h2 class="section-title" style="color:#fff;text-align:center">The numbers speak for themselves.</h2>
-    <div class="specs-grid">${specsHTML}</div>
-  </div>
-</section>
+
 
 <section class="gallery-section">
   <div class="gallery-grid">
@@ -420,16 +370,16 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
       <div class="product-sub">Next-generation performance · Built to last</div>
       <div class="rating-row">
         <div class="stars">${stars(5)}</div>
-        <span class="rating-text">4.9 · 8,400+ reviews</span>
+        <span class="rating-text" ${EXAMPLE_ATTR}>4.9 · 8,400+ reviews</span>
       </div>
       <div class="color-row">
         <div class="color-label">Color: <span id="color-name-display">${COLORS[0].name}</span></div>
         <div class="color-swatches">${colorsHTML}</div>
       </div>
       <div class="price-block">
-        <span class="price-main">$${price.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-orig">$${originalPrice.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-save">Save ${Math.round((1-parseFloat(price.replace(/[^0-9.]/g,''))/parseFloat(originalPrice.replace(/[^0-9.]/g,'')||'1'))*100)}%</span>
+        <span class="price-main">${priceHtml(prices)}</span>
+        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
       <button class="add-btn">${ctaText}</button>
       <div class="trust-badges">
@@ -441,25 +391,9 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
   </div>
 </section>
 
-<section class="compare-section">
-  <div class="compare-inner">
-    <div class="section-label" style="text-align:center">Comparison</div>
-    <h2 class="section-title" style="text-align:center">See why we win.</h2>
-    <table class="compare-table">
-      <thead>
-        <tr>
-          <th style="text-align:left">Feature</th>
-          <th class="ours">${productName.split(' ')[0]}</th>
-          <th>Competitor A</th>
-          <th>Competitor B</th>
-        </tr>
-      </thead>
-      <tbody>${compareHTML}</tbody>
-    </table>
-  </div>
-</section>
 
-<section class="reviews-section">
+
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div style="max-width:900px;margin:0 auto">
     <div class="section-label" style="text-align:center">${trans(lang, 'bespoke.nav.reviewsShort')}</div>
     <h2 class="section-title" style="text-align:center">8,400+ happy customers.</h2>
@@ -467,13 +401,13 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
   </div>
 </section>
 
-<section class="faq-section">
+${faqs.length > 0 ? `<section class="faq-section">
   <div class="faq-inner">
     <div class="section-label" style="text-align:center">${trans(lang, 'bespoke.faqShort')}</div>
     <h2 class="section-title" style="text-align:center;margin-bottom:40px">${trans(lang, 'bespoke.faq.commonQuestions')}</h2>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 <div class="cta-strip">
   <h2>Ready to upgrade?</h2>

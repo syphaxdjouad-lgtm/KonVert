@@ -1,5 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -88,8 +90,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'Handcrafted from sustainably sourced oak. Designed to last a lifetime — and look better with every year that passes.'
   const ctaText       = data.cta            || 'Shop Now — Free Delivery'
   const urgency       = data.urgency        || '🌿 Limited batch — Handcrafted in small quantities'
-  const price         = data.price          || '189'
-  const originalPrice = data.original_price || '249'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '249', lang)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
@@ -151,7 +152,6 @@ export function templateEtecCasa(data: LandingPageData): string {
       <div class="faq-a" id="fa${i}" style="display:none"><p>${f.answer}</p></div>
     </div>`).join('')
 
-  const priceSave = Math.round((1 - parseFloat(price.replace(/[^0-9.]/g,'')) / parseFloat(originalPrice.replace(/[^0-9.]/g,'')||'1')) * 100)
 
   return `<!DOCTYPE html>
 <html lang="${data.language || 'fr'}" dir="${data.language === 'ar' ? 'rtl' : 'ltr'}">
@@ -351,9 +351,9 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <ul class="hero-list">${benefitsHTML}</ul>
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.8/5</strong> · 2,400+ happy homes</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.8/5</strong> · 2,400+ happy homes</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
       <a href="javascript:void(0)" class="btn-main">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-sec">View Details</a>
@@ -364,9 +364,9 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     ${renderHeroThumbs(data.images ?? [], CASA_THEME, 'kvt-hero-img-etec-casa')}
     <div class="hero-chip">
       <div class="hero-chip-name">${productName}</div>
-      <div class="hero-chip-price">€${price.replace(/[^0-9.]/g,'')}</div>
-      <div class="hero-chip-orig">€${originalPrice.replace(/[^0-9.]/g,'')}</div>
-      <div class="hero-chip-save">Save ${priceSave}%</div>
+      <div class="hero-chip-price">${priceHtml(prices)}</div>
+      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
+      ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
 </section>
@@ -394,12 +394,12 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
       <div class="prod-sub">Handcrafted · Sustainably sourced · Ships assembled</div>
       <div class="prod-rating">
         <div class="prod-stars">${stars(5)}</div>
-        <span class="prod-rating-text">4.8 · 2,400+ reviews</span>
+        <span class="prod-rating-text" ${EXAMPLE_ATTR}>4.8 · 2,400+ reviews</span>
       </div>
       <div class="price-row">
-        <span class="price-main">€${price.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-orig">€${originalPrice.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-save">−${priceSave}%</span>
+        <span class="price-main">${priceHtml(prices)}</span>
+        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Free delivery · Fully assembled · 30-day returns</p>
       <button class="add-btn">${ctaText}</button>
@@ -434,7 +434,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
   </div>
 </section>
 
-<section class="reviews-section">
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div style="max-width:900px;margin:0 auto">
     <div class="section-eyebrow">${trans(lang, 'bespoke.nav.reviewsShort')}</div>
     <h2 class="section-h">2,400+ happy homes.</h2>
@@ -451,8 +451,8 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div class="bundle-name">${productName}</div>
         <div class="bundle-desc">Single piece · Ready to ship</div>
         <div>
-          <span class="bundle-price">€${price.replace(/[^0-9.]/g,'')}</span>
-          <span class="bundle-orig">€${originalPrice.replace(/[^0-9.]/g,'')}</span>
+          <span class="bundle-price">${priceHtml(prices)}</span>
+          ${prices.originalPrice ? `<span class="bundle-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         </div>
         <button class="bundle-btn outline">Add to Cart</button>
       </div>
@@ -461,8 +461,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div class="bundle-name">${productName} Duo</div>
         <div class="bundle-desc">2 pieces · Matching set · Extra saving</div>
         <div>
-          <span class="bundle-price">€${Math.round(parseFloat(price.replace(/[^0-9.]/g,'')||'189') * 1.7)}</span>
-          <span class="bundle-orig">€${Math.round(parseFloat(price.replace(/[^0-9.]/g,'')||'189') * 2)}</span>
+          <span class="bundle-price">${priceHtml(prices)}</span>${prices.price ? ' / pièce' : ''}
         </div>
         <button class="bundle-btn">Get the Duo</button>
       </div>

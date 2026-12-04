@@ -203,6 +203,13 @@ export function templateEtecNatural(data: LandingPageData): string {
       font-weight: 600;
       color: ${N.charcoal};
       letter-spacing: -0.01em;
+      /* Titre produit long (QA 05/12 : logo sur 2-3 lignes à 390 px) : une ligne. */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      max-width: 360px;
+      margin-right: 24px;
     }
     .nat-nav-links {
       display: flex;
@@ -219,6 +226,7 @@ export function templateEtecNatural(data: LandingPageData): string {
     }
     .nat-nav-links a:hover { color: ${N.charcoal}; }
     .nat-nav-cta {
+      flex-shrink: 0;
       font-size: 13px;
       font-weight: 500;
       color: ${N.charcoal};

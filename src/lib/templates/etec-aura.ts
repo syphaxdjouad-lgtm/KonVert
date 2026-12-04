@@ -156,7 +156,7 @@ export function templateEtecAura(data: LandingPageData): string {
 <!-- ═══ NAVBAR ══════════════════════════════════════════════════════ -->
 <nav style="background:${C.card};border-bottom:1px solid ${C.border};position:sticky;top:0;z-index:100;box-shadow:0 1px 14px rgba(44,27,105,.07);">
   <div style="max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:68px;">
-    <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;font-style:italic;color:${C.accentDark};">${data.product_name || 'Aura'}</a>
+    <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;font-style:italic;color:${C.accentDark};display:block;margin-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:360px;">${data.product_name || 'Aura'}</a>
     <div class="nav-links-au" style="display:flex;align-items:center;gap:32px;">
       ${['Discover','Wellness','Rituals','About','Contact'].map(l => `<a href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:14px;color:${C.muted};font-family:'DM Sans',sans-serif;transition:color .2s;" onmouseover="this.style.color='${C.accent}'" onmouseout="this.style.color='${C.muted}'">${l}</a>`).join('')}
     </div>

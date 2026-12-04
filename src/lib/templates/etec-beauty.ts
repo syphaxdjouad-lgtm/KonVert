@@ -197,7 +197,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
   <div style="max-width:1200px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px;">
 
     <!-- Logo -->
-    <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;color:${C.text};letter-spacing:-.01em;flex-shrink:0;">${data.product_name}</a>
+    <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600;color:${C.text};letter-spacing:-.01em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:360px;">${data.product_name}</a>
 
     <!-- Liens centre -->
     <div class="nav-links" style="display:flex;align-items:center;gap:32px;">

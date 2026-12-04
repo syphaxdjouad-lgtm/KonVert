@@ -1,6 +1,7 @@
 import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import { isJunkText } from '../junk'
+import { extractGalleryImages } from '../gallery'
 
 // ─── Détection titres génériques (page bloquée / hallucination LLM) ─────────
 // Un titre = nom du domaine signifie qu'on a hit une page splash anti-bot.
@@ -67,16 +68,18 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
 
 // ─── Parser HTML : JSON-LD prioritaire, sinon og:title + h1 ─────────────────
 
-export function parseProductFromHtml(html: string): Omit<ScrapedProduct, 'source_url'> | null {
-  const parsed = parseProductFromHtmlCore(html)
+export function parseProductFromHtml(html: string, baseUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
+  const parsed = parseProductFromHtmlCore(html, baseUrl)
   if (!parsed) return null
   const social = extractSocialLinks(html)
   return social.length > 0 ? { ...parsed, social_links: social } : parsed
 }
 
-function parseProductFromHtmlCore(html: string): Omit<ScrapedProduct, 'source_url'> | null {
-  const jsonLd = extractJsonLdProduct(html)
-  if (jsonLd && jsonLd.title) return jsonLd
+function parseProductFromHtmlCore(html: string, baseUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
+  const jsonLd = extractJsonLdProduct(html, baseUrl)
+  // Galerie complète : JSON-LD d'abord, puis og:image multiples, liste
+  // AliExpress et <img> de galerie (cas prod 05/12 : une seule image).
+  if (jsonLd && jsonLd.title) return { ...jsonLd, images: extractGalleryImages(html, { primary: jsonLd.images, baseUrl }) }
 
   // og:title est curated par le site pour le partage social → c'est le titre
   // le plus fiable. Sur AliExpress, h1 est souvent vide en SSR (rendu JS),
@@ -102,13 +105,12 @@ function parseProductFromHtmlCore(html: string): Omit<ScrapedProduct, 'source_ur
   if (!title) return null
 
   const description = getMeta('og:description') || getMeta('description')
-  const image = getMeta('og:image:secure_url') || getMeta('og:image')
   const price = getMeta('product:price:amount') || getMeta('og:price:amount') || null
 
   return {
     title:          title.slice(0, 200),
     description:    description.slice(0, 1000),
-    images:         image ? [image] : [],
+    images:         extractGalleryImages(html, { baseUrl }),
     price,
     original_price: null,
     variants:       [],
@@ -121,7 +123,7 @@ function parseProductFromHtmlCore(html: string): Omit<ScrapedProduct, 'source_ur
 // Amazon, AliExpress, Shopify, Etsy, eBay, Cdiscount exposent presque toujours
 // les infos produit dans <script type="application/ld+json"> au format Product.
 
-function extractJsonLdProduct(html: string): Omit<ScrapedProduct, 'source_url'> | null {
+function extractJsonLdProduct(html: string, pageUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
   const matches = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
   if (matches.length === 0) return null
 
@@ -166,7 +168,7 @@ function extractJsonLdProduct(html: string): Omit<ScrapedProduct, 'source_url'> 
         return p != null ? String(p) : null
       }
       if (Array.isArray(offers)) {
-        price = extractPrice(offers[0])
+        price = extractPrice(pickOffer(offers, pageUrl))
       } else if (offers) {
         price = extractPrice(offers)
         const obj = offers as Record<string, unknown>
@@ -199,6 +201,31 @@ function extractJsonLdProduct(html: string): Omit<ScrapedProduct, 'source_url'> 
   }
 
   return null
+}
+
+// Une offre par variante (Shopify, WooCommerce) : offers[0] n'est pas
+// forcément la variante affichée (cas prod 05/12/2026 : 22,9 € au lieu de
+// 20,90 €). Ordre : variante de l'URL (?variant=<id>), puis première offre
+// en stock, puis la première.
+function pickOffer(offers: unknown[], pageUrl?: string): unknown {
+  const objs = offers.filter((o): o is Record<string, unknown> => !!o && typeof o === 'object')
+  let variantId: string | null = null
+  try {
+    variantId = pageUrl ? new URL(pageUrl).searchParams.get('variant') : null
+  } catch {
+    variantId = null
+  }
+  if (variantId) {
+    const match = objs.find((o) => {
+      try {
+        return typeof o.url === 'string' && new URL(o.url, pageUrl).searchParams.get('variant') === variantId
+      } catch {
+        return false
+      }
+    })
+    if (match) return match
+  }
+  return objs.find((o) => typeof o.availability === 'string' && /instock/i.test(o.availability)) ?? objs[0]
 }
 
 function flattenJsonLd(node: unknown): Record<string, unknown>[] {

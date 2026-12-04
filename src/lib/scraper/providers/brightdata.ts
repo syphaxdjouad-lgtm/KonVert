@@ -60,7 +60,7 @@ export async function scrapeViaBrightData(
   }
 
   // Parser standard (JSON-LD prioritaire, puis og:title, h1, <title>)
-  const parsed = parseProductFromHtml(html)
+  const parsed = parseProductFromHtml(html, url)
 
   if (parsed?.title && !isGenericDomainTitle(parsed.title)) {
     return { ...parsed, source_url: url }

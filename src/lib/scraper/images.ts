@@ -8,6 +8,24 @@
 const AMAZON_IMAGE_HOST = /(^|\.)(media-amazon\.com|images-amazon\.com|ssl-images-amazon\.com)$/i
 const AMAZON_SIZE_SEGMENT = /\._[A-Za-z0-9,_-]+_\.(jpe?g|png|webp|gif)$/i
 
+// Shopify sert ses images depuis cdn.shopify.com ou <boutique>/cdn/shop/ :
+// - ancien format : suffixe avant l'extension (_375x400, _small, _grande,
+//   _1024x1024@2x, _300x_crop_center) ; sans lui, image d'origine ;
+// - format récent : paramètres ?width=375&height=400&crop=center.
+// Cas prod 05/12/2026 : une boutique Shopify ne donnait qu'une image 375×400.
+const SHOPIFY_SIZE_SUFFIX =
+  /_(?:\d{2,4}x\d{0,4}|x\d{2,4}|pico|icon|thumb|small|compact|medium|large|grande|master)(?:_crop_[a-z]+)?(?:@\dx)?(?=\.(?:jpe?g|png|webp|gif|avif)$)/i
+const SHOPIFY_MIN_WIDTH = 1200
+
+// AliExpress : "Sxxx.jpg_220x220q75.jpg_.webp" = vignette redimensionnée de
+// "Sxxx.jpg" (CDN alicdn / aliexpress-media).
+const ALI_IMAGE_HOST = /(^|\.)(alicdn\.com|aliexpress-media\.com)$/i
+const ALI_SIZE_SUFFIX = /(\.(?:jpe?g|png|webp))_[^/]*$/i
+
+function isShopifyCdn(u: URL): boolean {
+  return u.hostname === 'cdn.shopify.com' || u.pathname.startsWith('/cdn/shop/')
+}
+
 export function toFullSizeImageUrl(url: string): string {
   let parsed: URL
   try {
@@ -17,6 +35,18 @@ export function toFullSizeImageUrl(url: string): string {
   }
   if (AMAZON_IMAGE_HOST.test(parsed.hostname)) {
     parsed.pathname = parsed.pathname.replace(AMAZON_SIZE_SEGMENT, '.$1')
+    return parsed.toString()
+  }
+  if (ALI_IMAGE_HOST.test(parsed.hostname)) {
+    parsed.pathname = parsed.pathname.replace(ALI_SIZE_SUFFIX, '$1')
+    return parsed.toString()
+  }
+  if (isShopifyCdn(parsed)) {
+    parsed.pathname = parsed.pathname.replace(SHOPIFY_SIZE_SUFFIX, '')
+    const width = Number(parsed.searchParams.get('width'))
+    if (parsed.searchParams.has('width') && !(width >= 1000)) parsed.searchParams.set('width', String(SHOPIFY_MIN_WIDTH))
+    parsed.searchParams.delete('height')
+    parsed.searchParams.delete('crop')
     return parsed.toString()
   }
   return url
@@ -40,9 +70,22 @@ export function normalizeProductImages(images: string[]): string[] {
   for (const img of images) {
     const full = toFullSizeImageUrl(img)
     if (isThumbnailUrl(full)) continue
-    if (seen.has(full)) continue
-    seen.add(full)
+    const key = dedupKey(full)
+    if (seen.has(key)) continue
+    seen.add(key)
     out.push(full)
   }
   return out
+}
+
+// Même image servie en http/https ou, sur Shopify, avec un autre ?width= /
+// ?v= : une seule entrée dans la galerie.
+function dedupKey(url: string): string {
+  try {
+    const u = new URL(url)
+    if (isShopifyCdn(u)) return `${u.hostname}${u.pathname}`
+    return `${u.hostname}${u.pathname}${u.search}`
+  } catch {
+    return url
+  }
 }

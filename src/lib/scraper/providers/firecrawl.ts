@@ -6,6 +6,7 @@ import {
   parseProductFromHtml,
   parseProductFromMarkdown,
 } from './_shared'
+import { extractGalleryImages } from '../gallery'
 
 export type FirecrawlLocation = { country: string; languages: string[] }
 export type FirecrawlOpts = {
@@ -82,10 +83,12 @@ Return: title, description, price, original_price (if discount visible), images 
 
   // 1. LLM extraction OK avec title non-générique
   if (item?.title && !isGenericDomainTitle(item.title)) {
+    const llmImages: string[] = Array.isArray(item.images) ? item.images.filter((i: unknown): i is string => typeof i === 'string') : []
     return {
       title:          item.title || '',
       description:    item.description || '',
-      images:         Array.isArray(item.images) ? item.images.slice(0, 8) : [],
+      // Le LLM ne renvoie souvent qu'une image : on complète avec la galerie du HTML.
+      images:         html ? extractGalleryImages(html, { primary: llmImages, baseUrl: url }) : llmImages.slice(0, 8),
       price:          item.price?.toString() || null,
       original_price: item.original_price?.toString() || null,
       variants:       [],
@@ -99,7 +102,7 @@ Return: title, description, price, original_price (if discount visible), images 
   // 2. Fallback HTML brut (JSON-LD prioritaire, puis og:title)
   let fromHtml: Omit<ScrapedProduct, 'source_url'> | null = null
   if (html) {
-    fromHtml = parseProductFromHtml(html)
+    fromHtml = parseProductFromHtml(html, url)
     if (fromHtml?.title && !isGenericDomainTitle(fromHtml.title)) {
       return { ...fromHtml, source_url: url }
     }

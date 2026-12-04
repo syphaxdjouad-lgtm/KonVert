@@ -44,7 +44,7 @@ export async function scrapeViaFetch(
   if (!res.ok) throw new ProviderError(`fetch HTTP ${res.status} ${res.statusText}`)
 
   const html = await readTextCapped(res)
-  const parsed = parseProductFromHtml(html)
+  const parsed = parseProductFromHtml(html, current.toString())
   if (!parsed) throw new ProviderError('fetch — aucun titre trouvé (page bloquée ou structure non reconnue)')
   return { ...parsed, source_url: url }
 }

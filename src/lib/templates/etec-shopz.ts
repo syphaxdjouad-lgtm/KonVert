@@ -1,4 +1,6 @@
 import type { LandingPageData } from '@/types'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -105,13 +107,6 @@ const IMGS_FALLBACK = [
   'https://images.unsplash.com/photo-1516826957135-700dedea698c?w=800&q=80',
 ]
 
-const RELATED_FALLBACK = [
-  'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=400&q=80',
-  'https://images.unsplash.com/photo-1485462537746-965f33f7f6a7?w=400&q=80',
-  'https://images.unsplash.com/photo-1543076447-215ad9ba6923?w=400&q=80',
-  'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400&q=80',
-]
-
 const C = {
   bg:         '#EEF0F2',
   white:      '#FFFFFF',
@@ -164,13 +159,6 @@ const REVIEW_DIST = [
   { star: 1, count: 2,   pct: 1  },
 ]
 
-const RELATED_PRODUCTS = [
-  { name: 'Essential Collection Vol.1', price: '$98',  orig: '$129', badge: 'New Arrivals', rating: '4.8', reviews: '143' },
-  { name: 'Essential Collection Vol.2', price: '$76',  orig: '$99',  badge: 'New Arrivals', rating: '4.9', reviews: '201' },
-  { name: 'Signature Edition',          price: '$115', orig: '$149', badge: null,           rating: '4.7', reviews: '87'  },
-  { name: 'Premium Bundle',             price: '$89',  orig: '$119', badge: 'New Arrivals', rating: '4.9', reviews: '312' },
-]
-
 const SHOPZ_THEME: SectionTheme = {
   primary:    '#1a5c30',
   accent:     '#edf2ee',
@@ -186,12 +174,11 @@ const SHOPZ_THEME: SectionTheme = {
 export function templateEtecShopz(data: LandingPageData): string {
   const lang   = data.language ?? 'fr'
   const img    = (i: number) => data.images?.[i] || IMGS_FALLBACK[i % IMGS_FALLBACK.length]
-  const relImg = (i: number) => RELATED_FALLBACK[i % RELATED_FALLBACK.length]
 
   const productName   = data.product_name   || 'Premium Product'
   const subtitle      = data.subtitle       || 'A carefully crafted product designed for quality and everyday comfort.'
-  const price         = data.price          || '$122'
-  const originalPrice = data.original_price || '$156'
+  // Prix réel uniquement (QA 05/12 : « 35 » sans devise, « $122 » en dur).
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '156', lang)
   const ctaText       = data.cta            || 'Add to Cart'
 
   const rawTestimonials = data.faq?.slice(0, 5) || []
@@ -236,22 +223,6 @@ export function templateEtecShopz(data: LandingPageData): string {
               <span class="dist-count">${r.count}</span>
             </div>`).join('')
 
-  const relatedHTML = RELATED_PRODUCTS.map((p, i) => `
-          <div class="related-card">
-            <div class="related-img-wrap">
-              <img src="${relImg(i)}" alt="${p.name}" loading="lazy">
-              ${p.badge ? `<span class="related-badge">${t('related_badge_new', lang)}</span>` : ''}
-              <button class="related-heart" aria-label="${t('btn_add_wishlist', lang)}">${ICON_HEART}</button>
-            </div>
-            <div class="related-info">
-              <p class="related-name">${p.name}</p>
-              <div class="related-stars">${stars(5)} <span class="related-stars-text">${p.rating} (${p.reviews} ${t('badge_reviews', lang)})</span></div>
-              <div class="related-pricing">
-                <span class="related-price">${p.price}</span>
-                <span class="related-orig">${p.orig}</span>
-              </div>
-            </div>
-          </div>`).join('')
 
   const allImgsJson = JSON.stringify(Array.from({ length: 6 }, (_, i) => img(i)))
 
@@ -509,9 +480,9 @@ export function templateEtecShopz(data: LandingPageData): string {
       </div>
       <div class="divider"></div>
       <div class="price-row">
-        <span class="price-current">${price}</span>
-        <span class="price-orig">${originalPrice}</span>
-        <span class="price-save">-22%</span>
+        <span class="price-current">${priceHtml(prices)}</span>
+        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
 
       <p class="selector-label">${t('label_color', lang)} <span id="color-label">${t('color_green', lang)}</span></p>
@@ -603,16 +574,6 @@ export function templateEtecShopz(data: LandingPageData): string {
     </div>
   </section>
 
-  <section class="related-section">
-    <div class="related-header">
-      <h2 class="related-title">${t('related_title', lang)}</h2>
-      <div class="related-nav">
-        <button class="related-nav-btn">${ICON_ARROW_LEFT}</button>
-        <button class="related-nav-btn">${ICON_ARROW_RIGHT}</button>
-      </div>
-    </div>
-    <div class="related-grid">${relatedHTML}</div>
-  </section>
 
   <footer class="footer">
     <div class="footer-top">

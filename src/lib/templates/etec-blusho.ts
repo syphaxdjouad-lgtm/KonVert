@@ -136,14 +136,6 @@ const FALLBACK_IMGS = [
 
 const HERO_IMG_FALLBACK = 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=900&q=80'
 
-const CAT_IMGS_FALLBACK = [
-  'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&q=80',
-  'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400&q=80',
-  'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&q=80',
-  'https://images.unsplash.com/photo-1526045612212-70caf35c14df?w=400&q=80',
-  'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&q=80',
-]
-
 // ─── COLOR TOKENS ────────────────────────────────────────────────────────────
 
 const C = {
@@ -213,8 +205,6 @@ export function templateEtecBlusho(data: LandingPageData): string {
   // Hero image : priorité data.images[0], sinon fallback Unsplash
   const heroImg = _real[0] || HERO_IMG_FALLBACK
 
-  // Cat images : priorité data.images rotatif, sinon fallback Unsplash par index
-  const catImg = (i: number) => _real[i] || CAT_IMGS_FALLBACK[i % CAT_IMGS_FALLBACK.length]
 
   const prices        = resolveDisplayPrices(data.price, data.original_price, '59.90', lang)
   const price         = priceHtml(prices)
@@ -237,15 +227,10 @@ export function templateEtecBlusho(data: LandingPageData): string {
 
   const productName = data.product_name
 
-  // produit cards — 6 entrées
-  const productCards = [
-    { name: productName, img: imgs[0], price, orig: prices.originalPrice, rating: 4.8, reviews: 89,  badge: 'SALE' },
-    { name: productName, img: imgs[1], price,  orig:'', rating: 4.9, reviews: 134, badge: 'NEW'  },
-    { name: productName, img: imgs[2], price,  orig:'', rating: 4.7, reviews: 62,  badge: ''     },
-    { name: productName, img: imgs[3], price,  orig:'', rating: 4.6, reviews: 47,  badge: 'SALE' },
-    { name: productName, img: imgs[0], price,  orig:'', rating: 4.8, reviews: 105, badge: ''     },
-    { name: productName, img: imgs[1], price, orig:'', rating: 5.0, reviews: 218, badge: 'NEW'  },
-  ]
+  // Page mono-produit (QA 05/12) : plus de catégories, grilles multi-produits
+  // ni « meilleures ventes » fabriqués à partir du même produit. Galerie des
+  // vraies images, sans doublon.
+  const galleryImgs = [...new Set(_real)].slice(0, 6)
 
   const testiData = data.testimonials?.slice(0, 3) ?? []
   const testimonials = [
@@ -295,6 +280,8 @@ export function templateEtecBlusho(data: LandingPageData): string {
   .hamburgerb{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
   .hamburgerb span{display:block;width:22px;height:1.5px;background:${C.text};}
   .logob{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;font-weight:600;color:${C.text};letter-spacing:-.5px;}
+  /* Nom produit long (QA 05/12 : logo sur 3 lignes, header 16 px trop large à 390 px) : une ligne tronquée. */
+  @media(max-width:768px){.nav-leftb{min-width:0;flex:1 1 auto;gap:12px;}.nav-rightb{gap:4px;flex-shrink:0;}.logob{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block;}}
   .nav-linksb{display:flex;align-items:center;gap:28px;list-style:none;}
   .nav-linksb a{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:${C.text};transition:color .2s;}
   .nav-linksb a:hover{color:${C.olive};}
@@ -304,7 +291,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
   .cart-badgeb{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:${C.olive};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;}
 
   /* ── ANNOUNCEMENT BAR ── */
-  .announce-barb{background:${C.olive};color:#fff;padding:10px 0;overflow:hidden;position:relative;}
+  .announce-barb{background:${C.olive};color:#fff;padding:10px 0;overflow:hidden;position:relative;max-width:100%;contain:paint;}
   .announce-trackb{display:flex;white-space:nowrap;animation:marqueeb 30s linear infinite;}
   .announce-itemb{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:0 48px;}
   .announce-sepb{opacity:.6;margin:0 4px;}
@@ -573,10 +560,6 @@ export function templateEtecBlusho(data: LandingPageData): string {
 <div class="stats-barb" aria-label="Key stats">
   <div class="stats-innerb">
     <div class="statb">
-      <span class="stat-numbb">2500+</span>
-      <span class="stat-labelb">${_('stat_products')}</span>
-    </div>
-    <div class="statb">
       <span class="stat-numbb">100%</span>
       <span class="stat-labelb">${_('stat_natural')}</span>
     </div>
@@ -586,33 +569,6 @@ export function templateEtecBlusho(data: LandingPageData): string {
     </div>
   </div>
 </div>
-
-<!-- ══════════════════════════════════════════════════════════ -->
-<!-- 5. SHOP BY CATEGORIES                                       -->
-<!-- ══════════════════════════════════════════════════════════ -->
-<section class="categoriesb" aria-label="${_('cat_title')}">
-  <div class="section-headerb">
-    <div class="section-tagsb">
-      <span class="section-overlineb">${_('cat_overline')}</span>
-      <h2 class="section-titleb">${_('cat_title')}</h2>
-    </div>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="section-linkb">${_('cat_all_link')} &rarr;</a>
-  </div>
-  <div class="cat-gridb">
-    ${(data.features?.slice(0,5).map((f, i) => ({ name: f.title, count: [48,32,75,29,41][i] ?? 0 })) || [
-      { name: _('cat_name_0'), count: 48 },
-      { name: _('cat_name_1'), count: 32 },
-      { name: _('cat_name_2'), count: 75 },
-      { name: _('cat_name_3'), count: 29 },
-      { name: _('cat_name_4'), count: 41 },
-    ]).map((cat, i) => `
-    <div class="cat-cardb" role="button" tabindex="0" aria-label="${cat.name}">
-      <img class="cat-imgb" src="${catImg(i)}" alt="${cat.name}" loading="lazy" width="100" height="100"/>
-      <span class="cat-nameb">${cat.name}</span>
-      <span class="cat-countb">${cat.count} ${_('cat_products')}</span>
-    </div>`).join('')}
-  </div>
-</section>
 
 <!-- ══════════════════════════════════════════════════════════ -->
 <!-- 6. BRAND STATEMENT                                          -->
@@ -631,40 +587,26 @@ export function templateEtecBlusho(data: LandingPageData): string {
 <!-- ══════════════════════════════════════════════════════════ -->
 <section class="products-sectionb" aria-label="Featured products">
   <div class="products-innerb">
-    <!-- Left: products grid -->
+    <!-- Left: vraies images du produit (page mono-produit : pas de faux catalogue) -->
+    ${galleryImgs.length > 0 ? `
     <div class="products-colb">
-      <div class="section-headerb" style="margin-bottom:0;">
-        <div class="section-tagsb">
-          <h2 class="section-titleb">${_('products_title')}</h2>
-        </div>
-        <a href="javascript:void(0)" onclick="event.preventDefault()" class="section-linkb">${_('products_all')} &rarr;</a>
-      </div>
       <div class="products-gridb">
-        ${productCards.map(p => `
-        <article class="pcardb">
+        ${galleryImgs.map((src, i) => `
+        <figure class="pcardb" style="margin:0;">
           <div class="pcard-imgwrapb">
-            <img src="${p.img}" alt="${p.name}" loading="lazy" width="300" height="300"/>
-            ${p.badge ? `<span class="pcard-badgeb">${p.badge}</span>` : ''}
+            <img src="${src}" alt="${productName} — ${i + 1}" loading="lazy" width="300" height="300"/>
           </div>
-          <div class="pcard-bodyb">
-            <p class="pcard-nameb">${p.name}</p>
-            <div class="pcard-priceb">
-              <span class="pcard-price-currentb">${p.price}</span>
-              ${p.orig ? `<span class="pcard-price-origb"${exampleAttr(prices.originalIsDefault)}>${p.orig}</span>` : ''}
-            </div>
-            <div class="pcard-ratingb">
-              ${starsHtml(Math.floor(p.rating))}
-              <span ${EXAMPLE_ATTR}>${p.rating} (${p.reviews})</span>
-            </div>
-          </div>
-          <button class="pcard-atcb" aria-label="${_('add_to_cart')} ${p.name}">${_('add_to_cart')}</button>
-        </article>`).join('')}
+        </figure>`).join('')}
       </div>
-    </div>
+    </div>` : ''}
     <!-- Right: sale banner -->
     <aside class="sale-bannerb" aria-label="Sale promotion">
       <div class="sale-bigb">${savePct > 0 ? `${savePct}%<br/>` : ''}SALE!</div>
       <p class="sale-sublabelb">${_('sale_offer')}</p>
+      <div class="pcard-priceb" style="justify-content:center;margin:8px 0;">
+        <span class="pcard-price-currentb" style="color:inherit;font-size:22px;">${price}</span>
+        ${prices.originalPrice ? `<span class="pcard-price-origb"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+      </div>
       <div class="sale-timerb" id="countdown-blusho" aria-live="polite" ${EXAMPLE_ATTR}>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-d">00</span><span class="timer-labelb">${_('sale_days')}</span></div>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-h">00</span><span class="timer-labelb">${_('sale_hrs')}</span></div>
@@ -676,62 +618,6 @@ export function templateEtecBlusho(data: LandingPageData): string {
     </aside>
   </div>
 </section>
-
-<!-- ══════════════════════════════════════════════════════════ -->
-<!-- 8. BEST SELLERS                                             -->
-<!-- ══════════════════════════════════════════════════════════ -->
-<section class="bestsellersb" aria-label="Best sellers">
-  <div class="bs-innerb">
-    <div class="section-headerb" style="margin-bottom:24px;">
-      <div class="section-tagsb">
-        <span class="section-overlineb">${_('bs_overline')}</span>
-        <h2 class="section-titleb">${_('bs_title')}</h2>
-      </div>
-    </div>
-    <!-- Tabs -->
-    <div class="bs-tabsb" role="tablist" aria-label="${_('cat_title')}">
-      <button class="bs-tabb activebb" role="tab" aria-selected="true"  onclick="bsTabs(this,'all')">${_('bs_tab_all')}</button>
-      <button class="bs-tabb"          role="tab" aria-selected="false" onclick="bsTabs(this,'new')">${_('bs_tab_new')}</button>
-      <button class="bs-tabb"          role="tab" aria-selected="false" onclick="bsTabs(this,'sale')">${_('bs_tab_sale')}</button>
-      <button class="bs-tabb"          role="tab" aria-selected="false" onclick="bsTabs(this,'top')">${_('bs_tab_top')}</button>
-    </div>
-    <div class="bs-gridb">
-      ${productCards.slice(0, 4).map((p, i) => `
-      <article class="bscardb" data-cat="${['all','skincare','makeup','hair'][i % 4]}">
-        <div class="bscard-imgwrapb">
-          <img src="${p.img}" alt="${p.name}" loading="lazy" width="320" height="426"/>
-          ${p.badge ? `<span class="bscard-badgeb">${p.badge}</span>` : ''}
-          <button class="bscard-wishlistb" aria-label="${_('bs_add_wishlist')} ${p.name}">${ICON_HEART}</button>
-        </div>
-        <div class="bscard-bodyb">
-          <p class="bscard-nameb">${p.name}</p>
-          <div class="bscard-priceb">
-            <span class="bscard-price-currentb">${p.price}</span>
-            ${p.orig ? `<span class="bscard-price-origb"${exampleAttr(prices.originalIsDefault)}>${p.orig}</span>` : ''}
-          </div>
-          <div class="bscard-ratingb">
-            ${starsHtml(Math.floor(p.rating))}
-            <span ${EXAMPLE_ATTR}>${p.reviews} ${_('bs_reviews')}</span>
-          </div>
-        </div>
-      </article>`).join('')}
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════════════════════════ -->
-<!-- 9. MARQUEE PRODUITS DÉFILANTS                              -->
-<!-- ══════════════════════════════════════════════════════════ -->
-<div class="product-marqueeb" aria-hidden="true">
-  <div class="pm-trackb">
-    ${[...productCards, ...productCards].map(p => `
-    <span class="pm-itemb">
-      <img class="pm-imgb" src="${p.img}" alt="${p.name}" loading="lazy" width="56" height="56"/>
-      <span class="pm-nameb">${p.name}</span>
-      <span class="pm-dotb"></span>
-    </span>`).join('')}
-  </div>
-</div>
 
 <!-- ══════════════════════════════════════════════════════════ -->
 <!-- 10. TESTIMONIALS                                            -->

@@ -1192,7 +1192,23 @@ function wrapWithVisualSettings(
   return `<div data-kvt-visual-settings="${sectionId}" style="${styles.join(';')}">${html}</div>`
 }
 
+/** Bornes du bloc de sections riches, lues par finalizePageHtml (post-process.ts). */
+export const RICH_START_MARKER = '<!--kvt-rich:start-->'
+export const RICH_END_MARKER = '<!--kvt-rich:end-->'
+
+/**
+ * Sections riches IA, encadrées par des marqueurs pour que renderTemplate
+ * puisse les replacer avant le footer quand un template les concatène après
+ * lui (QA prod 05/12 : footer au milieu de la page sur etec-blusho).
+ */
 export function renderRichSections(
+  ...args: Parameters<typeof renderRichSectionsBody>
+): string {
+  const html = renderRichSectionsBody(...args)
+  return html.trim() ? `${RICH_START_MARKER}\n${html}\n${RICH_END_MARKER}` : html
+}
+
+function renderRichSectionsBody(
   data: LandingPageData,
   theme: SectionTheme = DEFAULT_THEME,
   order?: SectionKey[] | SectionInstance[],

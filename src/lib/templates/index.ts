@@ -1,5 +1,6 @@
 import type { LandingPageData } from '@/types'
 import type { SectionInstance, VisualSettings, GlobalStyles } from '@/types/editor'
+import { finalizePageHtml } from './post-process'
 
 export { templateEtecBlue }   from './etec-blue'
 export { templateEtecNoir }   from './etec-noir'
@@ -238,6 +239,10 @@ export function renderTemplate(templateId: string, data: LandingPageData, overri
     }
   }
 
+  return finalizePageHtml(renderTemplateRaw(templateId, renderData), renderData)
+}
+
+function renderTemplateRaw(templateId: string, renderData: LandingPageData): string {
   switch (templateId) {
     case 'etec-blue':       return templateEtecBlue(renderData)
     case 'etec-noir':       return templateEtecNoir(renderData)

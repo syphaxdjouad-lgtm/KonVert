@@ -68,6 +68,16 @@ describe.each(TEMPLATES.map((t) => t.id))('%s — structure de page', (id) => {
   })
 })
 
+// QA 05/12 (T-shirt Miami, etec-style) : photo portrait → hero ~4000 px de
+// haut sur desktop. Mesuré au navigateur après correctif : image 810 px à 900 px de viewport.
+describe('etec-style — hero borné', () => {
+  it("l'image du hero est bornée en hauteur", () => {
+    const css = renderTemplate('etec-style', data).match(/\.hero-left-img \{[^}]*\}/)?.[0] ?? ''
+    expect(css).toContain('max-height: 90vh')
+    expect(css).toContain('object-fit: cover')
+  })
+})
+
 // QA 05/12 (page AliExpress, etec-pulse) : « Dernière chance » IA + CTA final
 // natif du template = deux blocs de fin.
 describe.each(['etec-pulse', 'etec-prime', 'etec-natural'])('%s — un seul bloc de fin', (id) => {

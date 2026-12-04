@@ -279,6 +279,8 @@ export function templateEtecStyle(data: LandingPageData): string {
     .hero-left-img {
       flex: 1;
       min-height: 0;
+      /* Photo produit portrait : bornée (QA 05/12 : hero ~4000 px de haut). */
+      max-height: 90vh;
       width: 100%;
       object-fit: cover;
       object-position: center top;

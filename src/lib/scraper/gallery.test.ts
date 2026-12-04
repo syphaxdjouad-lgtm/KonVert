@@ -128,3 +128,17 @@ describe('parseProductFromHtml → cleanProduct → contrôle qualité', () => {
     expect(cleanProduct({ ...parsed, source_url: '' }).price).toBe('49.9')
   })
 })
+
+describe('JSON-LD : offre de la variante affichée (cas prod 05/12 Respire)', () => {
+  const html = `<script type="application/ld+json">{"@type":"Product","name":"Lait Fluide Corps Relipidant","image":"https://cdn.example.com/lait.jpg",
+"offers":[{"@type":"Offer","price":"22.90","availability":"http://schema.org/OutOfStock","url":"/products/lait?variant=501"},
+{"@type":"Offer","price":"20.90","availability":"http://schema.org/InStock","url":"/products/lait?variant=502"}]}</script>`
+
+  it('sans ?variant= : première offre en stock', () => {
+    expect(parseProductFromHtml(html, 'https://respire.example.fr/products/lait')!.price).toBe('20.90')
+  })
+
+  it('avec ?variant= : l’offre de cette variante', () => {
+    expect(parseProductFromHtml(html, 'https://respire.example.fr/products/lait?variant=501')!.price).toBe('22.90')
+  })
+})

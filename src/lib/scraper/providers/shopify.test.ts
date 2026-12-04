@@ -143,3 +143,53 @@ describe('scrapeViaShopifyJson', () => {
     expect(d.calls).toEqual([])
   })
 })
+
+// Cas prod 05/12/2026 « Respire — Lait Fluide Corps Relipidant » : source
+// 20,90 €, page générée 22,9 € = prix d'une variante qui n'est pas celle
+// affichée par défaut. Le .json ne dit pas quelles variantes sont en stock.
+const RESPIRE_JSON = {
+  product: {
+    title: 'Lait Fluide Corps Relipidant',
+    body_html: '<p>Nourrit les peaux sèches.</p>',
+    variants: [
+      { id: 501, title: '400 ml', price: '22.90', compare_at_price: null },
+      { id: 502, title: '200 ml', price: '20.90', compare_at_price: null },
+    ],
+    options: [{ name: 'Contenance', values: ['400 ml', '200 ml'] }],
+    images: [{ position: 1, src: 'https://cdn.shopify.com/s/files/1/0001/files/lait.jpg' }],
+  },
+}
+const RESPIRE_JS = { variants: [{ id: 501, available: false, price: 2290 }, { id: 502, available: true, price: 2090 }] }
+const RESPIRE_URL = 'https://respire.example.fr/products/lait-fluide-corps'
+const RESPIRE_JSON_URL = 'https://respire.example.fr/products/lait-fluide-corps.json'
+
+describe('prix de la variante affichée par défaut', () => {
+  it('parse : saute une variante marquée indisponible', () => {
+    const body = { product: { ...RESPIRE_JSON.product, variants: RESPIRE_JSON.product.variants.map((v, i) => ({ ...v, available: i > 0 })) } }
+    expect(parseShopifyProductJson(body, RESPIRE_URL)!.price).toBe('20.9')
+  })
+
+  it('scrape : lit la disponibilité dans le .js quand le .json ne la donne pas → 20,90 €', async () => {
+    const d = deps({
+      [RESPIRE_JSON_URL]: () => Response.json(RESPIRE_JSON),
+      'https://respire.example.fr/products/lait-fluide-corps.js': () =>
+        new Response(JSON.stringify(RESPIRE_JS), { headers: { 'content-type': 'application/javascript; charset=utf-8' } }),
+    })
+    const p = await scrapeViaShopifyJson(RESPIRE_URL, { deps: d })
+    expect(p.price).toBe('20.9')
+    expect(d.calls).toHaveLength(2)
+  })
+
+  it('scrape : ?variant= prime, sans requête .js', async () => {
+    const d = deps({ [RESPIRE_JSON_URL]: () => Response.json(RESPIRE_JSON) })
+    const p = await scrapeViaShopifyJson(`${RESPIRE_URL}?variant=501`, { deps: d })
+    expect(p.price).toBe('22.9')
+    expect(d.calls).toHaveLength(1)
+  })
+
+  it('scrape : .js indisponible → première variante, sans échouer', async () => {
+    const d = deps({ [RESPIRE_JSON_URL]: () => Response.json(RESPIRE_JSON) })
+    const p = await scrapeViaShopifyJson(RESPIRE_URL, { deps: d })
+    expect(p.price).toBe('22.9')
+  })
+})

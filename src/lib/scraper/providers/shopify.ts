@@ -91,21 +91,31 @@ function absoluteImage(src: unknown, origin: string): string | null {
 }
 
 /**
- * Transforme la réponse de /products/<handle>.json. `variantId` (paramètre
- * `?variant=` de l'URL collée) sélectionne la variante dont on lit le prix ;
- * à défaut, la première variante (celle affichée par défaut par Shopify).
+ * Transforme la réponse de /products/<handle>.json. Variante dont on lit le
+ * prix = celle que Shopify affiche : `?variant=` de l'URL collée, sinon la
+ * première variante disponible, sinon la première. La disponibilité vient du
+ * champ `available` des variantes ou, à défaut (le .json ne l'expose pas),
+ * de `availableIds` lu dans /products/<handle>.js.
+ * Cas prod 05/12/2026 (« Respire — Lait Fluide Corps ») : 22,9 € affiché
+ * au lieu de 20,90 €, prix d'une autre variante que celle par défaut.
  */
 export function parseShopifyProductJson(
   body: unknown,
   sourceUrl: string,
   variantId?: string | null,
+  availableIds?: ReadonlySet<string> | null,
 ): ScrapedProduct | null {
   const product = asObject<ShopifyProduct>(asObject<{ product?: unknown }>(body)?.product)
   if (!product || typeof product.title !== 'string' || !product.title.trim()) return null
   const origin = new URL(sourceUrl).origin
 
   const variants = asArray(product.variants).map((v) => asObject<ShopifyVariant>(v)).filter((v): v is ShopifyVariant => v !== null)
-  const variant = (variantId && variants.find((v) => String(v.id) === variantId)) || variants[0]
+  const isAvailable = (v: ShopifyVariant) =>
+    availableIds ? availableIds.has(String(v.id)) : v.available !== false
+  const variant =
+    (variantId && variants.find((v) => String(v.id) === variantId)) ||
+    variants.find(isAvailable) ||
+    variants[0]
 
   const price = parsePrice(typeof variant?.price === 'string' || typeof variant?.price === 'number' ? variant.price : null)
   const compare = parsePrice(
@@ -169,45 +179,69 @@ export async function scrapeViaShopifyJson(
   const source = new URL(url)
   const signal = AbortSignal.timeout(opts.abortMs ?? 8000)
 
-  let current = new URL(`/products/${handle}.json`, source.origin)
-  let res: Response | null = null
-  // Redirections suivies à la main (domaine principal, www) : chaque saut est
-  // revalidé — une boutique ne doit jamais nous envoyer vers une IP privée.
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (!(await deps.isPublic(current))) throw new ProviderError('shopify — URL non autorisée')
-    res = await deps.fetch(current, {
-      method: 'GET',
-      redirect: 'manual',
-      headers: {
-        Accept: 'application/json',
-        'Accept-Language': opts.acceptLanguage ?? 'fr-FR,fr;q=0.9,en;q=0.5',
-        'User-Agent': 'Mozilla/5.0 (compatible; KonvertBot/1.0)',
-      },
-      signal,
-    })
-    const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
-    if (!location) break
-    await res.body?.cancel().catch(() => {})
-    current = new URL(location, current)
-    res = null
-  }
-  if (!res) throw new ProviderError('shopify — trop de redirections')
-  if (!res.ok) {
-    await res.body?.cancel().catch(() => {})
-    throw new ProviderError(`shopify HTTP ${res.status}`)
-  }
-  if (!/json/i.test(res.headers.get('content-type') ?? '')) {
-    await res.body?.cancel().catch(() => {})
-    throw new ProviderError('shopify — réponse non JSON (boutique non Shopify ou page anti-bot)')
+  const getJson = async (path: string): Promise<unknown> => {
+    let current = new URL(path, source.origin)
+    let res: Response | null = null
+    // Redirections suivies à la main (domaine principal, www) : chaque saut est
+    // revalidé — une boutique ne doit jamais nous envoyer vers une IP privée.
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      if (!(await deps.isPublic(current))) throw new ProviderError('shopify — URL non autorisée')
+      res = await deps.fetch(current, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: {
+          Accept: 'application/json',
+          'Accept-Language': opts.acceptLanguage ?? 'fr-FR,fr;q=0.9,en;q=0.5',
+          'User-Agent': 'Mozilla/5.0 (compatible; KonvertBot/1.0)',
+        },
+        signal,
+      })
+      const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
+      if (!location) break
+      await res.body?.cancel().catch(() => {})
+      current = new URL(location, current)
+      res = null
+    }
+    if (!res) throw new ProviderError('shopify — trop de redirections')
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {})
+      throw new ProviderError(`shopify HTTP ${res.status}`)
+    }
+    if (!/json|javascript/i.test(res.headers.get('content-type') ?? '')) {
+      await res.body?.cancel().catch(() => {})
+      throw new ProviderError('shopify — réponse non JSON (boutique non Shopify ou page anti-bot)')
+    }
+    try {
+      return JSON.parse(await readTextCapped(res))
+    } catch {
+      throw new ProviderError('shopify — JSON illisible')
+    }
   }
 
-  let body: unknown
-  try {
-    body = JSON.parse(await readTextCapped(res))
-  } catch {
-    throw new ProviderError('shopify — JSON illisible')
+  const body = await getJson(`/products/${handle}.json`)
+  const variantId = source.searchParams.get('variant')
+
+  // Le .json n'indique pas quelles variantes sont en stock ; le .js oui. On ne
+  // le lit que si ça peut changer le prix (pas de ?variant=, prix différents).
+  let availableIds: Set<string> | null = null
+  const rawVariants = asArray(asObject<{ product?: ShopifyProduct }>(body)?.product?.variants)
+    .map((v) => asObject<ShopifyVariant>(v))
+    .filter((v): v is ShopifyVariant => v !== null)
+  const pricesDiffer = new Set(rawVariants.map((v) => String(v.price))).size > 1
+  if (!variantId && pricesDiffer && rawVariants.every((v) => v.available === undefined)) {
+    try {
+      const js = asObject<{ variants?: unknown }>(await getJson(`/products/${handle}.js`))
+      const ids = asArray(js?.variants)
+        .map((v) => asObject<ShopifyVariant>(v))
+        .filter((v): v is ShopifyVariant => v !== null && v.available === true)
+        .map((v) => String(v.id))
+      availableIds = new Set(ids)
+    } catch {
+      availableIds = null // best-effort : on garde la première variante
+    }
   }
-  const product = parseShopifyProductJson(body, url, source.searchParams.get('variant'))
+
+  const product = parseShopifyProductJson(body, url, variantId, availableIds)
   if (!product) throw new ProviderError('shopify — pas d’objet product dans le JSON')
   return product
 }

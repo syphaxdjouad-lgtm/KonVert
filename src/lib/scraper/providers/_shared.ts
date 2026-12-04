@@ -68,7 +68,7 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
 // ─── Parser HTML : JSON-LD prioritaire, sinon og:title + h1 ─────────────────
 
 export function parseProductFromHtml(html: string, baseUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
-  const jsonLd = extractJsonLdProduct(html)
+  const jsonLd = extractJsonLdProduct(html, baseUrl)
   // Galerie complète : JSON-LD d'abord, puis og:image multiples, liste
   // AliExpress et <img> de galerie (cas prod 05/12 : une seule image).
   if (jsonLd && jsonLd.title) return { ...jsonLd, images: extractGalleryImages(html, { primary: jsonLd.images, baseUrl }) }
@@ -115,7 +115,7 @@ export function parseProductFromHtml(html: string, baseUrl?: string): Omit<Scrap
 // Amazon, AliExpress, Shopify, Etsy, eBay, Cdiscount exposent presque toujours
 // les infos produit dans <script type="application/ld+json"> au format Product.
 
-function extractJsonLdProduct(html: string): Omit<ScrapedProduct, 'source_url'> | null {
+function extractJsonLdProduct(html: string, pageUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
   const matches = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
   if (matches.length === 0) return null
 
@@ -160,7 +160,7 @@ function extractJsonLdProduct(html: string): Omit<ScrapedProduct, 'source_url'> 
         return p != null ? String(p) : null
       }
       if (Array.isArray(offers)) {
-        price = extractPrice(offers[0])
+        price = extractPrice(pickOffer(offers, pageUrl))
       } else if (offers) {
         price = extractPrice(offers)
         const obj = offers as Record<string, unknown>
@@ -193,6 +193,31 @@ function extractJsonLdProduct(html: string): Omit<ScrapedProduct, 'source_url'> 
   }
 
   return null
+}
+
+// Une offre par variante (Shopify, WooCommerce) : offers[0] n'est pas
+// forcément la variante affichée (cas prod 05/12/2026 : 22,9 € au lieu de
+// 20,90 €). Ordre : variante de l'URL (?variant=<id>), puis première offre
+// en stock, puis la première.
+function pickOffer(offers: unknown[], pageUrl?: string): unknown {
+  const objs = offers.filter((o): o is Record<string, unknown> => !!o && typeof o === 'object')
+  let variantId: string | null = null
+  try {
+    variantId = pageUrl ? new URL(pageUrl).searchParams.get('variant') : null
+  } catch {
+    variantId = null
+  }
+  if (variantId) {
+    const match = objs.find((o) => {
+      try {
+        return typeof o.url === 'string' && new URL(o.url, pageUrl).searchParams.get('variant') === variantId
+      } catch {
+        return false
+      }
+    })
+    if (match) return match
+  }
+  return objs.find((o) => typeof o.availability === 'string' && /instock/i.test(o.availability)) ?? objs[0]
 }
 
 function flattenJsonLd(node: unknown): Record<string, unknown>[] {

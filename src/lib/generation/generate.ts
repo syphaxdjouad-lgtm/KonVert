@@ -23,6 +23,7 @@ import { detectProductType } from '@/lib/templates/detect-product-type'
 import { getSectionPolicy, policyToLegacyKeys, type SectionPolicy } from './section-policy'
 import { detectLangDrift } from './lang-drift'
 import { enforceSourceFacts } from './fact-guard'
+import { ensureProductBenefits } from './benefits-fallback'
 
 // Champ LandingPageData vidé par chaque SectionKey legacy quand la section est
 // "discouraged" par la policy — renderRichSections/SECTION_RENDERERS skippent
@@ -922,8 +923,10 @@ export async function generateLandingPage(
 
   // Prix : on garde les valeurs scrapées (chiffres, pas de problème de langue
   // ni de dérive). Le LLM peut occasionnellement les inventer.
-  if (product.price) data.price = product.price
-  if (product.original_price) data.original_price = product.original_price
+  // Prix non scrapé → vide (champ à compléter dans l'éditeur), jamais la
+  // valeur du LLM : elle différait du reste de la page (prod 05/12, Rockies).
+  data.price = product.price ?? ''
+  data.original_price = product.original_price ?? ''
 
   if (product.images?.length > 0) {
     data.images = product.images
@@ -957,6 +960,10 @@ export async function generateLandingPage(
   // Garde-fou anti-invention (couche b) : supprime toute allégation absente
   // des données scrapées, même si DeepSeek ignore la règle du prompt.
   data = enforceSourceFacts(data, product)
+
+  // Bénéfices vides (DeepSeek ou guard) → repli ancré sur le vrai produit,
+  // sinon les templates retombaient sur leurs bénéfices de démo (prod 05/12).
+  data = await ensureProductBenefits(data, product, { language, apiKey })
 
   return sanitizeLandingPageData(data)
 }

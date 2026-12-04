@@ -74,7 +74,9 @@ export function stripDiscouragedSections(data: LandingPageData, policy: SectionP
 // la page publiée chez le client (Shopify/Woo).
 function escapeHtml(s: string): string {
   return String(s)
-    .replace(/&/g, '&amp;')
+    // Idempotent : une entité déjà présente (le scraper livre du texte
+    // échappé une fois, ex. "Men&#39;s") n'est pas ré-échappée en "&amp;#39;".
+    .replace(/&(?!(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)/gi, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')

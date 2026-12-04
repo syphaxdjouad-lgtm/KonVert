@@ -1,5 +1,5 @@
 import type { ScrapedProduct } from '@/types'
-import { escapeHtmlText, safeImageUrl } from '@/lib/security/sanitize'
+import { decodeHtmlEntities, escapeHtmlText, safeImageUrl } from '@/lib/security/sanitize'
 import { ProviderError, isGenericDomainTitle, scorePartial } from './providers/_shared'
 import { scrapeViaFirecrawl, scrapeWithFirecrawlRetry } from './providers/firecrawl'
 import { scrapeWithScrapingBee } from './providers/scrapingbee'
@@ -363,12 +363,18 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
 
   return {
     ...product,
-    title: escapeHtmlText(safeTitle.replace(/\s+/g, ' ').trim().slice(0, 200)),
-    description: escapeHtmlText(safeDescription.replace(/\s+/g, ' ').trim().slice(0, 1000)),
+    // Entités décodées puis échappées une seule fois (cf. decodeHtmlEntities)
+    title: escapeHtmlText(decodeHtmlEntities(safeTitle).replace(/\s+/g, ' ').trim().slice(0, 200)),
+    description: escapeHtmlText(decodeHtmlEntities(safeDescription).replace(/\s+/g, ' ').trim().slice(0, 1000)),
     images: cleanImages,
     price: cleanPrice(product.price),
     original_price: cleanPrice(product.original_price),
-    variants: Array.isArray(product.variants) ? product.variants : [],
+    variants: Array.isArray(product.variants)
+      ? product.variants.map(v => ({
+          name: escapeHtmlText(decodeHtmlEntities(v?.name ?? '')),
+          values: (Array.isArray(v?.values) ? v.values : []).map(x => escapeHtmlText(decodeHtmlEntities(x))),
+        }))
+      : [],
     rating: typeof product.rating === 'number' ? product.rating : null,
     reviews_count: typeof product.reviews_count === 'number' ? product.reviews_count : null,
     source_url: product.source_url ?? '',

@@ -93,3 +93,27 @@ describe('format de prix FR homogène sur les 43 templates', () => {
     })
   }
 })
+
+// QA 05/12 (etec-luxe) : grille « Edition Noir / Edition Or » à prix réel
+// + 80 € et + 150 € sur une page à produit unique.
+describe('etec-luxe — pas de variantes à prix inventés', () => {
+  const images = ['https://cdn.example.com/a.jpg', 'https://cdn.example.com/b.jpg', 'https://cdn.example.com/c.jpg']
+
+  it('seuls le prix réel et le prix barré fourni apparaissent', () => {
+    const html = renderTemplate('etec-luxe', { ...base, images, price: '20.90', original_price: '29.90' })
+    const found = amounts(visibleText(html))
+    expect(found).toContain(20.9)
+    // 150 = seuil « livraison offerte dès 150€ » du bandeau défilant (texte du
+    // template, hors périmètre de ce test), pas un prix produit.
+    expect(found.filter((n) => n !== 20.9 && n !== 29.9 && n !== 150), `${found}`).toEqual([])
+    expect(html).not.toMatch(/Edition (Noir|Or)/)
+  })
+
+  it('galerie des vraies images, sans doublon ; absente avec une seule image', () => {
+    const html = renderTemplate('etec-luxe', { ...base, images: [...images, images[0]!], price: '20.90' })
+    for (const src of images) expect(html).toContain(`src="${src}" alt="Respire Lait Fluide Corps — `)
+    expect(html).not.toContain('Respire Lait Fluide Corps — 4')
+    const one = renderTemplate('etec-luxe', { ...base, images: [images[0]!], price: '20.90' })
+    expect(one).not.toContain('Respire Lait Fluide Corps — 1')
+  })
+})

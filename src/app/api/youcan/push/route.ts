@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { YouCanClient, decryptYouCanToken } from '@/lib/youcan'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
+import { renderStoredPage } from '@/lib/pages/render-stored-page'
 import { getAppUrl } from '@/lib/env'
 
 export const maxDuration = 30
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
 
     // Injecter le tracker analytics
     const appUrl      = getAppUrl()
-    const trackedHtml = injectTracker(page.html_content, page_id, appUrl)
+    const trackedHtml = injectTracker(renderStoredPage(page), page_id, appUrl)
 
     // Push vers YouCan
     const apiToken = decryptYouCanToken(store.access_token)

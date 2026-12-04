@@ -371,8 +371,11 @@ function PageRow({ page, last }: { page: Page; last: boolean }) {
         </Link>
         {page.html_content && (
           <button
-            onClick={() => {
-              const blob = new Blob([page.html_content!], { type: 'text/html' })
+            onClick={async () => {
+              // Même chemin que la publication : page re-rendue avec le moteur
+              // actuel (ou HTML stocké mis à niveau), import à la demande.
+              const { renderStoredPage } = await import('@/lib/pages/render-stored-page')
+              const blob = new Blob([renderStoredPage(page)], { type: 'text/html' })
               const url = URL.createObjectURL(blob)
               const a = document.createElement('a')
               a.href = url

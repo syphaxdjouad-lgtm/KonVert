@@ -617,8 +617,14 @@ function NewPageInner() {
         }
         if (data.title) setTitle(data.title)
         if (data.html_content) {
-          setHtml(data.html_content)
-          setMode('editor')
+          // Page existante : même rendu que l'export et la publication (moteur
+          // actuel, ou HTML stocké mis à niveau) — pas l'HTML figé de l'époque.
+          const stored = { html_content: data.html_content, json_content: data.json_content }
+          import('@/lib/pages/render-stored-page')
+            .then(({ renderStoredPage }) => setHtml(renderStoredPage(stored)))
+            .catch(() => setHtml(stored.html_content))
+            .finally(() => { setMode('editor'); setLoadingPage(false) })
+          return
         }
         setLoadingPage(false)
       })

@@ -273,6 +273,12 @@ export function renderStickyAddToCartMobile(options: StickyAddToCartOptions): st
     letter-spacing: -0.01em;
     transition: transform 0.1s ease, opacity 0.1s ease;
     white-space: nowrap;
+    /* Libellé long (CTA IA) : tronqué dans la barre au lieu de sortir de
+       l'écran à 390 px (QA 05/12). */
+    min-width: 0;
+    padding: 0 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   #kvt-sticky-cta-btn:hover { opacity: 0.92; }
   #kvt-sticky-cta-btn:active { transform: scale(0.98); }

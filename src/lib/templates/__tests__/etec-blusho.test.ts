@@ -36,3 +36,17 @@ describe('etec-blusho — page mono-produit, pas de faux catalogue', () => {
     expect(html).toMatch(/70,00\s€/)
   })
 })
+
+// QA 05/12 à 390 px (mesuré au navigateur : header 428 px pour 390) : nom de
+// produit long sur 3 lignes, barre CTA collante coupée par un libellé long.
+describe('etec-blusho — mobile 390 px', () => {
+  it('le logo tient sur une ligne et peut rétrécir', () => {
+    expect(html).toMatch(/@media\(max-width:768px\)\{\.nav-leftb\{min-width:0;[^}]*\}[^@]*\.logob\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0/)
+  })
+
+  it('le bouton de la barre collante tronque un libellé long', () => {
+    const btnCss = html.match(/#kvt-sticky-cta-btn \{[^}]*\}/)?.[0] ?? ''
+    expect(btnCss).toContain('min-width: 0')
+    expect(btnCss).toContain('text-overflow: ellipsis')
+  })
+})

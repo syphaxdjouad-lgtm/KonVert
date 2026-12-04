@@ -280,6 +280,8 @@ export function templateEtecBlusho(data: LandingPageData): string {
   .hamburgerb{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
   .hamburgerb span{display:block;width:22px;height:1.5px;background:${C.text};}
   .logob{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;font-weight:600;color:${C.text};letter-spacing:-.5px;}
+  /* Nom produit long (QA 05/12 : logo sur 3 lignes, header 16 px trop large à 390 px) : une ligne tronquée. */
+  @media(max-width:768px){.nav-leftb{min-width:0;flex:1 1 auto;gap:12px;}.nav-rightb{gap:4px;flex-shrink:0;}.logob{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block;}}
   .nav-linksb{display:flex;align-items:center;gap:28px;list-style:none;}
   .nav-linksb a{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:${C.text};transition:color .2s;}
   .nav-linksb a:hover{color:${C.olive};}
@@ -289,7 +291,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
   .cart-badgeb{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:${C.olive};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;}
 
   /* ── ANNOUNCEMENT BAR ── */
-  .announce-barb{background:${C.olive};color:#fff;padding:10px 0;overflow:hidden;position:relative;}
+  .announce-barb{background:${C.olive};color:#fff;padding:10px 0;overflow:hidden;position:relative;max-width:100%;contain:paint;}
   .announce-trackb{display:flex;white-space:nowrap;animation:marqueeb 30s linear infinite;}
   .announce-itemb{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:0 48px;}
   .announce-sepb{opacity:.6;margin:0 4px;}

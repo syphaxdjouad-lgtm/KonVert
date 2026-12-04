@@ -1256,8 +1256,8 @@ button{font-family:inherit}
       ${urgency}
     </div>
     <div class="fpls-trust-row">
-      <div class="fpls-trust-item">${ICON_TRUCK} trans(lang, 'trust.freeShippingOffered')</div>
-      <div class="fpls-trust-item">${ICON_SHIELD} trans(lang, 'hero.securePayment')</div>
+      <div class="fpls-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
+      <div class="fpls-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
       <div class="fpls-trust-item">${ICON_ROTATE} Retours 30 jours</div>
     </div>
   </div>
@@ -1390,14 +1390,14 @@ ${renderRichSections(data, PULSE_THEME)}
   <div class="fpls-final-glow"></div>
   <div class="fpls-final-cta-inner fpls-fade">
     <h2>Prêt à passer au niveau supérieur ?</h2>
-    <p>trans(lang, 'bespoke.pulse.finalTrustSentence')</p>
+    <p>${trans(lang, 'bespoke.pulse.finalTrustSentence')}</p>
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn" style="margin:0 auto">
       ${ICON_BOLT} ${ctaText}
     </a>
     <div class="fpls-final-trust">
-      <div class="fpls-final-trust-item">${ICON_TRUCK} trans(lang, 'trust.freeShippingOffered')</div>
-      <div class="fpls-final-trust-item">${ICON_SHIELD} Paiement 100% sécurisé</div>
-      <div class="fpls-final-trust-item">${ICON_ROTATE} trans(lang, 'trust.freeReturn') trans(lang, 'trust.returnDaysShort', { n: 30 })</div>
+      <div class="fpls-final-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
+      <div class="fpls-final-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
+      <div class="fpls-final-trust-item">${ICON_ROTATE} ${trans(lang, 'trust.freeReturn')} ${trans(lang, 'trust.returnDaysShort', { n: 30 })}</div>
       <div class="fpls-final-trust-item">${ICON_CHECK} ${trans(lang, 'trust.warrantyYears', { n: 2 })}</div>
     </div>
   </div>

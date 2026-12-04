@@ -88,6 +88,18 @@ describe('renderStickyAddToCartMobile', () => {
     expect(html).toContain('Buy Now')
   })
 
+  // QA 05/12 : « Ajoutez Miami à votre panier » tronqué en « Ajoutez Mia… » à 390 px.
+  it('ctaLabel trop long pour la barre mobile → libellé court', () => {
+    const html = renderStickyAddToCartMobile({ ...BASE_OPTS, ctaLabel: 'Ajoutez Miami à votre panier', lang: 'fr' })
+    expect(html).toMatch(/id="kvt-sticky-cta-btn"[\s\S]*?>Ajouter au panier<\/button>/)
+    expect(html).not.toContain('Ajoutez Miami à votre panier')
+  })
+
+  it('titre produit masqué sous 480 px (pas de titre tronqué)', () => {
+    const html = renderStickyAddToCartMobile(BASE_OPTS)
+    expect(html).toMatch(/@media \(max-width: 480px\) \{\s*\.kvt-sticky-product-name \{ display: none; \}/)
+  })
+
   it('affiche le QuantitySelector quand showQty=true', () => {
     const html = renderStickyAddToCartMobile({ ...BASE_OPTS, showQty: true })
     expect(html).toContain('id="sticky-qty-input"')

@@ -38,6 +38,14 @@ describe('exampleAttr / withExampleBadges', () => {
     expect(once.indexOf('kvt-example-badges')).toBeLessThan(once.indexOf('</head>'))
     expect(withExampleBadges(once)).toBe(once)
   })
+  it('badge hors du flux (QA 05/12 : grille du compte à rebours décalée, prix chevauchés)', () => {
+    const css = withExampleBadges('<html><head></head><body></body></html>')
+    const before = css.match(/::before\{[^}]*\}/)?.[0] ?? ''
+    expect(before).toContain('position:absolute')
+    expect(before).not.toContain('inline-block')
+    // Les blocs statiques deviennent le repère du badge, sans toucher aux autres.
+    expect(css).toMatch(/position==='static'\)el\.style\.position='relative'/)
+  })
 })
 
 describe('templates — blocs d’exemple marqués, aucun badge à l’export', () => {

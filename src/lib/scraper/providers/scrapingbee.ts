@@ -56,7 +56,7 @@ export async function scrapeViaScrapingBee(
     throw new ProviderError(`ScrapingBee — réponse HTML vide ou trop courte (${html?.length ?? 0} bytes)`)
   }
 
-  const parsed = parseProductFromHtml(html)
+  const parsed = parseProductFromHtml(html, url)
 
   // Cas idéal : titre extrait et non-générique
   if (parsed?.title && !isGenericDomainTitle(parsed.title)) {

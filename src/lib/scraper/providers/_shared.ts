@@ -1,5 +1,6 @@
 import type { ScrapedProduct } from '@/types'
 import { isJunkText } from '../junk'
+import { extractGalleryImages } from '../gallery'
 
 // ─── Détection titres génériques (page bloquée / hallucination LLM) ─────────
 // Un titre = nom du domaine signifie qu'on a hit une page splash anti-bot.
@@ -66,9 +67,11 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
 
 // ─── Parser HTML : JSON-LD prioritaire, sinon og:title + h1 ─────────────────
 
-export function parseProductFromHtml(html: string): Omit<ScrapedProduct, 'source_url'> | null {
+export function parseProductFromHtml(html: string, baseUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
   const jsonLd = extractJsonLdProduct(html)
-  if (jsonLd && jsonLd.title) return jsonLd
+  // Galerie complète : JSON-LD d'abord, puis og:image multiples, liste
+  // AliExpress et <img> de galerie (cas prod 05/12 : une seule image).
+  if (jsonLd && jsonLd.title) return { ...jsonLd, images: extractGalleryImages(html, { primary: jsonLd.images, baseUrl }) }
 
   // og:title est curated par le site pour le partage social → c'est le titre
   // le plus fiable. Sur AliExpress, h1 est souvent vide en SSR (rendu JS),
@@ -94,13 +97,12 @@ export function parseProductFromHtml(html: string): Omit<ScrapedProduct, 'source
   if (!title) return null
 
   const description = getMeta('og:description') || getMeta('description')
-  const image = getMeta('og:image:secure_url') || getMeta('og:image')
   const price = getMeta('product:price:amount') || getMeta('og:price:amount') || null
 
   return {
     title:          title.slice(0, 200),
     description:    description.slice(0, 1000),
-    images:         image ? [image] : [],
+    images:         extractGalleryImages(html, { baseUrl }),
     price,
     original_price: null,
     variants:       [],

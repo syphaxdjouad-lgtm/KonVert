@@ -1,14 +1,15 @@
 import Link from 'next/link'
 import { BookOpen, Zap, Globe, Code, ArrowRight } from 'lucide-react'
+import { TEMPLATE_COUNT } from '@/lib/templates/count'
 
-export const metadata = { title: 'Documentation — Konvert' }
+export const metadata = { title: 'Documentation', alternates: { canonical: '/docs' } }
 
 const GUIDES = [
   {
     icon: Zap,
     title: 'Démarrer en 5 minutes',
     desc: 'Connectez votre boutique et créez votre première landing page.',
-    href: '/demo',
+    href: '/essai',
     cta: 'Voir la démo',
   },
   {
@@ -28,7 +29,7 @@ const GUIDES = [
   {
     icon: BookOpen,
     title: 'Guide des templates',
-    desc: 'Découvrez nos 42 templates produits et leurs cas d\'usage.',
+    desc: `Découvrez nos ${TEMPLATE_COUNT} templates produits et leurs cas d'usage.`,
     href: '/templates',
     cta: 'Voir les templates',
   },

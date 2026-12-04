@@ -1117,7 +1117,6 @@ const SAMPLE_QUARTER: LandingPageData = {
   price: '59',
   original_price: '89',
   images: [
-    'https://images.unsplash.com/photo-1602607688066-0a460710ce5f?w=800&q=80',
     'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=800&q=80',
   ],
 }
@@ -1680,7 +1679,7 @@ const TEMPLATES = [
     niches: ['Luxe', 'Décoration', 'Lifestyle'],
     fn: templateEtecQuarter,
     sample: SAMPLE_QUARTER,
-    preview: 'https://images.unsplash.com/photo-1602607688066-0a460710ce5f?w=600&q=80',
+    preview: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?w=600&q=80',
   },
   {
     id: 'etec-boost',

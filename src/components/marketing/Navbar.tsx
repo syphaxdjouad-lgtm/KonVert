@@ -121,13 +121,6 @@ export default function Navbar() {
             Se connecter
           </Link>
           <Link
-            href="/demo"
-            className="text-sm font-bold px-4 py-2 rounded-full transition-all whitespace-nowrap hover:opacity-90"
-            style={{ border: '1.5px solid', color: '#5B47F5', borderColor: '#5B47F5' }}
-          >
-            Voir la démo
-          </Link>
-          <Link
             href="/essai"
             className="flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full text-white transition-all whitespace-nowrap hover:opacity-90"
             style={{ background: 'linear-gradient(135deg, #5B47F5, #7c6af7)', boxShadow: '0 4px 14px rgba(91,71,245,0.3)' }}
@@ -179,14 +172,6 @@ export default function Navbar() {
             <div className="flex flex-col gap-3 pt-4">
               <Link href="/login" className="text-center text-sm font-semibold text-gray-600 py-2.5 rounded-xl hover:bg-gray-50">
                 Se connecter
-              </Link>
-              <Link
-                href="/demo"
-                onClick={() => setMenuOpen(false)}
-                className="text-center text-sm font-bold py-3 rounded-full transition-all"
-                style={{ border: '1.5px solid #5B47F5', color: '#5B47F5' }}
-              >
-                Démo
               </Link>
               <Link
                 href="/essai"

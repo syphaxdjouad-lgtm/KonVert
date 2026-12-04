@@ -131,7 +131,7 @@ const FEATURES = [
     bg: 'rgba(91,71,245,0.08)',
     title: 'Page générée en 30 secondes',
     desc: 'Colle l\'URL du produit. L\'IA analyse, rédige le titre, les bénéfices, la FAQ et le CTA. Ta page est prête avant ton café.',
-    tooltip: 'IA Claude génère titre, bénéfices, FAQ et CTA',
+    tooltip: 'L\'IA génère titre, bénéfices, FAQ et CTA',
   },
   {
     Icon: Palette,
@@ -613,7 +613,6 @@ const DEMO_BEAUTY_DATA = {
     'https://images.unsplash.com/photo-1560869713-7d0a29430803?w=800&q=80',
     'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=800&q=80',
     'https://images.unsplash.com/photo-1519415387722-a1c3bbef716c?w=800&q=80',
-    'https://images.unsplash.com/photo-1527799820374-87591a16f5e6?w=800&q=80',
   ],
 }
 const AI_BUILDER_DEMO_HTML = templateEtecBeauty(DEMO_BEAUTY_DATA)
@@ -631,7 +630,7 @@ export function AIBuilderDemoSection() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold mb-5"
             style={{ background: 'rgba(181,242,61,0.08)', color: '#b5f23d', border: '1px solid rgba(181,242,61,0.18)' }}
           >
-            ✦ Propulsé par Claude AI
+            ✦ Propulsé par l&apos;IA
           </div>
           <h2 className="reveal text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-4 leading-tight">
             Génère. Modifie. Teste.<br />
@@ -938,7 +937,7 @@ export function BuilderSection() {
             <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed mb-10">
               Zéro dev, zéro designer. Tu colles l&apos;URL de ton produit, tu choisis un template, tu personnalises en 2 clics. Ta page convertit — aujourd&apos;hui.
             </p>
-            <Link href="/demo" className="reveal delay-2 inline-flex items-center gap-4 group">
+            <Link href="/essai" className="reveal delay-2 inline-flex items-center gap-4 group">
               <span className="font-bold text-gray-900 text-sm">Créer des pages optimisées</span>
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"

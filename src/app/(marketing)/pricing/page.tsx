@@ -5,6 +5,8 @@ import { TEMPLATE_COUNT } from '@/lib/templates'
 import PricingHeroAndPlans from '@/components/marketing/pricing/PricingHeroAndPlans'
 import PricingFaqAccordion from '@/components/marketing/pricing/PricingFaqAccordion'
 import { getStoreBuilderPricingLines } from '@/lib/store-builder/pricing-copy'
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 /* ─── COMPARE ROWS — KONVERT vs DIY vs Freelance ────────────────────── */
 // "Délai de mise en ligne" en premier — cf. `06-ZARA-reecriture-hero-pricing.md`
@@ -106,8 +108,8 @@ export default function PricingPage() {
 
             {/* Rows */}
             {[
-              { feature: 'Pages / mois',     values: ['75', '300', 'Illimitées', 'Illimitées'] },
-              { feature: 'Stores connectés', values: ['2', '7', 'Illimités', 'Illimités'] },
+              { feature: 'Pages / mois',     values: [formatCount(PLAN_LIMITS.starter.pages), formatCount(PLAN_LIMITS.pro.pages), formatCount(PLAN_LIMITS.agency.pages), 'Sur mesure'] },
+              { feature: 'Stores connectés', values: [formatCount(PLAN_LIMITS.starter.stores), formatCount(PLAN_LIMITS.pro.stores), formatCount(PLAN_LIMITS.agency.stores), 'Sur mesure'] },
               ...(storeBuilder
                 ? [{ feature: 'Store Builder Shopify', values: [false, storeBuilder.pro, storeBuilder.agency, storeBuilder.agency] }]
                 : []),

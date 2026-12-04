@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Politique de cookies — Konvert',
+  title: 'Politique de cookies',
   description: 'Politique de cookies du service Konvert — konvertpilot.com',
+  alternates: { canonical: '/legal/cookies' },
 }
 
 export default function CookiesPage() {

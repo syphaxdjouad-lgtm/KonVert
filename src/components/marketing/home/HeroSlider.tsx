@@ -93,7 +93,7 @@ function Slide1() {
               Génère ta première page (30s, sans compte) <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/demo"
+              href="/essai"
               className="btn-ripple inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-bold text-sm text-white transition-all hover:bg-white/10"
               style={{ border: '1.5px solid rgba(255,255,255,0.25)' }}
               onClick={addRipple}
@@ -836,7 +836,7 @@ export default function HeroSlider() {
       {/* Flèche gauche */}
       <button
         onClick={() => goTo(slide - 1)}
-        className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full transition-all hover:scale-110 z-20"
+        className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 hidden sm:flex items-center justify-center rounded-full transition-all hover:scale-110 z-20"
         style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)' }}
         aria-label="Slide précédent"
       >
@@ -846,7 +846,7 @@ export default function HeroSlider() {
       {/* Flèche droite */}
       <button
         onClick={() => goTo(slide + 1)}
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-full transition-all hover:scale-110 z-20"
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 hidden sm:flex items-center justify-center rounded-full transition-all hover:scale-110 z-20"
         style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', backdropFilter: 'blur(12px)' }}
         aria-label="Slide suivant"
       >
@@ -854,21 +854,28 @@ export default function HeroSlider() {
       </button>
 
       {/* Dots — style pill */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 p-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', backdropFilter: 'blur(8px)' }}>
+      {/* Each button is a 44×44 hit area (negative vertical margin keeps the pill height). */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center z-20 p-1.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', backdropFilter: 'blur(8px)' }}>
         {SLIDES.map((_, i) => (
           <button
             key={i}
             onClick={() => goTo(i)}
             aria-label={`Slide ${i + 1}`}
-            className="transition-all duration-300 rounded-full"
-            style={{
-              width: i === slide ? 28 : 8,
-              height: 8,
-              background: i === slide
-                ? 'linear-gradient(90deg,#7c6af7,#a78bfa)'
-                : 'rgba(255,255,255,0.25)',
-            }}
-          />
+            aria-current={i === slide ? 'true' : undefined}
+            className="-my-[18px] flex h-11 min-w-11 items-center justify-center"
+          >
+            <span
+              aria-hidden="true"
+              className="block transition-all duration-300 rounded-full"
+              style={{
+                width: i === slide ? 28 : 8,
+                height: 8,
+                background: i === slide
+                  ? 'linear-gradient(90deg,#7c6af7,#a78bfa)'
+                  : 'rgba(255,255,255,0.25)',
+              }}
+            />
+          </button>
         ))}
       </div>
     </section>

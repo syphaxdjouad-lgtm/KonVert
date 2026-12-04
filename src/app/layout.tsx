@@ -4,7 +4,6 @@ import { Space_Grotesk } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import CrispChat from '@/components/CrispChat'
 import Pixels from '@/components/tracking/Pixels'
-import ProductHuntBanner from '@/components/marketing/ProductHuntBanner'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { PostHogProvider } from '@/providers/PostHogProvider'
@@ -59,9 +58,8 @@ export const metadata: Metadata = {
     ],
   },
   manifest: '/site.webmanifest',
-  alternates: {
-    canonical: APP_URL,
-  },
+  // Pas de canonical ici : hérité par toutes les pages, il pointait chacune
+  // vers la home. Chaque page déclare le sien (cf. lib/metadata.ts).
 };
 
 export default function RootLayout({
@@ -84,7 +82,6 @@ export default function RootLayout({
         />
       </head>
       <body className={`min-h-full flex flex-col ${spaceGrotesk.variable}`}>
-          <ProductHuntBanner />
           <PostHogProvider>
             <Suspense>
               <PostHogPageView />

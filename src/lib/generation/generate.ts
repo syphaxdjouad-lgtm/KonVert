@@ -22,6 +22,7 @@ import type { SectionKey } from '@/lib/templates/sections'
 import { detectProductType } from '@/lib/templates/detect-product-type'
 import { getSectionPolicy, policyToLegacyKeys, type SectionPolicy } from './section-policy'
 import { detectLangDrift } from './lang-drift'
+import { enforceSourceFacts } from './fact-guard'
 
 // Champ LandingPageData vidé par chaque SectionKey legacy quand la section est
 // "discouraged" par la policy — renderRichSections/SECTION_RENDERERS skippent
@@ -511,14 +512,16 @@ Ton style :
 - Titres qui parlent au DÉSIR PROFOND du client, jamais aux features
 - Bénéfices orientés transformation : ce que la vie du client devient
 - Mécanisme expliqué quand pertinent (POURQUOI ça marche)
-- Urgence authentique, jamais artificielle ou mensongère
-- Témoignages réalistes : prénom + initiale, détail concret, émotion vraie
+- Zéro urgence artificielle : pas de « aujourd'hui seulement », pas de stock limité, pas de compte à rebours
 - Ton direct, humain, zéro jargon corporate
 - Variation des longueurs de phrases (rythme oral)
 
 Tu connais les biais cognitifs : aversion à la perte, ancrage de prix, preuve sociale, effet de halo, paradoxe du choix.
 
 IMPORTANT : Tu génères TOUT le contenu textuel en ${langName}. Chaque mot du JSON doit être en ${langName}, témoignages et noms inclus (utilise des prénoms cohérents avec la langue/culture cible).
+
+RÈGLE ABSOLUE ANTI-INVENTION (prime sur toutes les autres consignes) :
+N'écris JAMAIS un fait qui n'est pas présent dans les DONNÉES PRODUIT fournies : aucun chiffre, aucun pourcentage, aucun avis ni note, aucun nombre de clients ou de ventes, aucune garantie ni durée de garantie, aucun délai ni zone de livraison, aucune politique de retour, aucune certification, étude ou test, aucune technologie nommée, aucun nom de marque déposée (™, ®), aucun fondateur, aucun bonus ni cadeau. Si l'information n'est pas dans les données : laisse le champ vide ("" ou []) — ne la suppose pas, ne l'arrondis pas, ne la rends pas « plausible ». Écris de la copy émotionnelle sur les bénéfices réels du produit, sans affirmation vérifiable inventée. Le non-respect de cette règle expose le marchand à des poursuites pour pratique commerciale trompeuse.
 
 Tu réponds UNIQUEMENT avec un JSON valide, sans markdown, sans explication, sans texte avant ou après.
 
@@ -530,8 +533,6 @@ FEW-SHOT EXAMPLES — calibration ton DTC-grade
 NICHE BEAUTÉ (sérum visage) — HEADLINES À ÉVITER vs PRIVILÉGIER :
 ÉVITER : "Découvrez notre sérum révolutionnaire aux actifs naturels"
 PRIVILÉGIER : "La peau qu'on vous a dit impossible à avoir après 35 ans"
-ÉVITER testimonial : "Super produit, très satisfaite !"
-PRIVILÉGIER testimonial : "J'ai arrêté de me cacher derrière le fond de teint — pour la première fois depuis mes 30 ans."
 
 NICHE MODE (sneakers) — HEADLINES :
 ÉVITER : "Des sneakers confortables et stylées pour toutes vos sorties"
@@ -541,7 +542,6 @@ photo_description UGC exemple : "Femme 25-30 ans, jean wide-leg + sneaker blanc,
 NICHE DÉCO (bougie artisanale) :
 ÉVITER : "Bougies de qualité supérieure pour votre intérieur"
 PRIVILÉGIER : "Le dimanche soir qu'on cherchait depuis toujours"
-bundle_offer exemple : { "title": "Rituel Maison", "description": "Parce qu'une atmosphère se crée par couches.", "products_to_pair": ["Diffuseur céramique", "Spray textile lin"], "discount_label": "-12% sur les 3" }
 
 NICHE TECH (accessoire smartphone) — press_logos CORRECT vs INCORRECT :
 CORRECT : ["Wired", "TechCrunch", "The Verge"] — couvrent l'accessoire tech
@@ -556,7 +556,7 @@ Tu réponds avec ce JSON exact (sans markdown, sans commentaire) :
   "headline": "string — accroche principale, max 12 mots, image mentale forte",
   "subtitle": "string — développe la promesse, max 20 mots",
   "hero_badges": [
-    "string — badge court 1-3 mots exprimant un argument de confiance (origine, certification, livraison)",
+    "string — badge court 1-3 mots, UNIQUEMENT un fait présent dans les données produit (matière, usage, origine citée) ; [] si rien",
     "string", "string"
   ],
   "story": {
@@ -579,9 +579,9 @@ Tu réponds avec ce JSON exact (sans markdown, sans commentaire) :
     { "icon": "string", "title": "string", "description": "string" }
   ],
   "unique_mechanism": {
-    "name": "string — nom court du mécanisme/technologie, invente un nom propriétaire court",
+    "name": "string — nom de la technologie TEL QU'IL FIGURE dans les données produit ; si aucun nom n'y figure, renvoie unique_mechanism = null",
     "description": "2-3 phrases : ce qui rend ce produit unique, le POURQUOI ça marche, ingrédient/technique différenciante",
-    "proof": "1 phrase de preuve concrète (étude, brevet, % d'efficacité, certification)"
+    "proof": "preuve citée dans les données produit, sinon chaîne vide"
   },
   "how_it_works": [
     { "step": 1, "title": "string — 2-3 mots", "description": "1 phrase max 15 mots" },
@@ -609,50 +609,26 @@ Tu réponds avec ce JSON exact (sans markdown, sans commentaire) :
     ]
   },
   "social_proof": {
-    "customers": "string — nombre de clients satisfaits, chiffre réaliste non arrondi",
-    "rating": "string — note moyenne sur 5 + nombre d'avis vérifiés",
-    "sold": "string — volume de commandes récentes"
+    "customers": "chaîne vide (aucune donnée clients dans la source)",
+    "rating": "note et nombre d'avis EXACTS des données produit, sinon chaîne vide",
+    "sold": "chaîne vide (aucune donnée ventes dans la source)"
   },
   "press_mentions": [
     "string — nom de média réaliste et pertinent pour la catégorie produit",
     "string", "string", "string", "string"
   ],
-  "testimonials": [
-    { "name": "Prénom + initiale", "rating": 5, "text": "2-3 phrases, détail concret, émotion vraie", "variant": "variante choisie si pertinent" },
-    { "name": "string", "rating": 5, "text": "string", "variant": "string" },
-    { "name": "string", "rating": 4, "text": "string", "variant": "string" }
-  ],
-  "founder_note": {
-    "name": "string — prénom + nom du fondateur (cohérent culture cible)",
-    "role": "string — titre/fonction du fondateur",
-    "message": "3-4 phrases — pourquoi j'ai créé ce produit, mon histoire personnelle, ma promesse au client"
-  },
-  "value_stack": {
-    "items": [
-      { "label": "produit principal", "value": "montant" },
-      { "label": "bonus 1", "value": "montant" },
-      { "label": "bonus 2", "value": "montant" },
-      { "label": "bonus 3", "value": "montant" }
-    ],
-    "total": "montant total",
-    "you_pay": "montant final",
-    "savings": "montant économisé"
-  },
+  "testimonials": [],
+  "founder_note": null,
+  "value_stack": null,
   "guarantee": {
-    "title": "titre court de garantie",
-    "description": "explication courte (1-2 phrases)",
-    "duration": "durée de la garantie"
+    "title": "UNIQUEMENT si les données produit mentionnent une garantie, sinon renvoie guarantee = null",
+    "description": "reprend la garantie EXACTE des données produit",
+    "duration": "durée EXACTE des données produit"
   },
   "risk_reversal": [
-    { "icon": "🚚", "title": "titre court (livraison)", "description": "1 phrase concrète" },
-    { "icon": "↩️", "title": "titre court (retour)", "description": "1 phrase concrète" },
-    { "icon": "💬", "title": "titre court (support)", "description": "1 phrase concrète" }
+    { "icon": "emoji", "title": "réassurance présente dans les données produit (sinon [])", "description": "1 phrase factuelle sans chiffre inventé" }
   ],
-  "bonuses": [
-    { "title": "bonus 1", "description": "courte description", "value": "montant" },
-    { "title": "string", "description": "string", "value": "string" },
-    { "title": "string", "description": "string", "value": "string" }
-  ],
+  "bonuses": [],
   "objections": [
     { "objection": "objection émotionnelle réaliste du client", "response": "réponse rassurante 2-3 phrases qui désamorce" },
     { "objection": "string", "response": "string" },
@@ -674,7 +650,7 @@ Tu réponds avec ce JSON exact (sans markdown, sans commentaire) :
   ],
   "final_pitch": "string — paragraphe de fermeture émotionnel, 3-4 phrases, qui résume la transformation promise et invite à passer à l'action MAINTENANT",
   "cta": "verbe d'action + bénéfice, max 8 mots",
-  "urgency": "urgence authentique courte, max 12 mots",
+  "urgency": "chaîne vide sauf date de fin d'offre présente dans les données produit",
   "product_name": "nom commercial court du produit"${V2_SCHEMA_BLOCK ? ',' : ''}
 ${V2_SCHEMA_BLOCK}
 }`
@@ -720,40 +696,40 @@ RÈGLES DE GÉNÉRATION :
 0. PRODUCT ANCHOR — ABSOLUTE RULE: never invent a different product category. "product_name" must exactly describe the product given in "Nom" above (you may rephrase/shorten, never change its nature). ALL content (story, benefits, testimonials, FAQ, features, mechanism, competitor comparison, objections, founder note, etc.) must stay strictly consistent with this real product — never invent ingredients, materials, or use cases that don't match it.
 
 1. headline: create a STRONG MENTAL IMAGE and touch a deep desire, never just describe the product
-2. hero_badges: 3 short trust badges (origin, certification, shipping) relevant to the product
+2. hero_badges: up to 3 short badges stating ONLY facts present in the product data (material, use, origin if stated). Never shipping, warranty or certification unless stated in the data. [] if none
 3. story: follow PAS — problem experienced → emotional agitation → solution with mechanism → transformation
 4. target_audience: 3 distinct ICP profiles (age/situation/need) with their main pain point
 5. benefits: action verb, transformation/result oriented, max 15 words each
-6. features: 6 concrete features with a relevant emoji icon (material, technology, ergonomics, warranty...)
-7. unique_mechanism: name the unique technology/ingredient/technique that explains WHY it works, with concrete proof
+6. features: up to 6 concrete features taken from the product data, with a relevant emoji icon — no invented spec, number or warranty
+7. unique_mechanism: ONLY if the product data names a technology/ingredient/technique — reuse that exact name. Never invent a name, a ™/® brand, a study or a percentage. Otherwise null
 8. how_it_works: 4 clear steps (purchase → use → result) in the customer's own words
 9. before_after: 3 concrete pairs — painful BEFORE state → desirable AFTER state
 10. comparison: "With / Without" — 4 symmetric points, concrete benefits vs real frustrations
 11. competitor_comparison: 5 criteria + us + 2 GENERIC competitors (no real brand names, just a type/category) — we win on ≥3 criteria without cheating
-12. social_proof: precise, credible, non-round numbers
+12. social_proof: customers = "" and sold = "" ALWAYS. rating = exact rating + review count from the product data, or "" if "non disponible"
 13. press_mentions: SAME RULE as press_logos (see rule 28). Empty [] by default.
     Only mention globally recognized publications that genuinely covered the brand
     (DTC brand with > 5,000 reviews, OR the publication's name is explicitly in the description). 0 to 3 entries max. Prefer [] over hallucinating.
-14. Témoignages : 3 prénoms cohérents avec la langue cible, détails concrets (pas générique), émotion vraie
-15. founder_note : prénom+nom de fondateur cohérent culture cible, message personnel et authentique (3-4 phrases)
-16. value_stack : produit + 3 bonus listés, total > prix final, économie chiffrée mise en avant
-17. Garantie : rassure sans inventer (satisfait ou remboursé classique)
-18. risk_reversal : 3 réassurances pratiques (livraison, retour, support) avec icônes emoji
-19. 3 bonus à valeur perçue (guides, accessoires digitaux, support, accès communauté…)
+14. testimonials : [] TOUJOURS — aucun avis client n'est fourni, n'en invente aucun
+15. founder_note : null TOUJOURS — ne jamais inventer de fondateur
+16. value_stack : null TOUJOURS — ne jamais inventer de bonus ni de valeur
+17. guarantee : UNIQUEMENT si les données produit mentionnent une garantie (reprendre sa durée exacte) — sinon null. Ne jamais inventer « garantie X ans » ni « satisfait ou remboursé »
+18. risk_reversal : réassurances présentes dans les données produit uniquement ; aucun délai/zone de livraison ni durée de retour inventés — [] si rien
+19. bonuses : [] TOUJOURS — ne jamais inventer de bonus
 20. objections : 5 objections d'achat ÉMOTIONNELLES (pas factuelles type FAQ) avec réponse qui désamorce
 21. community_callout : invite à suivre sur réseaux (Instagram/TikTok), titre engageant
-22. FAQ : 5 VRAIES objections factuelles (livraison, garantie, compatibilité, durabilité, comment ça marche)
+22. FAQ : questions factuelles dont la réponse est dans les données produit (usage, compatibilité, entretien, matière). Pas de question livraison/garantie/retour si les données n'en parlent pas
 23. final_pitch : paragraphe de fermeture émotionnel qui résume la transformation et incite à l'action MAINTENANT
 24. CTA : verbe d'action + bénéfice immédiat
 25. Urgence : ${priceLine}
 ${USE_V2_PROMPT ? `26. photo_descriptions : 3 à 6 descriptions UGC (genre apparent + âge + contexte + lumière). Couvre au moins 1 "before", 1 "during", 1 "after". Prénoms cohérents avec ${langName}.
 27. payment_methods : beauty/wellness → inclure "klarna" ou "alma". Tech premium → "apple_pay" en priorité. Défaut minimum : ["visa","mastercard","paypal","apple_pay"].
 28. press_logos : cf. règle 28 du system prompt — ZÉRO TOLÉRANCE, retourne [] par défaut. N'ajoute QUE si DTC > 5 000 avis + dans la whitelist, OU si le nom exact de la publication est dans la description. Max 3 entrées. En cas de doute → [].
-29. stock_signal : évalue l'urgence appropriée (limited_stock / high_demand / back_in_stock / limited_time). Si aucun signal plausible → retourne null avec type: null.
-30. bundle_offer : beauty/wellness/pet/mode/déco → propose 1 bundle sensé (2-3 produits complémentaires). Standalone ou sans complémentaire évident → retourne null.` : ''}
+29. stock_signal : null TOUJOURS — aucune donnée de stock n'est fournie.
+30. bundle_offer : null TOUJOURS — ne jamais inventer d'offre groupée ni de remise.` : ''}
 ${policyBlock}
 
-CRITIQUE : Remplis TOUS les champs du schema JSON, même si tu dois inventer du contenu plausible — sauf exclusion explicite par la consigne de ciblage produit ci-dessus, si présente, auquel cas tu omets ou laisses vide la section exclue. Les champs vides cassent le rendu de la landing sur les sections attendues.
+CRITIQUE : Remplis les champs de copy (headline, subtitle, benefits, story, comparison, objections, final_pitch, cta) avec du texte persuasif fondé sur les données produit. Pour tout champ factuel (chiffres, avis, garantie, livraison, certification, technologie nommée, bonus, urgence), laisse vide si l'info n'est PAS dans les DONNÉES PRODUIT : une section vide est masquée proprement, une allégation inventée est illégale. Respecte aussi l'exclusion de sections de la consigne de ciblage produit ci-dessus, si présente.
 
 RAPPEL CRITIQUE DE LANGUE : headline, subtitle, target_audience, features, unique_mechanism, how_it_works, comparison et social_proof DOIVENT être rédigés en ${langName}, sans AUCUNE exception, y compris les tout premiers mots générés. Ne bascule JAMAIS vers le français pour ces champs si ${langName} n'est pas le français.
 
@@ -776,7 +752,7 @@ interface DeepSeekResponse {
 // ─── Versioning prompt ──────────────────────────────────────────────────────
 // KONVERT_PROMPT_VERSION=v1 → ancien schema sans champs CRO enrichis.
 // Non défini ou =v2 → schema v2 (défaut).
-export const PROMPT_VERSION = 'v2.2-brand-based-reviews-gate-2026-06-14'
+export const PROMPT_VERSION = 'v2.3-no-fake-claims-2026-12-04'
 const USE_V2_PROMPT = (process.env.KONVERT_PROMPT_VERSION ?? 'v2') !== 'v1'
 
 export const GENERATION_MODEL = 'deepseek-chat'
@@ -793,8 +769,8 @@ export async function generateLandingPage(
   const language = options.language || 'fr'
   const tone = options.tone || 'persuasif'
   const priceLine = product.original_price
-    ? 'utilise le prix barré comme ancrage et mentionne l\'économie réalisée'
-    : 'évoque un stock limité ou une fin de promotion proche, sans mentir'
+    ? 'chaîne vide — le prix barré est affiché par la page, ne prétends à aucune offre limitée dans le temps'
+    : 'chaîne vide — aucune urgence, aucune fin de promotion, aucun stock limité'
 
   // Adaptive sections — socle de sections par type de produit détecté (cf
   // section-policy.ts). Aucune nouvelle détection : on réutilise detectProductType,
@@ -977,6 +953,10 @@ export async function generateLandingPage(
   // Adaptive sections — garde-fou serveur : strip les sections discouraged
   // réellement présentes, indépendamment de ce que DeepSeek a produit.
   stripDiscouragedSections(data, sectionPolicy)
+
+  // Garde-fou anti-invention (couche b) : supprime toute allégation absente
+  // des données scrapées, même si DeepSeek ignore la règle du prompt.
+  data = enforceSourceFacts(data, product)
 
   return sanitizeLandingPageData(data)
 }

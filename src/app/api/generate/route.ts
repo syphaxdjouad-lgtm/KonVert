@@ -4,7 +4,7 @@ import { scrapeProduct, cleanProduct, looksHallucinated, ScrapeError, publicScra
 import { MOCK_PRODUCT } from '@/lib/mock/product'
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
-import { validateScrapeUrl } from '@/lib/security/url-allow'
+import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { renderPageV3 } from '@/lib/sections-v3/render-page'
 import { buildV3SectionOrder } from './section-order'
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
 
     if (body.url) {
       // Mode scraping réel depuis une URL — anti-SSRF via whitelist e-commerce
-      const check = validateScrapeUrl(body.url)
+      const check = await validateScrapeUrlWithShopify(body.url)
       if (!check.ok) {
         await rollbackQuota()
         return NextResponse.json({ error: check.error }, { status: check.status })

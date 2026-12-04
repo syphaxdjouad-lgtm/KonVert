@@ -6,6 +6,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { formatPriceEur, computeSavings } from '@/lib/utils/price'
 
 const BLUE_THEME: SectionTheme = {
   primary: '#0055D4',
@@ -25,14 +26,15 @@ const IMGS = [
   'https://images.pexels.com/photos/1456706/pexels-photo-1456706.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/1464625/pexels-photo-1464625.jpeg?auto=compress&cs=tinysrgb&w=800',
 ]
-const BEFORE_IMG = 'https://images.pexels.com/photos/1571939/pexels-photo-1571939.jpeg?auto=compress&cs=tinysrgb&w=600'
-const AFTER_IMG  = 'https://images.pexels.com/photos/2803158/pexels-photo-2803158.jpeg?auto=compress&cs=tinysrgb&w=600'
 
 export function templateEtecBlue(data: LandingPageData): string {
   const lang = data.language || 'fr'
   const _real = data.images?.filter(Boolean) ?? []; const imgs = _real.length >= 1 ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length]) : IMGS
-  const savePct = data.price && data.original_price
-    ? Math.round((1 - +data.price / +data.original_price) * 100) : 0
+  // Prix barré affiché tel quel, sans prétendre à une offre limitée.
+  const savings = computeSavings(data.price, data.original_price)
+  const savePct = savings?.percent ?? 0
+  const priceLabel = formatPriceEur(data.price)
+  const originalPriceLabel = formatPriceEur(data.original_price)
   const benefits = data.benefits.slice(0, 5)
 
   const faqHtml = data.faq.map((f, i) => `
@@ -46,17 +48,9 @@ export function templateEtecBlue(data: LandingPageData): string {
       </div>
     </div>`).join('')
 
-  const tabContents = [
-    { id: 'tab1-garantie', label: trans(lang, 'style.footer_guarantee'), content: `<p style="font-size:14px;color:#6E6E73;line-height:1.7;margin:0;">${trans(lang, 'bespoke.blue.tabGuaranteeBody')}</p>` },
-    { id: 'tab1-livraison', label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:14px;color:#6E6E73;line-height:1.7;margin:0;">${trans(lang, 'bespoke.blue.tabShippingBody')}</p>` },
-    { id: 'tab1-support', label: trans(lang, 'bespoke.nav.support'), content: `<p style="font-size:14px;color:#6E6E73;line-height:1.7;margin:0;">Notre équipe support est disponible du lundi au samedi, 9h–19h. Chat en ligne, email sous 2h, téléphone disponible. Nous parlons français, anglais et espagnol.</p>` },
-  ]
-
-  const specItems = [
-    { num: benefits[0] ? '01' : '—', title: benefits[0] || 'Performance', desc: data.subtitle || 'Conçu pour dépasser vos attentes' },
-    { num: benefits[1] ? '02' : '—', title: benefits[1] || 'Qualité', desc: 'Matériaux premium sélectionnés avec soin' },
-    { num: benefits[2] ? '03' : '—', title: benefits[2] || 'Design', desc: 'Ésthétique épurée, finitions premium' },
-  ]
+  // Uniquement les bénéfices réellement générés : jamais de carte vide « — »
+  // ni de texte de remplissage générique.
+  const specItems = benefits.slice(0, 3).map((b, i) => ({ num: String(i + 1).padStart(2, '0'), title: b }))
 
   return `<!DOCTYPE html>
 <html lang="${data.language || 'fr'}" dir="${data.language === 'ar' ? 'rtl' : 'ltr'}">
@@ -100,10 +94,10 @@ body{font-family:'Inter',sans-serif;background:#FAFAFA;color:#1D1D1F;}
   </div>
 </nav>
 
-<!-- URGENCY BANNER -->
+${data.urgency ? `<!-- URGENCY BANNER -->
 <div style="background:#0055D4;color:#fff;text-align:center;padding:10px 20px;font-size:13px;font-weight:600;letter-spacing:0.02em;">
-  ${data.urgency || 'Offre limitée — Stock en cours d\'épuisement'}
-</div>
+  ${data.urgency}
+</div>` : ''}
 
 <!-- HERO — 60/40 SPLIT -->
 <section style="background:#fff;padding:0;">
@@ -131,10 +125,10 @@ body{font-family:'Inter',sans-serif;background:#FAFAFA;color:#1D1D1F;}
       <!-- PRICE BLOCK -->
       <div style="background:#F5F5F7;border-radius:12px;padding:16px 20px;margin-bottom:24px;display:inline-block;">
         <div style="display:flex;align-items:baseline;gap:12px;">
-          ${data.price ? `<span style="font-size:32px;font-weight:800;color:#1D1D1F;">${data.price}€</span>` : ''}
-          ${data.original_price ? `<span style="font-size:18px;color:#8E8E93;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+          ${priceLabel ? `<span style="font-size:32px;font-weight:800;color:#1D1D1F;">${priceLabel}</span>` : ''}
+          ${savings && originalPriceLabel ? `<s style="font-size:18px;color:#8E8E93;">${originalPriceLabel}</s>` : ''}
         </div>
-        ${savePct > 0 ? `<p style="font-size:12px;color:#0055D4;font-weight:600;margin-top:4px;">Vous économisez ${+data.original_price! - +data.price!}€</p>` : ''}
+        ${savings ? `<p style="font-size:12px;color:#0055D4;font-weight:600;margin-top:4px;">${trans(lang, 'legacy.valueStack.youSave', { amount: formatPriceEur(savings.amount) })}</p>` : ''}
       </div>
 
       <!-- BENEFITS -->
@@ -158,59 +152,26 @@ body{font-family:'Inter',sans-serif;background:#FAFAFA;color:#1D1D1F;}
 
       <!-- TRUST MINI -->
       <div style="display:flex;gap:20px;margin-top:20px;padding-top:16px;border-top:1px solid #E8E8ED;" class="blue-trust-grid">
-        <span style="font-size:12px;color:#6E6E73;display:flex;align-items:center;gap:6px;">${ico.truck(16)} ${trans(lang, 'trust.freeShippingOffered')}</span>
         <span style="font-size:12px;color:#6E6E73;display:flex;align-items:center;gap:6px;">${ico.lock(16)} ${trans(lang, 'hero.securePayment')}</span>
-        <span style="font-size:12px;color:#6E6E73;display:flex;align-items:center;gap:6px;">${ico.return(16)} ${trans(lang, 'trust.returnDays', { n: 30 })}</span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SPECS SECTION — APPLE STYLE 3 COLONNES -->
+${specItems.length > 0 ? `<!-- SPECS SECTION — APPLE STYLE 3 COLONNES -->
 <section style="padding:80px 24px;background:#F5F5F7;">
   <div style="max-width:1100px;margin:0 auto;">
     <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:#6E6E73;text-align:center;text-transform:uppercase;margin-bottom:8px;">${trans(lang, 'legacy.features.eyebrow')}</p>
-    <h2 style="font-size:32px;font-weight:800;color:#1D1D1F;text-align:center;letter-spacing:-0.03em;margin-bottom:56px;">${data.product_name} en chiffres</h2>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#E8E8ED;border-radius:20px;overflow:hidden;" class="blue-specs-grid">
+    <h2 style="font-size:32px;font-weight:800;color:#1D1D1F;text-align:center;letter-spacing:-0.03em;margin-bottom:56px;">${data.product_name}</h2>
+    <div style="display:grid;grid-template-columns:repeat(${specItems.length},1fr);gap:2px;background:#E8E8ED;border-radius:20px;overflow:hidden;" class="blue-specs-grid">
       ${specItems.map(s => `
       <div style="background:#fff;padding:40px 32px;display:flex;flex-direction:column;gap:12px;">
         <span style="font-size:11px;font-weight:700;letter-spacing:0.1em;color:#0055D4;text-transform:uppercase;">${s.num}</span>
         <h3 style="font-size:20px;font-weight:700;color:#1D1D1F;line-height:1.3;">${s.title}</h3>
-        <p style="font-size:14px;color:#6E6E73;line-height:1.6;">${s.desc}</p>
       </div>`).join('')}
     </div>
   </div>
-</section>
-
-<!-- TABS — GARANTIE / LIVRAISON / SUPPORT -->
-<section style="padding:60px 24px;background:#fff;">
-  <div style="max-width:800px;margin:0 auto;">
-    <div style="display:flex;border-bottom:2px solid #E8E8ED;margin-bottom:32px;gap:0;" class="blue-tabs">
-      ${tabContents.map((t, i) => `
-      <button id="tbtn1-${i}" onclick="(function(){document.querySelectorAll('.tp1').forEach(function(p,j){p.style.display=j===${i}?'block':'none';});document.querySelectorAll('.tbtn1').forEach(function(b,j){b.style.borderBottom=j===${i}?'2px solid #0055D4':'2px solid transparent';b.style.color=j===${i}?'#0055D4':'#6E6E73';b.style.marginBottom='-2px';});})()" class="tbtn1" style="padding:14px 24px;background:none;border:none;border-bottom:${i===0?'2px solid #0055D4':'2px solid transparent'};color:${i===0?'#0055D4':'#6E6E73'};font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:-2px;transition:all .2s;">${t.label}</button>`).join('')}
-    </div>
-    ${tabContents.map((t, i) => `
-    <div id="${t.id}" class="tp1" style="display:${i===0?'block':'none'};">${t.content}</div>`).join('')}
-  </div>
-</section>
-
-<!-- AVANT / APRES -->
-<section style="padding:80px 24px;background:#FAFAFA;">
-  <div style="max-width:1000px;margin:0 auto;">
-    <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:#6E6E73;text-align:center;text-transform:uppercase;margin-bottom:8px;">La différence</p>
-    <h2 style="font-size:32px;font-weight:800;color:#1D1D1F;text-align:center;letter-spacing:-0.03em;margin-bottom:48px;">Avant / Après</h2>
-    <div style="display:flex;gap:24px;" class="blue-before-after">
-      <div style="flex:1;position:relative;border-radius:20px;overflow:hidden;">
-        <img src="${BEFORE_IMG}" crossorigin="anonymous" style="width:100%;height:320px;object-fit:cover;display:block;filter:saturate(0.6);" alt="Avant">
-        <div style="position:absolute;top:16px;left:16px;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;font-weight:700;padding:6px 14px;border-radius:100px;letter-spacing:0.05em;">${trans(lang, 'legacy.beforeAfter.before').toUpperCase()}</div>
-      </div>
-      <div style="flex:1;position:relative;border-radius:20px;overflow:hidden;">
-        <img src="${AFTER_IMG}" crossorigin="anonymous" style="width:100%;height:320px;object-fit:cover;display:block;" alt="Après">
-        <div style="position:absolute;top:16px;left:16px;background:#0055D4;color:#fff;font-size:12px;font-weight:700;padding:6px 14px;border-radius:100px;letter-spacing:0.05em;">${trans(lang, 'legacy.beforeAfter.after').toUpperCase()}</div>
-      </div>
-    </div>
-  </div>
-</section>
+</section>` : ''}
 
 ${renderRichSections(data, BLUE_THEME)}
 
@@ -228,9 +189,9 @@ ${renderRichSections(data, BLUE_THEME)}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-size:36px;font-weight:900;color:#fff;letter-spacing:-0.03em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:16px;color:rgba(255,255,255,0.8);margin-bottom:32px;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:48px;font-weight:900;color:#fff;margin-bottom:32px;">${data.price}€</p>` : ''}
+    ${priceLabel ? `<p style="font-size:48px;font-weight:900;color:#fff;margin-bottom:32px;">${priceLabel}</p>` : ''}
     <button style="background:#fff;color:#0055D4;border:none;border-radius:12px;padding:18px 48px;font-family:'Inter',sans-serif;font-size:17px;font-weight:800;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')} →</button>
-    <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:16px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'hero.securePayment'), trans(lang, 'trust.returnDays', { n: 30 })].join(' · ')}</p>
+    <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:16px;">${trans(lang, 'hero.securePayment')}</p>
   </div>
 </section>
 

@@ -1,20 +1,81 @@
-'use client'
-
-import { useSearchParams } from 'next/navigation'
-import { Suspense } from 'react'
 import Link from 'next/link'
 import { CheckCircle, ArrowRight, Zap, LayoutDashboard, BookOpen } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import { stripe } from '@/lib/stripe'
+import { asPaidPlan, isCheckoutSessionId, planFromCheckoutSession, type PaidPlan } from '@/lib/stripe/confirmed-plan'
 
-const PLAN_LABELS: Record<string, { name: string; color: string }> = {
+// Dépend de la session Stripe et des cookies : jamais de rendu statique.
+export const dynamic = 'force-dynamic'
+
+const PLAN_LABELS: Record<PaidPlan, { name: string; color: string }> = {
   starter: { name: 'Starter', color: '#2563eb' },
   pro:     { name: 'Pro',     color: '#7c3aed' },
   agency:  { name: 'Agency',  color: '#0891b2' },
 }
 
-function SuccessContent() {
-  const params   = useSearchParams()
-  const plan     = params.get('plan') || 'pro'
-  const planInfo = PLAN_LABELS[plan] || PLAN_LABELS.pro
+// Stripe redirige ici avec ?session_id={CHECKOUT_SESSION_ID} (cf. api/stripe/checkout).
+// La confirmation n'est affichée que si cette session est réellement payée,
+// ou si l'utilisateur connecté a déjà un plan payant. Le ?plan= de l'URL
+// n'est jamais cru sur parole.
+async function resolveConfirmedPlan(sessionId: string | undefined): Promise<PaidPlan | null> {
+  if (isCheckoutSessionId(sessionId)) {
+    try {
+      const session = await stripe.checkout.sessions.retrieve(sessionId)
+      const plan = planFromCheckoutSession(session)
+      if (plan) return plan
+    } catch {
+      // Session inconnue / clé absente : on retombe sur le compte connecté.
+    }
+  }
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return null
+    const { data: profile } = await supabase.from('users').select('plan').eq('id', user.id).single()
+    return asPaidPlan(profile?.plan)
+  } catch {
+    return null
+  }
+}
+
+function NoConfirmation() {
+  return (
+    <div
+      className="min-h-screen flex flex-col items-center justify-center px-4 py-24"
+      style={{ background: '#fafafa' }}
+    >
+      <div
+        className="w-full max-w-lg rounded-3xl p-10 text-center"
+        style={{ background: '#fff', border: '1px solid #e5e7eb', boxShadow: '0 8px 40px rgba(0,0,0,0.06)' }}
+      >
+        <h1 className="text-3xl font-black mb-4" style={{ color: '#111', letterSpacing: '-0.02em' }}>
+          Aucun paiement à confirmer
+        </h1>
+        <p className="text-base mb-8" style={{ color: '#6b7280', lineHeight: '1.6' }}>
+          Ton plan et ta facturation sont visibles dans ton tableau de bord.
+        </p>
+        <Link
+          href="/dashboard"
+          className="flex items-center justify-center gap-2 w-full text-white font-bold text-base py-4 rounded-2xl transition-all hover:opacity-90"
+          style={{ background: 'linear-gradient(135deg, #7c3aed, #6d28d9)' }}
+        >
+          <LayoutDashboard className="w-5 h-5" />
+          Aller au dashboard
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+export default async function SuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string | string[] }>
+}) {
+  const { session_id } = await searchParams
+  const plan = await resolveConfirmedPlan(typeof session_id === 'string' ? session_id : undefined)
+  if (!plan) return <NoConfirmation />
+  const planInfo = PLAN_LABELS[plan]
 
   return (
     <div
@@ -124,17 +185,5 @@ function SuccessContent() {
         <Link href="/dashboard/settings" style={{ color: '#7c3aed' }}>les paramètres</Link>.
       </p>
     </div>
-  )
-}
-
-export default function SuccessPage() {
-  return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center text-sm" style={{ color: '#9ca3af' }}>
-        Chargement...
-      </div>
-    }>
-      <SuccessContent />
-    </Suspense>
   )
 }

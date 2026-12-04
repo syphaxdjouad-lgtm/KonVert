@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  if (!(await canUserConnectShop(gate.userId, gate.access.maxStores, shop))) {
+  if (!(await canUserConnectShop(gate.userId, gate.access.maxStores, shop, gate.supabase))) {
     return NextResponse.redirect(new URL('/dashboard/store-builder?sb_error=store_limit_reached', req.url))
   }
 

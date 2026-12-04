@@ -15,6 +15,7 @@
 // champ est absent/vide.
 
 import type { LandingPageData, ScrapedProduct } from '@/types'
+import { parsePrice } from '@/lib/price/parse-price'
 
 // ─── Normalisation texte ────────────────────────────────────────────────────
 
@@ -90,8 +91,8 @@ export function buildSourceFacts(product: ScrapedProduct): SourceFacts {
   const text = fold(parts.join(' \n '))
   const numbers = extractNumbers(parts.join(' \n '))
   for (const p of [product.price, product.original_price]) {
-    const v = p != null ? numericValue(String(p).replace(/[^\d.,]/g, '')) : null
-    if (v != null) numbers.push(v)
+    const v = parsePrice(p)
+    if (v != null) numbers.push(Number(v))
   }
   if (product.rating != null) numbers.push(product.rating)
   if (product.reviews_count != null) numbers.push(product.reviews_count)

@@ -30,27 +30,27 @@ import { enforceSourceFacts } from './fact-guard'
 // donc vider le champ suffit à empêcher le rendu, sans toucher au renderer.
 // `gallery` est piloté par le nombre d'images scrapées (>= 8), pas un champ
 // texte généré par l'IA — rien à stripper ici sans casser le hero.
-const LEGACY_KEY_TO_DATA_FIELD: Partial<Record<SectionKey, keyof LandingPageData>> = {
-  social_proof_bar:      'social_proof',
-  story:                 'story',
-  target_audience:       'target_audience',
-  features:              'features',
-  unique_mechanism:      'unique_mechanism',
-  how_it_works:          'how_it_works',
-  before_after:          'before_after',
-  comparison:            'comparison',
-  competitor_comparison: 'competitor_comparison',
-  testimonials:          'testimonials',
-  press_mentions:        'press_mentions',
-  founder_note:          'founder_note',
-  value_stack:           'value_stack',
-  bonuses:               'bonuses',
-  guarantee:             'guarantee',
-  trust_badges_payment:  'payment_methods',
-  risk_reversal:         'risk_reversal',
-  objections:            'objections',
-  community_callout:     'community_callout',
-  final_pitch:           'final_pitch',
+const LEGACY_KEY_TO_DATA_FIELD: Partial<Record<SectionKey, (keyof LandingPageData)[]>> = {
+  social_proof_bar:      ['social_proof'],
+  story:                 ['story'],
+  target_audience:       ['target_audience'],
+  features:              ['features'],
+  unique_mechanism:      ['unique_mechanism'],
+  how_it_works:          ['how_it_works'],
+  before_after:          ['before_after'],
+  comparison:            ['comparison'],
+  competitor_comparison: ['competitor_comparison'],
+  testimonials:          ['testimonials'],
+  press_mentions:        ['press_mentions', 'press_logos'], // même bandeau presse, deux formats
+  founder_note:          ['founder_note'],
+  value_stack:           ['value_stack'],
+  bonuses:               ['bonuses'],
+  guarantee:             ['guarantee'],
+  trust_badges_payment:  ['payment_methods'],
+  risk_reversal:         ['risk_reversal'],
+  objections:            ['objections'],
+  community_callout:     ['community_callout'],
+  final_pitch:           ['final_pitch'],
 }
 
 // Défense en profondeur (Task 4) : même si DeepSeek ignore la consigne de
@@ -60,8 +60,9 @@ const LEGACY_KEY_TO_DATA_FIELD: Partial<Record<SectionKey, keyof LandingPageData
 export function stripDiscouragedSections(data: LandingPageData, policy: SectionPolicy): void {
   const discouragedLegacyKeys = policyToLegacyKeys(policy.discouraged)
   for (const key of discouragedLegacyKeys) {
-    const field = LEGACY_KEY_TO_DATA_FIELD[key]
-    if (field) delete (data as unknown as Record<string, unknown>)[field]
+    for (const field of LEGACY_KEY_TO_DATA_FIELD[key] ?? []) {
+      delete (data as unknown as Record<string, unknown>)[field]
+    }
   }
 }
 
@@ -85,6 +86,7 @@ function safeImageUrl(url: string): boolean {
 }
 
 import { ALLOWED_LANGS, LANGUAGE_NAMES } from '@/lib/i18n/languages'
+import { parsePrice } from '@/lib/price/parse-price'
 
 function clampRating(n: unknown): number {
   const v = typeof n === 'number' ? n : Number(n)
@@ -93,25 +95,9 @@ function clampRating(n: unknown): number {
 }
 
 // Normalise un prix en string numérique pur ("29.99", "1499", "0.99").
-// Les templates font tous parseFloat(price)/+price → un prix qui contient
-// "€", "29,99", "29.99€" etc. produit NaN et casse le rendu (€NaN affiché,
-// calculs de réduction NaN, etc.). On force ici un format universel.
+// Parseur partagé avec le scraper (fourchettes, séparateurs de milliers).
 export function normalizePrice(p: string | number | null | undefined): string | undefined {
-  if (p == null || p === '') return undefined
-  const cleaned = String(p)
-    .replace(/[^\d,.\-]/g, '') // retire €, $, £, espaces, lettres…
-    .replace(/,/g, '.')        // virgule décimale → point
-    .replace(/^\.+/, '')       // retire les points en début
-    .trim()
-  if (!cleaned) return undefined
-  // Si plusieurs points (ex: "1.299.99"), garde le dernier comme décimal
-  const parts = cleaned.split('.')
-  const normalized = parts.length > 1
-    ? parts.slice(0, -1).join('') + '.' + parts[parts.length - 1]
-    : cleaned
-  const n = parseFloat(normalized)
-  if (!Number.isFinite(n) || n < 0) return undefined
-  return String(n)
+  return parsePrice(p) ?? undefined
 }
 
 // Exportée pour les tests unitaires — ne pas appeler directement depuis le front.
@@ -893,7 +879,22 @@ export async function generateLandingPage(
   ) {
     langDriftRetries++
     console.warn(`[generateLandingPage] drift langue détecté (${language}) — retry ${langDriftRetries}/${MAX_LANG_DRIFT_RETRIES}`)
-    data = await generateOnce()
+    try {
+      data = await generateOnce()
+    } catch (retryErr) {
+      // Le retry est un bonus : s'il échoue (timeout, 5xx, JSON invalide), on
+      // garde la 1re sortie, valide mais en drift, plutôt que de perdre la
+      // génération et le crédit de l'utilisateur.
+      console.error('[generateLandingPage] retry lang_drift en échec — 1re sortie conservée', retryErr)
+      try {
+        const Sentry = await import('@sentry/nextjs').catch(() => null)
+        Sentry?.captureException?.(retryErr, {
+          tags: { phase: 'lang_drift_retry_failed' },
+          extra: { language, retriesUsed: langDriftRetries },
+        })
+      } catch { /* monitoring best-effort */ }
+      break
+    }
   }
   if (detectLangDrift(`${data.headline ?? ''} ${data.subtitle ?? ''}`, language)) {
     console.warn(`[generateLandingPage] drift langue toujours présent après ${langDriftRetries} retry(s) (${language}) — sortie acceptée quand même`)
@@ -928,16 +929,19 @@ export async function generateLandingPage(
     data.images = product.images
   }
 
-  // ─── Gate v2.2 : reviews_count < 5000 → press_logos/mentions = [] ───────
+  // ─── Gate v2.2 : reviews_count < 5000 ou inconnu → press_logos/mentions = [] ─
   // Défense en profondeur côté code : même si DeepSeek ignore la règle 28
   // brand-based ("DTC > 5000 avis"), on stripe systématiquement les
   // publications presse pour les boutiques no-name / dropshipping AliExpress.
   // Whitelist seule (sanitizeLandingPageData) laisse passer Vogue/Marie Claire
   // sans connaître la notoriété de la marque — ce gate la connaît.
   // Threshold 5000 aligné sur la règle prompt v2.1 (cf. PROMPT_VERSION).
+  // Fail-closed : reviews_count inconnu (Shopify, saisie manuelle) = notoriété
+  // non prouvée → pas de presse. Afficher Vogue sur une marque inconnue est un
+  // risque de pratique commerciale trompeuse (L121-2), pas une perte de CRO.
   const SMALL_BRAND_THRESHOLD = 5000
   if (
-    product.reviews_count != null &&
+    product.reviews_count == null ||
     product.reviews_count < SMALL_BRAND_THRESHOLD
   ) {
     data.press_logos = []

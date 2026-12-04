@@ -24,10 +24,9 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { validateScrapeUrl } from '@/lib/security/url-allow'
-import { scrapeProduct, cleanProduct, ScrapeError } from '@/lib/scraper'
+import { scrapeProduct, cleanProduct, ScrapeError, SCRAPE_BUDGET_WITH_GENERATION_MS } from '@/lib/scraper'
 import { cleanProductName } from '@/lib/generation/product-name'
 import {
   generateStoreBuilderContent,
@@ -38,6 +37,10 @@ import {
   isVertical,
 } from '@/lib/store-builder'
 import { guardStoreBuilderUserRoute } from '@/lib/store-builder/access'
+import { buildInstallDefaults } from '@/lib/store-builder/install-defaults'
+
+const PUBLIC_SCRAPE_WARNING =
+  'Certaines infos produit n\'ont pas pu être récupérées, complète-les à la main.'
 
 export const maxDuration = 90
 
@@ -51,16 +54,9 @@ export async function POST(req: NextRequest) {
   const gate = await guardStoreBuilderUserRoute()
   if (!gate.ok) return gate.response
 
-  try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      return NextResponse.json(
-        { ok: false, error: { code: 'UNAUTHORIZED', message: 'Authentification requise' } },
-        { status: 401 },
-      )
-    }
+  const { user } = gate
 
+  try {
     // Coûte un scrape + un appel LLM par requête — throttle par user pour
     // éviter qu'un double-clic/retry agressif ne fasse exploser la facture
     // Firecrawl/Bright Data/DeepSeek (même doctrine que /api/scrape et
@@ -104,12 +100,14 @@ export async function POST(req: NextRequest) {
     // ── 1. Scrape (cascade Firecrawl → ScrapingBee → Bright Data → fetch) ──
     let product
     try {
-      const raw = await scrapeProduct(urlCheck.parsed.toString())
+      const raw = await scrapeProduct(urlCheck.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
       product = cleanProduct(raw)
     } catch (err) {
       if (err instanceof ScrapeError) {
+        // Détail technique (fournisseurs, env) : logs serveur uniquement.
+        console.warn('[shopify/store-builder/generate] scrape échoué:', err.message)
         return NextResponse.json(
-          { ok: false, error: { code: 'NOT_FOUND', message: 'Impossible d\'extraire les données du produit depuis cette URL', detail: err.message } },
+          { ok: false, error: { code: 'NOT_FOUND', message: 'Impossible d\'extraire les données du produit depuis cette URL' } },
           { status: 502 },
         )
       }
@@ -145,6 +143,10 @@ export async function POST(req: NextRequest) {
       })
     }
 
+    if (product.scrape_warning) {
+      console.warn('[store-builder/generate] scrape warning', { warning: product.scrape_warning })
+    }
+
     // ── 5. Assemblage — mapping vers le template Dawn-compatible (§9) ──────
     const { template, productFields } = assembleProductTemplate(output, vertical)
 
@@ -159,8 +161,13 @@ export async function POST(req: NextRequest) {
         // Non-bloquant : le dashboard affiche une bannière de vérification si
         // flags.length > 0, ne bloque jamais la génération (spec §8.2).
         flags,
-        scrapeWarning: product.scrape_warning,
+        // Raw scrape_warning can name scraping providers or env settings:
+        // log it server-side, send the merchant a generic message only.
+        scrapeWarning: product.scrape_warning ? PUBLIC_SCRAPE_WARNING : undefined,
         partial: product.partial === true,
+        // Prix + images scrapés : /install les exige, le dashboard pré-remplit
+        // et ne montre le formulaire manuel que pour ce qui manque.
+        scraped: buildInstallDefaults(product),
       },
     })
   } catch (err) {
@@ -168,7 +175,7 @@ export async function POST(req: NextRequest) {
     const Sentry = await import('@sentry/nextjs').catch(() => null)
     Sentry?.captureException(err, { tags: { route: 'api/shopify/store-builder/generate' } })
     return NextResponse.json(
-      { ok: false, error: { code: 'UNKNOWN', message: err instanceof Error ? err.message : 'Erreur génération Store Builder' } },
+      { ok: false, error: { code: 'UNKNOWN', message: 'Erreur génération Store Builder, réessaie dans un instant.' } },
       { status: 500 },
     )
   }

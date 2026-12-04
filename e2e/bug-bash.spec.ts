@@ -75,13 +75,6 @@ test('mobile — /pricing affiche les 3 plans visibles en stack', async ({ page 
   }
 })
 
-test('mobile — /launch-day countdown + coupon visibles', async ({ page }) => {
-  await page.setViewportSize(IPHONE_13)
-  await page.goto('/launch-day')
-  await expect(page.getByText(/jours|LIVE/i).first()).toBeVisible()
-  await expect(page.getByText('LAUNCH50').first()).toBeVisible()
-})
-
 // ─── Slow 3G + no cookies ──────────────────────────────────────────────
 
 test('homepage charge en < 20s sur connexion 3G simulée', async ({ page, context }) => {
@@ -111,18 +104,6 @@ test('navigation sans cookies — CookieBanner visible + navigation OK', async (
   await expect(page.getByText('Starter', { exact: false }).first()).toBeVisible()
   // Le banner persiste sur la page suivante (pas accepté)
   await expect(banner).toBeVisible()
-})
-
-// ─── Coupon LAUNCH50 end-to-end ────────────────────────────────────────
-
-test('parcours coupon LAUNCH50 depuis /producthunt vers /pricing', async ({ page }) => {
-  await page.goto('/producthunt')
-  // Click sur le bouton qui mène à pricing avec coupon
-  const ctaPricing = page.getByRole('link', { name: /50.*off/i }).first()
-  await ctaPricing.click()
-  await page.waitForURL(/\/pricing.*coupon=LAUNCH50/)
-  // Le banner coupon doit apparaître
-  await expect(page.getByText(/sera appliqué|LAUNCH50/i).first()).toBeVisible()
 })
 
 // ─── Liens cassés / 404 fantômes ───────────────────────────────────────

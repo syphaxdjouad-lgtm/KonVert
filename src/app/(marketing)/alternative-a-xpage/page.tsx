@@ -198,7 +198,7 @@ export default function AlternativeXPagePage() {
               <CTAPrimary href="/essai">
                 Essayer gratuitement
               </CTAPrimary>
-              <CTASecondary href="/demo">
+              <CTASecondary href="/essai">
                 Voir la démo
               </CTASecondary>
             </div>
@@ -370,7 +370,7 @@ export default function AlternativeXPagePage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/demo"
+                  href="/essai"
                   className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm font-semibold border-2 border-white/30 text-white transition-all hover:bg-white/10"
                 >
                   Voir la démo d&apos;abord

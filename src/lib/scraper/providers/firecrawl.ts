@@ -6,7 +6,15 @@ import {
   parseProductFromMarkdown,
 } from './_shared'
 
-export type FirecrawlOpts = { waitFor: number; abortMs: number; mobile: boolean }
+export type FirecrawlLocation = { country: string; languages: string[] }
+export type FirecrawlOpts = {
+  waitFor: number
+  abortMs: number
+  mobile: boolean
+  /** Sans location, Firecrawl navigue depuis les US en en-US : amazon.fr
+   *  répond alors en anglais et AliExpress redirige vers aliexpress.us. */
+  location?: FirecrawlLocation
+}
 
 // Firecrawl /v1/scrape avec proxy stealth + LLM extraction.
 // On demande json + html + markdown : 3 niveaux de fallback dans une seule requête.
@@ -15,7 +23,7 @@ export async function scrapeViaFirecrawl(
   apiKey: string,
   opts: FirecrawlOpts,
 ): Promise<ScrapedProduct> {
-  const { waitFor, abortMs, mobile } = opts
+  const { waitFor, abortMs, mobile, location } = opts
   const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
     method: 'POST',
     headers: {
@@ -30,6 +38,7 @@ export async function scrapeViaFirecrawl(
       mobile,
       blockAds: true,
       removeBase64Images: true,
+      ...(location ? { location } : {}),
       jsonOptions: {
         prompt: `Extract the REAL product information visible on this exact e-commerce page.
 
@@ -126,10 +135,10 @@ Return: title, description, price, original_price (if discount visible), images 
 
 // Wrapper avec retry mobile→desktop. Premier essai mobile (moins agressif côté
 // anti-bot AliExpress), retry desktop si page vide ou timeout. Budget total ≤43s.
-export async function scrapeWithFirecrawlRetry(url: string, apiKey: string): Promise<ScrapedProduct> {
+export async function scrapeWithFirecrawlRetry(url: string, apiKey: string, location?: FirecrawlLocation): Promise<ScrapedProduct> {
   try {
     return await scrapeViaFirecrawl(url, apiKey, {
-      waitFor: 10000, abortMs: 25000, mobile: true,
+      waitFor: 10000, abortMs: 25000, mobile: true, location,
     })
   } catch (err) {
     const msg = (err as Error).message
@@ -139,7 +148,7 @@ export async function scrapeWithFirecrawlRetry(url: string, apiKey: string): Pro
 
     try {
       return await scrapeViaFirecrawl(url, apiKey, {
-        waitFor: 14000, abortMs: 18000, mobile: false,
+        waitFor: 14000, abortMs: 18000, mobile: false, location,
       })
     } catch (err2) {
       // Garde le meilleur partial des 2 tentatives

@@ -1,7 +1,7 @@
 // Store Builder — UI dashboard : helpers purs (formatage, bandes de score,
 // vérif scopes côté affichage). Aucun accès réseau/DOM — testable directement.
 
-import type { AuditBand } from './types'
+import type { AuditBand, ScrapedInstallDefaults } from './types'
 import { STORE_BUILDER_REQUIRED_SCOPES, AB_TEST_REQUIRED_SCOPE, AB_MAX_DURATION_DAYS } from './types'
 
 /** Reproduit la bande de couleur du score CRO — cf. spec KAKASHI §B.2. */
@@ -125,4 +125,28 @@ export function htmlToParagraphs(html: string): string[] {
         .trim()
     )
     .filter(Boolean)
+}
+
+/**
+ * Combine ce que le scrape a trouvé (prix, images) avec la saisie manuelle
+ * éventuelle. La saisie manuelle prime quand elle est remplie (le marchand
+ * corrige un prix fournisseur, par exemple) ; sinon on prend le scrape.
+ * `price` null = il manque le prix, l'install ne peut pas partir.
+ */
+export function resolveInstallProduct(input: {
+  scraped: ScrapedInstallDefaults
+  manualPrice: string
+  manualCompareAtPrice: string
+  manualImagesText: string
+}): { price: string | null; compareAtPrice: string | undefined; images: { src: string }[] } {
+  const manualPrice = input.manualPrice.trim().replace(',', '.')
+  const price = manualPrice || input.scraped.price
+  const manualCompare = input.manualCompareAtPrice.trim().replace(',', '.')
+  const compareAtPrice = manualPrice ? manualCompare || undefined : manualCompare || input.scraped.compareAtPrice || undefined
+  const manualImages = input.manualImagesText
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((src) => ({ src }))
+  return { price: price || null, compareAtPrice, images: manualImages.length > 0 ? manualImages : input.scraped.images }
 }

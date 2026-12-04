@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, Users, BarChart3, Zap, Shield, Globe, FileText, Building2 } from 'lucide-react'
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 const FEATURES_AGENCE = [
   {
@@ -11,8 +13,8 @@ const FEATURES_AGENCE = [
   },
   {
     icon: Zap,
-    title: 'Génération illimitée',
-    desc: 'Pages illimitées pour tous vos clients. Pas de quota par compte client. Facturez à votre tarif, pas au nôtre.',
+    title: `${formatCount(PLAN_LIMITS.agency.pages)} pages / mois`,
+    desc: 'Un quota mensuel partagé entre tous vos clients. Pas de quota par compte client. Facturez à votre tarif, pas au nôtre.',
     color: 'text-amber-500',
     bg: 'bg-amber-50',
   },
@@ -47,8 +49,8 @@ const FEATURES_AGENCE = [
 ]
 
 const PRICING_AGENCE = [
-  { label: 'Clients inclus',       value: 'Illimité' },
-  { label: 'Pages / mois',         value: 'Illimitées' },
+  { label: 'Stores connectés',     value: formatCount(PLAN_LIMITS.agency.stores) },
+  { label: 'Pages / mois',         value: formatCount(PLAN_LIMITS.agency.pages) },
   { label: 'Membres équipe',       value: 'Illimité' },
   { label: 'White-label',          value: 'Inclus' },
   { label: 'Rapports PDF',         value: 'Auto' },

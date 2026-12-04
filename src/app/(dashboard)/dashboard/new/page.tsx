@@ -22,6 +22,8 @@ type StoreOption = Pick<Store, 'id' | 'name' | 'platform' | 'store_url'>
 import { track } from '@/lib/analytics'
 import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
+import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
+import { buildPageJsonContent } from '@/lib/pages/json-content'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _Palette = Palette
@@ -787,11 +789,13 @@ function NewPageInner() {
         const imagesOk = Array.isArray(scraped.images) && scraped.images.length >= 1
         if (!titleOk || !imagesOk) {
           setInputMode('manual')
+          // Texte décodé et sans widget/menu (cas prod 04/12 : « I'm shopping for... »).
+          const prefill = manualPrefillFromScrape(scraped)
           setManual(prev => ({
             ...prev,
-            product_name: scraped.title || prev.product_name,
-            subtitle:     scraped.description?.slice(0, 200) || prev.subtitle,
-            price:        scraped.price || prev.price,
+            product_name: prefill.product_name || prev.product_name,
+            subtitle:     prefill.subtitle || prev.subtitle,
+            price:        prefill.price || prev.price,
           }))
           if (Array.isArray(scraped.images) && scraped.images.length > 0) {
             setUploadedPhotos(prev => [...scraped.images!, ...prev])
@@ -890,11 +894,12 @@ function NewPageInner() {
       if (!res.ok && res.status === 422 && json.needsManualInput) {
         const partial = json.partialData || {}
         setInputMode('manual')
+        const prefill = manualPrefillFromScrape(partial)
         setManual(prev => ({
           ...prev,
-          product_name: partial.title || prev.product_name,
-          subtitle:     partial.description?.slice(0, 200) || prev.subtitle,
-          price:        partial.price || prev.price,
+          product_name: prefill.product_name || prev.product_name,
+          subtitle:     prefill.subtitle || prev.subtitle,
+          price:        prefill.price || prev.price,
         }))
         if (Array.isArray(partial.images) && partial.images.length > 0) {
           setUploadedPhotos(prev => [...partial.images, ...prev])
@@ -1092,7 +1097,7 @@ function NewPageInner() {
   // silencieux (EditorRoot C2, redirect:false) qui ne doit jamais faire
   // naviguer l'user hors de l'éditeur (bug prod : auto-save fantôme au mount
   // éjectait l'user avant qu'il ait pu éditer quoi que ce soit).
-  async function savePage(savedHtml: string, options?: { redirect?: boolean }) {
+  async function savePage(savedHtml: string, options?: { redirect?: boolean }, editorJson?: object) {
     const { redirect = true } = options ?? {}
     setSaving(true)
     try {
@@ -1104,10 +1109,14 @@ function NewPageInner() {
       // le slug 'etec-blue' (sinon Postgres rejette). Le slug est conservé
       // dans json_content._template_slug pour la réouverture (cf F5).
       // _solo_accent : idem pour l'accent adaptatif de Solo (cf generate()).
-      const soloAccentField = selectedStyle === 'etec-solo' && soloAccent ? { _solo_accent: soloAccent } : {}
-      const jsonWithSlug = landingData
-        ? { ...landingData, _template_slug: selectedStyle, ...soloAccentField }
-        : { _template_slug: selectedStyle, ...soloAccentField }
+      // editorJson (éditeur sections) porte _editor_state : sections masquées,
+      // ordre, réglages. Sans lui, le rechargement les perdait.
+      const jsonWithSlug = buildPageJsonContent({
+        editorJson,
+        landingData,
+        templateSlug: selectedStyle,
+        soloAccent,
+      })
 
       if (pageId) {
         // Mode édition — mise à jour de la page existante
@@ -1241,10 +1250,8 @@ function NewPageInner() {
               }
               defaultTemplateId={selectedStyle}
               staticHtml={html}
-              onSave={async (savedHtml, _jsonForDb, options) => {
-                // savePage gere son propre assemblage du json_content.
-                // Le jsonForDb du nouvel editeur sera utilise en C2+.
-                await savePage(savedHtml, options)
+              onSave={async (savedHtml, jsonForDb, options) => {
+                await savePage(savedHtml, options, jsonForDb)
               }}
               saving={saving}
             />
@@ -1392,6 +1399,15 @@ function NewPageInner() {
       </div>
 
       <div className="max-w-2xl mx-auto px-6 py-8">
+
+        {/* Erreur visible à toutes les étapes : un scrape raté renvoie à
+            l'étape 1, où le bandeau de l'étape 8 n'est pas rendu. */}
+        {error && step !== 8 && (
+          <div role="alert" className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-[13px] mb-6">
+            <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
         {/* ── STEP 1 : Source ── */}
         {step === 1 && (

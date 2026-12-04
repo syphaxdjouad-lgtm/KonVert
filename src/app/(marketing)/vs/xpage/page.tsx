@@ -189,7 +189,7 @@ export default function VsXPagePage() {
               <CTAPrimary href="/essai">
                 Try for free
               </CTAPrimary>
-              <CTASecondary href="/demo">
+              <CTASecondary href="/essai">
                 Watch the demo
               </CTASecondary>
             </div>
@@ -361,7 +361,7 @@ export default function VsXPagePage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/demo"
+                  href="/essai"
                   className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-sm font-semibold border-2 border-white/30 text-white transition-all hover:bg-white/10"
                 >
                   Watch the demo first

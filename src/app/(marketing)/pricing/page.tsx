@@ -4,6 +4,9 @@ import { Check, ArrowRight, ShieldCheck } from 'lucide-react'
 import { TEMPLATE_COUNT } from '@/lib/templates'
 import PricingHeroAndPlans from '@/components/marketing/pricing/PricingHeroAndPlans'
 import PricingFaqAccordion from '@/components/marketing/pricing/PricingFaqAccordion'
+import { getStoreBuilderPricingLines } from '@/lib/store-builder/pricing-copy'
+import { formatCount } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 /* ─── COMPARE ROWS — KONVERT vs DIY vs Freelance ────────────────────── */
 // "Délai de mise en ligne" en premier — cf. `06-ZARA-reecriture-hero-pricing.md`
@@ -50,6 +53,9 @@ const PRICING_FAQ = [
 ]
 
 export default function PricingPage() {
+  // Lu côté serveur : null tant que STORE_BUILDER_ENABLED n'est pas à 'true'.
+  const storeBuilder = getStoreBuilderPricingLines()
+
   return (
     <div className="min-h-screen bg-white">
       {/* Schema.org FAQPage — pour rich snippet Google + AI Overviews
@@ -62,7 +68,7 @@ export default function PricingPage() {
       />
 
       {/* ── HERO + TOGGLE + CARTES PLANS (checkout Stripe, état client) ──── */}
-      <PricingHeroAndPlans />
+      <PricingHeroAndPlans storeBuilder={storeBuilder} />
 
       {/* ── COMPARATIF FEATURES ──────────────────────────────────────────── */}
       <div className="py-16 px-6 bg-gray-50 border-t border-gray-100">
@@ -102,8 +108,11 @@ export default function PricingPage() {
 
             {/* Rows */}
             {[
-              { feature: 'Pages / mois',     values: ['75', '300', 'Illimitées', 'Illimitées'] },
-              { feature: 'Stores connectés', values: ['2', '7', 'Illimités', 'Illimités'] },
+              { feature: 'Pages / mois',     values: [formatCount(PLAN_LIMITS.starter.pages), formatCount(PLAN_LIMITS.pro.pages), formatCount(PLAN_LIMITS.agency.pages), 'Sur mesure'] },
+              { feature: 'Stores connectés', values: [formatCount(PLAN_LIMITS.starter.stores), formatCount(PLAN_LIMITS.pro.stores), formatCount(PLAN_LIMITS.agency.stores), 'Sur mesure'] },
+              ...(storeBuilder
+                ? [{ feature: 'Store Builder Shopify', values: [false, storeBuilder.pro, storeBuilder.agency, storeBuilder.agency] }]
+                : []),
               { feature: 'Templates',        values: [`${TEMPLATE_COUNT}+`, 'Tous', 'Tous', 'Tous'] },
               { feature: 'Copy AI',          values: [true, true, true, true] },
               { feature: 'Export HTML',      values: [true, true, true, true] },

@@ -3,6 +3,8 @@
 // Les prix sont stockés en string numérique pure ("610", "659.95") par
 // normalizePrice (generation/generate.ts).
 
+import { parsePrice } from '@/lib/price/parse-price'
+
 const EUR_FR = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
   currency: 'EUR',
@@ -10,10 +12,10 @@ const EUR_FR = new Intl.NumberFormat('fr-FR', {
   maximumFractionDigits: 2,
 })
 
+// Parsing délégué au parseur partagé (#63) — une seule source de vérité.
 export function toAmount(value: string | number | null | undefined): number | null {
-  if (value == null || value === '') return null
-  const n = typeof value === 'number' ? value : Number(String(value).replace(',', '.'))
-  return Number.isFinite(n) && n >= 0 ? n : null
+  const parsed = parsePrice(value)
+  return parsed == null ? null : Number(parsed)
 }
 
 /** "659.95" → "659,95 €" ; valeur invalide → "". */

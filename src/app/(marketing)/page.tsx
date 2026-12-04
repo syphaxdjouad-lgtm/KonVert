@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import LeadEnrichmentDemo from '@/components/marketing/LeadEnrichmentDemo'
 import KonvertEasterEgg from '@/components/marketing/KonvertEasterEgg'
 import BeforeAfter from '@/components/marketing/BeforeAfter'
@@ -22,6 +23,10 @@ import {
   PublishSection,
   Testimonials,
 } from '@/components/marketing/home/StaticSections'
+
+export const metadata: Metadata = {
+  alternates: { canonical: process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com' },
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    STYLES GLOBAUX

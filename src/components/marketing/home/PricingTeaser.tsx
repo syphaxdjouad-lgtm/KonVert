@@ -3,15 +3,15 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { TEMPLATE_COUNT } from '@/lib/templates'
-import { PLAN_LIMITS } from '@/types'
 import { Lightning, Check, ArrowRight } from '@phosphor-icons/react'
+import { pagesPerMonth, connectedStores } from '@/lib/plan-limits-copy'
 
 const PLANS = [
   {
     name: 'Starter',
     monthly: 39,
     desc: 'Pour démarrer et tester',
-    features: [`${PLAN_LIMITS.starter.pages} pages / mois`, `${TEMPLATE_COUNT}+ templates`, 'Analytics basique', 'Export HTML'],
+    features: [pagesPerMonth('starter'), `${TEMPLATE_COUNT}+ templates`, 'Analytics basique', 'Export HTML'],
     cta: 'Démarrer',
     highlighted: false,
   },
@@ -19,7 +19,7 @@ const PLANS = [
     name: 'Pro',
     monthly: 79,
     desc: 'Pour scaler votre e-commerce',
-    features: ['Pages illimitées', `${TEMPLATE_COUNT}+ templates premium`, 'Analytics avancé', 'A/B Testing', 'Publish Shopify & Woo', 'Support email prioritaire'],
+    features: [pagesPerMonth('pro'), `${TEMPLATE_COUNT}+ templates premium`, 'Analytics avancé', 'A/B Testing', 'Publish Shopify & Woo', 'Support email prioritaire'],
     cta: 'Choisir Pro',
     highlighted: true,
   },
@@ -27,7 +27,7 @@ const PLANS = [
     name: 'Agency',
     monthly: 199,
     desc: 'Pour les agences SMMA',
-    features: ['Tout dans Pro', 'Multi-clients illimité', 'White-label (logo + couleurs)', 'Rapports clients', 'Onboarding personnalisé'],
+    features: ['Tout dans Pro', connectedStores('agency'), 'White-label (logo + couleurs)', 'Rapports clients', 'Onboarding personnalisé'],
     cta: 'Contacter les ventes',
     highlighted: false,
   },

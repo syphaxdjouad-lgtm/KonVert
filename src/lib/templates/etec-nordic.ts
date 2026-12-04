@@ -159,6 +159,8 @@ export function templateEtecNordic(data: LandingPageData): string {
   img{display:block;max-width:100%;} a{text-decoration:none;color:inherit;}
   @media(max-width:768px){
     .nav-links-nd{display:none!important;}
+    .nav-nd{padding:0 20px!important;gap:12px!important;}
+    .nav-cta-nd{padding:8px 12px!important;font-size:10px!important;letter-spacing:.06em!important;}
     .hero-nd{flex-direction:column!important;min-height:auto!important;}
     .hero-left-nd{flex:none!important;padding:48px 20px 40px!important;}
     .hero-right-nd{flex:none!important;min-height:60vw!important;}
@@ -178,12 +180,12 @@ export function templateEtecNordic(data: LandingPageData): string {
 <body>
 
 <!-- NAVBAR -->
-<nav style="background:${C.card};border-bottom:1px solid ${C.border};position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 64px;height:64px;gap:32px;">
+<nav class="nav-nd" style="background:${C.card};border-bottom:1px solid ${C.border};position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 64px;height:64px;gap:32px;">
   <span style="font-family:'Fraunces',serif;font-size:22px;font-weight:400;color:${C.text};letter-spacing:.3em;text-transform:uppercase;flex-shrink:0;">NORDIC</span>
   <div class="nav-links-nd" style="display:flex;align-items:center;gap:36px;">
     ${['Objects','Living','Stories','About'].map(l => `<a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;color:${C.muted};letter-spacing:.15em;text-transform:uppercase;transition:color .2s;" onmouseover="this.style.color='${C.text}'" onmouseout="this.style.color='${C.muted}'">${l}</a>`).join('')}
   </div>
-  <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};border:1px solid ${C.accent};padding:9px 20px;flex-shrink:0;transition:background .2s,color .2s;" onmouseover="this.style.background='${C.accent}';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${ctaText}</a>
+  <a class="nav-cta-nd" href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};border:1px solid ${C.accent};padding:9px 20px;flex-shrink:0;transition:background .2s,color .2s;" onmouseover="this.style.background='${C.accent}';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${ctaText}</a>
 </nav>
 
 <!-- HERO -->

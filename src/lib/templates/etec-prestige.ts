@@ -76,6 +76,7 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
   .pr-pillars{grid-template-columns:1fr!important;}
   .pr-compare{flex-direction:column!important;}
   .pr-reviews-grid{grid-template-columns:1fr!important;}
+  .tbtn-pr{flex:1 1 0;min-width:0;padding:12px 6px!important;font-size:11px!important;letter-spacing:.04em!important;overflow-wrap:anywhere;}
 }
 </style>
 </head>

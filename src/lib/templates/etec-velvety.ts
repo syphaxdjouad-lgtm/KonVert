@@ -245,7 +245,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
 </nav>
 
 
-<!-- ═════════════════════════════════════════════════════════════════════════════════════════ -->
+<!-- ═════════════════════════════════════════════════════════════════════════════════════════
      2. HERO — fond vert forêt avec motif feuilles SVG
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
 <section style="background:${C.hero};position:relative;overflow:hidden;">

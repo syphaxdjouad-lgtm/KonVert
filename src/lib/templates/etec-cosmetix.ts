@@ -84,6 +84,7 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
   .cx-before-after{flex-direction:column!important;}
   .cx-reviews-grid{grid-template-columns:1fr!important;}
   .cx-trust-row{flex-wrap:wrap!important;}
+  .tbtn-cx{flex:1 1 0;min-width:0;padding:14px 6px!important;font-size:12px!important;letter-spacing:.03em!important;overflow-wrap:anywhere;}
 }
 </style>
 </head>

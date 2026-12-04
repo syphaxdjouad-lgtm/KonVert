@@ -277,11 +277,11 @@ export function renderComparisonV2(d: LandingPageData, t: SectionTheme = DEFAULT
   const crossIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
   const checkIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
 
-  const withoutItems = (c.without ?? []).map(item =>
+  const withoutItems = (c.without ?? []).filter(item => item?.trim()).map(item =>
     `<li style="display:flex;gap:10px;font-size:15px;color:#7F1D1D;line-height:1.55;align-items:flex-start;"><span style="flex-shrink:0;margin-top:2px;">${crossIcon}</span><span>${item}</span></li>`
   ).join('')
 
-  const withItems = (c.with ?? []).map(item =>
+  const withItems = (c.with ?? []).filter(item => item?.trim()).map(item =>
     `<li style="display:flex;gap:10px;font-size:15px;color:#064E3B;line-height:1.55;align-items:flex-start;"><span style="flex-shrink:0;margin-top:2px;">${checkIcon}</span><span>${item}</span></li>`
   ).join('')
 
@@ -594,8 +594,16 @@ export function renderCompetitorComparison(d: LandingPageData, t: SectionTheme =
     return `<th style="padding:14px 18px;font-size:13px;font-weight:800;color:${isUs ? '#fff' : t.textMuted};background:${isUs ? t.primary : t.bgAlt};text-align:center;border-left:1px solid ${t.border};white-space:nowrap;">${col.name}</th>`
   }).join('')
 
-  const bodyRows = cc.criteria.map((crit, ri) => {
-    const cellBg = ri % 2 === 0 ? t.bg : t.bgAlt
+  // Lignes complètes uniquement (critère + valeur pour chaque colonne) ;
+  // tableau masqué s'il en reste moins de 3 — jamais de cellule vide.
+  const completeRows = cc.criteria
+    .map((_, i) => i)
+    .filter(i => (cc.criteria[i] ?? '').trim() !== '' && allCols.every(col => (col.values?.[i] ?? '').trim() !== ''))
+  if (completeRows.length < 3) return ''
+
+  const bodyRows = completeRows.map((ri, rowPos) => {
+    const crit = cc.criteria[ri] ?? ''
+    const cellBg = rowPos % 2 === 0 ? t.bg : t.bgAlt
     const cells = allCols.map((col, ci) => {
       const val = col.values?.[ri] ?? ''
       const isUs = ci === 0

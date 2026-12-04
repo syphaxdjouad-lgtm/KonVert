@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -245,8 +246,8 @@ export function templateEtecAura(data: LandingPageData): string {
           <span style="font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">4.8/5 · 214 reviews</span>
         </div>
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;padding:18px 20px;background:${C.accentLight};border-radius:14px;border:1px solid ${C.border};">
-          ${data.price ? `<span style="font-size:38px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${data.price}€</span>` : ''}
-          ${data.original_price ? `<span style="font-size:18px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${data.original_price}€</span>` : ''}
+          ${data.price ? `<span style="font-size:38px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
+          ${data.original_price ? `<span style="font-size:18px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
           ${savePct > 0 ? `<span style="background:${C.gold};color:#fff;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">

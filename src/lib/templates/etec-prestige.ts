@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -122,8 +123,8 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid rgba(46,42,57,0.08);">
-        ${data.price ? `<span style="font-family:'DM Serif Display',serif;font-size:38px;color:#2E2A39;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'DM Serif Display',serif;font-size:38px;color:#2E2A39;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <!-- BENEFITS -->
@@ -268,7 +269,7 @@ ${renderRichSections(data, PRESTIGE_THEME)}
     <div style="width:40px;height:2px;background:#DD1D1D;margin:0 auto 24px;"></div>
     <h2 style="font-family:'DM Serif Display',serif;font-size:40px;color:#FDFBF7;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(253,251,247,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'DM Serif Display',serif;font-size:52px;color:#FDFBF7;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'DM Serif Display',serif;font-size:52px;color:#FDFBF7;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="pr-btn" style="font-size:14px;padding:20px 56px;">${data.cta || 'Acquérir maintenant'}</button>
     <p style="font-size:11px;color:rgba(253,251,247,0.3);margin-top:24px;letter-spacing:0.06em;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears', { n: 2 }), trans(lang, 'trust.returnDays', { n: 30 })].join(' · ')}</p>
   </div>

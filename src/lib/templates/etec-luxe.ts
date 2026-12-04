@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -108,7 +109,7 @@ export function templateEtecLuxe(data: LandingPageData): string {
       <div style="padding:20px;">
         <p style="font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:${C.muted};margin-bottom:6px;font-family:'Inter',sans-serif;">${trans(lang, 'bespoke.badge.limitedEdition')}</p>
         <h4 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:600;color:${C.text};margin-bottom:10px;">${names[i]}</h4>
-        <p style="font-size:16px;color:${C.accent};font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;">${prices[i]}€</p>
+        <p style="font-size:16px;color:${C.accent};font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;">${formatPrice(prices[i], data.language) || prices[i]}</p>
       </div>
       <div class="ctalx${i}" style="position:absolute;bottom:0;left:0;right:0;background:${C.accent};padding:14px;text-align:center;opacity:0;transition:opacity .25s;">
         <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:12px;font-weight:600;color:${C.bg};font-family:'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;">Discover →</a>
@@ -239,8 +240,8 @@ export function templateEtecLuxe(data: LandingPageData): string {
         </div>
         <div style="margin-bottom:24px;padding:22px 24px;border:1px solid ${C.border};background:${C.bgAlt};">
           <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-            ${data.price ? `<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:${C.accent};line-height:1;">${data.price}€</span>` : ''}
-            ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${data.original_price}€</span>` : ''}
+            ${data.price ? `<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:${C.accent};line-height:1;">${formatPrice(data.price, data.language)}</span>` : ''}
+            ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
             ${savePct > 0 ? `<span style="border:1px solid ${C.accent};color:${C.accent};padding:4px 12px;font-size:11px;font-weight:500;font-family:'Inter',sans-serif;letter-spacing:.08em;">-${savePct}%</span>` : ''}
           </div>
         </div>

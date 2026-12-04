@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import {
   renderRichSections,
@@ -1032,8 +1033,8 @@ export function templateEtecNatural(data: LandingPageData): string {
       ${(price || benefits.length > 0) ? `
       ${price ? `
       <div class="nat-price-row">
-        <span class="nat-price">${price}€</span>
-        ${origPrice ? `<span class="nat-price-orig">${origPrice}€</span>` : ''}
+        <span class="nat-price">${formatPrice(price, data.language)}</span>
+        ${origPrice ? `<span class="nat-price-orig">${formatPrice(origPrice, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span class="nat-save-badge">-${savePct}%</span>` : ''}
       </div>` : ''}
 
@@ -1230,7 +1231,7 @@ export function templateEtecNatural(data: LandingPageData): string {
     <p class="nat-section-eyebrow">${trans(lang, 'natural.final_eyebrow')}</p>
     <h2 class="nat-final-h2" id="nat-final-h2">${data.headline}</h2>
     <p class="nat-final-sub">${data.subtitle}</p>
-    ${price ? `<p class="nat-final-price">${price}€</p>` : ''}
+    ${price ? `<p class="nat-final-price">${formatPrice(price, data.language)}</p>` : ''}
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="nat-btn-outlined">
       ${trans(lang, 'natural.final_cta')} ${ICO.arrow_r}
     </a>

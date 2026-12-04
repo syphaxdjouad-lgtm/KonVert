@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -127,9 +128,9 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
       <!-- PRICE -->
       <div style="background:#FFF0F2;border-radius:15px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:36px;font-weight:800;color:#EF4A65;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}
-        ${savePct > 0 ? `<span style="font-size:12px;font-weight:700;color:#EF4A65;">Économisez ${+data.original_price! - +data.price!}€</span>` : ''}
+        ${data.price ? `<span style="font-size:36px;font-weight:800;color:#EF4A65;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${savePct > 0 ? `<span style="font-size:12px;font-weight:700;color:#EF4A65;">Économisez ${formatPrice(+data.original_price! - +data.price!, data.language)}</span>` : ''}
       </div>
 
       <!-- BENEFITS TAGS -->
@@ -250,7 +251,7 @@ ${renderRichSections(data, GLOW_THEME)}
   <div style="max-width:700px;margin:0 auto;text-align:center;position:relative;z-index:1;">
     <h2 style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.75);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#fff;color:#EF4A65;border:none;border-radius:15px;padding:20px 56px;font-family:'Nunito Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${data.cta || 'Révéler mon éclat'} ✨</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">Clean beauty · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>

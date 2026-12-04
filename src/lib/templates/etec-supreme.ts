@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -62,7 +63,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#FE
 <p style="font-family:'Inconsolata',monospace;font-size:11px;font-weight:700;letter-spacing:0.2em;color:#FE0100;text-transform:uppercase;margin-bottom:12px;">Exclusive</p>
 <h1 style="font-family:'Inconsolata',monospace;font-size:44px;font-weight:900;color:#fff;line-height:1.05;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#777;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-family:'Inconsolata',monospace;font-size:42px;font-weight:900;color:#fff;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-family:'Inconsolata',monospace;font-size:42px;font-weight:900;color:#fff;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#FE0100;font-family:'Inconsolata',monospace;font-size:14px;font-weight:700;">→</span><span style="font-size:14px;color:#AAA;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="sp-btn" style="flex:1;text-align:center;">${data.cta || 'Cop now'}</button><button class="sp-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.nav.details')}</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #222;"><span style="font-family:'Inconsolata',monospace;font-size:11px;color:#555;display:flex;align-items:center;gap:5px;">${ico.truck(14)} Express</span><span style="font-family:'Inconsolata',monospace;font-size:11px;color:#555;display:flex;align-items:center;gap:5px;">${ico.lock(14)} Secure</span><span style="font-family:'Inconsolata',monospace;font-size:11px;color:#555;display:flex;align-items:center;gap:5px;">${ico.return(14)} Returns</span></div>
@@ -89,7 +90,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#FE
 <section style="padding:100px 24px;background:#FE0100;"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-family:'Inconsolata',monospace;font-size:44px;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-family:'Inconsolata',monospace;font-size:56px;font-weight:900;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-family:'Inconsolata',monospace;font-size:56px;font-weight:900;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#000;color:#fff;border:none;padding:18px 52px;font-family:'Inconsolata',monospace;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">${data.cta || 'Cop now'}</button>
 <p style="font-family:'Inconsolata',monospace;font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;">Limited edition · Express shipping · Free returns</p>
 </div></section>

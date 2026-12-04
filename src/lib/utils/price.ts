@@ -50,6 +50,12 @@ function eurFormatter(lang?: string): Intl.NumberFormat {
   }
 }
 
+/** Montant formaté selon la langue de la page (« 677,88 € » en FR), "" si invalide. */
+export function formatPrice(value: string | number | null | undefined, lang?: string): string {
+  const n = toAmount(value)
+  return n == null ? '' : eurFormatter(lang).format(n)
+}
+
 /** Libellé affiché à la place d'un prix inconnu (repérable dans l'éditeur). */
 export const PRICE_MISSING_LABEL = 'Prix à compléter'
 

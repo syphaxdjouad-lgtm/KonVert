@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -118,8 +119,8 @@ body{font-family:'Jost',sans-serif;background:#FBF3ED;color:#111;}
       <p style="font-size:15px;color:#888;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-family:'Crimson Text',serif;font-size:36px;font-weight:700;color:#111;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'Crimson Text',serif;font-size:36px;font-weight:700;color:#111;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">
@@ -240,7 +241,7 @@ ${renderRichSections(data, ARTISAN_THEME)}
     <p style="font-size:12px;font-weight:500;letter-spacing:0.1em;color:#FF871D;text-transform:uppercase;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium & Naturel'}</p>
     <h2 style="font-family:'Crimson Text',serif;font-size:40px;font-weight:700;color:#FBF3ED;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(251,243,237,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Crimson Text',serif;font-size:48px;font-weight:700;color:#FF871D;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'Crimson Text',serif;font-size:48px;font-weight:700;color:#FF871D;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="ar-btn" style="font-size:15px;padding:18px 52px;">${data.cta || 'Adopter maintenant'}</button>
     <p style="font-size:12px;color:rgba(251,243,237,0.3);margin-top:20px;">100% naturel · Fait main · ${trans(lang, 'trust.freeShippingOffered')}</p>
   </div>

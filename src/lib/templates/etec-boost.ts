@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -69,7 +70,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:lin
 <h1 style="font-size:40px;font-weight:800;color:#1A1A2E;line-height:1.1;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#999;line-height:1.7;margin-bottom:20px;">${data.subtitle}</p>
 ${data.social_proof?.rating ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;"><div style="display:flex;">${'★★★★★'.split('').map(() => `<span style="color:#FF2277;font-size:16px;">★</span>`).join('')}</div><span style="font-size:13px;color:#999;">${data.social_proof.rating}</span></div>` : ''}
-<div style="background:#FFF0F5;border-radius:14px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:800;color:#FF2277;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="background:#FFF0F5;border-radius:14px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:800;color:#FF2277;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${features.map(f => `<li style="display:flex;align-items:center;gap:10px;"><span style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF2277,#724CE9);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span><span style="font-size:14px;color:#555;">${f.title}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="bo-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.orderNow')}</button><button class="bo-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.nav.composition')}</button></div>
 <div style="display:flex;gap:16px;margin-top:20px;justify-content:center;"><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.truck(13)} ${trans(lang, 'trust.offeredShort')}</span><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.lock(13)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.shield(13)} ${trans(lang, 'trust.guaranteedShort')}</span><span style="font-size:11px;color:#039903;font-weight:600;display:flex;align-items:center;gap:5px;">${ico.flash(13)} ${trans(lang, 'trust.inStockShort')}</span></div>
@@ -85,7 +86,7 @@ ${featureCards.length > 0 ? `<section style="padding:80px 24px;background:#FFF0F
 <section style="padding:100px 24px;background:linear-gradient(135deg,#724CE9,#FF2277);"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-size:40px;font-weight:800;color:#fff;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#fff;color:#FF2277;border:none;border-radius:14px;padding:18px 52px;font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')}</button>
 <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.satisfiedOrRefunded'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
 </div></section>

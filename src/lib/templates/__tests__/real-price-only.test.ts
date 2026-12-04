@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { renderTemplate } from '../index'
+import { TEMPLATES, renderTemplate } from '../index'
 import type { LandingPageData } from '@/types'
 import { PRICE_MISSING_LABEL } from '@/lib/utils/price'
 
@@ -78,6 +78,18 @@ describe('templates à prix par défaut — prix réel partout', () => {
       const found = amounts(visibleText(html))
       expect(found.filter((n) => n !== 500), `${id}: ${found}`).toEqual([])
       expect(visibleText(html)).not.toMatch(/-\s?\d+\s?%|Save \d+%|−\d+%/)
+    })
+  }
+})
+
+// QA prod 05/12 (etec-natural) : « 677.88€ » dans le hero et le bloc final,
+// « 677,88 € » ailleurs. En FR, tout prix passe par resolveDisplayPrices.
+describe('format de prix FR homogène sur les 43 templates', () => {
+  for (const tpl of TEMPLATES) {
+    it(`${tpl.id} : aucun prix au format « 123.45€ »`, () => {
+      const html = renderTemplate(tpl.id, { ...base, price: '677.88', original_price: '684.88' })
+      const text = visibleText(html)
+      expect(text, `${tpl.id}: ${text.match(/\d+\.\d{1,2}\s?€/g)}`).not.toMatch(/\d+\.\d{1,2}\s?€/)
     })
   }
 })

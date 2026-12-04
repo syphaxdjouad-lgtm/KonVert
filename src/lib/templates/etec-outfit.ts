@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -63,7 +64,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B5
 <p style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:#B5854B;text-transform:uppercase;margin-bottom:12px;">Collection Essentiels</p>
 <h1 style="font-size:40px;font-weight:700;color:#1A1A1A;line-height:1.12;letter-spacing:-0.02em;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#888;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#1A1A1A;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#1A1A1A;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#B5854B;font-size:14px;">✓</span><span style="font-size:14px;color:#555;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="of-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button><button class="of-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.nav.sizeGuide')}</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #E5E0D8;"><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.offeredShort')}</span><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.lock(14)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.return(14)} ${trans(lang, 'trust.freeExchanges')}</span></div>
@@ -90,7 +91,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B5
 <section style="padding:100px 24px;background:#1A1A1A;"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-size:38px;font-weight:700;color:#FFFDF8;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,253,248,0.5);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:48px;font-weight:700;color:#B5854B;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:48px;font-weight:700;color:#B5854B;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button class="of-btn" style="background:#B5854B;font-size:15px;padding:18px 52px;">${data.cta || trans(lang, 'cta.orderNow')}</button>
 <p style="font-size:12px;color:rgba(255,253,248,0.3);margin-top:20px;">Coton bio · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.freeExchanges')}</p>
 </div></section>

@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -117,8 +118,8 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
       <p style="font-size:14px;color:#868686;line-height:1.8;margin-bottom:32px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid rgba(163,114,73,0.15);">
-        ${data.price ? `<span style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#ddab6a;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#ddab6a;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:12px;">
@@ -243,7 +244,7 @@ ${renderRichSections(data, JEWEL_THEME)}
     <p style="font-family:'Bodoni Moda',serif;font-size:13px;letter-spacing:0.2em;color:#a37249;text-transform:uppercase;margin-bottom:20px;">Pièce d'exception</p>
     <h2 style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#e3e3e3;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:14px;color:#666;margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Bodoni Moda',serif;font-size:52px;font-weight:400;color:#ddab6a;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'Bodoni Moda',serif;font-size:52px;font-weight:400;color:#ddab6a;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="jw-btn" style="font-size:13px;padding:20px 56px;">${data.cta || 'Acquérir cette pièce'}</button>
     <p style="font-size:10px;color:#444;margin-top:24px;letter-spacing:0.1em;text-transform:uppercase;">${[trans(lang, 'trust.certificateOfAuthenticity'), trans(lang, 'trust.giftBoxOffered'), trans(lang, 'trust.secureShipping')].join(' · ')}</p>
   </div>

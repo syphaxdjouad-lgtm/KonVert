@@ -1,4 +1,5 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
@@ -229,8 +230,8 @@ export function templateEtecNordic(data: LandingPageData): string {
         <span style="font-family:'Manrope',sans-serif;font-size:12px;color:${C.muted};">4.0 · 847 reviews</span>
       </div>
       <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
-        ${price    ? `<span style="font-family:'Fraunces',serif;font-size:28px;font-weight:400;color:${C.text};">${price}€</span>` : ''}
-        ${origPrice? `<span style="font-family:'Manrope',sans-serif;font-size:16px;color:${C.muted};text-decoration:line-through;">${origPrice}€</span>` : ''}
+        ${price    ? `<span style="font-family:'Fraunces',serif;font-size:28px;font-weight:400;color:${C.text};">${formatPrice(price, data.language)}</span>` : ''}
+        ${origPrice? `<span style="font-family:'Manrope',sans-serif;font-size:16px;color:${C.muted};text-decoration:line-through;">${formatPrice(origPrice, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span style="font-family:'Manrope',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${C.accentWarm};background:${C.accentLight};padding:3px 10px;">−${savePct}%</span>` : ''}
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;">${materialsHTML}</div>

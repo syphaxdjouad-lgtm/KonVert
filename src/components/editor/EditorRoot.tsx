@@ -102,7 +102,7 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
     if (staticHtml) setStaticHtml(staticHtml)
   }, [staticHtml, setStaticHtml])
 
-  // C2 — auto-save 3s après dernier changement sectionData ou visualSettings.
+  // C2 — auto-save 3s après dernier changement sectionData, visualSettings ou sectionOrder.
   //
   // Bug prod (fix/editor-autosave-ejects-on-open) : hydrater une page
   // existante appelle hydrate(state) dans l'effet ci-dessus, ce qui remplace
@@ -145,8 +145,10 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
       // redirect:false — un auto-save silencieux ne doit jamais faire naviguer.
       await onSave(html, jsonForDb, { redirect: false })
     })
+  // sectionOrder aussi : masquer/afficher, réordonner, dupliquer ou supprimer
+  // une section ne touche que sectionOrder, et ne déclenchait pas l'auto-save.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionData, visualSettings])
+  }, [sectionData, visualSettings, sectionOrder])
 
   async function handleSave() {
     if (!onSave) return

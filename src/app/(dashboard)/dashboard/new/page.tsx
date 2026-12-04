@@ -1737,7 +1737,7 @@ function NewPageInner() {
             {/* Tip violet — conseil éducatif (cohérence wizard) */}
             <div className="mt-5 p-3 rounded-xl flex items-start gap-2.5" style={{ background: '#faf9ff', border: '1px solid #ddd6fe' }}>
               <TrendingUp className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#7c3aed' }} />
-              <p className="text-[12px]" style={{ color: '#5b21b6' }}>Les vidéos UGC augmentent les conversions de <strong>+34%</strong> en moyenne. Même une courte vidéo fait la différence.</p>
+              <p className="text-[12px]" style={{ color: '#5b21b6' }}>Une courte vidéo d&apos;un client qui utilise le produit aide les visiteurs à se projeter.</p>
             </div>
 
             <button

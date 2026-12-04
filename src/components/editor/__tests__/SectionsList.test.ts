@@ -101,8 +101,8 @@ describe('SectionsList', () => {
 
   it('rend les labels corrects', () => {
     render(React.createElement(SectionsList))
-    expect(screen.getByRole('button', { name: /Selectionner Bandeau social proof/i })).toBeDefined()
+    expect(screen.getByRole('button', { name: /Selectionner Bandeau de preuve sociale/i })).toBeDefined()
     expect(screen.getByRole('button', { name: /Selectionner Histoire/i })).toBeDefined()
-    expect(screen.getByRole('button', { name: /Selectionner Temoignages/i })).toBeDefined()
+    expect(screen.getByRole('button', { name: /Selectionner Témoignages/i })).toBeDefined()
   })
 })

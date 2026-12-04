@@ -3,30 +3,7 @@
 import { useEditorStore } from './store'
 import { SectionEditor } from './SectionEditor'
 import { AutoSaveIndicator } from './AutoSaveIndicator'
-
-const SECTION_LABELS: Record<string, string> = {
-  social_proof_bar: 'Barre de social proof',
-  story: 'Histoire (PAS)',
-  target_audience: 'Audience cible',
-  features: 'Features',
-  gallery: 'Galerie',
-  unique_mechanism: 'Mécanisme unique',
-  how_it_works: 'Comment ça marche',
-  before_after: 'Avant / Après',
-  comparison: 'Comparaison',
-  competitor_comparison: 'Vs concurrence',
-  testimonials: 'Témoignages',
-  press_mentions: 'Mentions presse',
-  founder_note: 'Mot du fondateur',
-  value_stack: 'Stack de valeur',
-  bonuses: 'Bonus',
-  guarantee: 'Garantie',
-  trust_badges_payment: 'Paiement sécurisé',
-  risk_reversal: 'Risque inversé',
-  objections: 'Objections',
-  community_callout: 'Communauté',
-  final_pitch: 'Pitch final',
-}
+import { SECTION_LABELS } from './section-labels'
 
 export function PanelRight() {
   const subPanelEditOpen = useEditorStore(s => s.subPanelEditOpen)

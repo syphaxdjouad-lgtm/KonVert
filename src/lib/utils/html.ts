@@ -23,3 +23,27 @@ export function escapeHtml(s: string): string {
 export function escapeAttr(s: string): string {
   return escapeHtml(s).replace(/'/g, '&#39;')
 }
+
+// Décode les entités HTML courantes laissées dans des titres stockés en base
+// (parfois échappés deux fois : `l&amp;#39;oreille`). Réservé à l'affichage
+// texte via React, qui ré-échappe au rendu : pas de risque XSS. Répété jusqu'à
+// stabilité, 3 passes max pour borner le coût.
+const HTML_ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#x27;': "'",
+}
+const HTML_ENTITY_RE = /&(?:amp|lt|gt|quot|#39|#x27);/gi
+
+export function decodeHtmlEntities(s: string): string {
+  let current = s
+  for (let i = 0; i < 3; i++) {
+    const next = current.replace(HTML_ENTITY_RE, m => HTML_ENTITIES[m.toLowerCase()] ?? m)
+    if (next === current) break
+    current = next
+  }
+  return current
+}

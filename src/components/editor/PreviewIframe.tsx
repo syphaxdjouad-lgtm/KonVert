@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useEditorStore } from './store'
+import { useEditorStore, buildJsonForDb } from './store'
 import { renderTemplate } from '@/lib/templates'
+import { upgradeLegacyHtml } from '@/lib/pages/upgrade-legacy-html'
+import type { LandingPageData } from '@/types'
 import { withExampleBadges } from '@/lib/templates/example-marker'
 import { createClient } from '@/lib/supabase/client'
 
@@ -118,6 +120,9 @@ export default function PreviewIframe() {
   // dans lib/templates/index.ts, seul champ globalStyles réellement consommé
   // aujourd'hui — le reste reste réservé Chantier C5).
   const globalStyles = useEditorStore(s => s.globalStyles)
+  // Textes modifiés dans le panneau (fusionnés dans les données par
+  // buildJsonForDb, comme à la sauvegarde) — sans ça l'aperçu les ignorait.
+  const sectionData = useEditorStore(s => s.sectionData)
   const device = useEditorStore(s => s.device)
   const staticHtml = useEditorStore(s => s.staticHtml)
   const selectedSectionId = useEditorStore(s => s.selectedSectionId)
@@ -139,8 +144,8 @@ export default function PreviewIframe() {
   // Compute render inputs — memoized to debounce only real changes
   // C2 : visualSettings inclus pour re-render quand on tweak padding/bg/align
   const renderInputs = useMemo(() => ({
-    templateId, landingData, sectionOrder, visualSettings, globalStyles, staticHtml,
-  }), [templateId, landingData, sectionOrder, visualSettings, globalStyles, staticHtml])
+    templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, staticHtml,
+  }), [templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, staticHtml])
 
   useEffect(() => {
     if (!templateId) return
@@ -151,7 +156,7 @@ export default function PreviewIframe() {
     // Fallback : fetch html_content depuis Supabase via page_id de l'URL
     if (V3_STYLE_IDS.has(templateId)) {
       if (staticHtml) {
-        setSrcdoc(withExampleBadges(withV3EditScript(staticHtml)))
+        setSrcdoc(withExampleBadges(withV3EditScript(upgradeLegacyHtml(staticHtml, { lang: landingData.language, images: landingData.images }))))
         return
       }
       const pageIdMatch = typeof window !== 'undefined'
@@ -173,7 +178,7 @@ export default function PreviewIframe() {
         .single()
         .then(({ data, error }: { data: { html_content?: string } | null; error: unknown }) => {
           if (!error && data?.html_content) {
-            setSrcdoc(withExampleBadges(withV3EditScript(data.html_content)))
+            setSrcdoc(withExampleBadges(withV3EditScript(upgradeLegacyHtml(data.html_content, { lang: landingData.language, images: landingData.images }))))
           } else {
             setSrcdoc(`<!doctype html><html><body style="font-family:system-ui;padding:60px 40px;text-align:center;color:#5c5c7a">
               <h2>Style V3 — ${templateId}</h2>
@@ -188,12 +193,13 @@ export default function PreviewIframe() {
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
       try {
-        const html = renderTemplate(templateId, landingData, {
-          sectionOrder,
-          visualSettings,
-          globalStyles,
-          editMode: true,
-        })
+        // Même pipeline que l'export et la publication (renderStoredPage) :
+        // données + textes modifiés, gabarit actuel, passe de mise à niveau.
+        const data = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles }) as LandingPageData
+        const html = upgradeLegacyHtml(
+          renderTemplate(templateId, data, { sectionOrder, visualSettings, globalStyles, editMode: true }),
+          { lang: data.language, images: data.images, price: data.price, originalPrice: data.original_price },
+        )
         // Badges « Exemple — à remplacer » : aperçu éditeur uniquement.
         setSrcdoc(withExampleBadges(html))
       } catch (err) {

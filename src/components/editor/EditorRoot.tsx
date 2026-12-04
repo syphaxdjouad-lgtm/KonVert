@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useCallback, useRef } from 'react'
-import { useEditorStore, hydrateFromPage } from './store'
+import { useEditorStore, hydrateFromPage, buildJsonForDb } from './store'
+// Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
+import { renderStoredPage } from '@/lib/pages/render-stored-page'
 import Fab from './Fab'
 import Panel from './Panel'
 import { PanelRight } from './PanelRight'
@@ -139,8 +141,9 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
         html = storeStaticHtml || staticHtml || ''
         if (!html) return
       } else {
-        const { renderTemplate } = await import('@/lib/templates')
-        html = renderTemplate(templateId, landingData, { sectionOrder, visualSettings, globalStyles })
+        // HTML = rendu du JSON sauvegardé (textes modifiés inclus), même
+        // chemin que l'export et la publication.
+        html = renderStoredPage({ html_content: null, json_content: jsonForDb })
       }
       // redirect:false — un auto-save silencieux ne doit jamais faire naviguer.
       await onSave(html, jsonForDb, { redirect: false })
@@ -154,21 +157,19 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
     if (!onSave) return
     // V3 — renderTemplate côté client ne sait pas rendre les styleId V3.
     // On utilise le html déjà rendu serveur (staticHtml du store ou prop).
-    let html: string
+    let html = ''
     if (V3_STYLE_IDS.has(templateId)) {
       html = storeStaticHtml || staticHtml || ''
       if (!html) {
         console.warn('[EditorRoot] V3 save: pas de staticHtml dispo, save annulé')
         return
       }
-    } else {
-      const { renderTemplate } = await import('@/lib/templates')
-      html = renderTemplate(templateId, landingData, { sectionOrder, visualSettings, globalStyles })
     }
-    const jsonForDb = {
-      ...landingData,
-      _template_slug: templateId,
-      _editor_state: { sectionOrder, visualSettings, globalStyles },
+    // buildJsonForDb fusionne les textes modifiés (sectionData) : sans ça un
+    // save manuel écrasait le JSON de l'auto-save par les données d'origine.
+    const jsonForDb = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
+    if (!V3_STYLE_IDS.has(templateId)) {
+      html = renderStoredPage({ html_content: null, json_content: jsonForDb })
     }
     // redirect:true — save manuel via le bouton, comportement historique conservé.
     await onSave(html, jsonForDb, { redirect: true })

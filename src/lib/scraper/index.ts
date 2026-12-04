@@ -1,10 +1,12 @@
 import type { ScrapedProduct } from '@/types'
-import { escapeHtmlText, safeImageUrl } from '@/lib/security/sanitize'
+import { decodeHtmlEntities, escapeHtmlText, safeImageUrl } from '@/lib/security/sanitize'
 import { ProviderError, isGenericDomainTitle, scorePartial } from './providers/_shared'
 import { scrapeViaFirecrawl, scrapeWithFirecrawlRetry } from './providers/firecrawl'
 import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
+import { fetchShopifyVariants } from './shopify-variants'
+import { sanitizeSocialLinks } from './social-links'
 import { parsePrice } from '@/lib/price/parse-price'
 import { normalizeProductImages } from './images'
 import { assessScrapedProduct, stripJunk } from './quality'
@@ -157,6 +159,21 @@ export const SCRAPE_BUDGET_WITH_GENERATION_MS = 40_000
 const MIN_ATTEMPT_MS = 5_000
 
 export async function scrapeProduct(
+  url: string,
+  opts: { budgetMs?: number } = {},
+): Promise<ScrapedProduct> {
+  // Variantes Shopify lues en parallèle de la cascade (aucun fournisseur ne
+  // les remonte). Plafonné à 6 s, jamais bloquant.
+  const variantsPromise = fetchShopifyVariants(url, Math.min(6000, opts.budgetMs ?? SCRAPE_BUDGET_MS))
+  const product = await scrapeProductCascade(url, opts)
+  const variants = await variantsPromise
+  if (variants && variants.length > 0 && (product.variants?.length ?? 0) === 0) {
+    return { ...product, variants }
+  }
+  return product
+}
+
+async function scrapeProductCascade(
   url: string,
   opts: { budgetMs?: number } = {},
 ): Promise<ScrapedProduct> {
@@ -347,14 +364,21 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
 
   return {
     ...product,
-    title: escapeHtmlText(safeTitle.replace(/\s+/g, ' ').trim().slice(0, 200)),
-    description: escapeHtmlText(safeDescription.replace(/\s+/g, ' ').trim().slice(0, 1000)),
+    // Entités décodées puis échappées une seule fois (cf. decodeHtmlEntities)
+    title: escapeHtmlText(decodeHtmlEntities(safeTitle).replace(/\s+/g, ' ').trim().slice(0, 200)),
+    description: escapeHtmlText(decodeHtmlEntities(safeDescription).replace(/\s+/g, ' ').trim().slice(0, 1000)),
     images: cleanImages,
     price: cleanPrice(product.price),
     original_price: cleanPrice(product.original_price),
-    variants: Array.isArray(product.variants) ? product.variants : [],
+    variants: Array.isArray(product.variants)
+      ? product.variants.map(v => ({
+          name: escapeHtmlText(decodeHtmlEntities(v?.name ?? '')),
+          values: (Array.isArray(v?.values) ? v.values : []).map(x => escapeHtmlText(decodeHtmlEntities(x))),
+        }))
+      : [],
     rating: typeof product.rating === 'number' ? product.rating : null,
     reviews_count: typeof product.reviews_count === 'number' ? product.reviews_count : null,
+    social_links: sanitizeSocialLinks(product.social_links),
     source_url: product.source_url ?? '',
   }
 }

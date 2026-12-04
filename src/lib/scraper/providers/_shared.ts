@@ -1,3 +1,4 @@
+import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import { isJunkText } from '../junk'
 
@@ -67,6 +68,13 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
 // ─── Parser HTML : JSON-LD prioritaire, sinon og:title + h1 ─────────────────
 
 export function parseProductFromHtml(html: string): Omit<ScrapedProduct, 'source_url'> | null {
+  const parsed = parseProductFromHtmlCore(html)
+  if (!parsed) return null
+  const social = extractSocialLinks(html)
+  return social.length > 0 ? { ...parsed, social_links: social } : parsed
+}
+
+function parseProductFromHtmlCore(html: string): Omit<ScrapedProduct, 'source_url'> | null {
   const jsonLd = extractJsonLdProduct(html)
   if (jsonLd && jsonLd.title) return jsonLd
 

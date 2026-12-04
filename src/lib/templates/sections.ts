@@ -277,11 +277,11 @@ export function renderComparisonV2(d: LandingPageData, t: SectionTheme = DEFAULT
   const crossIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
   const checkIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
 
-  const withoutItems = (c.without ?? []).map(item =>
+  const withoutItems = (c.without ?? []).filter(item => item?.trim()).map(item =>
     `<li style="display:flex;gap:10px;font-size:15px;color:#7F1D1D;line-height:1.55;align-items:flex-start;"><span style="flex-shrink:0;margin-top:2px;">${crossIcon}</span><span>${item}</span></li>`
   ).join('')
 
-  const withItems = (c.with ?? []).map(item =>
+  const withItems = (c.with ?? []).filter(item => item?.trim()).map(item =>
     `<li style="display:flex;gap:10px;font-size:15px;color:#064E3B;line-height:1.55;align-items:flex-start;"><span style="flex-shrink:0;margin-top:2px;">${checkIcon}</span><span>${item}</span></li>`
   ).join('')
 
@@ -594,8 +594,16 @@ export function renderCompetitorComparison(d: LandingPageData, t: SectionTheme =
     return `<th style="padding:14px 18px;font-size:13px;font-weight:800;color:${isUs ? '#fff' : t.textMuted};background:${isUs ? t.primary : t.bgAlt};text-align:center;border-left:1px solid ${t.border};white-space:nowrap;">${col.name}</th>`
   }).join('')
 
-  const bodyRows = cc.criteria.map((crit, ri) => {
-    const cellBg = ri % 2 === 0 ? t.bg : t.bgAlt
+  // Lignes complètes uniquement (critère + valeur pour chaque colonne) ;
+  // tableau masqué s'il en reste moins de 3 — jamais de cellule vide.
+  const completeRows = cc.criteria
+    .map((_, i) => i)
+    .filter(i => (cc.criteria[i] ?? '').trim() !== '' && allCols.every(col => (col.values?.[i] ?? '').trim() !== ''))
+  if (completeRows.length < 3) return ''
+
+  const bodyRows = completeRows.map((ri, rowPos) => {
+    const crit = cc.criteria[ri] ?? ''
+    const cellBg = rowPos % 2 === 0 ? t.bg : t.bgAlt
     const cells = allCols.map((col, ci) => {
       const val = col.values?.[ri] ?? ''
       const isUs = ci === 0
@@ -824,6 +832,10 @@ export function renderCommunityCallout(d: LandingPageData, t: SectionTheme = DEF
   if (!d.community_callout) return ''
   const cc = d.community_callout
   if (!cc.title && !cc.description) return ''
+  // Uniquement avec de vrais profils scrapés : jamais de boutons sociaux
+  // décoratifs vers des comptes qui n'existent pas.
+  const links = (d.social_links ?? []).filter(l => /^https:\/\/www\.(instagram|tiktok)\.com\/[A-Za-z0-9._@]+\/?$/.test(l))
+  if (links.length === 0) return ''
   const lang = d.language
 
   // Icônes Instagram + TikTok SVG inline
@@ -840,12 +852,14 @@ ${mq('comu', `.comu-inner{flex-direction:column!important;text-align:center!impo
         <h2 style="font-size:28px;font-weight:800;color:${t.text};letter-spacing:-0.03em;margin:0 0 12px 0;line-height:1.2;">${cc.title}</h2>
         <p style="font-size:15px;color:${t.textMuted};line-height:1.65;margin:0 0 20px 0;">${cc.description}</p>
         <div class="comu-icons" style="display:flex;gap:16px;align-items:center;">
-          <span style="display:inline-flex;align-items:center;gap:8px;color:${t.primary};">${igIcon}<span style="font-size:13px;font-weight:600;">Instagram</span></span>
-          <span style="display:inline-flex;align-items:center;gap:8px;color:${t.primary};">${tkIcon}<span style="font-size:13px;font-weight:600;">TikTok</span></span>
+          ${links.map(l => {
+            const ig = l.includes('instagram.com')
+            return `<a href="${l}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;color:${t.primary};text-decoration:none;">${ig ? igIcon : tkIcon}<span style="font-size:13px;font-weight:600;">${ig ? 'Instagram' : 'TikTok'}</span></a>`
+          }).join('')}
         </div>
       </div>
       <div style="flex-shrink:0;">
-        <div style="background:${t.primary};color:#fff;padding:16px 32px;border-radius:100px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;">${cc.cta ?? trans(lang, 'legacy.communityCallout.defaultCta')}</div>
+        <a href="${links[0]}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:${t.primary};color:#fff;padding:16px 32px;border-radius:100px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;">${cc.cta ?? trans(lang, 'legacy.communityCallout.defaultCta')}</a>
       </div>
     </div>
   </div>

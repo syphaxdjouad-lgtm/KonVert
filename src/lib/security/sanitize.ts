@@ -62,3 +62,29 @@ export function sanitizeDeep<T>(value: T, depth = 0): T {
   }
   return value
 }
+
+// Décode les entités HTML d'un texte scrapé ("Men&#39;s", "&amp;", "&eacute;")
+// en texte brut. Appelé UNE fois, à l'entrée (cleanProduct), avant
+// escapeHtmlText — sans ça l'entité source est ré-échappée en sortie et
+// s'affiche telle quelle (« Men&#39;s Wool Runner »). QA 2026-12-05.
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0',
+  eacute: 'é', egrave: 'è', ecirc: 'ê', agrave: 'à', acirc: 'â', ccedil: 'ç',
+  ocirc: 'ô', ucirc: 'û', ugrave: 'ù', icirc: 'î', iuml: 'ï', euml: 'ë',
+  rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c',
+  ndash: '\u2013', mdash: '\u2014', hellip: '\u2026', euro: '€',
+  trade: '\u2122', reg: '\u00ae', copy: '\u00a9', deg: '°',
+}
+
+export function decodeHtmlEntities(input: unknown): string {
+  if (input === null || input === undefined) return ''
+  return String(input).replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (match, body: string) => {
+    if (body[0] === '#') {
+      const code = body[1]?.toLowerCase() === 'x' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10)
+      // Refuse NUL, surrogates et hors plage Unicode
+      if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return match
+      return String.fromCodePoint(code)
+    }
+    return NAMED_ENTITIES[body.toLowerCase()] ?? match
+  })
+}

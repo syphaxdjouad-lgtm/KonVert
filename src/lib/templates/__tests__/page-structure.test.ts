@@ -67,3 +67,11 @@ describe.each(TEMPLATES.map((t) => t.id))('%s — structure de page', (id) => {
     expect(html, `${id}: image stock`).not.toMatch(/images\.unsplash\.com|pexels\.com|placeholder\.com|placehold\.co|via\.placeholder|picsum\.photos/i)
   })
 })
+
+// QA 05/12 (page AliExpress, etec-pulse) : « Dernière chance » IA + CTA final
+// natif du template = deux blocs de fin.
+describe.each(['etec-pulse', 'etec-prime', 'etec-natural'])('%s — un seul bloc de fin', (id) => {
+  it('pas de « Dernière chance » riche en plus du CTA final natif', () => {
+    expect(renderTemplate(id, data)).not.toContain('class="fp-wrap"')
+  })
+})

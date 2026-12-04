@@ -79,6 +79,8 @@ const PULSE_THEME: SectionTheme = {
   border:     '#E8E8ED',
   fontFamily: "'Inter',sans-serif",
   radius:     '16px',
+  // Bloc final natif (fpls-final-cta) : pas de « Dernière chance » en double.
+  native: ['final_pitch'],
 }
 
 export function templateEtecPulse(data: LandingPageData): string {

@@ -140,3 +140,29 @@ describe('hasUnsupportedClaim', () => {
     expect(hasUnsupportedClaim('Plus de 10 000 clients', src)).toBe(true)
   })
 })
+
+describe('enforceSourceFacts — affirmations d\'absence de variantes (QA 2026-12-05)', () => {
+  const withVariants: ScrapedProduct = {
+    ...snowboard,
+    variants: [{ name: 'Material', values: ['Carbon-fiber', 'Wood'] }],
+  }
+  const out = enforceSourceFacts({
+    ...inventedOutput,
+    faq: [
+      { question: 'Existe-t-il plusieurs versions ?', answer: 'Aucune variante n\'est proposée, c\'est une version unique.' },
+      { question: 'Pour quel niveau ?', answer: 'Tous niveaux grâce au flex medium.' },
+    ],
+    benefits: ['Taille unique adaptée à tous', 'Flex medium pour tous les niveaux', 'Toujours en stock'],
+  }, withVariants)
+
+  it('retire « aucune variante / version unique / taille unique / en stock » non sourcés', () => {
+    expect(out.faq.map(f => f.question)).toEqual(['Pour quel niveau ?'])
+    expect(out.benefits).toEqual(['Flex medium pour tous les niveaux'])
+  })
+
+  it('garde « taille unique » quand la source le dit', () => {
+    const oneSize = { ...snowboard, description: 'Bonnet en laine, taille unique.' }
+    const r = enforceSourceFacts({ ...inventedOutput, benefits: ['Taille unique adaptée à tous'] }, oneSize)
+    expect(r.benefits).toEqual(['Taille unique adaptée à tous'])
+  })
+})

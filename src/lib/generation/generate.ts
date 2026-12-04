@@ -690,9 +690,10 @@ DONNÉES PRODUIT :
 - Prix de vente : ${product.price ? `${product.price}€` : 'non défini'}
 - Prix original / barré : ${product.original_price ? `${product.original_price}€` : 'non défini'}
 - Note clients : ${product.rating ? `${product.rating}/5 (${product.reviews_count?.toLocaleString()} avis)` : 'non disponible'}
-- Variantes : ${product.variants.map(v => `${v.name}: ${v.values.join(', ')}`).join(' | ') || 'aucune'}
+- Variantes : ${product.variants.map(v => `${v.name}: ${(v.values ?? []).join(', ')}`).join(' | ') || 'non renseignées — n\'affirme NI leur présence NI leur absence (jamais « version unique », « taille unique », « aucune variante »)'}
 
 RÈGLES DE GÉNÉRATION :
+00. AVAILABILITY: never state that the product has no variants/options/sizes/colours ("version unique", "taille unique", "aucune variante") nor anything about stock (in stock, out of stock), unless the product data says so explicitly.
 0. PRODUCT ANCHOR — ABSOLUTE RULE: never invent a different product category. "product_name" must exactly describe the product given in "Nom" above (you may rephrase/shorten, never change its nature). ALL content (story, benefits, testimonials, FAQ, features, mechanism, competitor comparison, objections, founder note, etc.) must stay strictly consistent with this real product — never invent ingredients, materials, or use cases that don't match it.
 
 1. headline: create a STRONG MENTAL IMAGE and touch a deep desire, never just describe the product

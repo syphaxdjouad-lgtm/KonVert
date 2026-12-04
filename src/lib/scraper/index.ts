@@ -5,6 +5,7 @@ import { scrapeViaFirecrawl, scrapeWithFirecrawlRetry } from './providers/firecr
 import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
+import { fetchShopifyVariants } from './shopify-variants'
 import { parsePrice } from '@/lib/price/parse-price'
 import { normalizeProductImages } from './images'
 import { assessScrapedProduct, stripJunk } from './quality'
@@ -157,6 +158,21 @@ export const SCRAPE_BUDGET_WITH_GENERATION_MS = 40_000
 const MIN_ATTEMPT_MS = 5_000
 
 export async function scrapeProduct(
+  url: string,
+  opts: { budgetMs?: number } = {},
+): Promise<ScrapedProduct> {
+  // Variantes Shopify lues en parallèle de la cascade (aucun fournisseur ne
+  // les remonte). Plafonné à 6 s, jamais bloquant.
+  const variantsPromise = fetchShopifyVariants(url, Math.min(6000, opts.budgetMs ?? SCRAPE_BUDGET_MS))
+  const product = await scrapeProductCascade(url, opts)
+  const variants = await variantsPromise
+  if (variants && variants.length > 0 && (product.variants?.length ?? 0) === 0) {
+    return { ...product, variants }
+  }
+  return product
+}
+
+async function scrapeProductCascade(
   url: string,
   opts: { budgetMs?: number } = {},
 ): Promise<ScrapedProduct> {

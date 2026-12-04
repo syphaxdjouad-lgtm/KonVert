@@ -5,6 +5,7 @@ import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -239,7 +240,7 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, COSMETIX_THEME)}
+${renderRichSections(data, withNativeFaq(COSMETIX_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#F6F3EF;">

@@ -5,6 +5,7 @@ import { EXAMPLE_ATTR } from './example-marker'
 
 import {
   renderRichSections,
+  withNativeFaq,
   renderHeroThumbs,
   type SectionTheme,
 } from './sections'
@@ -602,7 +603,7 @@ ${data.faq && data.faq.length > 0 ? `
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, BEAUTY_THEME)}
+${renderRichSections(data, withNativeFaq(BEAUTY_THEME, data))}
 
 </body>
 </html>`

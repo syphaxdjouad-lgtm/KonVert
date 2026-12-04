@@ -5,6 +5,7 @@ import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -297,7 +298,7 @@ ${galleryImgs.length >= 2 ? `<!-- ═══ COLLECTION ════════�
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, LUXE_THEME)}
+${renderRichSections(data, withNativeFaq(LUXE_THEME, data))}
 
 <!-- ═══ FAQ ═══════════════════════════════════════════════════════════ -->
 <section style="background:${C.bgAlt};padding:96px 0;border-top:1px solid ${C.border};">

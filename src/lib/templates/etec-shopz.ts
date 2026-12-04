@@ -4,6 +4,7 @@ import { exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
+  withNativeFaq,
   renderHeroThumbs,
   type SectionTheme,
 } from './sections'
@@ -688,7 +689,7 @@ export function templateEtecShopz(data: LandingPageData): string {
   </script>
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, SHOPZ_THEME)}
+${renderRichSections(data, withNativeFaq(SHOPZ_THEME, data))}
 
 </body>
 </html>`

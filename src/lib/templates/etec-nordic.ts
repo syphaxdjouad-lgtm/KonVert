@@ -5,6 +5,7 @@ import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
 } from './sections'
 const FALLBACK_IMGS = [
@@ -285,7 +286,7 @@ export function templateEtecNordic(data: LandingPageData): string {
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, NORDIC_THEME)}
+${renderRichSections(data, withNativeFaq(NORDIC_THEME, data))}
 
 <!-- FAQ -->
 <section class="section-pad-nd" style="padding:96px 64px;background:${C.bgAlt};">

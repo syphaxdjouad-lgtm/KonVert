@@ -5,6 +5,7 @@ import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -96,7 +97,7 @@ ${data.price ? `<p style="font-family:'Rajdhani',sans-serif;font-size:52px;font-
 <p style="font-size:12px;color:rgba(240,253,250,0.3);margin-top:20px;">Formule clean · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, ELECTRO_THEME)}
+${renderRichSections(data, withNativeFaq(ELECTRO_THEME, data))}
 
 </body></html>`
 }

@@ -3,6 +3,7 @@ import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -174,7 +175,7 @@ ${specItems.length > 0 ? `<!-- SPECS SECTION — APPLE STYLE 3 COLONNES -->
   </div>
 </section>` : ''}
 
-${renderRichSections(data, BLUE_THEME)}
+${renderRichSections(data, withNativeFaq(BLUE_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#F5F5F7;">

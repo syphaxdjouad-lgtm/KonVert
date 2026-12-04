@@ -36,6 +36,24 @@ describe('templates à galerie / FAQ natives — pas de 2e bloc riche', () => {
     expect(html).not.toContain('class="kvt-gallery"')
   })
 
+  // Étendu le 05/12 aux 41 templates qui rendent la FAQ fournie : la règle
+  // vaut pour tout template où la 1re question de la FAQ est visible hors du
+  // bloc objections (etec-style et etec-blusho n'ont pas de FAQ native).
+  const FIRST_Q = mockLandingDataFull.faq[0]!.question
+  for (const { id } of TEMPLATES) {
+    it(`${id} : FAQ native visible → pas de bloc « Vos questions » en plus`, () => {
+      const html = renderTemplate(id, mockLandingDataFull)
+      const outsideObjections = html
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<section class="obj-wrap"[\s\S]*?<\/section>/, '')
+      if (!outsideObjections.includes(FIRST_Q)) return
+      expect(html).not.toContain('class="obj-wrap"')
+    })
+    it(`${id} : sans FAQ → les objections restent affichées`, () => {
+      expect(renderTemplate(id, { ...mockLandingDataFull, faq: [] })).toContain('class="obj-wrap"')
+    })
+  }
+
   for (const id of ['etec-natural', 'etec-pulse']) {
     it(`${id} : FAQ native → pas de bloc « Vos questions »`, () => {
       expect(renderTemplate(id, mockLandingDataFull)).not.toContain('class="obj-wrap"')

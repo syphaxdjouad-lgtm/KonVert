@@ -5,6 +5,7 @@ import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -478,7 +479,7 @@ window.addEventListener('scroll', () => {
 </script>
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, GADGET_THEME)}
+${renderRichSections(data, withNativeFaq(GADGET_THEME, data))}
 
 </body>
 </html>`

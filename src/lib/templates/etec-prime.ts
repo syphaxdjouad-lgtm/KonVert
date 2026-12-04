@@ -5,6 +5,7 @@ import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
+  withNativeFaq,
   renderHeroThumbs,
   type SectionTheme,
 } from './sections'
@@ -684,7 +685,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, PRIME_THEME)}
+${renderRichSections(data, withNativeFaq(PRIME_THEME, data))}
 
 <!-- FAQ -->
 <section class="faq-section">

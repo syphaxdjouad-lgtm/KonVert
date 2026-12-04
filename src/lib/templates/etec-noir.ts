@@ -4,6 +4,7 @@ import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -295,7 +296,7 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
 </section>
 
 <!-- SECTIONS DYNAMIQUES — story / social_proof / comparison / testimonials / bonuses / guarantee -->
-${renderRichSections(data, NOIR_THEME)}
+${renderRichSections(data, withNativeFaq(NOIR_THEME, data))}
 
 <!-- FAQ ACCORDION -->
 <section style="padding:80px 24px;background:#000000;">

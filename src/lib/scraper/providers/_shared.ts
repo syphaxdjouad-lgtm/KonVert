@@ -1,3 +1,4 @@
+import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import { isJunkText } from '../junk'
 import { extractGalleryImages } from '../gallery'
@@ -68,6 +69,13 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
 // ─── Parser HTML : JSON-LD prioritaire, sinon og:title + h1 ─────────────────
 
 export function parseProductFromHtml(html: string, baseUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
+  const parsed = parseProductFromHtmlCore(html, baseUrl)
+  if (!parsed) return null
+  const social = extractSocialLinks(html)
+  return social.length > 0 ? { ...parsed, social_links: social } : parsed
+}
+
+function parseProductFromHtmlCore(html: string, baseUrl?: string): Omit<ScrapedProduct, 'source_url'> | null {
   const jsonLd = extractJsonLdProduct(html, baseUrl)
   // Galerie complète : JSON-LD d'abord, puis og:image multiples, liste
   // AliExpress et <img> de galerie (cas prod 05/12 : une seule image).

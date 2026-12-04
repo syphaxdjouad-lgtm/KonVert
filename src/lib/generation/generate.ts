@@ -23,6 +23,7 @@ import { detectProductType } from '@/lib/templates/detect-product-type'
 import { getSectionPolicy, policyToLegacyKeys, type SectionPolicy } from './section-policy'
 import { detectLangDrift } from './lang-drift'
 import { enforceSourceFacts } from './fact-guard'
+import { sanitizeSocialLinks } from '@/lib/scraper/social-links'
 
 // Champ LandingPageData vidé par chaque SectionKey legacy quand la section est
 // "discouraged" par la policy — renderRichSections/SECTION_RENDERERS skippent
@@ -74,7 +75,9 @@ export function stripDiscouragedSections(data: LandingPageData, policy: SectionP
 // la page publiée chez le client (Shopify/Woo).
 function escapeHtml(s: string): string {
   return String(s)
-    .replace(/&/g, '&amp;')
+    // Idempotent : une entité déjà présente (le scraper livre du texte
+    // échappé une fois, ex. "Men&#39;s") n'est pas ré-échappée en "&amp;#39;".
+    .replace(/&(?!(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)/gi, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
@@ -276,6 +279,11 @@ export function sanitizeLandingPageData(d: LandingPageData): LandingPageData {
       objection: escapeHtml(o.objection ?? ''),
       response:  escapeHtml(o.response ?? ''),
     }))
+  }
+
+  if (Array.isArray(d.social_links)) {
+    const social = sanitizeSocialLinks(d.social_links)
+    if (social.length > 0) out.social_links = social
   }
 
   if (d.community_callout) {
@@ -690,9 +698,10 @@ DONNÉES PRODUIT :
 - Prix de vente : ${product.price ? `${product.price}€` : 'non défini'}
 - Prix original / barré : ${product.original_price ? `${product.original_price}€` : 'non défini'}
 - Note clients : ${product.rating ? `${product.rating}/5 (${product.reviews_count?.toLocaleString()} avis)` : 'non disponible'}
-- Variantes : ${product.variants.map(v => `${v.name}: ${v.values.join(', ')}`).join(' | ') || 'aucune'}
+- Variantes : ${product.variants.map(v => `${v.name}: ${(v.values ?? []).join(', ')}`).join(' | ') || 'non renseignées — n\'affirme NI leur présence NI leur absence (jamais « version unique », « taille unique », « aucune variante »)'}
 
 RÈGLES DE GÉNÉRATION :
+00. AVAILABILITY: never state that the product has no variants/options/sizes/colours ("version unique", "taille unique", "aucune variante") nor anything about stock (in stock, out of stock), unless the product data says so explicitly.
 0. PRODUCT ANCHOR — ABSOLUTE RULE: never invent a different product category. "product_name" must exactly describe the product given in "Nom" above (you may rephrase/shorten, never change its nature). ALL content (story, benefits, testimonials, FAQ, features, mechanism, competitor comparison, objections, founder note, etc.) must stay strictly consistent with this real product — never invent ingredients, materials, or use cases that don't match it.
 
 1. headline: create a STRONG MENTAL IMAGE and touch a deep desire, never just describe the product

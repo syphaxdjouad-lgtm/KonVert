@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { Lock, Sparkles, Clock, ArrowRight, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { track } from '@/lib/analytics'
+import { decodeHtmlEntities } from '@/lib/security/sanitize'
 
 interface PreviewData {
   id: string
@@ -123,7 +124,7 @@ export default function PreviewPage() {
               className="hidden sm:block text-sm"
               style={{ color: 'rgba(196,181,253,0.6)', borderLeft: '1px solid rgba(139,92,246,0.2)', paddingLeft: 12 }}
             >
-              {data.product_title}
+              {decodeHtmlEntities(data.product_title)}
             </span>
           </div>
 
@@ -181,7 +182,7 @@ export default function PreviewPage() {
             height: 'calc(100vh - 100px)',
             border: 'none',
           }}
-          title={`Preview — ${data.product_title}`}
+          title={`Preview — ${decodeHtmlEntities(data.product_title)}`}
           sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
           referrerPolicy="no-referrer"
         />

@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from '@/lib/security/sanitize'
 // ─── Séquence email "Preview page gratuite" ─────────────────────────────────
 // 5 emails sur 7 jours — objectif : convertir en plan payant
 // Déclencheur : génération d'une page gratuite sans compte
@@ -73,7 +74,8 @@ function badge(text: string) {
 // ─── EMAIL J+0 — Livraison immédiate ─────────────────────────────────────────
 export function emailPreviewDelivery(name: string, previewUrl: string, productTitle: string, email: string) {
   return {
-    subject: `Voici ta page produit — ${productTitle}`,
+    // Sujet = texte brut (pas du HTML) : on décode l'échappement du scraper
+    subject: `Voici ta page produit — ${decodeHtmlEntities(productTitle)}`,
     html: layout(`
       ${badge('Ta page est prête')}
       ${h1(`${name}, ta page est générée.`)}

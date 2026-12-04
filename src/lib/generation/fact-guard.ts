@@ -16,6 +16,7 @@
 
 import type { LandingPageData, ScrapedProduct } from '@/types'
 import { parsePrice } from '@/lib/price/parse-price'
+import { sanitizeSocialLinks } from '@/lib/scraper/social-links'
 
 // ─── Normalisation texte ────────────────────────────────────────────────────
 
@@ -62,7 +63,7 @@ function extractNumbers(text: string): number[] {
 // Une famille n'est autorisée dans la sortie que si la source l'évoque.
 // Mots-clés repliés (sans accents, minuscules), multi-langues.
 
-type ClaimFamily = 'shipping' | 'guarantee' | 'returns' | 'certification' | 'social' | 'urgency'
+type ClaimFamily = 'shipping' | 'guarantee' | 'returns' | 'certification' | 'social' | 'urgency' | 'availability'
 
 const FAMILY_PATTERNS: Record<ClaimFamily, RegExp> = {
   shipping: /livraison|livre(?:e|s)? en|expedi|shipping|ships? |deliver|envio|entrega|versand|liefer|spedizion|consegn|verzend|bezorg|levering|شحن|توصيل|配送|发货|运费/,
@@ -70,6 +71,9 @@ const FAMILY_PATTERNS: Record<ClaimFamily, RegExp> = {
   returns: /retour|return|devoluc|devoluç|ruckgab|rucksend|\breso\b|terugstur|إرجاع|退货/,
   certification: /certifi|brevet|patent|clinique|clinical|dermatolog|laborato|lab.test|teste(?:e|s)? par|tested by|approuve|approved|recommande(?:e|s)? par|recommended by|etude|study|studies|\biso\b|\bfda\b|oeko/,
   social: /\bavis\b|review|clients?\b|customers?\b|kunden|clientes|klanten|acheteurs|buyers|vendu|sold|verkauft|vendid|best.?seller|n°\s?1|#\s?1|number one|numero un|satisfait|satisfied/,
+  // Affirmations d'absence / de disponibilité (QA 2026-12-05 : « Aucune
+  // variante n'est proposée… version unique » sur une fiche à plusieurs options)
+  availability: /(?:aucune?|pas d.|sans|ni) (?:autre )?(?:variante|option|declinaison|taille|couleur|coloris|modele|version)s?|(?:version|taille|couleur|coloris|modele|format) unique|une seule (?:taille|couleur|version|option|variante|declinaison)|n.existe qu.en|disponible uniquement en|only (?:one|available in)|one.size|single (?:size|version|variant|colou?r)|no (?:other )?(?:variants?|options?|sizes?|colou?rs?)|en stock|rupture|out of stock|in stock/,
   urgency: /aujourd.hui seulement|seulement aujourd|today only|only today|stock limite|limited stock|plus que \d|only \d+ left|derni(?:er|ere)s? (?:exemplaires|pieces|unites)|offre de lancement|launch offer|offre limitee|limited offer|limited.time|duree limitee|temps limite|expire|compte a rebours|countdown|avant minuit|ends tonight|se termine|epuis|sold out soon|hoy solo|solo hoy|nur heute|solo oggi|so hoje/,
 }
 
@@ -237,7 +241,11 @@ export function enforceSourceFacts(input: LandingPageData, product: ScrapedProdu
       transformation: clean(d.story.transformation),
     }
   }
-  if (d.community_callout && !keep(`${d.community_callout.title} ${d.community_callout.description}`)) {
+  // Communauté : uniquement avec de vrais profils sociaux scrapés
+  const social = sanitizeSocialLinks(product.social_links)
+  if (social.length > 0) d.social_links = social
+  else delete d.social_links
+  if (d.community_callout && (social.length === 0 || !keep(`${d.community_callout.title} ${d.community_callout.description}`))) {
     delete d.community_callout
   }
 

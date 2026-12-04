@@ -1,3 +1,4 @@
+import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import {
   ProviderError,
@@ -94,6 +95,7 @@ Return: title, description, price, original_price (if discount visible), images 
       rating:         item.rating || null,
       reviews_count:  item.reviews_count || null,
       source_url:     url,
+      social_links:   extractSocialLinks(`${html ?? ''} ${markdown ?? ''}`),
     }
   }
 

@@ -6,6 +6,7 @@ import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
 } from './sections'
 // ─── FALLBACK IMAGES ──────────────────────────────────────────────
@@ -1229,7 +1230,7 @@ ${showDemoReviews ? `<!-- TESTIMONIALS -->
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, PULSE_THEME)}
+${renderRichSections(data, withNativeFaq(PULSE_THEME, data))}
 
 ${faqs.length > 0 ? `<!-- FAQ ACCORDION -->
 <section class="fpls-faq-section" aria-label="Questions fréquentes">

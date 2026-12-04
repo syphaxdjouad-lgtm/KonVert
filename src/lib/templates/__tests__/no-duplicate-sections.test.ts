@@ -26,6 +26,26 @@ const MARKERS: Array<[string, string]> = [
   ['competitor_comparison', mockLandingDataFull.competitor_comparison!.criteria[2]!],
 ]
 
+// QA prod 05/12 (page AliExpress) : deux galeries et deux FAQ (« Questions »
+// native + « Vos questions » riche) sur etec-natural ; même FAQ en double sur
+// etec-pulse.
+describe('templates à galerie / FAQ natives — pas de 2e bloc riche', () => {
+  it('etec-natural : une seule galerie', () => {
+    const html = renderTemplate('etec-natural', mockLandingDataFull)
+    expect(html).toContain('nat-gallery-grid')
+    expect(html).not.toContain('class="kvt-gallery"')
+  })
+
+  for (const id of ['etec-natural', 'etec-pulse']) {
+    it(`${id} : FAQ native → pas de bloc « Vos questions »`, () => {
+      expect(renderTemplate(id, mockLandingDataFull)).not.toContain('class="obj-wrap"')
+    })
+    it(`${id} : sans FAQ native → les objections restent affichées`, () => {
+      expect(renderTemplate(id, { ...mockLandingDataFull, faq: [] })).toContain('class="obj-wrap"')
+    })
+  }
+})
+
 describe('templates — une seule occurrence par type de section', () => {
   for (const tpl of TEMPLATES) {
     it(tpl.id, () => {

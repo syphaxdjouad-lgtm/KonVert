@@ -3,6 +3,7 @@ import { formatPrice } from '@/lib/utils/price'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import {
   renderRichSections,
+  withNativeFaq,
   renderHeroThumbs,
   type SectionTheme,
 } from './sections'
@@ -25,7 +26,8 @@ const N = {
 // ─── THEME SECTIONS ──────────────────────────────────────────────────
 
 const NATURAL_THEME: SectionTheme = {
-  native: ['features', 'final_pitch'],
+  // Galerie 2×2 native : pas de 2e galerie riche (QA 05/12).
+  native: ['features', 'final_pitch', 'gallery'],
   primary:    N.sage,
   accent:     N.sageLight,
   text:       N.charcoal,
@@ -1208,7 +1210,7 @@ export function templateEtecNatural(data: LandingPageData): string {
   </section>` : ''}
 
   <!-- ── SECTIONS DYNAMIQUES (chantier A) ── -->
-  ${renderRichSections(data, NATURAL_THEME)}
+  ${renderRichSections(data, withNativeFaq(NATURAL_THEME, data))}
 
   <!-- ── RISK REVERSAL STRIP ── -->
   <div class="nat-rr-strip" aria-hidden="true">

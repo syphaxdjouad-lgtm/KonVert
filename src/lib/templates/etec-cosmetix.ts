@@ -1,9 +1,11 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -83,6 +85,7 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
   .cx-before-after{flex-direction:column!important;}
   .cx-reviews-grid{grid-template-columns:1fr!important;}
   .cx-trust-row{flex-wrap:wrap!important;}
+  .tbtn-cx{flex:1 1 0;min-width:0;padding:14px 6px!important;font-size:12px!important;letter-spacing:.03em!important;overflow-wrap:anywhere;}
 }
 </style>
 </head>
@@ -129,8 +132,8 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:36px;font-weight:700;color:#121212;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-size:36px;font-weight:700;color:#121212;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <!-- BENEFITS -->
@@ -237,7 +240,7 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, COSMETIX_THEME)}
+${renderRichSections(data, withNativeFaq(COSMETIX_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#F6F3EF;">
@@ -254,7 +257,7 @@ ${renderRichSections(data, COSMETIX_THEME)}
     <p style="font-size:11px;font-weight:600;letter-spacing:0.15em;color:#334FB4;text-transform:uppercase;margin-bottom:16px;">Ne manquez pas</p>
     <h2 style="font-family:'Playfair Display',serif;font-size:38px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:48px;font-weight:700;color:#fff;margin-bottom:32px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-size:48px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;letter-spacing:0.03em;">Formule naturelle · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>

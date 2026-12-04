@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2065195/pexels-photo-2065195.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -43,7 +46,7 @@ export function templateEtecElla(data: LandingPageData): string {
 .el-btn-soft{background:#F8EDF6;color:#C77DBA;border:none;border-radius:50px;padding:15px 40px;font-family:'Quicksand',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s;}.el-btn-soft:hover{background:#F0DEF0;}
 @media(max-width:768px){.el-hero{flex-direction:column!important;}.el-img{width:100%!important;height:460px!important;}.el-info{width:100%!important;padding:32px 20px!important;}.el-grid3{grid-template-columns:1fr!important;}.el-compare{flex-direction:column!important;}.el-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:linear-gradient(90deg,#C77DBA,#E8A0D0);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:600;">${data.urgency || 'Vente privée — Jusqu\'à -40% sur la sélection'}</div>
-<nav style="background:#FDF8FC;border-bottom:1px solid #F0E4F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Mode Femme</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#2D2D2D;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#FDF8FC;border-bottom:1px solid #F0E4F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Mode Femme</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#2D2D2D;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#FDF8FC;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="el-hero">
 <div style="width:55%;position:relative;overflow:hidden;border-radius:0 24px 24px 0;" class="el-img"><img id="mi-el" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], ELLA_THEME, 'mi-el')}
@@ -53,7 +56,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#C7
 <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:#C77DBA;text-transform:uppercase;margin-bottom:12px;">Mode Féminine</p>
 <h1 style="font-family:'Playfair Display',serif;font-size:42px;font-weight:600;color:#2D2D2D;line-height:1.12;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#999;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="background:#F8EDF6;border-radius:16px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#C77DBA;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="background:#F8EDF6;border-radius:16px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#C77DBA;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="width:20px;height:20px;border-radius:50%;background:#F8EDF6;color:#C77DBA;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span><span style="font-size:14px;color:#555;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;flex-direction:column;gap:10px;"><button class="el-btn" style="width:100%;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button><button class="el-btn-soft" style="width:100%;text-align:center;">Ajouter à ma wishlist</button></div>
 <div style="display:flex;gap:20px;margin-top:20px;justify-content:center;"><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.truck(13)} ${trans(lang, 'trust.offeredShort')}</span><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.lock(13)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.return(13)} ${trans(lang, 'trust.returnDays', { n: 30 })}</span></div>
@@ -68,12 +71,12 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#C7
 <section style="padding:100px 24px;background:linear-gradient(135deg,#C77DBA,#E8A0D0);"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-family:'Playfair Display',serif;font-size:40px;font-weight:600;color:#fff;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:52px;font-weight:700;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:52px;font-weight:700;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#fff;color:#C77DBA;border:none;border-radius:50px;padding:18px 52px;font-family:'Quicksand',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || 'Shopper maintenant'}</button>
 <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, ELLA_THEME)}
+${renderRichSections(data, withNativeFaq(ELLA_THEME, data))}
 
 </body></html>`
 }

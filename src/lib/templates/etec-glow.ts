@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3762879/pexels-photo-3762879.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3764013/pexels-photo-3764013.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -89,12 +92,12 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#FFF9F5;border-bottom:1px solid #F0E8E0;padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:12px;color:#DDD;">›</span>
     <span style="font-size:12px;color:#BBB;">${data.hero_badges?.[0] || 'Produits'}</span>
     <span style="font-size:12px;color:#DDD;">›</span>
-    <span style="font-size:12px;color:#111;font-weight:600;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#111;font-weight:600;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -127,9 +130,9 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
       <!-- PRICE -->
       <div style="background:#FFF0F2;border-radius:15px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:36px;font-weight:800;color:#EF4A65;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}
-        ${savePct > 0 ? `<span style="font-size:12px;font-weight:700;color:#EF4A65;">Économisez ${+data.original_price! - +data.price!}€</span>` : ''}
+        ${data.price ? `<span style="font-size:36px;font-weight:800;color:#EF4A65;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${savePct > 0 ? `<span style="font-size:12px;font-weight:700;color:#EF4A65;">Économisez ${formatPrice(+data.original_price! - +data.price!, data.language)}</span>` : ''}
       </div>
 
       <!-- BENEFITS TAGS -->
@@ -232,7 +235,7 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, GLOW_THEME)}
+${renderRichSections(data, withNativeFaq(GLOW_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#FFF9F5;">
@@ -250,7 +253,7 @@ ${renderRichSections(data, GLOW_THEME)}
   <div style="max-width:700px;margin:0 auto;text-align:center;position:relative;z-index:1;">
     <h2 style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.75);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#fff;color:#EF4A65;border:none;border-radius:15px;padding:20px 56px;font-family:'Nunito Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${data.cta || 'Révéler mon éclat'} ✨</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">Clean beauty · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>

@@ -1,11 +1,14 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 
 const NOIR_THEME: SectionTheme = {
   primary:    '#C8FF00',
@@ -149,12 +152,12 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
 
 <!-- BREADCRUMB NAV -->
 <nav style="background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 24px;position:sticky;top:0;z-index:50;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#3A3A3A;cursor:pointer;transition:color .15s;" onmouseover="this.style.color='#8A8A8A'" onmouseout="this.style.color='#3A3A3A'">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:12px;color:#3A3A3A;">›</span>
     <span style="font-size:12px;color:#3A3A3A;cursor:pointer;transition:color .15s;" onmouseover="this.style.color='#8A8A8A'" onmouseout="this.style.color='#3A3A3A'">${trans(lang, 'bespoke.nav.catalogue')}</span>
     <span style="font-size:12px;color:#3A3A3A;">›</span>
-    <span style="font-size:12px;color:#ffffff;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#ffffff;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -196,8 +199,8 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
     <div class="noir-purchase-card" style="width:340px;flex-shrink:0;background:#111111;border-radius:6px;padding:36px;">
       <!-- Prix -->
       <div style="margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:52px;font-weight:700;color:#C8FF00;letter-spacing:-0.03em;line-height:1;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:#3A3A3A;text-decoration:line-through;margin-left:14px;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-size:52px;font-weight:700;color:#C8FF00;letter-spacing:-0.03em;line-height:1;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:#3A3A3A;text-decoration:line-through;margin-left:14px;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px;">
@@ -293,7 +296,7 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
 </section>
 
 <!-- SECTIONS DYNAMIQUES — story / social_proof / comparison / testimonials / bonuses / guarantee -->
-${renderRichSections(data, NOIR_THEME)}
+${renderRichSections(data, withNativeFaq(NOIR_THEME, data))}
 
 <!-- FAQ ACCORDION -->
 <section style="padding:80px 24px;background:#000000;">
@@ -309,7 +312,7 @@ ${renderRichSections(data, NOIR_THEME)}
   <div style="max-width:680px;margin:0 auto;text-align:center;">
     <h2 style="font-size:52px;font-weight:700;color:#000000;letter-spacing:-0.03em;margin-bottom:16px;line-height:1.05;">${data.headline}</h2>
     <p style="font-size:16px;color:rgba(0,0,0,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:60px;font-weight:700;color:#000000;margin-bottom:36px;letter-spacing:-0.03em;line-height:1;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-size:60px;font-weight:700;color:#000000;margin-bottom:36px;letter-spacing:-0.03em;line-height:1;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#000000;color:#ffffff;border:none;border-radius:3px;padding:20px 60px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:opacity .2s ease,transform .2s ease;" onmouseover="this.style.opacity='0.85';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:11px;color:rgba(0,0,0,0.4);margin-top:20px;letter-spacing:0.04em;text-transform:uppercase;">${[trans(lang, 'trust.expressShipping'), trans(lang, 'hero.securePayment'), trans(lang, 'trust.returnDaysShort', { n: 30 }) + ' ' + trans(lang, 'trust.satisfiedOrRefunded')].join(' · ')}</p>
   </div>

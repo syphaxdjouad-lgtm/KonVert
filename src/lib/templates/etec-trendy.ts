@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2220316/pexels-photo-2220316.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -94,12 +97,12 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#fff;border-bottom:1px solid #EBEBEB;padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:12px;color:#ddd;">/</span>
     <span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.collection')}</span>
     <span style="font-size:12px;color:#ddd;">/</span>
-    <span style="font-size:12px;color:#222;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#222;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -128,8 +131,8 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:24px;">
-        ${data.price ? `<span style="font-family:'Oswald',sans-serif;font-size:38px;font-weight:700;color:#222;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'Oswald',sans-serif;font-size:38px;font-weight:700;color:#222;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:#f50381;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:3px;">SAVE ${savePct}%</span>` : ''}
       </div>
 
@@ -240,7 +243,7 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, TRENDY_THEME)}
+${renderRichSections(data, withNativeFaq(TRENDY_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#f3f3f3;">
@@ -256,7 +259,7 @@ ${renderRichSections(data, TRENDY_THEME)}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-family:'Oswald',sans-serif;font-size:40px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#f50381;color:#fff;border:none;border-radius:4px;padding:18px 52px;font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || 'Shopper maintenant'}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.expressHours', { n: 24 }), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
   </div>

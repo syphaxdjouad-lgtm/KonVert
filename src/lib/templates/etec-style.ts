@@ -264,7 +264,9 @@ export function templateEtecStyle(data: LandingPageData): string {
     /* ── HERO SPLIT ── */
     .hero {
       display: flex;
-      min-height: calc(100vh - 61px);
+      /* QA 05/12 : header + hero = 100 % de la fenêtre à 1440 px. Borné pour
+         laisser entrevoir la suite (header ~72 px + hero ≤ 90vh). */
+      max-height: calc(90vh - 72px);
     }
 
     /* Left column — beige */
@@ -280,7 +282,7 @@ export function templateEtecStyle(data: LandingPageData): string {
       flex: 1;
       min-height: 0;
       /* Photo produit portrait : bornée (QA 05/12 : hero ~4000 px de haut). */
-      max-height: 90vh;
+      max-height: calc(90vh - 72px);
       width: 100%;
       object-fit: cover;
       object-position: center top;
@@ -291,6 +293,7 @@ export function templateEtecStyle(data: LandingPageData): string {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 24px;
       background: linear-gradient(to top, rgba(201,180,154,0.98) 0%, rgba(201,180,154,0.7) 60%, transparent 100%);
       position: absolute;
@@ -298,7 +301,7 @@ export function templateEtecStyle(data: LandingPageData): string {
       left: 0;
       right: 0;
     }
-    .hero-left-copy {}
+    .hero-left-copy { flex: 1 1 280px; min-width: 0; }
     .hero-left-eyebrow {
       font-size: 13px;
       font-weight: 400;
@@ -337,7 +340,9 @@ export function templateEtecStyle(data: LandingPageData): string {
       transition: opacity 0.2s, transform 0.15s;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      white-space: nowrap;
     }
     .btn-pill-white:hover { opacity: 0.88; transform: scale(0.98); }
     .btn-text-link {
@@ -349,6 +354,7 @@ export function templateEtecStyle(data: LandingPageData): string {
       gap: 6px;
       border-bottom: 1px solid rgba(26,26,26,0.3);
       padding-bottom: 1px;
+      white-space: nowrap;
       transition: border-color 0.2s;
     }
     .btn-text-link:hover { border-color: ${C.text}; }
@@ -381,8 +387,9 @@ export function templateEtecStyle(data: LandingPageData): string {
       text-transform: uppercase;
     }
     .hero-corner-note {
+      /* En haut à droite : en bas, elle recouvrait la puce « Nos experts ». */
       position: absolute;
-      bottom: 32px;
+      top: 32px;
       right: 40px;
       text-align: right;
       max-width: 160px;
@@ -411,7 +418,7 @@ export function templateEtecStyle(data: LandingPageData): string {
       background: ${C.white};
       display: flex;
       flex-direction: column;
-      padding: 48px 40px;
+      padding: 36px 40px;
       gap: 0;
       overflow-y: auto;
     }
@@ -880,8 +887,25 @@ export function templateEtecStyle(data: LandingPageData): string {
 
     @media (max-width: 768px) {
       .nav-links { display: none; }
-      .hero { flex-direction: column; min-height: auto; }
+      .hero { flex-direction: column; max-height: none; }
       .hero-left { flex: none; min-height: 60vw; }
+      .hero-left-img { max-height: 70vh; }
+      /* QA 05/12 (390 px) : bouton écrasé en cercle de 4 lignes, puce experts
+         hors écran. Sous la photo : texte et boutons pleine largeur, empilés. */
+      .hero-left-bottom {
+        position: static;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 24px 20px 28px;
+        background: ${C.heroBg};
+      }
+      .hero-left-copy { flex: none; }
+      .hero-left-sub { max-width: none; }
+      .hero-btns { flex-direction: column; align-items: stretch; gap: 14px; }
+      .btn-pill-white { white-space: normal; text-align: center; padding: 14px 24px; }
+      .btn-text-link { align-self: center; }
+      .hero-corner-note { display: none; }
       .hero-right { flex: none; padding: 32px 20px; }
       .hero-right-headline { font-size: 20px; }
       .services-grid { grid-template-columns: 1fr; }

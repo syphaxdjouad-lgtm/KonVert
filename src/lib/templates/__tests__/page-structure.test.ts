@@ -73,7 +73,7 @@ describe.each(TEMPLATES.map((t) => t.id))('%s — structure de page', (id) => {
 describe('etec-style — hero borné', () => {
   it("l'image du hero est bornée en hauteur", () => {
     const css = renderTemplate('etec-style', data).match(/\.hero-left-img \{[^}]*\}/)?.[0] ?? ''
-    expect(css).toContain('max-height: 90vh')
+    expect(css).toContain('max-height: calc(90vh - 72px)')
     expect(css).toContain('object-fit: cover')
   })
 })

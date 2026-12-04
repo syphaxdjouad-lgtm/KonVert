@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/4526407/pexels-photo-4526407.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/4526414/pexels-photo-4526414.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -91,12 +94,12 @@ body{font-family:'Jost',sans-serif;background:#fff;color:#000;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#fff;border-bottom:1px solid #EBEBEB;padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:12px;color:#DDD;">/</span>
     <span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.accessories')}</span>
     <span style="font-size:12px;color:#DDD;">/</span>
-    <span style="font-size:12px;color:#000;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#000;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -122,8 +125,8 @@ body{font-family:'Jost',sans-serif;background:#fff;color:#000;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:38px;font-weight:600;color:#000;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-size:38px;font-weight:600;color:#000;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:#EEEEEE;color:#000;font-size:12px;font-weight:500;padding:4px 12px;border-radius:6px;">-${savePct}%</span>` : ''}
       </div>
 
@@ -230,7 +233,7 @@ body{font-family:'Jost',sans-serif;background:#fff;color:#000;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, TECHCASE_THEME)}
+${renderRichSections(data, withNativeFaq(TECHCASE_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#F5F5F5;">
@@ -245,7 +248,7 @@ ${renderRichSections(data, TECHCASE_THEME)}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-size:40px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:52px;font-weight:600;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-size:52px;font-weight:600;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#fff;color:#000;border:none;border-radius:8px;padding:18px 52px;font-family:'Jost',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:20px;">${[trans(lang, 'trust.expressHours', { n: 24 }), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
   </div>

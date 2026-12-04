@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1191531/pexels-photo-1191531.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2735970/pexels-photo-2735970.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -87,12 +90,12 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#000;border-bottom:1px solid rgba(163,114,73,0.15);padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;${CRUMB_ROW}">
     <span style="font-size:11px;color:#868686;letter-spacing:0.06em;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:11px;color:#444;">·</span>
     <span style="font-size:11px;color:#868686;letter-spacing:0.06em;">Joaillerie</span>
     <span style="font-size:11px;color:#444;">·</span>
-    <span style="font-size:11px;color:#e3e3e3;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:11px;color:#e3e3e3;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -117,8 +120,8 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
       <p style="font-size:14px;color:#868686;line-height:1.8;margin-bottom:32px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid rgba(163,114,73,0.15);">
-        ${data.price ? `<span style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#ddab6a;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#ddab6a;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:12px;">
@@ -227,7 +230,7 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, JEWEL_THEME)}
+${renderRichSections(data, withNativeFaq(JEWEL_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#0A0A0A;">
@@ -243,7 +246,7 @@ ${renderRichSections(data, JEWEL_THEME)}
     <p style="font-family:'Bodoni Moda',serif;font-size:13px;letter-spacing:0.2em;color:#a37249;text-transform:uppercase;margin-bottom:20px;">Pièce d'exception</p>
     <h2 style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#e3e3e3;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:14px;color:#666;margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Bodoni Moda',serif;font-size:52px;font-weight:400;color:#ddab6a;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'Bodoni Moda',serif;font-size:52px;font-weight:400;color:#ddab6a;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="jw-btn" style="font-size:13px;padding:20px 56px;">${data.cta || 'Acquérir cette pièce'}</button>
     <p style="font-size:10px;color:#444;margin-top:24px;letter-spacing:0.1em;text-transform:uppercase;">${[trans(lang, 'trust.certificateOfAuthenticity'), trans(lang, 'trust.giftBoxOffered'), trans(lang, 'trust.secureShipping')].join(' · ')}</p>
   </div>

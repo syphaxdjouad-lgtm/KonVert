@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/2162938/pexels-photo-2162938.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3094035/pexels-photo-3094035.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -52,7 +55,7 @@ export function templateEtecPoterie(data: LandingPageData): string {
 .po-btn-alt{background:#F0EBE1;color:#A0522D;border:none;border-radius:20px;padding:15px 40px;font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.po-btn-alt:hover{background:#E5DDD0;}
 @media(max-width:768px){.po-hero{flex-direction:column!important;}.po-hero-img{width:100%!important;height:460px!important;}.po-hero-info{width:100%!important;padding:32px 20px!important;}.po-grid3{grid-template-columns:1fr!important;}.po-compare{flex-direction:column!important;}.po-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#A0522D;color:#F5EEE6;text-align:center;padding:11px 20px;font-size:12px;font-weight:400;">${data.urgency || 'Pièces uniques façonnées à la main — Série limitée'}</div>
-<nav style="background:#FBF8F4;border-bottom:1px solid #DDD5CA;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Artisanat</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#3D2E1F;font-weight:500;">${data.product_name}</span></div></nav>
+<nav style="background:#FBF8F4;border-bottom:1px solid #DDD5CA;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Artisanat</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#3D2E1F;font-weight:500;">${data.product_name}</span></div></nav>
 <section style="background:#FBF8F4;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="po-hero">
 <div style="width:55%;position:relative;background:#F0EBE1;overflow:hidden;border-radius:0 20px 20px 0;" class="po-hero-img"><img id="mi-po" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], POTERIE_THEME, 'mi-po')}
@@ -62,7 +65,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#A0
 <p style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:#A0522D;text-transform:uppercase;margin-bottom:12px;">Fait Main</p>
 <h1 style="font-family:'Libre Baskerville',serif;font-size:38px;font-weight:400;color:#3D2E1F;line-height:1.15;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#999;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#3D2E1F;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#3D2E1F;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#A0522D;font-size:14px;">✓</span><span style="font-size:14px;color:#666;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="po-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button><button class="po-btn-alt" style="flex:1;text-align:center;">L'histoire</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #DDD5CA;"><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.carefulShort')}</span><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.leaf(14)} ${trans(lang, 'trust.naturalShort')}</span><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.return(14)} ${trans(lang, 'trust.returnDays', { n: 30 })}</span></div>
@@ -89,12 +92,12 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#A0
 <section style="padding:100px 24px;background:#A0522D;"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-family:'Libre Baskerville',serif;font-size:38px;font-weight:400;color:#FBF8F4;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(251,248,244,0.5);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:48px;font-weight:700;color:#F5EEE6;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:48px;font-weight:700;color:#F5EEE6;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#FBF8F4;color:#A0522D;border:none;border-radius:20px;padding:18px 52px;font-family:'Source Sans 3',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')}</button>
 <p style="font-size:12px;color:rgba(251,248,244,0.4);margin-top:20px;">Fait main · ${trans(lang, 'trust.carefulPackaging')} · ${trans(lang, 'trust.freeReturn')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, POTERIE_THEME)}
+${renderRichSections(data, withNativeFaq(POTERIE_THEME, data))}
 
 </body></html>`
 }

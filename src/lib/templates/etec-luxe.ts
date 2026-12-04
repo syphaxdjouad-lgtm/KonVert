@@ -1,9 +1,11 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -93,28 +95,13 @@ export function templateEtecLuxe(data: LandingPageData): string {
       </div>
     </div>`).join('')
 
-  const collectionHTML = [0, 1, 2].map(i => {
-    const names   = [data.product_name, `${data.product_name} — Edition Noir`, `${data.product_name} — Edition Or`]
-    const prices  = [
-      data.price || '—',
-      data.price ? String(parseFloat(data.price) + 80)  : '—',
-      data.price ? String(parseFloat(data.price) + 150) : '—',
-    ]
-    return `
-    <div style="background:${C.bgAlt};border:1px solid ${C.border};overflow:hidden;position:relative;" onmouseover="this.style.borderColor='${C.accent}';this.querySelector('.ctalx${i}').style.opacity='1'" onmouseout="this.style.borderColor='${C.border}';this.querySelector('.ctalx${i}').style.opacity='0'">
-      <div style="aspect-ratio:3/4;overflow:hidden;">
-        <img src="${imgs[i] || imgs[0]}" alt="${names[i]}" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'"/>
-      </div>
-      <div style="padding:20px;">
-        <p style="font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:${C.muted};margin-bottom:6px;font-family:'Inter',sans-serif;">${trans(lang, 'bespoke.badge.limitedEdition')}</p>
-        <h4 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:600;color:${C.text};margin-bottom:10px;">${names[i]}</h4>
-        <p style="font-size:16px;color:${C.accent};font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;">${prices[i]}€</p>
-      </div>
-      <div class="ctalx${i}" style="position:absolute;bottom:0;left:0;right:0;background:${C.accent};padding:14px;text-align:center;opacity:0;transition:opacity .25s;">
-        <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:12px;font-weight:600;color:${C.bg};font-family:'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;">Discover →</a>
-      </div>
-    </div>`
-  }).join('')
+  // Page mono-produit (QA 05/12) : plus de « Edition Noir / Or » à prix
+  // inventés (+80 / +150). Galerie des vraies images, sans doublon.
+  const galleryImgs = [...new Set(_real)].slice(0, 3)
+  const collectionHTML = galleryImgs.map((src, i) => `
+    <figure style="margin:0;background:${C.bgAlt};border:1px solid ${C.border};overflow:hidden;aspect-ratio:3/4;">
+      <img src="${src}" alt="${data.product_name} — ${i + 1}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"/>
+    </figure>`).join('')
 
   const faqHTML = data.faq.map((item, i) => `
     <div style="border-bottom:1px solid ${C.border};">
@@ -239,8 +226,8 @@ export function templateEtecLuxe(data: LandingPageData): string {
         </div>
         <div style="margin-bottom:24px;padding:22px 24px;border:1px solid ${C.border};background:${C.bgAlt};">
           <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-            ${data.price ? `<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:${C.accent};line-height:1;">${data.price}€</span>` : ''}
-            ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${data.original_price}€</span>` : ''}
+            ${data.price ? `<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:${C.accent};line-height:1;">${formatPrice(data.price, data.language)}</span>` : ''}
+            ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
             ${savePct > 0 ? `<span style="border:1px solid ${C.accent};color:${C.accent};padding:4px 12px;font-size:11px;font-weight:500;font-family:'Inter',sans-serif;letter-spacing:.08em;">-${savePct}%</span>` : ''}
           </div>
         </div>
@@ -271,17 +258,17 @@ export function templateEtecLuxe(data: LandingPageData): string {
   </div>
 </section>
 
-<!-- ═══ COLLECTION ═════════════════════════════════════════════════ -->
+${galleryImgs.length >= 2 ? `<!-- ═══ COLLECTION ═════════════════════════════════════════════════ -->
 <section style="background:${C.bg};padding:96px 0;border-top:1px solid ${C.border};">
   <div style="max-width:1240px;margin:0 auto;padding:0 24px;">
     <div style="text-align:center;margin-bottom:64px;">
-      <p style="font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:${C.muted};font-family:'Inter',sans-serif;margin-bottom:16px;">La Collection</p>
+      <p style="font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:${C.muted};font-family:'Inter',sans-serif;margin-bottom:16px;">${trans(lang, 'style.nav_gallery')}</p>
       <div style="width:40px;height:1px;background:${C.accent};margin:0 auto 22px;"></div>
-      <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:42px;font-weight:400;color:${C.text};letter-spacing:.02em;">Explore the Collection</h2>
+      <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:42px;font-weight:400;color:${C.text};letter-spacing:.02em;">${trans(lang, 'galleryV3.title')}</h2>
     </div>
     <div class="grid3-lx" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">${collectionHTML}</div>
   </div>
-</section>
+</section>` : ''}
 
 <!-- ═══ TESTIMONIALS ═════════════════════════════════════════════════ -->
 <section style="background:${C.bgAlt};padding:96px 0;border-top:1px solid ${C.border};">
@@ -311,7 +298,7 @@ export function templateEtecLuxe(data: LandingPageData): string {
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, LUXE_THEME)}
+${renderRichSections(data, withNativeFaq(LUXE_THEME, data))}
 
 <!-- ═══ FAQ ═══════════════════════════════════════════════════════════ -->
 <section style="background:${C.bgAlt};padding:96px 0;border-top:1px solid ${C.border};">

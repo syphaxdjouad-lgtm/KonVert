@@ -1,7 +1,9 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import {
   renderRichSections,
+  withNativeFaq,
   renderHeroThumbs,
   type SectionTheme,
 } from './sections'
@@ -24,7 +26,8 @@ const N = {
 // ─── THEME SECTIONS ──────────────────────────────────────────────────
 
 const NATURAL_THEME: SectionTheme = {
-  native: ['features', 'final_pitch'],
+  // Galerie 2×2 native : pas de 2e galerie riche (QA 05/12).
+  native: ['features', 'final_pitch', 'gallery'],
   primary:    N.sage,
   accent:     N.sageLight,
   text:       N.charcoal,
@@ -203,6 +206,13 @@ export function templateEtecNatural(data: LandingPageData): string {
       font-weight: 600;
       color: ${N.charcoal};
       letter-spacing: -0.01em;
+      /* Titre produit long (QA 05/12 : logo sur 2-3 lignes à 390 px) : une ligne. */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      max-width: 360px;
+      margin-right: 24px;
     }
     .nat-nav-links {
       display: flex;
@@ -219,6 +229,7 @@ export function templateEtecNatural(data: LandingPageData): string {
     }
     .nat-nav-links a:hover { color: ${N.charcoal}; }
     .nat-nav-cta {
+      flex-shrink: 0;
       font-size: 13px;
       font-weight: 500;
       color: ${N.charcoal};
@@ -1024,8 +1035,8 @@ export function templateEtecNatural(data: LandingPageData): string {
       ${(price || benefits.length > 0) ? `
       ${price ? `
       <div class="nat-price-row">
-        <span class="nat-price">${price}€</span>
-        ${origPrice ? `<span class="nat-price-orig">${origPrice}€</span>` : ''}
+        <span class="nat-price">${formatPrice(price, data.language)}</span>
+        ${origPrice ? `<span class="nat-price-orig">${formatPrice(origPrice, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span class="nat-save-badge">-${savePct}%</span>` : ''}
       </div>` : ''}
 
@@ -1199,7 +1210,7 @@ export function templateEtecNatural(data: LandingPageData): string {
   </section>` : ''}
 
   <!-- ── SECTIONS DYNAMIQUES (chantier A) ── -->
-  ${renderRichSections(data, NATURAL_THEME)}
+  ${renderRichSections(data, withNativeFaq(NATURAL_THEME, data))}
 
   <!-- ── RISK REVERSAL STRIP ── -->
   <div class="nat-rr-strip" aria-hidden="true">
@@ -1222,7 +1233,7 @@ export function templateEtecNatural(data: LandingPageData): string {
     <p class="nat-section-eyebrow">${trans(lang, 'natural.final_eyebrow')}</p>
     <h2 class="nat-final-h2" id="nat-final-h2">${data.headline}</h2>
     <p class="nat-final-sub">${data.subtitle}</p>
-    ${price ? `<p class="nat-final-price">${price}€</p>` : ''}
+    ${price ? `<p class="nat-final-price">${formatPrice(price, data.language)}</p>` : ''}
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="nat-btn-outlined">
       ${trans(lang, 'natural.final_cta')} ${ICO.arrow_r}
     </a>

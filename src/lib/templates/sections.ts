@@ -81,6 +81,16 @@ export interface SectionTheme {
   native?: SectionKey[]
 }
 
+/**
+ * Template qui rend sa propre FAQ : le bloc « Vos questions » (objections)
+ * ferait une 2e FAQ sur la page (QA prod 05/12 : « Questions » + « Vos
+ * questions »). On le saute seulement si la FAQ native est bien affichée.
+ */
+export function withNativeFaq(theme: SectionTheme, data: Pick<LandingPageData, 'faq'>): SectionTheme {
+  if (!data.faq?.length) return theme
+  return { ...theme, native: [...(theme.native ?? []), 'objections'] }
+}
+
 export const DEFAULT_THEME: SectionTheme = {
   primary: '#0055D4',
   accent: '#EEF3FF',

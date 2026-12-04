@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3182781/pexels-photo-3182781.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -52,7 +55,7 @@ export function templateEtecAgency(data: LandingPageData): string {
 .ag-btn-alt{background:#F1F5F9;color:#1E293B;border:1px solid #E2E8F0;border-radius:0;padding:15px 40px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.ag-btn-alt:hover{background:#E2E8F0;}
 @media(max-width:768px){.ag-hero{flex-direction:column!important;}.ag-hero-img{width:100%!important;height:460px!important;}.ag-hero-info{width:100%!important;padding:32px 20px!important;}.ag-grid3{grid-template-columns:1fr!important;}.ag-compare{flex-direction:column!important;}.ag-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#1E293B;color:#CBD5E1;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.06em;">${data.urgency || 'Offre professionnelle — Consultation gratuite incluse'}</div>
-<nav style="background:#fff;border-bottom:1px solid #E2E8F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.services')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#1E293B;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#fff;border-bottom:1px solid #E2E8F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.services')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#1E293B;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#fff;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="ag-hero">
 <div style="width:55%;position:relative;background:#F1F5F9;overflow:hidden;" class="ag-hero-img"><img id="mi-ag" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], AGENCY_THEME, 'mi-ag')}
@@ -62,7 +65,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#33
 <p style="font-size:11px;font-weight:600;letter-spacing:0.16em;color:#334FB4;text-transform:uppercase;margin-bottom:12px;">Professionnel</p>
 <h1 style="font-family:'Poppins',sans-serif;font-size:38px;font-weight:700;color:#1E293B;line-height:1.12;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#94A3B8;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#1E293B;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CBD5E1;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#1E293B;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CBD5E1;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#334FB4;font-size:14px;font-weight:700;">✓</span><span style="font-size:14px;color:#64748B;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="ag-btn" style="flex:1;text-align:center;">${data.cta || 'Commander'}</button><button class="ag-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.cta.learnMore')}</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #E2E8F0;"><span style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.offeredShort')}</span><span style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:5px;">${ico.lock(14)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:5px;">${ico.shield(14)} ${trans(lang, 'trust.guaranteedShort')}</span></div>
@@ -89,12 +92,12 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#33
 <section style="padding:100px 24px;background:#1E293B;"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-family:'Poppins',sans-serif;font-size:38px;font-weight:700;color:#fff;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:48px;font-weight:700;color:#334FB4;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:48px;font-weight:700;color:#334FB4;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || 'Démarrer maintenant'}</button>
 <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:20px;">${[trans(lang, 'trust.satisfactionGuaranteed'), trans(lang, 'trust.dedicatedSupport'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, AGENCY_THEME)}
+${renderRichSections(data, withNativeFaq(AGENCY_THEME, data))}
 
 </body></html>`
 }

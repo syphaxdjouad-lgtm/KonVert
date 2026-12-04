@@ -5,6 +5,7 @@ import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
 import { exampleAttr } from './example-marker'
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -245,7 +246,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
 </nav>
 
 
-<!-- ═════════════════════════════════════════════════════════════════════════════════════════ -->
+<!-- ═════════════════════════════════════════════════════════════════════════════════════════
      2. HERO — fond vert forêt avec motif feuilles SVG
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
 <section style="background:${C.hero};position:relative;overflow:hidden;">
@@ -548,7 +549,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════
      SECTIONS DYNAMIQUES — story / comparison / testimonials / bonuses / guarantee
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
-${renderRichSections(data, VELVETY_THEME)}
+${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
 
 
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════

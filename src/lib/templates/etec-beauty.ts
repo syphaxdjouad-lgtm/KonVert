@@ -1,5 +1,6 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
 
 import {
   renderRichSections,
@@ -31,7 +32,7 @@ const SPARK_SM = `<svg width="18" height="18" viewBox="0 0 28 28" fill="none" xm
 function starBadge(price: string, bg: string): string {
   return `
     <div style="position:absolute;top:14px;right:14px;width:58px;height:58px;background:${bg};clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);display:flex;align-items:center;justify-content:center;z-index:2;">
-      <span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:#fff;text-align:center;line-height:1.1;padding-top:6px;">${price}€</span>
+      <span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:#fff;text-align:center;line-height:1.1;padding-top:6px;">${price}</span>
     </div>`
 }
 
@@ -57,10 +58,9 @@ export function templateEtecBeauty(data: LandingPageData): string {
   const mainImg    = imgs[0]
   const productImg = imgs[1] || imgs[0]
 
-  const price    = data.price    || '39'
-  const savePct  = data.price && data.original_price
-    ? Math.round((1 - parseFloat(data.price) / parseFloat(data.original_price)) * 100)
-    : 0
+  const prices   = resolveDisplayPrices(data.price, data.original_price, undefined, data.language)
+  const price    = priceHtml(prices)
+  const savePct  = prices.percent
 
   // ── Bénéfices FAQ accordion ───────────────────────────────────
   const faqHTML = data.faq && data.faq.length > 0
@@ -111,9 +111,9 @@ export function templateEtecBeauty(data: LandingPageData): string {
   // ── 4 produits cards grille 2x2 ────────────────────────────────
   const productCards = [
     { img: imgs[0], title: data.product_name, desc: data.subtitle || data.benefits[0] || 'Version essentielle', price: price, starBg: '#7C5CBF' },
-    { img: imgs[1], title: `${data.product_name} Pro`, desc: data.benefits[1] || 'Version intensive', price: String(Math.round(parseFloat(price) * 1.3)), starBg: C.orange },
-    { img: imgs[2], title: `${data.product_name} Light`, desc: data.benefits[2] || 'Version quotidienne', price: String(Math.round(parseFloat(price) * 0.85)), starBg: C.orange },
-    { img: imgs[3], title: `${data.product_name} Night`, desc: data.benefits[3] || 'Version nuit', price: String(Math.round(parseFloat(price) * 1.15)), starBg: '#2D7D46' },
+    { img: imgs[1], title: `${data.product_name} Pro`, desc: data.benefits[1] || 'Version intensive', price, starBg: C.orange },
+    { img: imgs[2], title: `${data.product_name} Light`, desc: data.benefits[2] || 'Version quotidienne', price, starBg: C.orange },
+    { img: imgs[3], title: `${data.product_name} Night`, desc: data.benefits[3] || 'Version nuit', price, starBg: '#2D7D46' },
   ]
 
   // ── Témoignages ──────────────────────────────────────────────────
@@ -258,7 +258,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
 
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
         <button class="btn-orange">
-          Buy Now &nbsp;|&nbsp; ${price}€
+          Buy Now &nbsp;|&nbsp; ${price}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
         ${savePct > 0 ? `<span style="font-size:13px;font-weight:700;color:${C.orange};font-family:'DM Sans',sans-serif;">-${savePct}% aujourd'hui</span>` : ''}

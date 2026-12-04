@@ -1,5 +1,6 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
 
 import {
   renderRichSections,
@@ -76,8 +77,7 @@ export function templateEtecGadget(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'The most advanced wearable tech we\'ve ever built. Engineered to the millimeter. Designed to last a decade.'
   const ctaText       = data.cta            || 'Order Now — Ships in 24h'
   const urgency       = data.urgency        || '⚡ Launch offer — Save 30% · Only 247 units left'
-  const price         = data.price          || '149'
-  const originalPrice = data.original_price || '219'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '219', lang)
 
   const benefitsRaw = data.benefits || []
   // Pas de bénéfices de démo (ils décrivaient un autre produit) : vide → masqué.
@@ -341,9 +341,9 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     <img class="hero-img" src="${img(0)}" alt="${productName}" id="hero-main-img">
     ${renderHeroThumbs(data.images ?? [], GADGET_THEME, 'hero-main-img')}
     <div class="hero-chip">
-      <div class="hero-chip-price">$${price.replace(/[^0-9.]/g,'')}</div>
-      <div class="hero-chip-orig">$${originalPrice.replace(/[^0-9.]/g,'')}</div>
-      <div class="hero-chip-save">Save ${Math.round((1-parseFloat(price.replace(/[^0-9.]/g,''))/parseFloat(originalPrice.replace(/[^0-9.]/g,'')||'1'))*100)}%</div>
+      <div class="hero-chip-price">${priceHtml(prices)}</div>
+      ${prices.originalPrice ? `<div class="hero-chip-orig">${prices.originalPrice}</div>` : ''}
+      ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
 </section>
@@ -376,9 +376,9 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
         <div class="color-swatches">${colorsHTML}</div>
       </div>
       <div class="price-block">
-        <span class="price-main">$${price.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-orig">$${originalPrice.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-save">Save ${Math.round((1-parseFloat(price.replace(/[^0-9.]/g,''))/parseFloat(originalPrice.replace(/[^0-9.]/g,'')||'1'))*100)}%</span>
+        <span class="price-main">${priceHtml(prices)}</span>
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
+        ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
       <button class="add-btn">${ctaText}</button>
       <div class="trust-badges">

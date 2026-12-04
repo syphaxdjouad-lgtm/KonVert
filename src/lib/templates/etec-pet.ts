@@ -1,5 +1,6 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
 
 import {
   renderRichSections,
@@ -88,8 +89,7 @@ export function templateEtecPet(data: LandingPageData): string {
   const subtitle      = data.subtitle       || '100% natural materials, vet-approved, built to last. The toy your dog or cat won\'t be able to put down.'
   const ctaText       = data.cta            || 'Get Yours — Free Shipping 🐾'
   const urgency       = data.urgency        || '🐾 Free shipping on all orders · 30-day guarantee'
-  const price         = data.price          || '34'
-  const originalPrice = data.original_price || '49'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '49', lang)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
@@ -156,7 +156,6 @@ export function templateEtecPet(data: LandingPageData): string {
       <div class="faq-a" id="fa${i}" style="display:none"><p>${f.answer}</p></div>
     </div>`).join('')
 
-  const priceSave = Math.round((1 - parseFloat(price.replace(/[^0-9.]/g,'')) / parseFloat(originalPrice.replace(/[^0-9.]/g,'')||'1')) * 100)
 
   return `<!DOCTYPE html>
 <html lang="${data.language || 'fr'}" dir="${data.language === 'ar' ? 'rtl' : 'ltr'}">
@@ -420,9 +419,9 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <div class="size-label">Size: <span id="size-selected">M</span> <a href="javascript:void(0)" class="size-guide">Size guide →</a></div>
       <div class="sizes">${sizesHTML}</div>
       <div class="price-row">
-        <span class="price-main">$${price.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-orig">$${originalPrice.replace(/[^0-9.]/g,'')}</span>
-        <span class="price-save">Save ${priceSave}%</span>
+        <span class="price-main">${priceHtml(prices)}</span>
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
+        ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Free shipping · 30-day guarantee</p>
       <div class="qty-row">

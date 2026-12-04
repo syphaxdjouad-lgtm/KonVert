@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
 
 import {
   renderRichSections,
@@ -65,13 +66,6 @@ function stars(n: number): string {
   ).join('')
 }
 
-function calcDiscount(price: string, orig: string): number {
-  const p = parseFloat(price.replace(/[^0-9.]/g, ''))
-  const o = parseFloat(orig.replace(/[^0-9.]/g, '') || '1')
-  if (!p || !o || o <= p) return 0
-  return Math.round((1 - p / o) * 100)
-}
-
 // ─── TEMPLATE ────────────────────────────────────────────────────────────
 
 const PULSE_THEME: SectionTheme = {
@@ -99,9 +93,7 @@ export function templateEtecPulse(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'La technologie qui change tout'
   const ctaText       = data.cta || trans(lang, 'cta.orderNow')
   const urgency       = data.urgency        || 'Offre de lancement — Stock limité à 300 unités'
-  const price         = data.price          || '89'
-  const originalPrice = data.original_price || '149'
-  const discount      = calcDiscount(price, originalPrice)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '149', lang)
 
   // Pas de bénéfices / FAQ de démo : ils décrivaient un gadget électronique
   // (« Puce IA embarquée », « compatible iOS 15+ »). Liste vide → bloc masqué.
@@ -1149,9 +1141,9 @@ button{font-family:inherit}
     <h1 class="fpls-hero-h1">${headline}</h1>
     <p class="fpls-hero-sub">${subtitle}</p>
     <div class="fpls-price-row">
-      <span class="fpls-price-main">${price.replace(/[^0-9.,]/g, '')}€</span>
-      ${originalPrice ? `<span class="fpls-price-orig">${originalPrice.replace(/[^0-9.,]/g, '')}€</span>` : ''}
-      ${discount > 0 ? `<span class="fpls-price-badge">-${discount}%</span>` : ''}
+      <span class="fpls-price-main">${priceHtml(prices)}</span>
+      ${prices.originalPrice ? `<span class="fpls-price-orig">${prices.originalPrice}</span>` : ''}
+      ${prices.percent > 0 ? `<span class="fpls-price-badge">-${prices.percent}%</span>` : ''}
     </div>
     ${benefitsList.length > 0 ? `<ul class="fpls-hero-benefits">${benefitsHTML}</ul>` : ''}
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">

@@ -1,5 +1,18 @@
 import { describe, it, expect } from 'vitest'
-import { formatPriceEur, computeSavings, resolveDisplayPrices } from './price'
+import {
+  formatPriceEur, computeSavings, resolveDisplayPrices, priceHtml, PRICE_MISSING_LABEL,
+} from './price'
+
+describe('resolveDisplayPrices — langue et prix manquant', () => {
+  it("écrit l'euro à la manière de la langue, jamais de $", () => {
+    expect(plain(resolveDisplayPrices('20.9', undefined, undefined, 'en').price)).toBe('€20.90')
+    expect(plain(resolveDisplayPrices('20.9', undefined, undefined, 'ar').price)).toBe('20,90 €')
+  })
+  it('priceHtml : repère « Prix à compléter » si prix inconnu', () => {
+    expect(priceHtml(resolveDisplayPrices(undefined, undefined))).toContain(PRICE_MISSING_LABEL)
+    expect(priceHtml(resolveDisplayPrices('5', undefined))).not.toContain(PRICE_MISSING_LABEL)
+  })
+})
 
 // Intl fr-FR utilise des espaces insécables (U+202F / U+00A0) — on normalise
 // pour des assertions lisibles.

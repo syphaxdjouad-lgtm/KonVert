@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { WooCommerceClient, decryptCredentials } from '@/lib/woocommerce'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
+import { renderStoredPage } from '@/lib/pages/render-stored-page'
 import { getAppUrl } from '@/lib/env'
 
 export const maxDuration = 30
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
 
     // Injecter le script de tracking
     const appUrl      = getAppUrl()
-    const trackedHtml = injectTracker(page.html_content, page_id, appUrl)
+    const trackedHtml = injectTracker(renderStoredPage(page), page_id, appUrl)
 
     // Décrypter les credentials et pusher
     const { consumerKey, consumerSecret } = decryptCredentials(store.access_token)

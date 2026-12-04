@@ -96,6 +96,13 @@ describe('renderStoredPage — HTML conservé (mise à niveau seule)', () => {
   })
 })
 
+describe('renderStoredPage — sauvegarde de l’éditeur (sans HTML stocké)', () => {
+  it('rend aussi un ancien alias de gabarit au lieu de renvoyer une page vide', () => {
+    const json = { ...mockLandingDataFull, _template_slug: 'gaming-zone' }
+    expect(renderStoredPage({ html_content: null, json_content: json })).toContain(mockLandingDataFull.headline)
+  })
+})
+
 describe('pages récentes — la mise à niveau est neutre sur tous les gabarits', () => {
   it.each(TEMPLATES.map((tpl) => tpl.id))('%s', (id) => {
     const json = { ...mockLandingDataFull, language: 'fr' }

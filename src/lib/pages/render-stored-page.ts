@@ -49,7 +49,10 @@ function asJson(value: unknown): StoredJson | null {
 export function storedPageMode(page: StoredPage): 'rerender' | 'upgrade' {
   const json = asJson(page.json_content)
   if (!json || json._engine === 'v3') return 'upgrade'
-  if (!json._template_slug || !RERENDERABLE.has(json._template_slug)) return 'upgrade'
+  if (!json._template_slug) return 'upgrade'
+  // Pas d'HTML (sauvegarde de l'éditeur) : renderTemplate gère aussi les alias.
+  if (!page.html_content) return 'rerender'
+  if (!RERENDERABLE.has(json._template_slug)) return 'upgrade'
   if (isGrapesHtml(page.html_content)) return 'upgrade'
   return 'rerender'
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { generateLandingPage } from '@/lib/generation/generate'
-import { scrapeProduct, cleanProduct, looksHallucinated } from '@/lib/scraper'
+import { scrapeProduct, cleanProduct, looksHallucinated, SCRAPE_BUDGET_WITH_GENERATION_MS } from '@/lib/scraper'
 import { MOCK_PRODUCT } from '@/lib/mock/product'
 import { templateEtecBlue } from '@/lib/templates/etec-blue'
 import { validateScrapeUrl } from '@/lib/security/url-allow'
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       if (!check.ok) {
         return NextResponse.json({ error: check.error }, { status: check.status })
       }
-      const raw = await scrapeProduct(check.parsed.toString())
+      const raw = await scrapeProduct(check.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
       product = cleanProduct(raw)
     } else if (productInput) {
       // Garde-fou taille : un productInput >16KB est forcément un abus

@@ -77,13 +77,18 @@ export async function POST(req: NextRequest) {
       })
     } catch { /* monitoring best-effort */ }
     const isTimeout = /timeout|aborted/i.test(msg)
+    // Échec de récupération (anti-bot, page vide, délai) = résultat métier
+    // attendu, pas une panne : 422/504 + needsManualInput pour que le wizard
+    // bascule en saisie manuelle avec ce message.
+    const isScrapeFailure = err instanceof ScrapeError || isTimeout
     return NextResponse.json(
       {
         error: isTimeout
           ? 'Le site a mis trop de temps à répondre. Réessaie ou complète la fiche manuellement.'
-          : 'Impossible de récupérer cette fiche produit automatiquement. Complète-la manuellement.',
+          : 'Impossible de récupérer cette fiche produit automatiquement (titre, description ou photos introuvables). Complète-la manuellement.',
+        ...(isScrapeFailure ? { needsManualInput: true } : {}),
       },
-      { status: 500 }
+      { status: isTimeout ? 504 : err instanceof ScrapeError ? 422 : 500 }
     )
   }
 }

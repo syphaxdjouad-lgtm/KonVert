@@ -1,5 +1,6 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { resolveDisplayPrices } from '@/lib/utils/price'
 
 import {
   renderRichSections,
@@ -77,7 +78,9 @@ export function templateEtecStyle(data: LandingPageData): string {
 
   const brandName = data.product_name || 'Studio'
   const ctaText   = data.cta         || trans(lang, 'style.nav_cta')
-  const price     = data.price       || null
+  // Prix réel formaté (QA 05/12 : « à partir de 35 / unité » sans devise, prix
+  // barré source ignoré). Pas de prix → pas de pastille.
+  const prices    = resolveDisplayPrices(data.price, data.original_price, undefined, lang)
 
   // ── Social proof : nombre de clients depuis social_proof.customers ────────
   const membersCount = data.social_proof?.customers ?? null
@@ -163,11 +166,10 @@ export function templateEtecStyle(data: LandingPageData): string {
     : ''
 
   // ── Price badge ──────────────────────────────────────────
-  const priceBadge = price ? `
+  const priceBadge = prices.price ? `
       <div class="price-pill">
-        <span class="price-from">${trans(lang, 'style.price_from')}</span>
-        <span class="price-amount">${price}</span>
-        <span class="price-unit">${trans(lang, 'style.price_unit')}</span>
+        <span class="price-amount">${prices.price}</span>
+        ${prices.originalPrice ? `<s class="price-orig">${prices.originalPrice}</s>` : ''}
       </div>` : ''
 
   // ── Members count HTML ───────────────────────────────────
@@ -527,7 +529,7 @@ export function templateEtecStyle(data: LandingPageData): string {
     .price-pill {
       display: inline-flex;
       align-items: baseline;
-      gap: 4px;
+      gap: 8px;
       background: ${C.text};
       color: ${C.white};
       padding: 6px 14px;
@@ -535,9 +537,8 @@ export function templateEtecStyle(data: LandingPageData): string {
       margin-bottom: 28px;
       align-self: flex-start;
     }
-    .price-from { font-size: 10px; opacity: 0.6; }
     .price-amount { font-size: 18px; font-weight: 700; }
-    .price-unit { font-size: 10px; opacity: 0.6; }
+    .price-orig { font-size: 13px; opacity: 0.6; }
     ` : ''}
 
     /* ── STYLES / CATEGORIES SECTION ── */

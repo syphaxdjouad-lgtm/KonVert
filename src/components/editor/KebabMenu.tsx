@@ -6,7 +6,7 @@ import { IconEdit, IconCopy, IconTrash } from './Icons'
 
 // Labels i18n inline
 const T = {
-  fr: { edit: 'Editer', duplicate: 'Dupliquer', delete: 'Supprimer' },
+  fr: { edit: 'Éditer', duplicate: 'Dupliquer', delete: 'Supprimer' },
   en: { edit: 'Edit', duplicate: 'Duplicate', delete: 'Delete' },
   ar: { edit: 'تعديل', duplicate: 'نسخ', delete: 'حذف' },
   es: { edit: 'Editar', duplicate: 'Duplicar', delete: 'Eliminar' },

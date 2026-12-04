@@ -1,5 +1,12 @@
 'use client'
 
+import { decodeHtmlEntities } from '@/lib/utils/html'
+import { escapeHtmlText } from '@/lib/security/sanitize'
+
+// Les textes générés sont stockés échappés (sanitizeDeep : qu&#39;elle). Le
+// champ affiche le texte décodé et renvoie la saisie échappée une seule fois,
+// au même format : ni entité visible, ni double échappement, ni HTML brut.
+
 interface TextAreaFieldProps {
   value: string
   onChange: (value: string) => void
@@ -15,8 +22,8 @@ export function TextAreaField({ value, onChange, label, helpText, error, disable
     <label style={{ display: 'block', marginBottom: '12px' }}>
       <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>{label}</span>
       <textarea
-        value={value}
-        onChange={e => onChange(e.target.value)}
+        value={decodeHtmlEntities(value)}
+        onChange={e => onChange(escapeHtmlText(e.target.value))}
         disabled={disabled}
         rows={rows}
         aria-invalid={!!error}

@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_BLOCK } from './breadcrumb'
 const FALLBACK_IMGS = [
   'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80',
   'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
@@ -183,7 +184,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
 
 <!-- ═══ BREADCRUMB ═══════════════════════════════════════════════════════════ -->
 <div style="background:${C.card};border-bottom:2px solid ${C.border};">
-  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:12px;color:${C.muted};font-family:'Barlow',sans-serif;letter-spacing:.03em;text-transform:uppercase;">
+  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:12px;color:${C.muted};font-family:'Barlow',sans-serif;letter-spacing:.03em;text-transform:uppercase;${CRUMB_BLOCK}">
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;font-weight:600;">${trans(lang, 'bespoke.nav.home')}</a>
     <span style="margin:0 8px;opacity:.4;">›</span>
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;font-weight:600;">${trans(lang, 'bespoke.nav.shop')}</a>

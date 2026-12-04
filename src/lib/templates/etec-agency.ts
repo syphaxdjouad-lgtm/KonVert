@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3182812/pexels-photo-3182812.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3182781/pexels-photo-3182781.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecAgency(data: LandingPageData): string {
 .ag-btn-alt{background:#F1F5F9;color:#1E293B;border:1px solid #E2E8F0;border-radius:0;padding:15px 40px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.ag-btn-alt:hover{background:#E2E8F0;}
 @media(max-width:768px){.ag-hero{flex-direction:column!important;}.ag-hero-img{width:100%!important;height:460px!important;}.ag-hero-info{width:100%!important;padding:32px 20px!important;}.ag-grid3{grid-template-columns:1fr!important;}.ag-compare{flex-direction:column!important;}.ag-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#1E293B;color:#CBD5E1;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.06em;">${data.urgency || 'Offre professionnelle — Consultation gratuite incluse'}</div>
-<nav style="background:#fff;border-bottom:1px solid #E2E8F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.services')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#1E293B;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#fff;border-bottom:1px solid #E2E8F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.services')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#1E293B;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#fff;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="ag-hero">
 <div style="width:55%;position:relative;background:#F1F5F9;overflow:hidden;" class="ag-hero-img"><img id="mi-ag" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], AGENCY_THEME, 'mi-ag')}

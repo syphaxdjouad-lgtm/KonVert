@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_BLOCK } from './breadcrumb'
 const FALLBACK_IMGS = [
   'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800&q=80',
   'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80',
@@ -178,7 +179,7 @@ export function templateEtecRose(data: LandingPageData): string {
 
 <!-- ═══ BREADCRUMB ════════════════════════════════════════════════════════ -->
 <div style="background:${C.card};border-bottom:1px solid ${C.border};">
-  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:13px;color:${C.muted};font-family:'Inter',sans-serif;">
+  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:13px;color:${C.muted};font-family:'Inter',sans-serif;${CRUMB_BLOCK}">
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;">${trans(lang, 'bespoke.nav.home')}</a>
     <span style="margin:0 8px;opacity:.4;">›</span>
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;">${trans(lang, 'bespoke.nav.shop')}</a>

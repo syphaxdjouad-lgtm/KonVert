@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/2220316/pexels-photo-2220316.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecStreetz(data: LandingPageData): string {
 .sz-btn-alt{background:#111;color:#F8F8F8;border:none;border-radius:0;padding:15px 40px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;transition:all .3s;}.sz-btn-alt:hover{background:#222;}
 @media(max-width:768px){.sz-hero{flex-direction:column!important;}.sz-hero-img{width:100%!important;height:460px!important;}.sz-hero-info{width:100%!important;padding:32px 20px!important;}.sz-hero-info h1{font-size:40px!important;overflow-wrap:break-word;}.sz-grid3{grid-template-columns:1fr!important;}.sz-compare{flex-direction:column!important;}.sz-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#E11D48;color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">${data.urgency || `Drop limité — Dispo jusqu'à épuisement`}</div>
-<nav style="background:#F8F8F8;border-bottom:2px solid #111;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CCC;">›</span><span style="font-size:12px;color:#999;">Street</span><span style="font-size:12px;color:#CCC;">›</span><span style="font-size:12px;color:#111;font-weight:600;text-transform:uppercase;">${data.product_name}</span></div></nav>
+<nav style="background:#F8F8F8;border-bottom:2px solid #111;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CCC;">›</span><span style="font-size:12px;color:#999;">Street</span><span style="font-size:12px;color:#CCC;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#111;font-weight:600;text-transform:uppercase;">${data.product_name}</span></div></nav>
 <section style="background:#F8F8F8;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="sz-hero">
 <div style="width:55%;position:relative;background:#E5E5E5;overflow:hidden;" class="sz-hero-img"><img id="mi-sz" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], STREETZ_THEME, 'mi-sz')}

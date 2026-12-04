@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/2584269/pexels-photo-2584269.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3622614/pexels-photo-3622614.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecOutfit(data: LandingPageData): string {
 .of-btn-alt{background:#F5EFE6;color:#1A1A1A;border:none;border-radius:8px;padding:15px 40px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.of-btn-alt:hover{background:#E8DFD2;}
 @media(max-width:768px){.of-hero{flex-direction:column!important;}.of-hero-img{width:100%!important;height:460px!important;}.of-hero-info{width:100%!important;padding:32px 20px!important;}.of-grid3{grid-template-columns:1fr!important;}.of-compare{flex-direction:column!important;}.of-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#1A1A1A;color:#E5D5BE;text-align:center;padding:11px 20px;font-size:12px;font-weight:400;letter-spacing:0.06em;">${data.urgency || trans(lang, 'bespoke.outfit.urgencyFallback')}</div>
-<nav style="background:#FFFDF8;border-bottom:1px solid #E5E0D8;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Vêtements</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#1A1A1A;font-weight:500;">${data.product_name}</span></div></nav>
+<nav style="background:#FFFDF8;border-bottom:1px solid #E5E0D8;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Vêtements</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#1A1A1A;font-weight:500;">${data.product_name}</span></div></nav>
 <section style="background:#FFFDF8;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="of-hero">
 <div style="width:56%;position:relative;background:#F5EFE6;overflow:hidden;border-radius:0 16px 16px 0;" class="of-hero-img">
 <img id="mi-of" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">

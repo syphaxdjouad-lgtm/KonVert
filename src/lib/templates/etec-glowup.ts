@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3373716/pexels-photo-3373716.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -54,7 +55,7 @@ export function templateEtecGlowup(data: LandingPageData): string {
 .gu-btn-alt{background:#FFF0F5;color:#D4508B;border:none;border-radius:20px;padding:15px 40px;font-family:'Work Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.gu-btn-alt:hover{background:#FFE0EB;}
 @media(max-width:768px){.gu-hero{flex-direction:column!important;}.gu-hero-img{width:100%!important;height:460px!important;}.gu-hero-info{width:100%!important;padding:32px 20px!important;}.gu-grid3{grid-template-columns:1fr!important;}.gu-compare{flex-direction:column!important;}.gu-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:linear-gradient(90deg,#D4508B,#E8729E);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;">${data.urgency || 'Collection limitée — Offre beauté exclusive'}</div>
-<nav style="background:#FFF9FB;border-bottom:1px solid #FFE0EB;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Beauté</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#2D2D2D;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#FFF9FB;border-bottom:1px solid #FFE0EB;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Beauté</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#2D2D2D;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#FFF9FB;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="gu-hero">
 <div style="width:55%;position:relative;background:#FFF0F5;overflow:hidden;border-radius:0 20px 20px 0;" class="gu-hero-img"><img id="mi-gu" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], GLOWUP_THEME, 'mi-gu')}

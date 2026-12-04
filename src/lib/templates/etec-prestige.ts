@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2783873/pexels-photo-2783873.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -89,12 +90,12 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#FDFBF7;border-bottom:1px solid rgba(46,42,57,0.08);padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;${CRUMB_ROW}">
     <span style="font-size:11px;color:#999;letter-spacing:0.06em;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:11px;color:#DDD;">·</span>
     <span style="font-size:11px;color:#999;letter-spacing:0.06em;">${trans(lang, 'bespoke.nav.collection')}</span>
     <span style="font-size:11px;color:#DDD;">·</span>
-    <span style="font-size:11px;color:#2E2A39;font-weight:600;letter-spacing:0.06em;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:11px;color:#2E2A39;font-weight:600;letter-spacing:0.06em;">${data.product_name}</span>
   </div>
 </nav>
 

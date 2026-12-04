@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1762851/pexels-photo-1762851.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2693212/pexels-photo-2693212.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecHue(data: LandingPageData): string {
 .hu-btn-alt{background:#FFF4EC;color:#FF6B35;border:none;border-radius:16px;padding:15px 40px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.hu-btn-alt:hover{background:#FFE8D9;}
 @media(max-width:768px){.hu-hero{flex-direction:column!important;}.hu-hero-img{width:100%!important;height:460px!important;}.hu-hero-info{width:100%!important;padding:32px 20px!important;}.hu-grid3{grid-template-columns:1fr!important;}.hu-compare{flex-direction:column!important;}.hu-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:linear-gradient(90deg,#FF6B35,#FF8F5E,#FFB347);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:600;">${data.urgency || 'Édition créative — Stock limité !'}</div>
-<nav style="background:#FFFEF9;border-bottom:1px solid #FFE0CC;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.collection')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#1A1A1A;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#FFFEF9;border-bottom:1px solid #FFE0CC;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.collection')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#1A1A1A;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#FFFEF9;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="hu-hero">
 <div style="width:55%;position:relative;background:#FFF4EC;overflow:hidden;border-radius:0 16px 16px 0;" class="hu-hero-img"><img id="mi-hu" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], HUE_THEME, 'mi-hu')}

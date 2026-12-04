@@ -7,6 +7,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 
 const NOIR_THEME: SectionTheme = {
   primary:    '#C8FF00',
@@ -150,12 +151,12 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
 
 <!-- BREADCRUMB NAV -->
 <nav style="background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px 24px;position:sticky;top:0;z-index:50;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#3A3A3A;cursor:pointer;transition:color .15s;" onmouseover="this.style.color='#8A8A8A'" onmouseout="this.style.color='#3A3A3A'">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:12px;color:#3A3A3A;">›</span>
     <span style="font-size:12px;color:#3A3A3A;cursor:pointer;transition:color .15s;" onmouseover="this.style.color='#8A8A8A'" onmouseout="this.style.color='#3A3A3A'">${trans(lang, 'bespoke.nav.catalogue')}</span>
     <span style="font-size:12px;color:#3A3A3A;">›</span>
-    <span style="font-size:12px;color:#ffffff;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#ffffff;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 

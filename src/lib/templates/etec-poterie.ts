@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/2162938/pexels-photo-2162938.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3094035/pexels-photo-3094035.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecPoterie(data: LandingPageData): string {
 .po-btn-alt{background:#F0EBE1;color:#A0522D;border:none;border-radius:20px;padding:15px 40px;font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.po-btn-alt:hover{background:#E5DDD0;}
 @media(max-width:768px){.po-hero{flex-direction:column!important;}.po-hero-img{width:100%!important;height:460px!important;}.po-hero-info{width:100%!important;padding:32px 20px!important;}.po-grid3{grid-template-columns:1fr!important;}.po-compare{flex-direction:column!important;}.po-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#A0522D;color:#F5EEE6;text-align:center;padding:11px 20px;font-size:12px;font-weight:400;">${data.urgency || 'Pièces uniques façonnées à la main — Série limitée'}</div>
-<nav style="background:#FBF8F4;border-bottom:1px solid #DDD5CA;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Artisanat</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#3D2E1F;font-weight:500;">${data.product_name}</span></div></nav>
+<nav style="background:#FBF8F4;border-bottom:1px solid #DDD5CA;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Artisanat</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#3D2E1F;font-weight:500;">${data.product_name}</span></div></nav>
 <section style="background:#FBF8F4;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="po-hero">
 <div style="width:55%;position:relative;background:#F0EBE1;overflow:hidden;border-radius:0 20px 20px 0;" class="po-hero-img"><img id="mi-po" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], POTERIE_THEME, 'mi-po')}

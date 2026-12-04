@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1191531/pexels-photo-1191531.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2735970/pexels-photo-2735970.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -88,12 +89,12 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#000;border-bottom:1px solid rgba(163,114,73,0.15);padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;${CRUMB_ROW}">
     <span style="font-size:11px;color:#868686;letter-spacing:0.06em;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:11px;color:#444;">·</span>
     <span style="font-size:11px;color:#868686;letter-spacing:0.06em;">Joaillerie</span>
     <span style="font-size:11px;color:#444;">·</span>
-    <span style="font-size:11px;color:#e3e3e3;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:11px;color:#e3e3e3;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 

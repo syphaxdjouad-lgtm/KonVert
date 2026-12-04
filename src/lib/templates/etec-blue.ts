@@ -7,6 +7,7 @@ import {
   renderHeroThumbs,
 } from './sections'
 import { formatPriceEur, computeSavings } from '@/lib/utils/price'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 
 const BLUE_THEME: SectionTheme = {
   primary: '#0055D4',
@@ -85,12 +86,12 @@ body{font-family:'Inter',sans-serif;background:#FAFAFA;color:#1D1D1F;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#fff;border-bottom:1px solid #E8E8ED;padding:12px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#6E6E73;cursor:pointer;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:12px;color:#C7C7CC;">›</span>
     <span style="font-size:12px;color:#6E6E73;cursor:pointer;">${trans(lang, 'bespoke.nav.catalogue')}</span>
     <span style="font-size:12px;color:#C7C7CC;">›</span>
-    <span style="font-size:12px;color:#1D1D1F;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#1D1D1F;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 

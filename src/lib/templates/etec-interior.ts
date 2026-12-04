@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/1457842/pexels-photo-1457842.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecInterior(data: LandingPageData): string {
 .in-btn-alt{background:#EEF0E8;color:#5B7553;border:none;border-radius:8px;padding:15px 40px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.in-btn-alt:hover{background:#E0E4D8;}
 @media(max-width:768px){.in-hero{flex-direction:column!important;}.in-hero-img{width:100%!important;height:460px!important;}.in-hero-info{width:100%!important;padding:32px 20px!important;}.in-grid3{grid-template-columns:1fr!important;}.in-compare{flex-direction:column!important;}.in-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#5B7553;color:#E8EDE4;text-align:center;padding:11px 20px;font-size:12px;font-weight:400;letter-spacing:0.04em;">${data.urgency || `Soldes Maison — Jusqu'à -30% sur la sélection`}</div>
-<nav style="background:#FAF9F6;border-bottom:1px solid #DDD8D0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.furniture')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#2D2D2D;font-weight:500;">${data.product_name}</span></div></nav>
+<nav style="background:#FAF9F6;border-bottom:1px solid #DDD8D0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.furniture')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#2D2D2D;font-weight:500;">${data.product_name}</span></div></nav>
 <section style="background:#FAF9F6;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="in-hero">
 <div style="width:56%;position:relative;background:#EEF0E8;overflow:hidden;border-radius:0 8px 8px 0;" class="in-hero-img"><img id="mi-in" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], INTERIOR_THEME, 'mi-in')}

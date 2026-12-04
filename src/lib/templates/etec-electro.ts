@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3490348/pexels-photo-3490348.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecElectro(data: LandingPageData): string {
 .ec-btn-alt{background:#E0F7FA;color:#00B4D8;border:none;border-radius:10px;padding:15px 40px;font-family:'Nunito Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s;}.ec-btn-alt:hover{background:#B2EBF2;}
 @media(max-width:768px){.ec-hero{flex-direction:column!important;}.ec-hero-img{width:100%!important;height:460px!important;}.ec-hero-info{width:100%!important;padding:32px 20px!important;}.ec-grid3{grid-template-columns:1fr!important;}.ec-compare{flex-direction:column!important;}.ec-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:linear-gradient(90deg,#00B4D8,#0077B6);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:700;">${data.urgency || 'Offre lancement — -20% avec le code POWER20'}</div>
-<nav style="background:#F0FDFA;border-bottom:1px solid #B2EBF2;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.nutrition')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#0F172A;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#F0FDFA;border-bottom:1px solid #B2EBF2;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="font-size:12px;color:#94A3B8;">${trans(lang, 'bespoke.nav.nutrition')}</span><span style="font-size:12px;color:#CBD5E1;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#0F172A;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#F0FDFA;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="ec-hero">
 <div style="width:55%;position:relative;background:#E0F7FA;overflow:hidden;border-radius:0 10px 10px 0;" class="ec-hero-img"><img id="mi-ec" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], ELECTRO_THEME, 'mi-ec')}

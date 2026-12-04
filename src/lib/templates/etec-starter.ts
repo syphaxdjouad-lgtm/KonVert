@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3184306/pexels-photo-3184306.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecStarter(data: LandingPageData): string {
 .st-btn-alt{background:#F5F5FF;color:#4F46E5;border:none;border-radius:12px;padding:15px 40px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.st-btn-alt:hover{background:#EEF2FF;}
 @media(max-width:768px){.st-hero{flex-direction:column!important;}.st-hero-img{width:100%!important;height:460px!important;}.st-hero-info{width:100%!important;padding:32px 20px!important;}.st-grid3{grid-template-columns:1fr!important;}.st-compare{flex-direction:column!important;}.st-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#4F46E5;color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;">${data.urgency || trans(lang, 'bespoke.starter.urgencyFallback')}</div>
-<nav style="background:#fff;border-bottom:1px solid #E5E7EB;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.shop')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#111;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#fff;border-bottom:1px solid #E5E7EB;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.shop')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#111;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#fff;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="st-hero">
 <div style="width:55%;position:relative;background:#F5F5FF;overflow:hidden;border-radius:0 12px 12px 0;" class="st-hero-img"><img id="mi-st" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], STARTER_THEME, 'mi-st')}

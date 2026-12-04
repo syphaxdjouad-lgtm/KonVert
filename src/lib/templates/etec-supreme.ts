@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1183266/pexels-photo-1183266.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecSupreme(data: LandingPageData): string {
 .sp-btn-alt{background:transparent;color:#fff;border:1px solid #555;border-radius:0;padding:15px 40px;font-family:'Inconsolata',monospace;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;transition:all .3s;}.sp-btn-alt:hover{border-color:#FE0100;color:#FE0100;}
 @media(max-width:768px){.sp-hero{flex-direction:column!important;}.sp-hero-img{width:100%!important;height:460px!important;}.sp-hero-info{width:100%!important;padding:32px 20px!important;}.sp-grid3{grid-template-columns:1fr!important;}.sp-compare{flex-direction:column!important;}.sp-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#FE0100;color:#fff;text-align:center;padding:11px 20px;font-family:'Inconsolata',monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;">${data.urgency || 'Exclusive drop — Members only'}</div>
-<nav style="background:#000;border-bottom:1px solid #222;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-family:'Inconsolata',monospace;font-size:12px;color:#555;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#333;">›</span><span style="font-family:'Inconsolata',monospace;font-size:12px;color:#555;">Drop</span><span style="font-size:12px;color:#333;">›</span><span style="font-family:'Inconsolata',monospace;font-size:12px;color:#fff;font-weight:700;">${data.product_name}</span></div></nav>
+<nav style="background:#000;border-bottom:1px solid #222;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-family:'Inconsolata',monospace;font-size:12px;color:#555;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#333;">›</span><span style="font-family:'Inconsolata',monospace;font-size:12px;color:#555;">Drop</span><span style="font-size:12px;color:#333;">›</span><span style="${CRUMB_CURRENT}font-family:'Inconsolata',monospace;font-size:12px;color:#fff;font-weight:700;">${data.product_name}</span></div></nav>
 <section style="background:#000;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="sp-hero">
 <div style="width:55%;position:relative;background:#111;overflow:hidden;" class="sp-hero-img"><img id="mi-sp" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], SUPREME_THEME, 'mi-sp')}

@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3965545/pexels-photo-3965545.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3965548/pexels-photo-3965548.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecQuarter(data: LandingPageData): string {
 .qt-btn-alt{background:#fff;color:#121212;border:1.5px solid #121212;border-radius:0;padding:15px 40px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s;}.qt-btn-alt:hover{background:#F5F5F5;}
 @media(max-width:768px){.qt-hero{flex-direction:column!important;}.qt-hero-img{width:100%!important;height:460px!important;}.qt-hero-info{width:100%!important;padding:32px 20px!important;}.qt-grid3{grid-template-columns:1fr!important;}.qt-compare{flex-direction:column!important;}.qt-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#121212;color:rgba(255,255,255,0.7);text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.04em;">${data.urgency || trans(lang, 'bespoke.quarter.urgencyFallback')}</div>
-<nav style="background:#fff;border-bottom:1.5px solid #121212;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.shop')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#121212;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#fff;border-bottom:1.5px solid #121212;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.shop')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#121212;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#fff;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="qt-hero">
 <div style="width:55%;position:relative;background:#F5F5F5;overflow:hidden;" class="qt-hero-img"><img id="mi-qt" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], QUARTER_THEME, 'mi-qt')}

@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3683056/pexels-photo-3683056.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -59,7 +60,7 @@ export function templateEtecBoost(data: LandingPageData): string {
 .bo-btn-alt{background:#FFF0F5;color:#FF2277;border:none;border-radius:14px;padding:15px 40px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.bo-btn-alt:hover{background:#FFE0EB;}
 @media(max-width:768px){.bo-hero{flex-direction:column!important;}.bo-hero-img{width:100%!important;height:460px!important;}.bo-hero-info{width:100%!important;padding:32px 20px!important;}.bo-grid3{grid-template-columns:1fr!important;}.bo-compare{flex-direction:column!important;}.bo-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:linear-gradient(90deg,#FF2277,#724CE9);color:#fff;text-align:center;padding:12px 20px;font-size:12px;font-weight:600;">${data.urgency || 'Offre flash — Plus que quelques unités en stock !'}</div>
-<nav style="background:#fff;border-bottom:1px solid #F0E0F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Wellness</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#1A1A2E;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#fff;border-bottom:1px solid #F0E0F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Wellness</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#1A1A2E;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#fff;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="bo-hero">
 <div style="width:55%;position:relative;background:#FFF0F5;overflow:hidden;border-radius:0 14px 14px 0;" class="bo-hero-img"><img id="mi-bo" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], BOOST_THEME, 'mi-bo')}

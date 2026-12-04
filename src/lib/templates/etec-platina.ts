@@ -8,6 +8,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1232931/pexels-photo-1232931.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2735970/pexels-photo-2735970.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -53,7 +54,7 @@ export function templateEtecPlatina(data: LandingPageData): string {
 .pl-btn-alt{background:#F7F5EF;color:#B8860B;border:1px solid #E8E4DC;border-radius:4px;padding:15px 40px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.06em;cursor:pointer;transition:all .3s;}.pl-btn-alt:hover{background:#EDE9DF;}
 @media(max-width:768px){.pl-hero{flex-direction:column!important;}.pl-hero-img{width:100%!important;height:460px!important;}.pl-hero-info{width:100%!important;padding:32px 20px!important;}.pl-grid3{grid-template-columns:1fr!important;}.pl-compare{flex-direction:column!important;}.pl-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#2D2D2D;color:#B8860B;text-align:center;padding:11px 20px;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;">${data.urgency || 'Collection exclusive — Pièces numérotées'}</div>
-<nav style="background:#FDFDFB;border-bottom:1px solid #E8E4DC;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Bijoux</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#2D2D2D;font-weight:500;">${data.product_name}</span></div></nav>
+<nav style="background:#FDFDFB;border-bottom:1px solid #E8E4DC;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Bijoux</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#2D2D2D;font-weight:500;">${data.product_name}</span></div></nav>
 <section style="background:#FDFDFB;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="pl-hero">
 <div style="width:55%;position:relative;background:#F7F5EF;overflow:hidden;border-radius:0 4px 4px 0;" class="pl-hero-img"><img id="mi-pl" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], PLATINA_THEME, 'mi-pl')}

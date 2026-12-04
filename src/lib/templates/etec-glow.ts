@@ -17,6 +17,7 @@ const BEFORE_IMG = 'https://images.pexels.com/photos/3762879/pexels-photo-376287
 const AFTER_IMG  = 'https://images.pexels.com/photos/3764013/pexels-photo-3764013.jpeg?auto=compress&cs=tinysrgb&w=600'
 
 const GLOW_THEME: SectionTheme = {
+  native: ['testimonials'],
   primary:    '#ef4a65',
   accent:     '#fef1f3',
   text:       '#1a1a2e',

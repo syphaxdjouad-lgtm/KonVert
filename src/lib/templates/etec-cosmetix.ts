@@ -17,6 +17,7 @@ const BEFORE_IMG = 'https://images.pexels.com/photos/3735149/pexels-photo-373514
 const AFTER_IMG  = 'https://images.pexels.com/photos/3993398/pexels-photo-3993398.jpeg?auto=compress&cs=tinysrgb&w=600'
 
 const COSMETIX_THEME: SectionTheme = {
+  native: ['features', 'testimonials'],
   primary:    '#334fb4',
   accent:     '#eff1f9',
   text:       '#1a1a2e',

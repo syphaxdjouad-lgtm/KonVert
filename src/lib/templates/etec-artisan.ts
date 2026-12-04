@@ -17,6 +17,7 @@ const BEFORE_IMG = 'https://images.pexels.com/photos/4210373/pexels-photo-421037
 const AFTER_IMG  = 'https://images.pexels.com/photos/3737599/pexels-photo-3737599.jpeg?auto=compress&cs=tinysrgb&w=600'
 
 const ARTISAN_THEME: SectionTheme = {
+  native: ['features'],
   primary:    '#ff871d',
   accent:     '#fff5ed',
   text:       '#1a1a2e',

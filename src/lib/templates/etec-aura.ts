@@ -29,6 +29,7 @@ const C = {
 }
 
 const AURA_THEME: SectionTheme = {
+  native: ['features'],
   primary:    '#e8deff',
   accent:     '#fdfcff',
   text:       '#1a1a2e',

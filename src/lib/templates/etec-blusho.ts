@@ -187,6 +187,7 @@ function avatarCircle(name: string, size = 48): string {
 // ─── MAIN EXPORT ─────────────────────────────────────────────────────────────
 
 const BLUSHO_THEME: SectionTheme = {
+  native: ['testimonials'],
   primary:    '#7a8c6e',
   accent:     '#f4f6f3',
   text:       '#1a1a2e',

@@ -76,6 +76,9 @@ export interface SectionTheme {
   border: string          // #E8E8ED
   fontFamily: string      // 'Inter', 'Playfair Display'…
   radius: string          // '12px', '0' selon le template
+  /** Sections que le template rend déjà nativement à partir des mêmes
+   *  données : renderRichSections ne les rend pas une 2e fois (prod 05/12). */
+  native?: SectionKey[]
 }
 
 export const DEFAULT_THEME: SectionTheme = {
@@ -1186,6 +1189,11 @@ export function renderRichSections(
   // Feature flag rollback (spec § 3.6)
   if (process.env.KONVERT_RICH_SECTIONS === 'false') return ''
 
+  // Une seule occurrence par type : ce que le template rend nativement est sauté.
+  const nativeKeys = new Set<SectionKey>(theme.native ?? [])
+  const renderSection = (key: SectionKey): string =>
+    nativeKeys.has(key) ? '' : SECTION_RENDERERS[key]?.(data, theme) ?? ''
+
   // editMode flag can also be passed via data._kvt_edit_mode
   const effectiveEditMode = editMode || Boolean((data as LandingPageData & { _kvt_edit_mode?: boolean })._kvt_edit_mode)
 
@@ -1218,13 +1226,13 @@ export function renderRichSections(
   // Cas 1 : pas d'order → DEFAULT_ORDER (comportement legacy chantier A)
   if (!order) {
     const sections = applyCap(DEFAULT_ORDER
-      .map(key => SECTION_RENDERERS[key]?.(data, theme) ?? '')
+      .map(key => renderSection(key))
       .filter(html => html.trim().length > 0))
     if (!effectiveEditMode) return sections.join('\n') + '\n' + stickyCta
     // In edit mode without instance ids: use key as pseudo-id
     return KVT_CLICK_TO_EDIT_SCRIPT + '\n' + applyCap(DEFAULT_ORDER
       .map(key => {
-        const html = SECTION_RENDERERS[key]?.(data, theme) ?? ''
+        const html = renderSection(key)
         if (!html.trim()) return ''
         return wrapWithKvtId(html, key)
       })
@@ -1243,7 +1251,7 @@ export function renderRichSections(
     const rendered = applyCap((order as SectionInstance[])
       .filter(s => s.visible)
       .map(s => {
-        const raw = SECTION_RENDERERS[s.key]?.(data, theme) ?? ''
+        const raw = renderSection(s.key)
         if (!raw.trim()) return ''
         // C2 : wrap visualSettings AVANT le wrap edit-mode pour que les 2 cohabitent
         const withVisual = wrapWithVisualSettings(raw, s.id, effectiveVisualSettings)
@@ -1257,9 +1265,8 @@ export function renderRichSections(
   // Legacy : SectionKey[]
   const rendered = applyCap((order as SectionKey[])
     .map(key => {
-      const renderer = SECTION_RENDERERS[key]
-      if (!renderer) return '' // clé inconnue → skip silencieux
-      const html = renderer(data, theme)
+      // clé inconnue ou native → skip silencieux
+      const html = renderSection(key)
       if (!html.trim()) return ''
       return effectiveEditMode ? wrapWithKvtId(html, key) : html
     })

@@ -24,6 +24,7 @@ const N = {
 // ─── THEME SECTIONS ──────────────────────────────────────────────────
 
 const NATURAL_THEME: SectionTheme = {
+  native: ['features'],
   primary:    N.sage,
   accent:     N.sageLight,
   text:       N.charcoal,

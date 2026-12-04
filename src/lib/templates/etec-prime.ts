@@ -93,6 +93,7 @@ const RESULTS_STATS_FALLBACK = [
 ]
 
 const PRIME_THEME: SectionTheme = {
+  native: ['features'],
   primary:    '#2d7a22',
   accent:     '#eef4ed',
   text:       '#1a1a2e',

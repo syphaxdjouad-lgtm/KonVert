@@ -5,6 +5,7 @@ import { scrapeViaFirecrawl, scrapeWithFirecrawlRetry } from './providers/firecr
 import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
+import { scrapeViaShopifyJson, shopifyProductHandle } from './providers/shopify'
 import { parsePrice } from '@/lib/price/parse-price'
 import { normalizeProductImages } from './images'
 import { assessScrapedProduct, stripJunk } from './quality'
@@ -114,6 +115,7 @@ export class ScrapeError extends Error {
   constructor(
     message: string,
     public detail: {
+      shopify?: string
       firecrawl?: string
       scrapingbee?: string
       brightdata?: string
@@ -142,7 +144,7 @@ export class ScrapeError extends Error {
 // un vrai titre et une image pleine taille ; sinon ScrapeError → le front
 // bascule en saisie manuelle avec un message.
 
-type ProviderName = 'firecrawl' | 'scrapingbee' | 'brightdata' | 'fetch'
+type ProviderName = 'shopify' | 'firecrawl' | 'scrapingbee' | 'brightdata' | 'fetch'
 
 // ─── Budget temps ────────────────────────────────────────────────────────────
 // Pire cas sans budget : Bright Data 38 s + Firecrawl 22 s + ScrapingBee 35 s
@@ -269,10 +271,31 @@ export async function scrapeProduct(
     }
   }
 
+  // Boutique Shopify (quel que soit le domaine) : le JSON public de la fiche
+  // donne tout en une requête rapide. Une boutique non Shopify répond 404 ou
+  // HTML → échec en < 8 s et on continue avec la cascade habituelle.
+  const tryShopify = async (): Promise<ScrapedProduct | null> => {
+    const abortMs = allot(8000)
+    if (abortMs === null) {
+      errors.shopify = BUDGET_EXHAUSTED
+      return null
+    }
+    try {
+      return await scrapeViaShopifyJson(cleanUrl, {
+        abortMs,
+        acceptLanguage: locale ? `${locale.language},${locale.language.slice(0, 2)};q=0.9,en;q=0.5` : undefined,
+      })
+    } catch (err) {
+      errors.shopify = (err as Error).message
+      return null
+    }
+  }
+
   // Ordre des providers selon la plateforme
   const order: Array<[ProviderName, () => Promise<ScrapedProduct | null>]> = platform === 'aliexpress'
     ? [['brightdata', tryBrightData], ['firecrawl', tryFirecrawl], ['scrapingbee', tryScrapingBee], ['fetch', tryFetch]]
     : [['firecrawl', tryFirecrawl], ['scrapingbee', tryScrapingBee], ['brightdata', tryBrightData], ['fetch', tryFetch]]
+  if (platform === 'unknown' && shopifyProductHandle(cleanUrl)) order.unshift(['shopify', tryShopify])
 
   for (const [name, attempt] of order) {
     const product = await attempt()
@@ -291,7 +314,7 @@ export async function scrapeProduct(
     return {
       ...usable,
       partial: true,
-      scrape_warning: errors.brightdata || errors.scrapingbee || errors.firecrawl || errors.fetch || 'extraction incomplète',
+      scrape_warning: errors.brightdata || errors.scrapingbee || errors.firecrawl || errors.fetch || errors.shopify || 'extraction incomplète',
     }
   }
 

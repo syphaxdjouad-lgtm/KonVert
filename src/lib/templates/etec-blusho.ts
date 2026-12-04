@@ -1,5 +1,6 @@
 import type { LandingPageData } from '@/types'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -649,11 +650,11 @@ export function templateEtecBlusho(data: LandingPageData): string {
             <p class="pcard-nameb">${p.name}</p>
             <div class="pcard-priceb">
               <span class="pcard-price-currentb">${p.price}</span>
-              ${p.orig ? `<span class="pcard-price-origb">${p.orig}</span>` : ''}
+              ${p.orig ? `<span class="pcard-price-origb"${exampleAttr(prices.originalIsDefault)}>${p.orig}</span>` : ''}
             </div>
             <div class="pcard-ratingb">
               ${starsHtml(Math.floor(p.rating))}
-              <span>${p.rating} (${p.reviews})</span>
+              <span ${EXAMPLE_ATTR}>${p.rating} (${p.reviews})</span>
             </div>
           </div>
           <button class="pcard-atcb" aria-label="${_('add_to_cart')} ${p.name}">${_('add_to_cart')}</button>
@@ -664,7 +665,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
     <aside class="sale-bannerb" aria-label="Sale promotion">
       <div class="sale-bigb">${savePct > 0 ? `${savePct}%<br/>` : ''}SALE!</div>
       <p class="sale-sublabelb">${_('sale_offer')}</p>
-      <div class="sale-timerb" id="countdown-blusho" aria-live="polite">
+      <div class="sale-timerb" id="countdown-blusho" aria-live="polite" ${EXAMPLE_ATTR}>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-d">00</span><span class="timer-labelb">${_('sale_days')}</span></div>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-h">00</span><span class="timer-labelb">${_('sale_hrs')}</span></div>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-m">00</span><span class="timer-labelb">${_('sale_mns')}</span></div>
@@ -706,11 +707,11 @@ export function templateEtecBlusho(data: LandingPageData): string {
           <p class="bscard-nameb">${p.name}</p>
           <div class="bscard-priceb">
             <span class="bscard-price-currentb">${p.price}</span>
-            ${p.orig ? `<span class="bscard-price-origb">${p.orig}</span>` : ''}
+            ${p.orig ? `<span class="bscard-price-origb"${exampleAttr(prices.originalIsDefault)}>${p.orig}</span>` : ''}
           </div>
           <div class="bscard-ratingb">
             ${starsHtml(Math.floor(p.rating))}
-            <span>${p.reviews} ${_('bs_reviews')}</span>
+            <span ${EXAMPLE_ATTR}>${p.reviews} ${_('bs_reviews')}</span>
           </div>
         </div>
       </article>`).join('')}
@@ -735,7 +736,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
 <!-- ══════════════════════════════════════════════════════════ -->
 <!-- 10. TESTIMONIALS                                            -->
 <!-- ══════════════════════════════════════════════════════════ -->
-<section class="testimonialsb" aria-label="Customer reviews">
+<section class="testimonialsb" aria-label="Customer reviews" ${EXAMPLE_ATTR}>
   <div class="testi-innerb">
     <div class="section-headerb">
       <div class="section-tagsb">

@@ -2,6 +2,7 @@ import type { LandingPageData } from '@/types'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -1142,14 +1143,14 @@ button{font-family:inherit}
     <p class="fpls-hero-sub">${subtitle}</p>
     <div class="fpls-price-row">
       <span class="fpls-price-main">${priceHtml(prices)}</span>
-      ${prices.originalPrice ? `<span class="fpls-price-orig">${prices.originalPrice}</span>` : ''}
+      ${prices.originalPrice ? `<span class="fpls-price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
       ${prices.percent > 0 ? `<span class="fpls-price-badge">-${prices.percent}%</span>` : ''}
     </div>
     ${benefitsList.length > 0 ? `<ul class="fpls-hero-benefits">${benefitsHTML}</ul>` : ''}
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">
       ${ICON_BOLT} ${ctaText}
     </a>
-    <div class="fpls-urgency">
+    <div class="fpls-urgency"${exampleAttr(!data.urgency)}>
       <span class="fpls-urgency-dot"></span>
       ${urgency}
     </div>
@@ -1177,7 +1178,7 @@ button{font-family:inherit}
 </section>
 
 <!-- COUNTDOWN -->
-<section class="fpls-countdown-section" aria-label="Offre limitée">
+<section class="fpls-countdown-section" aria-label="Offre limitée" ${EXAMPLE_ATTR}>
   <div class="fpls-countdown-label fpls-fade">${trans(lang, 'bespoke.badge.limitedOffer')}</div>
   <h2 class="fpls-countdown-title fpls-fade">Cette offre expire dans</h2>
   <div class="fpls-countdown-digits fpls-fade" id="fpls-countdown" aria-live="polite">
@@ -1214,7 +1215,7 @@ ${benefitsList.length > 0 ? `<!-- BENEFITS -->
 </section>` : ''}
 
 ${showDemoReviews ? `<!-- TESTIMONIALS -->
-<section class="fpls-reviews-section" aria-label="Avis clients">
+<section class="fpls-reviews-section" aria-label="Avis clients" ${EXAMPLE_ATTR}>
   <div class="fpls-section-inner" style="max-width:940px">
     <div class="fpls-section-label fpls-fade">${trans(lang, 'reviews.eyebrow')}</div>
     <h2 class="fpls-section-title fpls-fade">Ils ont sauté le pas.</h2>

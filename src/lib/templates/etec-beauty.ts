@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR } from './example-marker'
 
 import {
   renderRichSections,
@@ -267,7 +268,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
       <!-- Note clients -->
       <div style="display:flex;align-items:center;gap:10px;margin-top:28px;">
         <span style="color:${C.orange};font-size:13px;letter-spacing:2px;">★★★★★</span>
-        <span style="font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">4.9/5 · 2 400+ avis</span>
+        <span style="font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;" ${EXAMPLE_ATTR}>4.9/5 · 2 400+ avis</span>
       </div>
     </div>
 
@@ -432,7 +433,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════
      TESTIMONIALS
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
-<section id="testimonials" style="background:${C.white};padding:96px 0;">
+<section id="testimonials" style="background:${C.white};padding:96px 0;" ${EXAMPLE_ATTR}>
   <div style="max-width:1200px;margin:0 auto;padding:0 32px;">
 
     <!-- Header -->
@@ -476,7 +477,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
     </div>
 
     <!-- Trust stats -->
-    <div style="display:flex;align-items:center;justify-content:center;gap:48px;margin-top:60px;flex-wrap:wrap;">
+    <div ${EXAMPLE_ATTR} style="display:flex;align-items:center;justify-content:center;gap:48px;margin-top:60px;flex-wrap:wrap;">
       ${[
         { value: '2 400+', label: trans(lang, 'reviews.eyebrow') },
         { value: '4.9/5', label: trans(lang, 'legacy.socialProof.rating') },

@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -350,9 +351,9 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <ul class="hero-list">${benefitsHTML}</ul>
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.8/5</strong> · 2,400+ happy homes</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.8/5</strong> · 2,400+ happy homes</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
       <a href="javascript:void(0)" class="btn-main">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-sec">View Details</a>
@@ -364,7 +365,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <div class="hero-chip">
       <div class="hero-chip-name">${productName}</div>
       <div class="hero-chip-price">${priceHtml(prices)}</div>
-      ${prices.originalPrice ? `<div class="hero-chip-orig">${prices.originalPrice}</div>` : ''}
+      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
       ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
@@ -393,11 +394,11 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
       <div class="prod-sub">Handcrafted · Sustainably sourced · Ships assembled</div>
       <div class="prod-rating">
         <div class="prod-stars">${stars(5)}</div>
-        <span class="prod-rating-text">4.8 · 2,400+ reviews</span>
+        <span class="prod-rating-text" ${EXAMPLE_ATTR}>4.8 · 2,400+ reviews</span>
       </div>
       <div class="price-row">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Free delivery · Fully assembled · 30-day returns</p>
@@ -433,7 +434,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
   </div>
 </section>
 
-<section class="reviews-section">
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div style="max-width:900px;margin:0 auto">
     <div class="section-eyebrow">${trans(lang, 'bespoke.nav.reviewsShort')}</div>
     <h2 class="section-h">2,400+ happy homes.</h2>
@@ -451,7 +452,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div class="bundle-desc">Single piece · Ready to ship</div>
         <div>
           <span class="bundle-price">${priceHtml(prices)}</span>
-          ${prices.originalPrice ? `<span class="bundle-orig">${prices.originalPrice}</span>` : ''}
+          ${prices.originalPrice ? `<span class="bundle-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         </div>
         <button class="bundle-btn outline">Add to Cart</button>
       </div>

@@ -2,6 +2,7 @@ import type { LandingPageData } from '@/types'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { exampleAttr } from './example-marker'
 import {
   renderRichSections,
   type SectionTheme,
@@ -492,7 +493,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
      8. TESTIMONIALS — fond crème
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
 <section style="background:${C.bg};padding:96px 0;border-top:1px solid ${C.border};">
-  <div style="max-width:860px;margin:0 auto;padding:0 32px;text-align:center;" id="testimonials-v">
+  <div style="max-width:860px;margin:0 auto;padding:0 32px;text-align:center;" id="testimonials-v"${exampleAttr(!data.testimonials?.length)}>
 
     <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};font-family:'DM Sans',sans-serif;margin-bottom:16px;">Product Testimonials</p>
 

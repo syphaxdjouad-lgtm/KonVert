@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -329,9 +330,9 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     ${benefitsList.length > 0 ? `<ul class="hero-benefits">${benefitsHTML}</ul>` : ''}
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.9/5</strong> · 8,400+ verified reviews</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 8,400+ verified reviews</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
       <a href="javascript:void(0)" class="btn-primary">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-secondary">See Full Specs</a>
@@ -342,7 +343,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     ${renderHeroThumbs(data.images ?? [], GADGET_THEME, 'hero-main-img')}
     <div class="hero-chip">
       <div class="hero-chip-price">${priceHtml(prices)}</div>
-      ${prices.originalPrice ? `<div class="hero-chip-orig">${prices.originalPrice}</div>` : ''}
+      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
       ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
@@ -369,7 +370,7 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
       <div class="product-sub">Next-generation performance · Built to last</div>
       <div class="rating-row">
         <div class="stars">${stars(5)}</div>
-        <span class="rating-text">4.9 · 8,400+ reviews</span>
+        <span class="rating-text" ${EXAMPLE_ATTR}>4.9 · 8,400+ reviews</span>
       </div>
       <div class="color-row">
         <div class="color-label">Color: <span id="color-name-display">${COLORS[0].name}</span></div>
@@ -377,7 +378,7 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
       </div>
       <div class="price-block">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
       <button class="add-btn">${ctaText}</button>
@@ -392,7 +393,7 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
 
 
 
-<section class="reviews-section">
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div style="max-width:900px;margin:0 auto">
     <div class="section-label" style="text-align:center">${trans(lang, 'bespoke.nav.reviewsShort')}</div>
     <h2 class="section-title" style="text-align:center">8,400+ happy customers.</h2>

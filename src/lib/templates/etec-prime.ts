@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -500,11 +501,11 @@ export function templateEtecPrime(data: LandingPageData): string {
   <div class="ticker-track">
     <span>✦ Free shipping on all orders</span>
     <span>✦ 30-day money-back guarantee</span>
-    <span>✦ 12,000+ five-star reviews</span>
+    <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
     <span>✦ NSF Certified & Third-Party Tested</span>
     <span>✦ Free shipping on all orders</span>
     <span>✦ 30-day money-back guarantee</span>
-    <span>✦ 12,000+ five-star reviews</span>
+    <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
     <span>✦ NSF Certified & Third-Party Tested</span>
   </div>
 </div>
@@ -520,9 +521,9 @@ export function templateEtecPrime(data: LandingPageData): string {
     </ul>
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.9/5</strong> · 12,000+ verified reviews</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 12,000+ verified reviews</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div style="height:16px"></div>
     <div class="hero-cta">
       <a href="javascript:void(0)" class="hero-btn">${ctaText}</a>
@@ -588,7 +589,7 @@ export function templateEtecPrime(data: LandingPageData): string {
       <p class="product-tagline">${data.hero_badges?.join(' · ') || 'Supplément quotidien · Qualité premium'}</p>
       <div class="product-rating-row">
         <div class="product-stars">${stars(5)}</div>
-        <span class="product-rating-text">4.9 (12,847 reviews)</span>
+        <span class="product-rating-text" ${EXAMPLE_ATTR}>4.9 (12,847 reviews)</span>
       </div>
 
       <div class="plan-toggle">
@@ -602,7 +603,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 
       <div class="price-row">
         <span class="price-main" id="price-main">${priceHtml(prices)}</span>
-        <span class="price-orig" id="price-orig"${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
+        <span class="price-orig" id="price-orig"${exampleAttr(prices.originalIsDefault)}${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
       </div>
       <p class="price-note" id="price-note">Billed monthly · Free shipping · Cancel anytime</p>
 
@@ -653,7 +654,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 </section>
 
 <!-- REVIEWS -->
-<section class="reviews-section">
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div class="reviews-header">
     <div class="reviews-score">
       <div class="reviews-big-num">4.9</div>

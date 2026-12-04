@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import { t as trans } from '@/lib/i18n/ui-labels'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
@@ -368,9 +369,9 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
     <ul class="hero-list">${benefitsHTML}</ul>
     <div class="hero-rating">
       <div class="hero-stars">${stars(5)}</div>
-      <span class="hero-rating-text"><strong>4.9/5</strong> · 12,000+ happy pets</span>
+      <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 12,000+ happy pets</span>
     </div>
-    <div class="hero-urgency">${urgency}</div>
+    <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <a href="javascript:void(0)" class="hero-cta">${ctaText}</a>
   </div>
   <div class="hero-right">
@@ -414,13 +415,13 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <div class="prod-sub">Natural · Vet Approved · Ultra Durable</div>
       <div class="prod-rating">
         <div class="prod-stars">${stars(5)}</div>
-        <span class="prod-rating-text">4.9 · 12,000+ reviews</span>
+        <span class="prod-rating-text" ${EXAMPLE_ATTR}>4.9 · 12,000+ reviews</span>
       </div>
       <div class="size-label">Size: <span id="size-selected">M</span> <a href="javascript:void(0)" class="size-guide">Size guide →</a></div>
       <div class="sizes">${sizesHTML}</div>
       <div class="price-row">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Free shipping · 30-day guarantee</p>
@@ -455,7 +456,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
   </div>
 </section>
 
-<section class="reviews-section">
+<section class="reviews-section" ${EXAMPLE_ATTR}>
   <div class="reviews-inner">
     <div class="section-eyebrow">${trans(lang, 'bespoke.nav.reviewsShort')}</div>
     <h2 class="section-h">12,000+ happy pets can't be wrong.</h2>

@@ -6,6 +6,7 @@ import { scrapeWithScrapingBee } from './providers/scrapingbee'
 import { scrapeWithBrightData } from './providers/brightdata'
 import { scrapeViaFetch } from './providers/fetch'
 import { fetchShopifyVariants } from './shopify-variants'
+import { sanitizeSocialLinks } from './social-links'
 import { parsePrice } from '@/lib/price/parse-price'
 import { normalizeProductImages } from './images'
 import { assessScrapedProduct, stripJunk } from './quality'
@@ -377,6 +378,7 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
       : [],
     rating: typeof product.rating === 'number' ? product.rating : null,
     reviews_count: typeof product.reviews_count === 'number' ? product.reviews_count : null,
+    social_links: sanitizeSocialLinks(product.social_links),
     source_url: product.source_url ?? '',
   }
 }

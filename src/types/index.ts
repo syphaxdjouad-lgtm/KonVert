@@ -197,6 +197,9 @@ export interface LandingPageData {
     location?: string
   }[]
 
+  // Profils sociaux réels (issus du scraping) — conditionne community_callout
+  social_links?: string[]
+
   // Mot du fondateur — humanise la marque
   founder_note?: {
     name: string
@@ -354,4 +357,6 @@ export interface ScrapedProduct {
   // Le front affiche alors un warning non-bloquant invitant à vérifier.
   partial?: boolean
   scrape_warning?: string
+  // Profils Instagram/TikTok réellement liés depuis la page scrapée
+  social_links?: string[]
 }

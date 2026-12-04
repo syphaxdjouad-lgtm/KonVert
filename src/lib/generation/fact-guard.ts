@@ -16,6 +16,7 @@
 
 import type { LandingPageData, ScrapedProduct } from '@/types'
 import { parsePrice } from '@/lib/price/parse-price'
+import { sanitizeSocialLinks } from '@/lib/scraper/social-links'
 
 // ─── Normalisation texte ────────────────────────────────────────────────────
 
@@ -240,7 +241,11 @@ export function enforceSourceFacts(input: LandingPageData, product: ScrapedProdu
       transformation: clean(d.story.transformation),
     }
   }
-  if (d.community_callout && !keep(`${d.community_callout.title} ${d.community_callout.description}`)) {
+  // Communauté : uniquement avec de vrais profils sociaux scrapés
+  const social = sanitizeSocialLinks(product.social_links)
+  if (social.length > 0) d.social_links = social
+  else delete d.social_links
+  if (d.community_callout && (social.length === 0 || !keep(`${d.community_callout.title} ${d.community_callout.description}`))) {
     delete d.community_callout
   }
 

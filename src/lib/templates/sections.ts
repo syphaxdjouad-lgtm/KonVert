@@ -824,6 +824,10 @@ export function renderCommunityCallout(d: LandingPageData, t: SectionTheme = DEF
   if (!d.community_callout) return ''
   const cc = d.community_callout
   if (!cc.title && !cc.description) return ''
+  // Uniquement avec de vrais profils scrapés : jamais de boutons sociaux
+  // décoratifs vers des comptes qui n'existent pas.
+  const links = (d.social_links ?? []).filter(l => /^https:\/\/www\.(instagram|tiktok)\.com\/[A-Za-z0-9._@]+\/?$/.test(l))
+  if (links.length === 0) return ''
   const lang = d.language
 
   // Icônes Instagram + TikTok SVG inline
@@ -840,12 +844,14 @@ ${mq('comu', `.comu-inner{flex-direction:column!important;text-align:center!impo
         <h2 style="font-size:28px;font-weight:800;color:${t.text};letter-spacing:-0.03em;margin:0 0 12px 0;line-height:1.2;">${cc.title}</h2>
         <p style="font-size:15px;color:${t.textMuted};line-height:1.65;margin:0 0 20px 0;">${cc.description}</p>
         <div class="comu-icons" style="display:flex;gap:16px;align-items:center;">
-          <span style="display:inline-flex;align-items:center;gap:8px;color:${t.primary};">${igIcon}<span style="font-size:13px;font-weight:600;">Instagram</span></span>
-          <span style="display:inline-flex;align-items:center;gap:8px;color:${t.primary};">${tkIcon}<span style="font-size:13px;font-weight:600;">TikTok</span></span>
+          ${links.map(l => {
+            const ig = l.includes('instagram.com')
+            return `<a href="${l}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;color:${t.primary};text-decoration:none;">${ig ? igIcon : tkIcon}<span style="font-size:13px;font-weight:600;">${ig ? 'Instagram' : 'TikTok'}</span></a>`
+          }).join('')}
         </div>
       </div>
       <div style="flex-shrink:0;">
-        <div style="background:${t.primary};color:#fff;padding:16px 32px;border-radius:100px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;">${cc.cta ?? trans(lang, 'legacy.communityCallout.defaultCta')}</div>
+        <a href="${links[0]}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:${t.primary};color:#fff;padding:16px 32px;border-radius:100px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;">${cc.cta ?? trans(lang, 'legacy.communityCallout.defaultCta')}</a>
       </div>
     </div>
   </div>

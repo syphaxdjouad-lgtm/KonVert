@@ -23,6 +23,7 @@ import { detectProductType } from '@/lib/templates/detect-product-type'
 import { getSectionPolicy, policyToLegacyKeys, type SectionPolicy } from './section-policy'
 import { detectLangDrift } from './lang-drift'
 import { enforceSourceFacts } from './fact-guard'
+import { sanitizeSocialLinks } from '@/lib/scraper/social-links'
 
 // Champ LandingPageData vidé par chaque SectionKey legacy quand la section est
 // "discouraged" par la policy — renderRichSections/SECTION_RENDERERS skippent
@@ -278,6 +279,11 @@ export function sanitizeLandingPageData(d: LandingPageData): LandingPageData {
       objection: escapeHtml(o.objection ?? ''),
       response:  escapeHtml(o.response ?? ''),
     }))
+  }
+
+  if (Array.isArray(d.social_links)) {
+    const social = sanitizeSocialLinks(d.social_links)
+    if (social.length > 0) out.social_links = social
   }
 
   if (d.community_callout) {

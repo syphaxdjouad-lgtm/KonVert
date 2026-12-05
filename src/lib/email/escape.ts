@@ -20,7 +20,6 @@ export function escapeDecoded(input: unknown): string {
 export function plainText(input: unknown, max = 120): string {
   if (input === null || input === undefined) return ''
   return decodeHtmlEntities(input)
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')

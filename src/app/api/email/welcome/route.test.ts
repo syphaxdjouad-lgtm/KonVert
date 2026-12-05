@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const { getUser, sendEmail, profile } = vi.hoisted(() => ({
   getUser: vi.fn(),
-  sendEmail: vi.fn(async (_arg: unknown) => ({})),
+  sendEmail: vi.fn(async (...args: unknown[]) => args),
   profile: { name: 'Alice' as string | null },
 }))
 

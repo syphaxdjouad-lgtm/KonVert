@@ -90,7 +90,7 @@ function analyzeHtml(html: string): { criteria: Criterion[]; metrics: Metrics } 
       { id: 'proof',     label: 'Preuve sociale',      hint: 'Ajoute des étoiles, avis ou témoignages clients',       points: 10, passed: hasProof },
       { id: 'price',     label: 'Prix visible',        hint: 'Affiche clairement le prix du produit',                 points: 10, passed: hasPrice },
       { id: 'urgency',   label: 'Urgence / scarcité',  hint: 'Timer ou mention "Stock limité" / "Offre limitée"',     points: 10, passed: hasUrgency },
-      { id: 'guarantee', label: 'Garantie',            hint: 'Mentionne "Satisfait ou remboursé" ou garantie X jours', points: 5,  passed: hasGuarantee },
+      { id: 'guarantee', label: 'Garantie',            hint: 'Indique ta vraie politique de garantie et de retour', points: 5,  passed: hasGuarantee },
       { id: 'viewport',  label: 'Mobile responsive',   hint: 'Meta viewport doit être présente dans le HTML',         points: 5,  passed: hasViewport },
       { id: 'leaks',     label: 'Peu de liens fuite',  hint: 'Retire les liens de navigation/footer superflus',       points: 10, passed: fewLeaks },
     ],

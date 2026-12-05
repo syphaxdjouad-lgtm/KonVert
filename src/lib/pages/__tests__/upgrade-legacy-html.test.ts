@@ -5,6 +5,7 @@ import {
   addCurrencyToBarePrices,
   moveTrailingSectionsBeforeFooter,
   COMPAT_STYLE_ATTR,
+  neutralizeInventedPolicies,
 } from '../upgrade-legacy-html'
 import { t } from '@/lib/i18n/ui-labels'
 
@@ -107,5 +108,42 @@ describe('upgradeLegacyHtml — garde-fous', () => {
   it('sans image produit, garde les images existantes', () => {
     const html = '<img src="https://images.unsplash.com/p">'
     expect(upgradeLegacyHtml(html, { images: [] })).toContain('unsplash')
+  })
+})
+
+describe('neutralizeInventedPolicies — libellés chiffrés des anciens gabarits', () => {
+  it.each([
+    ["<span>Dès 50€ d'achat</span>", 'fr', 'trust.fromAmount'],
+    ['<span>Dès 50€ d&#39;achat</span>', 'fr', 'trust.fromAmount'],
+    ['<p>From €49 purchase</p>', 'en', 'trust.fromAmount'],
+    ['<span> Retour 30j </span>', 'fr', 'trust.returnDays'],
+    ['<span>30-day return</span>', 'en', 'trust.returnDays'],
+    ['<span>Express 24h</span>', 'fr', 'trust.expressHours'],
+    ['<span>Garantie 5 ans</span>', 'fr', 'trust.warrantyYears'],
+    ['<span>2-year warranty</span>', 'en', 'trust.warrantyYears'],
+    ['<span>Garantie 30 jours</span>', 'fr', 'hero.guarantee30'],
+    ['<span>Livraison rapide 48h</span>', 'fr', 'trust.fastShipping48h'],
+  ])('%s → libellé sans chiffre', (html, lang, key) => {
+    const out = neutralizeInventedPolicies(html)
+    expect(out).toContain(t(lang, key))
+    expect(out).not.toMatch(/\d/)
+  })
+
+  it('respecte la casse majuscule (bandeaux défilants)', () => {
+    expect(neutralizeInventedPolicies('<span class="m">GARANTIE 2 ANS</span>')).toBe(
+      `<span class="m">${t('fr', 'trust.warrantyYears').toUpperCase()}</span>`,
+    )
+  })
+
+  it('ne touche pas un texte libre qui contient ces mots', () => {
+    const html = "<p>Notre garantie 2 ans couvre tout, dès 50€ d'achat.</p><span>35 avis</span>"
+    expect(neutralizeInventedPolicies(html)).toBe(html)
+  })
+
+  it('upgradeLegacyHtml applique la passe et reste idempotent', () => {
+    const page = "<html lang=\"fr\"><head></head><body><span>Dès 50€ d'achat</span><span>Retour 30j</span></body></html>"
+    const once = upgradeLegacyHtml(page)
+    expect(once).not.toMatch(/50€|30j/)
+    expect(upgradeLegacyHtml(once)).toBe(once)
   })
 })

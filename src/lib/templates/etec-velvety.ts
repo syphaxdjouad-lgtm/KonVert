@@ -300,8 +300,8 @@ export function templateEtecVelvety(data: LandingPageData): string {
         <div style="display:flex;flex-wrap:wrap;gap:20px;">
           ${[
             [ico.leaf(15), data.hero_badges?.[0] || 'Premium quality'],
-            [ico.shield(15), data.hero_badges?.[1] || 'Satisfaction guaranteed'],
-            [ico.truck(15), 'Free shipping'],
+            [ico.shield(15), data.hero_badges?.[1] || 'Secure checkout'],
+            [ico.truck(15), 'Shipping costs at checkout'],
           ].map(([icon, label]) => `
             <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;">
               <span style="color:${C.accentLight};">${icon}</span>${label}
@@ -626,7 +626,7 @@ ${faqItems.length > 0 ? `<section style="background:${C.bg};padding:88px 0;borde
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-flex;align-items:center;gap:8px;background:${C.accentDark};color:#fff;padding:17px 48px;border-radius:100px;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 8px 28px rgba(30,61,47,.25);transition:transform .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || 'Shop the collection'} →
   </a>
-  <p style="margin-top:20px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">Free shipping · Returns accepted · ${data.hero_badges?.[0] || 'Premium quality'} · ${data.hero_badges?.[1] || 'Satisfaction guaranteed'}</p>
+  <p style="margin-top:20px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">Shipping and return terms at checkout · ${data.hero_badges?.[0] || 'Premium quality'} · ${data.hero_badges?.[1] || 'Legal warranty'}</p>
 </section>
 
 

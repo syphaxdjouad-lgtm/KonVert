@@ -109,7 +109,7 @@ export function templateEtecPrime(data: LandingPageData): string {
   const headline      = data.headline       || 'Feel extraordinary. Every single day.'
   const subtitle      = data.subtitle       || '75 science-backed nutrients in one daily supplement. No guesswork, no compromise — just everything your body needs to thrive.'
   const ctaText       = data.cta            || 'Start Your Transformation →'
-  const urgency       = data.urgency        || '🔥 Save 20% on first order · Free shipping · Cancel anytime'
+  const urgency       = data.urgency        || '🔥 Save 20% on first order · Cancel anytime'
   const prices        = resolveDisplayPrices(data.price, data.original_price, '99', lang)
   // Valeurs injectées dans le script du sélecteur de formule (échappées pour <script>).
   const jsHtml = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c')
@@ -477,11 +477,11 @@ export function templateEtecPrime(data: LandingPageData): string {
 <!-- TICKER -->
 <div class="ticker" style="margin-top:64px">
   <div class="ticker-track">
-    <span>✦ Free shipping on all orders</span>
-    <span>✦ Money-back guarantee</span>
+    <span>✦ Secure checkout</span>
+    <span>✦ Legal warranty</span>
     <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
-    <span>✦ Free shipping on all orders</span>
-    <span>✦ Money-back guarantee</span>
+    <span>✦ Secure checkout</span>
+    <span>✦ Legal warranty</span>
     <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
   </div>
 </div>
@@ -503,7 +503,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     <div style="height:16px"></div>
     <div class="hero-cta">
       <a href="javascript:void(0)" class="hero-btn">${ctaText}</a>
-      <p class="hero-sub">Free shipping · Cancel anytime · Money-back guarantee</p>
+      <p class="hero-sub">Secure checkout · Cancel anytime · Legal warranty</p>
     </div>
   </div>
   <div class="hero-right">
@@ -577,7 +577,7 @@ export function templateEtecPrime(data: LandingPageData): string {
         <span class="price-main" id="price-main">${priceHtml(prices)}</span>
         <span class="price-orig" id="price-orig"${exampleAttr(prices.originalIsDefault)}${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
       </div>
-      <p class="price-note" id="price-note">Billed monthly · Free shipping · Cancel anytime</p>
+      <p class="price-note" id="price-note">Billed monthly · Cancel anytime</p>
 
       <div class="qty-row">
         <span class="qty-label">${trans(lang, 'qty.srLabel')}</span>
@@ -592,9 +592,9 @@ export function templateEtecPrime(data: LandingPageData): string {
       <button class="wishlist-btn">${ICON_HEART} Save to Wishlist</button>
 
       <div class="trust-row">
-        <div class="trust-item">${ICON_TRUCK} Free shipping</div>
+        <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
         <div class="trust-item">${ICON_LOCK} Secure checkout</div>
-        <div class="trust-item">${ICON_SHIELD} Money-back guarantee</div>
+        <div class="trust-item">${ICON_SHIELD} Legal warranty</div>
       </div>
     </div>
   </div>
@@ -644,12 +644,12 @@ export function templateEtecPrime(data: LandingPageData): string {
 <section class="guarantee-section">
   <div class="guarantee-inner">
     <div class="guarantee-badge">🛡️</div>
-    <h2 class="guarantee-title">${data.guarantee?.title || 'Money-Back Guarantee'}</h2>
-    <p class="guarantee-text">${data.guarantee?.description || `Essayez ${productName}. Si vous n'êtes pas entièrement satisfait — pour quelque raison que ce soit — nous vous remboursons intégralement. Sans condition.`}</p>
+    <h2 class="guarantee-title">${data.guarantee?.title || 'Legal Warranty'}</h2>
+    <p class="guarantee-text">${data.guarantee?.description || `${productName} bénéficie de la garantie légale de conformité. Conditions de retour indiquées au paiement.`}</p>
     <div class="guarantee-tags">
-      <div class="guarantee-tag">${ICON_CHECK} Full refund</div>
-      <div class="guarantee-tag">${ICON_CHECK} No return required</div>
-      <div class="guarantee-tag">${ICON_CHECK} No questions asked</div>
+      <div class="guarantee-tag">${ICON_CHECK} Legal warranty</div>
+      <div class="guarantee-tag">${ICON_CHECK} Secure checkout</div>
+      <div class="guarantee-tag">${ICON_CHECK} Terms at checkout</div>
     </div>
   </div>
 </section>
@@ -675,7 +675,7 @@ ${faqItems.length > 0 ? `<section class="faq-section">
     <h2 class="final-title">Ready to feel <span>extraordinary?</span></h2>
     <p class="final-sub">${data.final_pitch || `Rejoignez des milliers de personnes qui ont fait de ${productName} leur routine quotidienne. Votre meilleur vous commence ici.`}</p>
     <a href="javascript:void(0)" class="final-btn">${ctaText}</a>
-    <p class="final-note">Free shipping · Money-back guarantee · Cancel anytime</p>
+    <p class="final-note">Secure checkout · Legal warranty · Cancel anytime</p>
   </div>
 </section>
 
@@ -741,11 +741,11 @@ ${faqItems.length > 0 ? `<section class="faq-section">
       pm.innerHTML = mainPriceHtml;
       po.textContent = origPriceText;
       po.style.display = origPriceText ? '' : 'none';
-      pn.textContent = 'Billed monthly · Free shipping · Cancel anytime';
+      pn.textContent = 'Billed monthly · Cancel anytime';
     } else {
       pm.innerHTML = mainPriceHtml;
       po.style.display = 'none';
-      pn.textContent = 'One-time purchase · Free shipping';
+      pn.textContent = 'One-time purchase';
     }
   }
 

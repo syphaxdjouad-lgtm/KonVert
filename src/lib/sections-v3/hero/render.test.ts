@@ -91,7 +91,7 @@ describe('renderHero', () => {
   // P1-3 : trust badges dans le hero
   it('P1-3 : trust badges compacts présents dans le hero (garantie, livraison, paiement)', () => {
     const html = renderHero(baseData, softTokens)
-    expect(html).toContain('Garantie satisfaction')
+    expect(html).toContain('Garantie légale de conformité')
     expect(html).not.toContain('30 jours')
     expect(html).toContain('Livraison rapide')
     expect(html).toContain('Paiement sécurisé')

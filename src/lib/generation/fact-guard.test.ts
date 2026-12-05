@@ -168,6 +168,53 @@ describe('enforceSourceFacts — affirmations d\'absence de variantes (QA 2026-1
   })
 })
 
+describe('promesses non chiffrées et matières (06/12)', () => {
+  const ring: ScrapedProduct = {
+    title: 'Bague fine ajustable',
+    description: 'Bague fine ajustable, finition polie. Livraison suivie.',
+    images: [],
+    price: '29',
+    original_price: null,
+    variants: [],
+    rating: null,
+    reviews_count: null,
+    source_url: 'https://example.com/bague',
+  }
+  const src = buildSourceFacts(ring)
+
+  it.each([
+    'Livraison offerte',
+    'Satisfait ou remboursé',
+    'Retours gratuits',
+    'Sans condition',
+    'Testé & approuvé',
+    'Qualité premium garantie',
+    'Or 18 carats',
+    'Bague plaquée or',
+    'Argent 925',
+    'Cuir véritable',
+  ])('rejette « %s » absent de la source', (text) => {
+    expect(hasUnsupportedClaim(text, src)).toBe(true)
+  })
+
+  it.each(['Une finition polie, élégante au quotidien', 'Ajustable, or tout simplement facile à porter'])(
+    'garde « %s »',
+    (text) => expect(hasUnsupportedClaim(text, src)).toBe(false),
+  )
+
+  it('autorise la matière et la promesse présentes dans la source', () => {
+    const gold = buildSourceFacts({ ...ring, description: 'Bague en or 18 carats. Livraison offerte.' })
+    expect(hasUnsupportedClaim('Or 18 carats', gold)).toBe(false)
+    expect(hasUnsupportedClaim('Livraison offerte', gold)).toBe(false)
+    expect(hasUnsupportedClaim('Argent 925', gold)).toBe(true)
+    expect(hasUnsupportedClaim('Satisfait ou remboursé', gold)).toBe(true)
+  })
+
+  it('le prompt système interdit ces promesses sans source', () => {
+    expect(buildSystemPrompt('fr')).toMatch(/satisfait ou remboursé, livraison ou retours gratuits/)
+  })
+})
+
 describe('affirmations produit — certification, label, récompense, environnement, santé (06/12)', () => {
   const lotion: ScrapedProduct = {
     title: 'Respire Lait Fluide Corps',

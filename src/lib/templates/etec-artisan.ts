@@ -51,7 +51,7 @@ export function templateEtecArtisan(data: LandingPageData): string {
     </div>`).join('')
 
   const values = [
-    { icon: ico.leaf(24), title: benefits[0] || '100% Naturel', desc: data.subtitle || 'Ingrédients naturels et biologiques, sans produit chimique' },
+    { icon: ico.leaf(24), title: benefits[0] || 'Fait avec soin', desc: data.subtitle || 'Pensé pour le quotidien' },
     { icon: ico.recycle(24), title: benefits[1] || 'Fait avec soin', desc: 'Chaque pièce est préparée avec attention' },
     { icon: ico.flask(24), title: benefits[2] || 'Fait main', desc: 'Chaque produit est fabriqué artisanalement avec amour' },
   ]
@@ -245,7 +245,7 @@ ${renderRichSections(data, withNativeFaq(ARTISAN_THEME, data))}
     <p style="font-size:15px;color:rgba(251,243,237,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'Crimson Text',serif;font-size:48px;font-weight:700;color:#FF871D;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="ar-btn" style="font-size:15px;padding:18px 52px;">${data.cta || 'Adopter maintenant'}</button>
-    <p style="font-size:12px;color:rgba(251,243,237,0.3);margin-top:20px;">100% naturel · Fait main · ${trans(lang, 'trust.freeShippingOffered')}</p>
+    <p style="font-size:12px;color:rgba(251,243,237,0.3);margin-top:20px;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered')].join(' · ')}</p>
   </div>
 </section>
 

@@ -50,7 +50,7 @@ export function templateEtecJewel(data: LandingPageData): string {
     </div>`).join('')
 
   const crafts = [
-    { title: benefits[0] || 'Or 18 carats', desc: data.subtitle || 'Matériaux précieux pour une brillance durable' },
+    { title: benefits[0] || 'Finitions soignées', desc: data.subtitle || 'Matériaux précieux pour une brillance durable' },
     { title: benefits[1] || 'Fait main', desc: 'Chaque pièce est façonnée à la main par nos maîtres joailliers' },
     { title: benefits[2] || 'Élégance', desc: 'Une pièce choisie avec soin' },
   ]
@@ -85,7 +85,7 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
 
 <!-- TOP BAR -->
 <div style="background:#a37249;color:#fff;text-align:center;padding:10px 20px;font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;">
-  ${data.urgency || 'Collection exclusive — Écrin cadeau offert'}
+  ${data.urgency || 'Collection exclusive'}
 </div>
 
 <!-- BREADCRUMB -->
@@ -167,14 +167,14 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
   <div style="max-width:800px;margin:0 auto;">
     <div style="display:flex;gap:0;margin-bottom:32px;border-bottom:1px solid rgba(163,114,73,0.15);">
       ${[
-        { label: 'Détails', content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Façonné à la main dans notre atelier parisien. Or 18 carats, pierres précieuses. Poinçon de maître. Finition polie miroir. Livré dans un écrin de luxe avec certificat d'authenticité.</p>` },
+        { label: 'Détails', content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Matière, dimensions et finitions : se référer à la description du produit.</p>` },
         { label: 'Entretien', content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Nettoyez avec un chiffon doux. Évitez le contact avec les produits chimiques. Rangez dans l'écrin fourni. Révision gratuite chaque année dans notre atelier.</p>` },
         { label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Livraison suivie. Emballage soigné. Frais et délais indiqués au moment du paiement. Suivi en temps réel. Livraison en Europe et international disponible.</p>` },
       ].map((t, i) => `
       <button onclick="(function(){document.querySelectorAll('.tp-jw').forEach(function(p,j){p.style.display=j===${i}?'block':'none';});document.querySelectorAll('.tbtn-jw').forEach(function(b,j){b.style.borderBottom=j===${i}?'1px solid #a37249':'1px solid transparent';b.style.color=j===${i}?'#ddab6a':'#666';b.style.marginBottom='-1px';});})()" class="tbtn-jw" style="padding:14px 28px;background:none;border:none;border-bottom:${i===0?'1px solid #a37249':'1px solid transparent'};color:${i===0?'#ddab6a':'#666'};font-family:'Poppins',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-bottom:-1px;transition:all .3s;">${t.label}</button>`).join('')}
     </div>
     ${[
-      `<p style="font-size:14px;color:#868686;line-height:1.8;">Façonné à la main dans notre atelier parisien. Or 18 carats, pierres précieuses. Poinçon de maître. Finition polie miroir. Livré dans un écrin de luxe avec certificat d'authenticité.</p>`,
+      `<p style="font-size:14px;color:#868686;line-height:1.8;">Matière, dimensions et finitions : se référer à la description du produit.</p>`,
       `<p style="font-size:14px;color:#868686;line-height:1.8;">Nettoyez avec un chiffon doux. Évitez le contact avec les produits chimiques. Rangez dans l'écrin fourni. Révision gratuite chaque année dans notre atelier.</p>`,
       `<p style="font-size:14px;color:#868686;line-height:1.8;">Livraison suivie. Emballage soigné. Frais et délais indiqués au moment du paiement. Suivi en temps réel. Livraison en Europe et international disponible.</p>`,
     ].map((c, i) => `<div class="tp-jw" style="display:${i===0?'block':'none'};">${c}</div>`).join('')}

@@ -94,7 +94,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#FE
 <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:36px;">${data.subtitle}</p>
 ${data.price ? `<p style="font-family:'Inconsolata',monospace;font-size:56px;font-weight:900;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#000;color:#fff;border:none;padding:18px 52px;font-family:'Inconsolata',monospace;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;">${data.cta || 'Cop now'}</button>
-<p style="font-family:'Inconsolata',monospace;font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;">Limited edition · Express shipping · Free returns</p>
+<p style="font-family:'Inconsolata',monospace;font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;">Limited edition · Secure checkout · Return terms at checkout</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
 ${renderRichSections(data, withNativeFaq(SUPREME_THEME, data))}

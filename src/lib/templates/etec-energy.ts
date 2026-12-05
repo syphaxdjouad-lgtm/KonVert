@@ -303,7 +303,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;background:${C.card};font-family:'Barlow',sans-serif;">
-          <strong style="color:${C.text};">Satisfait ou remboursé.</strong> Si tu ne vois pas de résultats après une utilisation conforme, on te rembourse intégralement. Sans question, sans frais. Notre confiance en nos produits est totale.
+          ${trans(lang, 'bespoke.blue.tabGuaranteeBody')}
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;display:none;background:${C.card};font-family:'Barlow',sans-serif;">
           ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">suivie</strong>. Frais et délais indiqués au moment du paiement. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>

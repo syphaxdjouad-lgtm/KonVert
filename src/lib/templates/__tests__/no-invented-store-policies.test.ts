@@ -43,11 +43,11 @@ describe('détecteur — exemples connus', () => {
     'Livraison 2–4 jours ouvrés', 'Expédition sous 24h', 'Express 48h', 'Ships in 24h',
     'Dispatched within 24-48h.', 'Garantie 2 ans', '5-year warranty', 'Lifetime warranty',
     '2 ans\nGarantie', '12 mois de garantie', 'Garantie à vie', 'Garantie\n12 mois constructeur',
-    '24h\nLivraison express', 'Gratuit dès 40€', 'Commandez avant 14h, expédié aujourd\'hui',
+    '24h\nLivraison express', 'Gratuit dès 40€', 'Commandez avant 14h, expédié aujourd\'hui', 'Réponse sous 24 h', 'We reply within 24 hours', 'Garantie\n2 ans\n6 mois\n1 an',
   ])('détecte « %s »', (text) => {
     expect(findPolicies(text).length).toBeGreaterThan(0)
   })
-  it.each(['Livraison suivie', 'Garantie fabricant', 'Il y a 2 jours', 'Livraison rapide', '4,8/5 — 2 400 avis'])(
+  it.each(['Livraison suivie', 'Garantie fabricant', 'Il y a 2 jours', 'Livraison rapide', '4,8/5 — 2 400 avis', 'Support client disponible', 'Quel est le délai de livraison ?'])(
     'ignore « %s »',
     (text) => expect(findPolicies(text)).toEqual([]),
   )

@@ -46,6 +46,54 @@ describe('withPromiseFlags — repérage dans l’aperçu éditeur', () => {
     ])
   })
 
+  it('QA 06/12 : cible le plus petit élément de texte, jamais la section', async () => {
+    const doc = await runInEditor(`
+      <section id="cta"><h2>Prêt à essayer ?</h2><a href="#">Commander</a>
+        <span>Livraison gratuite</span> · <span>Retours acceptés</span></section>
+      <div id="wrap"><p>Un texte neutre.</p><span>Satisfait ou remboursé</span></div>
+    `)
+    expect(doc.getElementById('cta')!.hasAttribute(PROMISE_ATTR_NAME)).toBe(false)
+    expect(doc.getElementById('wrap')!.hasAttribute(PROMISE_ATTR_NAME)).toBe(false)
+    expect(flagged(doc)).toEqual(['Livraison gratuite', 'Retours acceptés', 'Satisfait ou remboursé'])
+  })
+
+  it('QA 06/12 : garde une phrase entière quand la promesse est coupée par une balise', async () => {
+    const doc = await runInEditor('<p>Expédié <strong>sous 24 h</strong>.</p>')
+    expect(flagged(doc)).toEqual(['Expédié sous 24 h.'])
+  })
+
+  it('QA 06/12 : lignes de tableau, FAQ, bandeau, remboursement, support, naturel', async () => {
+    const doc = await runInEditor(`
+      <table><tr><th>Garantie</th><td>2 ans</td><td>6 mois</td><td>1 an</td></tr>
+        <tr><th>Couleur</th><td>Noir</td><td>Blanc</td><td>Gris</td></tr></table>
+      <button>Quel est le délai de livraison ?</button>
+      <summary>La livraison est-elle gratuite ?</summary>
+      <details><summary>Livraison offerte ?</summary></details>
+      <div class="marquee"><span>LIVRAISON ET RETOURS GRATUITS</span></div>
+      <p>Écoutez-les 30 jours chez vous. Pas convaincu ? On vous rembourse.</p>
+      <p>Réponse sous 24 h</p>
+      <li>100% Naturel</li>
+      <p>4,8/5 — 2 400 avis</p>
+      <p>Plus de 10 000 clients satisfaits</p>
+      <p>« Super produit, livré vite » — Julie</p>
+    `)
+    expect(flagged(doc)).toEqual([
+      'Garantie',
+      'Livraison offerte ?',
+      'LIVRAISON ET RETOURS GRATUITS',
+      'Écoutez-les 30 jours chez vous. Pas convaincu ? On vous rembourse.',
+      'Réponse sous 24 h',
+      '100% Naturel',
+    ])
+  })
+
+  it('QA 06/12 : badge au-dessus du bloc, sans recouvrir le texte ni déborder', () => {
+    const html = withPromiseFlags('<head></head>')
+    expect(html).toMatch(/::after\{[^}]*transform:translateY\(-100%\)/)
+    expect(html).toMatch(/::after\{[^}]*max-width:100%/)
+    expect(html).not.toMatch(/::after\{[^}]*top:0;right:0;z-index/)
+  })
+
   it('ne modifie pas le texte', async () => {
     const doc = await runInEditor('<p>Expédié sous 24 h.</p>')
     expect(doc.querySelector('p')!.textContent).toBe('Expédié sous 24 h.')

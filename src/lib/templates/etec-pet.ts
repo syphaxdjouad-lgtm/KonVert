@@ -46,8 +46,8 @@ function stars(n: number) {
 }
 
 const BENEFITS_GRID = [
-  { emoji: '🌱', title: 'All Natural',      desc: 'Zero artificial ingredients. Every component is safe if your pet chews on it.' },
-  { emoji: '🛡️', title: 'Vet Approved',    desc: 'Reviewed and recommended by 200+ licensed veterinarians across North America.' },
+  { emoji: '🌱', title: 'Thoughtful Design', desc: 'Designed with your pet\'s comfort in mind.' },
+  { emoji: '🛡️', title: 'Made for Daily Use', desc: 'Designed for everyday play, walks and cuddles.' },
   { emoji: '💪', title: 'Ultra Durable',    desc: 'Tested to withstand 10,000+ uses. Built for the most energetic dogs and cats.' },
   { emoji: '💚', title: 'Made with Care',  desc: 'Thoughtfully designed for your pet\'s everyday comfort.' },
   { emoji: '🎯', title: 'Perfect Fit',      desc: 'Available in 4 sizes. Our fit guide ensures your pet\'s perfect match every time.' },
@@ -89,8 +89,8 @@ export function templateEtecPet(data: LandingPageData): string {
   const productName   = data.product_name   || 'BarkBuddy Pro Chew Toy'
   const headline      = data.headline       || 'Because your pet deserves the best.'
   const subtitle      = data.subtitle       || '100% natural materials, vet-approved, built to last. The toy your dog or cat won\'t be able to put down.'
-  const ctaText       = data.cta            || 'Get Yours — Free Shipping 🐾'
-  const urgency       = data.urgency        || '🐾 Free shipping on all orders · Money-back guarantee'
+  const ctaText       = data.cta            || 'Get Yours 🐾'
+  const urgency       = data.urgency        || '🐾 Secure checkout · Shipping and return terms at checkout'
   const prices        = resolveDisplayPrices(data.price, data.original_price, '49', lang)
 
   const benefitsRaw = data.benefits || []
@@ -99,7 +99,7 @@ export function templateEtecPet(data: LandingPageData): string {
     benefitsRaw[1] || 'Ultra durable — tested to 10,000+ uses',
     benefitsRaw[2] || 'Available in 5 sizes — from chihuahua to great dane',
     benefitsRaw[3] || 'Easy to clean — dishwasher safe',
-    benefitsRaw[4] || 'Money-back guarantee if your pet doesn\'t love it',
+    benefitsRaw[4] || 'Shipping and return terms shown at checkout',
   ]
 
   // FAQ vide → section masquée : pas de questions d'exemple (résultats,
@@ -355,12 +355,12 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
 </nav>
 
 <div class="announce">
-  🐾 Free shipping on all orders · Money-back guarantee · Vet approved
+  🐾 Secure checkout · Shipping and return terms at checkout
 </div>
 
 <section class="hero">
   <div class="hero-left">
-    <div class="hero-badge">🏥 Vet Approved</div>
+    <div class="hero-badge">🐾 Made for pets</div>
     <h1 class="hero-h1">${headline}</h1>
     <p class="hero-sub">${subtitle}</p>
     <ul class="hero-list">${benefitsHTML}</ul>
@@ -409,7 +409,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
     </div>
     <div>
       <div class="prod-name">${productName}</div>
-      <div class="prod-sub">Natural · Vet Approved · Ultra Durable</div>
+      <div class="prod-sub">Made for everyday play</div>
       <div class="prod-rating">
         <div class="prod-stars">${stars(5)}</div>
         <span class="prod-rating-text" ${EXAMPLE_ATTR}>4.9 · 12,000+ reviews</span>
@@ -421,7 +421,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
         ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
-      <p class="price-note">Free shipping · Money-back guarantee</p>
+      <p class="price-note">Shipping and return terms at checkout</p>
       <div class="qty-row">
         <span class="qty-label">${trans(lang, 'qty.srLabel')}</span>
         <div class="qty-ctrl">
@@ -433,8 +433,8 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <button class="add-btn">${ctaText}</button>
       <button class="wish-btn">${ICON_HEART} Add to Wishlist</button>
       <div class="trust-row">
-        <div class="trust-item">${ICON_TRUCK} Free shipping</div>
-        <div class="trust-item">${ICON_SHIELD} Money-back guarantee</div>
+        <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
+        <div class="trust-item">${ICON_SHIELD} Legal warranty</div>
         <div class="trust-item">${ICON_LEAF} Natural materials</div>
       </div>
     </div>
@@ -464,12 +464,12 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
 <div class="guarantee">
   <div class="guar-inner">
     <span class="guar-emoji">🛡️</span>
-    <h2 class="guar-title">Pet Happiness Guarantee</h2>
-    <p class="guar-text">If your pet doesn't absolutely love it — for any reason — contact us and we'll give you a full refund. No photos needed. No hassle. We trust you.</p>
+    <h2 class="guar-title">Our Guarantee</h2>
+    <p class="guar-text">Your purchase is covered by the legal warranty of conformity. Return terms are shown at checkout.</p>
     <div class="guar-tags">
-      <div class="guar-tag">${ICON_CHECK} Full refund</div>
-      <div class="guar-tag">${ICON_CHECK} No return required</div>
-      <div class="guar-tag">${ICON_CHECK} No questions asked</div>
+      <div class="guar-tag">${ICON_CHECK} Legal warranty</div>
+      <div class="guar-tag">${ICON_CHECK} Secure checkout</div>
+      <div class="guar-tag">${ICON_CHECK} Terms at checkout</div>
     </div>
   </div>
 </div>
@@ -484,7 +484,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 
 <div class="cta-section">
   <h2 class="cta-title">Your pet is waiting. 🐾</h2>
-  <p class="cta-sub">Join 12,000+ pet parents who made the switch. Free shipping, money-back guarantee.</p>
+  <p class="cta-sub">Join 12,000+ pet parents who made the switch.</p>
   <a href="javascript:void(0)" class="cta-btn">${ctaText}</a>
 </div>
 
@@ -519,7 +519,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
     </div>
     <div class="footer-bottom">
       <span class="footer-copy">© ${new Date().getFullYear()} PetCo. All rights reserved.</span>
-      <span class="footer-copy">Vet Approved · Natural Materials · Made with ❤️</span>
+      <span class="footer-copy">Made with ❤️ for pets</span>
     </div>
   </div>
 </footer>

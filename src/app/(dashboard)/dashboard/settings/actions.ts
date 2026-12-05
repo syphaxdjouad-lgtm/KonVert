@@ -24,7 +24,8 @@ export async function updateProfileName(formData: FormData) {
     .eq('id', user.id)
 
   if (error) return { error: 'Erreur lors de la mise à jour' }
-  revalidatePath('/dashboard/settings')
+  // Layout inclus : l'avatar de l'en-tête lit le même nom.
+  revalidatePath('/dashboard', 'layout')
   return { success: true }
 }
 

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { User, CreditCard, Shield, Trash2, Zap, ArrowUpRight } from 'lucide-react'
 import SettingsClient from './SettingsClient'
 import ManageBillingButton from './ManageBillingButton'
+import { getUserInitial } from '@/lib/user-initial'
 
 export default async function SettingsPage() {
   const supabase = await createClient()
@@ -62,7 +63,7 @@ export default async function SettingsPage() {
               className="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-black flex-shrink-0"
               style={{ background: 'linear-gradient(135deg, #7c3aed, #5b21b6)' }}
             >
-              {(profile?.name || user.email || 'K')[0].toUpperCase()}
+              {getUserInitial(profile?.name, user.email)}
             </div>
             <div>
               <div className="font-bold text-[15px]" style={{ color: '#0f0f1e' }}>

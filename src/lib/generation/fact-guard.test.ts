@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { enforceSourceFacts, hasUnsupportedClaim, buildSourceFacts } from './fact-guard'
+import { buildSystemPrompt } from './generate'
 import type { LandingPageData, ScrapedProduct } from '@/types'
 
 // Cas QA prod 2026-12-04 : snowboard de démo Shopify, aucune note, aucune
@@ -164,5 +165,75 @@ describe('enforceSourceFacts — affirmations d\'absence de variantes (QA 2026-1
     const oneSize = { ...snowboard, description: 'Bonnet en laine, taille unique.' }
     const r = enforceSourceFacts({ ...inventedOutput, benefits: ['Taille unique adaptée à tous'] }, oneSize)
     expect(r.benefits).toEqual(['Taille unique adaptée à tous'])
+  })
+})
+
+describe('affirmations produit — certification, label, récompense, environnement, santé (06/12)', () => {
+  const lotion: ScrapedProduct = {
+    title: 'Respire Lait Fluide Corps',
+    description: 'Lait corps fluide à l\'aloe vera, pénètre rapidement, parfum frais.',
+    images: [],
+    price: '20.9',
+    original_price: null,
+    variants: [],
+    rating: null,
+    reviews_count: null,
+    source_url: 'https://example.com/lait',
+  }
+  const src = buildSourceFacts(lotion)
+
+  it.each([
+    'Meilleur Produit Pharma de l\'année',
+    'Certifié bio et contrôlé en laboratoire.',
+    'Neutre en carbone',
+    'Dermatologiquement testé',
+    'Hypoallergénique et vegan',
+    'Cliniquement prouvé',
+    'Emballage recyclable',
+  ])('rejette « %s » absent de la source', (text) => {
+    expect(hasUnsupportedClaim(text, src)).toBe(true)
+  })
+
+  it.each([
+    'Pénètre rapidement sans coller',
+    'Un parfum frais pour un meilleur moment à soi',
+    'Une texture fluide et légère',
+    'Design élégant et durable',
+  ])('garde le texte ordinaire « %s »', (text) => {
+    expect(hasUnsupportedClaim(text, src)).toBe(false)
+  })
+
+  it('autorise une affirmation présente dans la source, pas une autre', () => {
+    const bio = buildSourceFacts({ ...lotion, description: 'Lait corps certifié bio par Ecocert, testé dermatologiquement.' })
+    expect(hasUnsupportedClaim('Certifié bio', bio)).toBe(false)
+    expect(hasUnsupportedClaim('Testé dermatologiquement', bio)).toBe(false)
+    expect(hasUnsupportedClaim('Vegan et cruelty-free', bio)).toBe(true)
+    expect(hasUnsupportedClaim('Neutre en carbone', bio)).toBe(true)
+  })
+
+  it('le prompt système interdit ces affirmations sans source', () => {
+    const prompt = buildSystemPrompt('fr')
+    expect(prompt).toMatch(/n'affirme une certification ou un label/)
+    expect(prompt).toMatch(/neutre en carbone/)
+    expect(prompt).toMatch(/QUE si elle figure telle quelle dans les DONNÉES PRODUIT/)
+  })
+
+  it('enforceSourceFacts retire badges, bénéfices et phrases porteuses', () => {
+    const out = enforceSourceFacts({
+      headline: 'Le lait corps élu Meilleur Produit Pharma 2027',
+      subtitle: 'Pénètre rapidement. Neutre en carbone.',
+      benefits: ['Pénètre rapidement', 'Certifié bio', '98 % des utilisatrices conquises'],
+      hero_badges: ['Hypoallergénique', 'Aloe vera'],
+      faq: [],
+      cta: 'Je l\'essaie',
+      urgency: '',
+      product_name: 'Respire Lait Fluide Corps',
+      price: '20.9',
+      images: [],
+    }, lotion)
+    expect(out.headline).toBe('Respire Lait Fluide Corps')
+    expect(out.subtitle).toBe('Pénètre rapidement.')
+    expect(out.benefits).toEqual(['Pénètre rapidement'])
+    expect(out.hero_badges).toEqual(['Aloe vera'])
   })
 })

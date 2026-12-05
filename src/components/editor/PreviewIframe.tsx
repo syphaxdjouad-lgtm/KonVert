@@ -6,6 +6,7 @@ import { renderTemplate } from '@/lib/templates'
 import { upgradeLegacyHtml } from '@/lib/pages/upgrade-legacy-html'
 import type { LandingPageData } from '@/types'
 import { withExampleBadges } from '@/lib/templates/example-marker'
+import { withPromiseFlags } from '@/lib/templates/promise-marker'
 import { createClient } from '@/lib/supabase/client'
 
 // postMessage types (strict discriminated union)
@@ -156,7 +157,7 @@ export default function PreviewIframe() {
     // Fallback : fetch html_content depuis Supabase via page_id de l'URL
     if (V3_STYLE_IDS.has(templateId)) {
       if (staticHtml) {
-        setSrcdoc(withExampleBadges(withV3EditScript(upgradeLegacyHtml(staticHtml, { lang: landingData.language, images: landingData.images }))))
+        setSrcdoc(withPromiseFlags(withExampleBadges(withV3EditScript(upgradeLegacyHtml(staticHtml, { lang: landingData.language, images: landingData.images })))))
         return
       }
       const pageIdMatch = typeof window !== 'undefined'
@@ -178,7 +179,7 @@ export default function PreviewIframe() {
         .single()
         .then(({ data, error }: { data: { html_content?: string } | null; error: unknown }) => {
           if (!error && data?.html_content) {
-            setSrcdoc(withExampleBadges(withV3EditScript(upgradeLegacyHtml(data.html_content, { lang: landingData.language, images: landingData.images }))))
+            setSrcdoc(withPromiseFlags(withExampleBadges(withV3EditScript(upgradeLegacyHtml(data.html_content, { lang: landingData.language, images: landingData.images })))))
           } else {
             setSrcdoc(`<!doctype html><html><body style="font-family:system-ui;padding:60px 40px;text-align:center;color:#5c5c7a">
               <h2>Style V3 — ${templateId}</h2>
@@ -201,7 +202,7 @@ export default function PreviewIframe() {
           { lang: data.language, images: data.images, price: data.price, originalPrice: data.original_price },
         )
         // Badges « Exemple — à remplacer » : aperçu éditeur uniquement.
-        setSrcdoc(withExampleBadges(html))
+        setSrcdoc(withPromiseFlags(withExampleBadges(html)))
       } catch (err) {
         console.error('[PreviewIframe] renderTemplate failed', err)
       }

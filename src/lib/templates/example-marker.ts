@@ -14,7 +14,7 @@ export function exampleAttr(isExample: boolean): string {
   return isExample ? ` ${EXAMPLE_ATTR}` : ''
 }
 
-const EDITOR_STYLE_ID = 'kvt-example-badges'
+export const EDITOR_STYLE_ID = 'kvt-example-badges'
 
 // Badge en pseudo-élément ABSOLU dans le coin du bloc : hors du flux, il ne
 // crée ni cellule de grille (compte à rebours décalé) ni décalage de texte

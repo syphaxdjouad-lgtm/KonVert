@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { ShopifyClient, decryptToken } from '@/lib/shopify'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
-import { renderStoredPage } from '@/lib/pages/render-stored-page'
+import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
 
 export const maxDuration = 30
@@ -51,8 +51,13 @@ export async function POST(req: NextRequest) {
     }
 
     // Injecter le script de tracking dans le HTML
+    // Sortie finale : sans balisage éditeur, et jamais sans prix.
+    const exported = renderPageForExport(page)
+    if (!exported.ok) {
+      return NextResponse.json({ error: exported.message, code: exported.code }, { status: 422 })
+    }
     const appUrl    = getAppUrl()
-    const trackedHtml = injectTracker(renderStoredPage(page), page_id, appUrl)
+    const trackedHtml = injectTracker(exported.html, page_id, appUrl)
 
     // Décrypter le token et pusher sur Shopify
     const accessToken = decryptToken(store.access_token)

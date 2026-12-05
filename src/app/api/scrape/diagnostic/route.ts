@@ -24,8 +24,6 @@ export async function GET(req: NextRequest) {
   const apiKey = process.env.FIRECRAWL_API_KEY
   const result: Record<string, unknown> = {
     firecrawl_key_present: !!apiKey,
-    firecrawl_key_length: apiKey?.length ?? 0,
-    firecrawl_key_prefix: apiKey ? apiKey.slice(0, 6) + '…' : null,
   }
 
   if (apiKey) {

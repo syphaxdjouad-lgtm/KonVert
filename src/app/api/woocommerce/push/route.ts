@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { WooCommerceClient, decryptCredentials } from '@/lib/woocommerce'
+import { WooCommerceClient, WooCommerceError, decryptCredentials } from '@/lib/woocommerce'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
@@ -92,9 +92,9 @@ export async function POST(req: NextRequest) {
     console.error('[woocommerce/push]', err)
     const Sentry = await import('@sentry/nextjs').catch(() => null)
     Sentry?.captureException(err, { tags: { route: 'api/woocommerce/push' } })
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Erreur WooCommerce' },
-      { status: 500 }
-    )
+    if (err instanceof WooCommerceError) {
+      return NextResponse.json({ error: err.publicMessage }, { status: 502 })
+    }
+    return NextResponse.json({ error: 'Erreur WooCommerce' }, { status: 500 })
   }
 }

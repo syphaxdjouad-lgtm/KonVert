@@ -24,10 +24,8 @@ export async function POST(req: NextRequest) {
     try {
       storeInfo = await client.ping()
     } catch (err) {
-      return NextResponse.json(
-        { error: err instanceof Error ? err.message : 'Connexion YouCan échouée' },
-        { status: 422 }
-      )
+      console.error('[youcan/connect] ping', err)
+      return NextResponse.json({ error: 'Connexion YouCan échouée — vérifie le token API' }, { status: 422 })
     }
 
     const encryptedToken = encryptYouCanToken(api_token)
@@ -58,9 +56,6 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     console.error('[youcan/connect]', err)
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Erreur serveur' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
   }
 }

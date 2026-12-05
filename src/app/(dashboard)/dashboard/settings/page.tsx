@@ -149,7 +149,7 @@ export default async function SettingsPage() {
             <div className="mt-4 pt-4 border-t" style={{ borderColor: '#E4E2EE' }}>
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[13px] font-semibold" style={{ color: '#0f0f1e' }}>Annuler ou modifier l&apos;abonnement</div>
+                  <div className="text-[13px] font-semibold" style={{ color: '#0f0f1e' }}>Gérer mon abonnement et mes factures</div>
                   <div className="text-[12px]" style={{ color: '#6b6b84' }}>
                     Carte, factures, résiliation — via le portail sécurisé Stripe
                   </div>

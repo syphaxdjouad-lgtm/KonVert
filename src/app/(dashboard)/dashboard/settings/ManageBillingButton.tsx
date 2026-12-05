@@ -31,7 +31,7 @@ export default function ManageBillingButton() {
         style={{ background: '#fff', color: '#374151', border: '1px solid #E4E2EE' }}
       >
         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ExternalLink className="w-3.5 h-3.5" />}
-        Gérer
+        Gérer mon abonnement
       </button>
       {error && <p className="text-[11px] mt-1" style={{ color: '#ef4444' }}>{error}</p>}
     </div>

@@ -24,7 +24,8 @@ export async function POST() {
 
     const session = await stripe.billingPortal.sessions.create({
       customer:   sub.stripe_customer_id,
-      return_url: `${appUrl}/dashboard`,
+      // Retour là où le bouton a été cliqué.
+      return_url: `${appUrl}/dashboard/settings`,
     })
 
     return NextResponse.json({ url: session.url })

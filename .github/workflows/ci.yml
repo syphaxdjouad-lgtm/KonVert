@@ -82,7 +82,7 @@ jobs:
   e2e:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: ci
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright ne supporte pas encore ubuntu-26.04 (ubuntu-latest)
     timeout-minutes: 10
 
     steps:

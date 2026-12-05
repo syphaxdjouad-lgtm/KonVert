@@ -373,9 +373,14 @@ function PageRow({ page, last }: { page: Page; last: boolean }) {
           <button
             onClick={async () => {
               // Même chemin que la publication : page re-rendue avec le moteur
-              // actuel (ou HTML stocké mis à niveau), import à la demande.
-              const { renderStoredPage } = await import('@/lib/pages/render-stored-page')
-              const blob = new Blob([renderStoredPage(page)], { type: 'text/html' })
+              // actuel, sans balisage éditeur, bloquée si le prix manque.
+              const { renderPageForExport } = await import('@/lib/pages/export-page')
+              const exported = renderPageForExport(page)
+              if (!exported.ok) {
+                window.alert(exported.message)
+                return
+              }
+              const blob = new Blob([exported.html], { type: 'text/html' })
               const url = URL.createObjectURL(blob)
               const a = document.createElement('a')
               a.href = url

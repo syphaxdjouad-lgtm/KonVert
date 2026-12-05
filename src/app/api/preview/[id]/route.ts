@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { renderStoredPage } from '@/lib/pages/render-stored-page'
+import { stripEditorMarkup } from '@/lib/pages/export-page'
 
 // Format UUID v4 — le caller doit fournir l'ID complet, pas de listing.
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -38,12 +39,13 @@ export async function GET(
       product_title: data.product_title,
       // Re-rendu avec le moteur actuel (aperçus créés avant les correctifs ;
       // generate/public rend etec-blue) — HTML stocké mis à niveau à défaut.
-      html_content: renderStoredPage({
+      // Aperçu public : sortie finale, sans balisage éditeur.
+      html_content: stripEditorMarkup(renderStoredPage({
         html_content: data.html_content,
         json_content: data.landing_page_data && typeof data.landing_page_data === 'object'
           ? { ...data.landing_page_data, _template_slug: 'etec-blue' }
           : null,
-      }),
+      })),
       expires_at: data.expires_at,
       converted: data.converted,
     })

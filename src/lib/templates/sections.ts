@@ -13,6 +13,7 @@ import { renderStickyAddToCartMobile } from '@/lib/sections-v3/shared/StickyAddT
 // Alias `trans` : le paramètre `t: SectionTheme` est utilisé dans les 21 renderers
 // de ce fichier — un import nommé `t` entrerait en collision.
 import { t as trans } from '@/lib/i18n/ui-labels'
+import { formatPrice, priceHtml, resolveDisplayPrices, toAmount } from '@/lib/utils/price'
 
 // ─── Section keys & ordre canonique ────────────────────────────────────
 // Liste exhaustive des sections rendues par renderRichSections, dans l'ordre
@@ -722,6 +723,14 @@ export function renderValueStack(d: LandingPageData, t: SectionTheme = DEFAULT_T
   const vs = d.value_stack
   if (!vs.items?.length) return ''
   const lang = d.language
+  // « Vous payez » = le prix du hero (même source, resolveDisplayPrices), pas
+  // le montant écrit par l’IA (QA prod 06/12 : hero sans prix, récap à 199 €).
+  // L’économie est recalculée sur ce prix ; sans prix ou sans total lisible,
+  // elle n’est pas affichée.
+  const display = resolveDisplayPrices(d.price, d.original_price, undefined, lang)
+  const total = toAmount(vs.total)
+  const price = toAmount(d.price)
+  const savings = total != null && price != null && total > price ? formatPrice(total - price, lang) : ''
 
   const rows = vs.items.map(it => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid ${t.border};">
@@ -744,11 +753,11 @@ ${mq('vls', `.vls-wrap{padding:60px 20px!important;} .vls-inner{padding:32px 24p
       </div>` : ''}
       <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0 0 0;">
         <p style="font-size:16px;font-weight:800;color:${t.text};margin:0;">${trans(lang, 'legacy.valueStack.youPayToday')}</p>
-        <p style="font-size:28px;font-weight:800;color:${t.primary};margin:0;letter-spacing:-0.02em;">${vs.you_pay ?? ''}</p>
+        <p style="font-size:28px;font-weight:800;color:${t.primary};margin:0;letter-spacing:-0.02em;">${priceHtml(display)}</p>
       </div>
-      ${vs.savings ? `
+      ${savings ? `
       <div style="margin-top:14px;background:${t.accent};border-radius:8px;padding:10px 16px;text-align:center;">
-        <p style="font-size:13px;font-weight:800;color:${t.primary};margin:0;letter-spacing:0.02em;">${trans(lang, 'legacy.valueStack.youSave', { amount: vs.savings })}</p>
+        <p style="font-size:13px;font-weight:800;color:${t.primary};margin:0;letter-spacing:0.02em;">${trans(lang, 'legacy.valueStack.youSave', { amount: savings })}</p>
       </div>` : ''}
     </div>
   </div>

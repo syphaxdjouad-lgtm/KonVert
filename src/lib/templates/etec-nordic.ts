@@ -129,12 +129,9 @@ export function templateEtecNordic(data: LandingPageData): string {
       <p style="font-family:'Manrope',sans-serif;font-size:13px;color:${C.muted};line-height:1.75;">${r.text}</p>
     </div>`).join('')
 
-  const faqItems = (data.faq && data.faq.length > 0) ? data.faq : [
-    { question:"Quelle est la matière utilisée ?",             answer:"Nous utilisons uniquement des matières naturelles et durables : bois massif certifié FSC, lin lavé et laiton brossé. Chaque pièce est fabriquée à la main par des artisans sélectionnés." },
-    { question:"Quels sont les délais de livraison ?",          answer:"Les commandes sont expédiées sous 2 à 3 jours ouvrés. La livraison prend 4 à 6 jours en France métropolitaine. Une confirmation par email vous est envoyée dès l'expédition." },
-    { question:"Comment entretenir le produit ?",               answer:"Nettoyage délicat avec un chiffon légèrement humide. Éviter les produits abrasifs. Le bois peut être légèrement huilé une fois par an pour conserver son éclat naturel." },
-    { question:"Acceptez-vous les retours ?",                   answer:"Nous acceptons les retours dans les 30 jours suivant la réception pour tout article non utilisé dans son emballage d'origine. Les frais de retour sont à la charge du client sauf défaut." },
-  ]
+  // FAQ vide → section masquée : pas de questions d'exemple (résultats,
+  // garanties, matières, délais inventés pour un produit qu'on ne connaît pas).
+  const faqItems = data.faq ?? []
 
   const faqHTML = faqItems.map((item, i) => `
     <div style="border-bottom:1px solid ${C.border};">
@@ -244,7 +241,7 @@ export function templateEtecNordic(data: LandingPageData): string {
       <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.text};font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:14px 32px;border:1px solid ${C.border};margin-bottom:24px;transition:border-color .2s,color .2s;" onmouseover="this.style.borderColor='${C.accent}';this.style.color='${C.accent}'" onmouseout="this.style.borderColor='${C.border}';this.style.color='${C.text}'">Save for later</a>
       <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:6px;color:${C.muted};"><span style="color:${C.accentWarm};">${ico.truck(14)}</span><span style="font-family:'Manrope',sans-serif;font-size:11px;">${trans(lang, 'trust.freeShippingOffered')}</span></div>
-        <div style="display:flex;align-items:center;gap:6px;color:${C.muted};"><span style="color:${C.accentWarm};">${ico.return(14)}</span><span style="font-family:'Manrope',sans-serif;font-size:11px;">${trans(lang, 'trust.returnDays', { n: 30 })}</span></div>
+        <div style="display:flex;align-items:center;gap:6px;color:${C.muted};"><span style="color:${C.accentWarm};">${ico.return(14)}</span><span style="font-family:'Manrope',sans-serif;font-size:11px;">${trans(lang, 'trust.returnsAccepted')}</span></div>
         <div style="display:flex;align-items:center;gap:6px;color:${C.muted};"><span style="color:${C.accentWarm};">${ico.shield(14)}</span><span style="font-family:'Manrope',sans-serif;font-size:11px;">${trans(lang, 'hero.securePayment')}</span></div>
       </div>
     </div>
@@ -289,12 +286,12 @@ export function templateEtecNordic(data: LandingPageData): string {
 ${renderRichSections(data, withNativeFaq(NORDIC_THEME, data))}
 
 <!-- FAQ -->
-<section class="section-pad-nd" style="padding:96px 64px;background:${C.bgAlt};">
+${faqItems.length > 0 ? `<section class="section-pad-nd" style="padding:96px 64px;background:${C.bgAlt};">
   <div style="max-width:680px;margin:0 auto;">
     <h2 style="font-family:'Fraunces',serif;font-size:40px;font-weight:400;color:${C.text};margin-bottom:48px;text-align:center;">${trans(lang, 'faqV3.title')}</h2>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 <!-- NEWSLETTER -->
 <section class="section-pad-nd" style="background:${C.accent};padding:80px 64px;text-align:center;">

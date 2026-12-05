@@ -264,8 +264,8 @@ export function templateEtecSage(data: LandingPageData): string {
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};border-radius:14px;overflow:hidden;margin-bottom:24px;">
         ${[
           [ico.leaf(22), 'Certifié bio', 'Agriculture raisonnée'],
-          [ico.truck(22), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.fromAmount', { n: 40 })],
-          [ico.return(22), trans(lang, 'trust.returnDays', { n: 30 }), trans(lang, 'trust.noFees')],
+          [ico.truck(22), trans(lang, 'trust.freeShippingOffered'), ''],
+          [ico.return(22), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.noFees')],
         ].map(([icon, title, sub]) => `
           <div style="background:${C.accentLight};padding:14px 10px;text-align:center;">
             <div style="color:${C.accent};display:flex;justify-content:center;margin-bottom:6px;">${icon}</div>
@@ -285,7 +285,7 @@ export function templateEtecSage(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;background:${C.card};font-family:'DM Sans',sans-serif;">
-          Satisfait ou remboursé <strong style="color:${C.text};">sous 30 jours</strong>, sans condition. Notre produit est certifié bio et contrôlé en laboratoire indépendant. Votre santé, notre priorité.
+          Satisfait ou remboursé, sans condition. Notre produit est certifié bio et contrôlé en laboratoire indépendant. Votre santé, notre priorité.
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'DM Sans',sans-serif;">
           Livraison <strong style="color:${C.text};">sous 2–4 jours ouvrés</strong>. Expédition en emballage éco-responsable. Numéro de suivi par email. <strong style="color:${C.text};">Gratuit dès 40€.</strong>
@@ -386,7 +386,7 @@ ${renderRichSections(data, withNativeFaq(SAGE_THEME, data))}
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:18px 52px;border-radius:100px;font-size:16px;font-weight:800;text-decoration:none;font-family:'DM Sans',sans-serif;letter-spacing:.01em;box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:transform .2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || trans(lang, 'cta.orderNow')} →
   </a>
-  <p style="margin-top:22px;font-size:13px;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.returnDays', { n: 30 }), trans(lang, 'trust.satisfiedOrRefunded')].join(' · ')}</p>
+  <p style="margin-top:22px;font-size:13px;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.satisfiedOrRefunded')].join(' · ')}</p>
 </div>
 
 </body>

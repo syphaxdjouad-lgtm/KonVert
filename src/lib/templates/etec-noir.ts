@@ -68,7 +68,6 @@ export function templateEtecNoir(data: LandingPageData): string {
   const stats = [
     { value: '4.9/5', label: 'Note moyenne' },
     { value: '2 847', label: 'Clients satisfaits' },
-    { value: '30j', label: trans(lang, 'trust.warrantyReturn') },
     { value: '24h', label: trans(lang, 'trust.expressShipping') },
   ]
 
@@ -219,7 +218,7 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
         </div>
         <div style="display:flex;align-items:center;gap:12px;padding:11px 0;">
           <span style="color:#C8FF00;opacity:0.9;">${ico.return(15)}</span>
-          <span style="font-size:12px;color:#3A3A3A;">${trans(lang, 'trust.freeReturn')} ${trans(lang, 'trust.returnDaysBare', { n: 30 })}</span>
+          <span style="font-size:12px;color:#3A3A3A;">${trans(lang, 'trust.freeReturn')}</span>
         </div>
       </div>
     </div>
@@ -232,7 +231,7 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
     <p style="font-size:11px;font-weight:700;letter-spacing:0.15em;color:#C8FF00;text-transform:uppercase;margin-bottom:10px;text-align:center;">En chiffres</p>
     <h2 style="font-size:48px;font-weight:700;color:#ffffff;margin-bottom:56px;text-align:center;letter-spacing:-0.025em;">Ce que disent les données</h2>
     <!-- Grid stats : lignes verticales uniquement entre colonnes -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);" class="noir-stats-row">
+    <div style="display:grid;grid-template-columns:repeat(${stats.length},1fr);" class="noir-stats-row">
       ${stats.map((s, i) => `
       <div style="text-align:center;padding:0 32px;${i < stats.length - 1 ? 'border-right:1px solid rgba(255,255,255,0.08);' : ''}">
         <p style="font-size:48px;font-weight:700;color:#ffffff;letter-spacing:-0.03em;line-height:1;margin-bottom:12px;">${s.value}</p>
@@ -314,7 +313,7 @@ ${renderRichSections(data, withNativeFaq(NOIR_THEME, data))}
     <p style="font-size:16px;color:rgba(0,0,0,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-size:60px;font-weight:700;color:#000000;margin-bottom:36px;letter-spacing:-0.03em;line-height:1;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#000000;color:#ffffff;border:none;border-radius:3px;padding:20px 60px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:opacity .2s ease,transform .2s ease;" onmouseover="this.style.opacity='0.85';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">${data.cta || trans(lang, 'cta.orderNow')}</button>
-    <p style="font-size:11px;color:rgba(0,0,0,0.4);margin-top:20px;letter-spacing:0.04em;text-transform:uppercase;">${[trans(lang, 'trust.expressShipping'), trans(lang, 'hero.securePayment'), trans(lang, 'trust.returnDaysShort', { n: 30 }) + ' ' + trans(lang, 'trust.satisfiedOrRefunded')].join(' · ')}</p>
+    <p style="font-size:11px;color:rgba(0,0,0,0.4);margin-top:20px;letter-spacing:0.04em;text-transform:uppercase;">${[trans(lang, 'trust.expressShipping'), trans(lang, 'hero.securePayment'), trans(lang, 'trust.satisfiedOrRefunded')].join(' · ')}</p>
   </div>
 </section>
 

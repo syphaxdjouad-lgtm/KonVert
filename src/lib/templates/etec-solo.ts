@@ -169,7 +169,7 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#121212;}
         <div style="display:flex;gap:24px;margin-top:24px;justify-content:center;">
           <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.freeShippingOffered')}</span>
           <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.lock(14)} ${trans(lang, 'hero.securePayment')}</span>
-          <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.return(14)} ${trans(lang, 'trust.returnDays', { n: 30 })}</span>
+          <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.return(14)} ${trans(lang, 'trust.returnsAccepted')}</span>
         </div>
       </div>
     </div>

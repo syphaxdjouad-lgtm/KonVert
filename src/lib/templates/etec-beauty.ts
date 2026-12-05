@@ -483,7 +483,6 @@ export function templateEtecBeauty(data: LandingPageData): string {
         { value: '2 400+', label: trans(lang, 'reviews.eyebrow') },
         { value: '4.9/5', label: trans(lang, 'legacy.socialProof.rating') },
         { value: '98%', label: trans(lang, 'legacy.socialProof.customers') },
-        { value: '30j', label: trans(lang, 'bespoke.badge.moneyBackGuarantee') },
       ].map(s => `
         <div style="text-align:center;">
           <p style="font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;font-weight:600;color:${C.orange};margin-bottom:4px;">${s.value}</p>

@@ -266,7 +266,7 @@ export function templateEtecGold(data: LandingPageData): string {
         ${[
           ['◆', 'Authenticité', 'Certification d\'origine'],
           ['✦', 'Livraison privée', 'Emballage luxe'],
-          ['⟳', 'Retour 30 jours', 'Sans condition'],
+          ['⟳', 'Retours acceptés', 'Sans condition'],
         ].map(([icon, title, sub]) => `
           <div style="background:${C.card};padding:16px 10px;text-align:center;">
             <div style="font-size:14px;color:${C.accent};margin-bottom:6px;letter-spacing:2px;">${icon}</div>
@@ -410,7 +410,7 @@ ${renderRichSections(data, withNativeFaq(GOLD_THEME, data))}
   >
     ${data.cta || 'Acquérir cette pièce'} →
   </a>
-  <p style="margin-top:24px;font-size:12px;color:${C.muted};font-family:'Montserrat',sans-serif;letter-spacing:.04em;">Livraison privée · Authenticité garantie · Retour 30 jours · Service exclusif</p>
+  <p style="margin-top:24px;font-size:12px;color:${C.muted};font-family:'Montserrat',sans-serif;letter-spacing:.04em;">Livraison privée · Authenticité garantie · Retours acceptés · Service exclusif</p>
 </div>
 
 </body>

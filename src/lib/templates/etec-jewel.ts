@@ -140,7 +140,7 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
       <div style="display:flex;gap:24px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(163,114,73,0.15);">
         <span style="font-size:10px;color:#666;display:flex;align-items:center;gap:6px;letter-spacing:0.06em;text-transform:uppercase;">${ico.shield(13)} ${trans(lang, 'trust.certifiedShort')}</span>
         <span style="font-size:10px;color:#666;display:flex;align-items:center;gap:6px;letter-spacing:0.06em;text-transform:uppercase;">${ico.truck(13)} ${trans(lang, 'trust.giftBoxOffered')}</span>
-        <span style="font-size:10px;color:#666;display:flex;align-items:center;gap:6px;letter-spacing:0.06em;text-transform:uppercase;">${ico.return(13)} ${trans(lang, 'trust.returnDaysBare', { n: 30 })}</span>
+        <span style="font-size:10px;color:#666;display:flex;align-items:center;gap:6px;letter-spacing:0.06em;text-transform:uppercase;">${ico.return(13)} ${trans(lang, 'trust.returnsAccepted')}</span>
       </div>
     </div>
   </div>

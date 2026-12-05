@@ -150,12 +150,9 @@ export function templateEtecVelvety(data: LandingPageData): string {
     >${tag}</button>`).join('')
 
   // ── FAQ ACCORDION ───────────────────────────────────────────
-  const faqItems = data.faq && data.faq.length > 0 ? data.faq : [
-    { question: 'Are all your ingredients truly organic?', answer: 'Yes — every active ingredient in our formulas is certified organic by ECOCERT or COSMOS. We source directly from partner farms committed to sustainable agriculture.' },
-    { question: 'Is this suitable for sensitive skin?', answer: `${data.product_name} has been dermatologist-tested and is free from parabens, sulfates, artificial fragrances, and known irritants. It is suitable for sensitive, reactive, and combination skin.` },
-    { question: 'How long before I see results?', answer: 'Most customers notice a visible improvement in skin texture and radiance within 7 to 14 days of consistent daily use. Full results are typically visible after 4 weeks.' },
-    { question: 'What is your return policy?', answer: 'We offer a 30-day satisfaction guarantee. If you are not fully happy with your purchase, contact our team and we will arrange a full refund with no questions asked.' },
-  ]
+  // FAQ vide → section masquée : pas de questions d'exemple (certifications,
+  // résultats, garantie inventés pour un produit qu'on ne connaît pas).
+  const faqItems = data.faq ?? []
 
   const faqHTML = faqItems.map((item, i) => `
     <div style="border-bottom:1px solid ${C.border};">
@@ -607,7 +604,7 @@ ${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════
      FAQ — interlude fond crème
 ═════════════════════════════════════════════════════════════════════════════════════════ -->
-<section style="background:${C.bg};padding:88px 0;border-top:1px solid ${C.border};">
+${faqItems.length > 0 ? `<section style="background:${C.bg};padding:88px 0;border-top:1px solid ${C.border};">
   <div style="max-width:720px;margin:0 auto;padding:0 32px;">
     <div style="text-align:center;margin-bottom:52px;">
       <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};font-family:'DM Sans',sans-serif;margin-bottom:14px;">${trans(lang, 'bespoke.faqShort')}</p>
@@ -615,7 +612,7 @@ ${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
     </div>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════
@@ -629,7 +626,7 @@ ${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-flex;align-items:center;gap:8px;background:${C.accentDark};color:#fff;padding:17px 48px;border-radius:100px;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 8px 28px rgba(30,61,47,.25);transition:transform .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || 'Shop the collection'} →
   </a>
-  <p style="margin-top:20px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">Free shipping · 30-day returns · ${data.hero_badges?.[0] || 'Premium quality'} · ${data.hero_badges?.[1] || 'Satisfaction guaranteed'}</p>
+  <p style="margin-top:20px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">Free shipping · Returns accepted · ${data.hero_badges?.[0] || 'Premium quality'} · ${data.hero_badges?.[1] || 'Satisfaction guaranteed'}</p>
 </section>
 
 

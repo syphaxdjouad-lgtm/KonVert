@@ -122,14 +122,9 @@ export function templateEtecPrime(data: LandingPageData): string {
   const jsHtml = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c')
   const benefits      = data.benefits       || []
 
-  const rawFaq = data.faq || []
-  const faqItems = rawFaq.length > 0 ? rawFaq : [
-    { question: 'When will I see results?',         answer: 'Most users notice improved energy and focus within 7–14 days. Optimal results are typically seen after 30–60 days of consistent use.' },
-    { question: 'Is it safe with medications?',     answer: 'Our formula is generally well-tolerated. However, consult your healthcare provider if you take any medications or have underlying conditions.' },
-    { question: 'Can I cancel my subscription?',   answer: 'Yes, you can cancel anytime before your next billing date with no fees. We offer a 30-day money-back guarantee no questions asked.' },
-    { question: 'Is it vegan and allergen-free?',  answer: 'Yes. Prime Formula is 100% vegan, gluten-free, dairy-free and soy-free. Made in a GMP-certified facility in the USA.' },
-    { question: 'How many capsules per day?',       answer: 'Just 2 capsules per day with your morning meal. Each bottle contains a 30-day supply (60 capsules).' },
-  ]
+  // FAQ vide → section masquée : pas de questions d'exemple (résultats,
+  // garanties, matières, délais inventés pour un produit qu'on ne connaît pas).
+  const faqItems = data.faq ?? []
 
   const reviewsData = [
     { name: 'Marcus T.',     rating: 5, time: '3 weeks ago',  verified: true, text: 'I\'ve tried every supplement brand out there. Prime Formula is the real deal. Energy is through the roof, sleep is deeper, and I\'m crushing my morning workouts. Worth every penny.' },
@@ -200,7 +195,6 @@ export function templateEtecPrime(data: LandingPageData): string {
         { value: data.social_proof.customers || '94%', label: 'clients satisfaits' },
         { value: data.social_proof.rating    || '4.9★', label: 'note moyenne vérifiée' },
         { value: data.social_proof.sold      || '91%', label: 'recommandent le produit' },
-        { value: '30j',                                  label: 'garantie satisfait ou remboursé' },
       ]
     : RESULTS_STATS_FALLBACK
   const statsHTML = statsList.map(s => `
@@ -241,7 +235,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     '75 nutrients in one capsule — simplify your routine',
     'Third-party tested for purity and potency',
     'Ships in sustainable, plastic-neutral packaging',
-    'Backed by a 30-day money-back guarantee',
+    'Backed by a money-back guarantee',
   ]).map(b => `<li class="hero-benefit">${ICON_CHECK} ${b}</li>`).join('')
 
   return `<!DOCTYPE html>
@@ -313,7 +307,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 
   /* ── STATS ────────────────────────────────── */
   .stats-section { background: ${C.dark}; padding: 64px 40px; }
-  .stats-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden; }
+  .stats-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden; }
   .stat-item { background: #111811; padding: 40px 24px; text-align: center; }
   .stat-value { font-size: 42px; font-weight: 900; color: ${C.lime}; letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px; }
   .stat-label { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.5; }
@@ -501,11 +495,11 @@ export function templateEtecPrime(data: LandingPageData): string {
 <div class="ticker" style="margin-top:64px">
   <div class="ticker-track">
     <span>✦ Free shipping on all orders</span>
-    <span>✦ 30-day money-back guarantee</span>
+    <span>✦ Money-back guarantee</span>
     <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
     <span>✦ NSF Certified & Third-Party Tested</span>
     <span>✦ Free shipping on all orders</span>
-    <span>✦ 30-day money-back guarantee</span>
+    <span>✦ Money-back guarantee</span>
     <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
     <span>✦ NSF Certified & Third-Party Tested</span>
   </div>
@@ -528,7 +522,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     <div style="height:16px"></div>
     <div class="hero-cta">
       <a href="javascript:void(0)" class="hero-btn">${ctaText}</a>
-      <p class="hero-sub">Free shipping · Cancel anytime · 30-day guarantee</p>
+      <p class="hero-sub">Free shipping · Cancel anytime · Money-back guarantee</p>
     </div>
   </div>
   <div class="hero-right">
@@ -623,7 +617,7 @@ export function templateEtecPrime(data: LandingPageData): string {
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Free shipping</div>
         <div class="trust-item">${ICON_LOCK} Secure checkout</div>
-        <div class="trust-item">${ICON_SHIELD} 30-day guarantee</div>
+        <div class="trust-item">${ICON_SHIELD} Money-back guarantee</div>
       </div>
     </div>
   </div>
@@ -673,8 +667,8 @@ export function templateEtecPrime(data: LandingPageData): string {
 <section class="guarantee-section">
   <div class="guarantee-inner">
     <div class="guarantee-badge">🛡️</div>
-    <h2 class="guarantee-title">30-Day Money-Back Guarantee</h2>
-    <p class="guarantee-text">${data.guarantee?.description || `Essayez ${productName} pendant un mois complet. Si vous n'êtes pas entièrement satisfait — pour quelque raison que ce soit — nous vous remboursons intégralement. Sans condition.`}</p>
+    <h2 class="guarantee-title">${data.guarantee?.title || 'Money-Back Guarantee'}</h2>
+    <p class="guarantee-text">${data.guarantee?.description || `Essayez ${productName}. Si vous n'êtes pas entièrement satisfait — pour quelque raison que ce soit — nous vous remboursons intégralement. Sans condition.`}</p>
     <div class="guarantee-tags">
       <div class="guarantee-tag">${ICON_CHECK} Full refund</div>
       <div class="guarantee-tag">${ICON_CHECK} No return required</div>
@@ -688,7 +682,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 ${renderRichSections(data, withNativeFaq(PRIME_THEME, data))}
 
 <!-- FAQ -->
-<section class="faq-section">
+${faqItems.length > 0 ? `<section class="faq-section">
   <div class="faq-inner">
     <div class="section-header">
       <div class="section-label">${trans(lang, 'bespoke.faqShort')}</div>
@@ -696,7 +690,7 @@ ${renderRichSections(data, withNativeFaq(PRIME_THEME, data))}
     </div>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 <!-- FINAL CTA -->
 <section class="final-cta">
@@ -704,7 +698,7 @@ ${renderRichSections(data, withNativeFaq(PRIME_THEME, data))}
     <h2 class="final-title">Ready to feel <span>extraordinary?</span></h2>
     <p class="final-sub">${data.final_pitch || `Rejoignez des milliers de personnes qui ont fait de ${productName} leur routine quotidienne. Votre meilleur vous commence ici.`}</p>
     <a href="javascript:void(0)" class="final-btn">${ctaText}</a>
-    <p class="final-note">Free shipping · 30-day guarantee · Cancel anytime</p>
+    <p class="final-note">Free shipping · Money-back guarantee · Cancel anytime</p>
   </div>
 </section>
 

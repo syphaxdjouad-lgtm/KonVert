@@ -1160,7 +1160,7 @@ button{font-family:inherit}
     <div class="fpls-trust-row">
       <div class="fpls-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
       <div class="fpls-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
-      <div class="fpls-trust-item">${ICON_ROTATE} Retours 30 jours</div>
+      <div class="fpls-trust-item">${ICON_ROTATE} ${trans(lang, 'trust.returnsAccepted')}</div>
     </div>
   </div>
 
@@ -1253,7 +1253,7 @@ ${faqs.length > 0 ? `<!-- FAQ ACCORDION -->
     <div class="fpls-final-trust">
       <div class="fpls-final-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
       <div class="fpls-final-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
-      <div class="fpls-final-trust-item">${ICON_ROTATE} ${trans(lang, 'trust.freeReturn')} ${trans(lang, 'trust.returnDaysShort', { n: 30 })}</div>
+      <div class="fpls-final-trust-item">${ICON_ROTATE} ${trans(lang, 'trust.freeReturn')}</div>
       <div class="fpls-final-trust-item">${ICON_CHECK} ${trans(lang, 'trust.warrantyYears', { n: 2 })}</div>
     </div>
   </div>

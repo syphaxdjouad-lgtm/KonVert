@@ -60,7 +60,7 @@ const REASSURANCE = [
   { icon: ICON_TRUCK,   label: 'Free Delivery',    sub: 'On all orders' },
   { icon: ICON_LEAF,    label: 'Handcrafted',      sub: 'By artisans' },
   { icon: ICON_RECYCLE, label: 'Eco Packaging',    sub: '100% recyclable' },
-  { icon: ICON_SHIELD,  label: '30-Day Returns',   sub: 'No hassle' },
+  { icon: ICON_SHIELD,  label: 'Returns Accepted',   sub: 'No hassle' },
 ]
 
 const REVIEWS_DATA = [
@@ -99,16 +99,12 @@ export function templateEtecCasa(data: LandingPageData): string {
     benefitsRaw[1] || 'Handcrafted by skilled artisans — no mass production',
     benefitsRaw[2] || 'Unique grain pattern — every piece is one of a kind',
     benefitsRaw[3] || 'Ships fully assembled — ready to place in your home',
-    benefitsRaw[4] || '30-day return policy — no questions asked',
+    benefitsRaw[4] || 'Returns accepted',
   ]
 
-  const faqRaw = data.faq || []
-  const faqs = faqRaw.length > 0 ? faqRaw : [
-    { question: 'Where is it made?',           answer: 'Handcrafted in our atelier in Portugal by a team of 12 artisans. Each piece takes 3–4 hours to complete.' },
-    { question: 'How is it shipped?',           answer: 'Ships fully assembled in plastic-free packaging. Delivered in 5–8 days with white-glove delivery option.' },
-    { question: 'Can I return it?',             answer: '30-day hassle-free returns. Just contact us and we\'ll arrange a free pickup.' },
-    { question: 'Are dimensions customizable?', answer: 'Yes! Custom sizes available with a 3–4 week lead time. Contact us for a quote.' },
-  ]
+  // FAQ vide → section masquée : pas de questions d'exemple (résultats,
+  // garanties, matières, délais inventés pour un produit qu'on ne connaît pas).
+  const faqs = data.faq ?? []
 
   const materialsHTML = MATERIALS.map(m => `
     <div class="mat-card">
@@ -402,13 +398,13 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
-      <p class="price-note">Free delivery · Fully assembled · 30-day returns</p>
+      <p class="price-note">Free delivery · Fully assembled · Returns accepted</p>
       <button class="add-btn">${ctaText}</button>
       <button class="sec-btn">Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Free delivery</div>
         <div class="trust-item">${ICON_LEAF} FSC certified</div>
-        <div class="trust-item">${ICON_SHIELD} 30-day returns</div>
+        <div class="trust-item">${ICON_SHIELD} Returns accepted</div>
       </div>
     </div>
   </div>
@@ -470,13 +466,13 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
   </div>
 </section>
 
-<section class="faq-section">
+${faqs.length > 0 ? `<section class="faq-section">
   <div class="faq-inner">
     <div class="section-eyebrow">${trans(lang, 'bespoke.faqShort')}</div>
     <h2 class="section-h" style="margin-bottom:36px">Frequently asked.</h2>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 <footer class="footer">
   <div class="footer-inner">

@@ -386,7 +386,7 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
       <div class="trust-badges">
         <div class="trust-badge">${ICON_TRUCK} Free shipping</div>
         <div class="trust-badge">${ICON_SHIELD} 2-year warranty</div>
-        <div class="trust-badge">${ICON_CHECK} 30-day returns</div>
+        <div class="trust-badge">${ICON_CHECK} Returns accepted</div>
       </div>
     </div>
   </div>
@@ -412,7 +412,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 
 <div class="cta-strip">
   <h2>Ready to upgrade?</h2>
-  <p>Join 200,000+ customers who made the switch. Free shipping, 30-day returns, 2-year warranty.</p>
+  <p>Join 200,000+ customers who made the switch. Free shipping, returns accepted, 2-year warranty.</p>
   <a href="javascript:void(0)">${ctaText}</a>
 </div>
 

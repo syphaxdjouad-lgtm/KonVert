@@ -1,5 +1,6 @@
 'use client'
 
+import { frValidation } from '@/components/marketing/fr-validation'
 import { useState, useEffect, Suspense } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -268,12 +269,12 @@ function SignupContent() {
         {/* Showcase central */}
         <div className="flex-1 flex flex-col justify-center py-8 relative z-10">
           <div className="mb-8">
-            <h1 className="text-3xl font-black text-white leading-tight mb-3">
+            <h2 className="text-3xl font-black text-white leading-tight mb-3">
               Des pages qui<br />
               <span style={{ background: 'linear-gradient(135deg,#a78bfa,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 donnent envie d&apos;acheter.
               </span>
-            </h1>
+            </h2>
             <p className="text-sm" style={{ color: 'rgba(167,139,250,0.55)' }}>
               Ta première page produit gratuite, prête en 30 secondes.
             </p>
@@ -477,8 +478,8 @@ function SignupContent() {
       {/* ── Colonne droite — formulaire ─────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-sm">
-          {/* The showcase h1 is hidden under lg, so mobile gets its own (screen-reader only). */}
-          <h1 className="sr-only lg:hidden">Créer un compte KONVERT</h1>
+          {/* Single page H1 (screen-reader only); the showcase headline is an h2. */}
+          <h1 className="sr-only">Créer un compte KONVERT</h1>
           {/* Logo mobile uniquement */}
           <div className="text-center mb-8 lg:hidden">
             <span className="font-black text-2xl tracking-tight" style={{ letterSpacing: '-0.03em' }}>
@@ -508,8 +509,10 @@ function SignupContent() {
 
           <form onSubmit={handleSignup} className="rounded-3xl p-6 space-y-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(139,92,246,0.2)' }}>
             <div>
-              <label className="block text-[13px] font-bold mb-1.5" style={{ color: 'rgba(196,181,253,0.8)' }}>Prénom</label>
+              <label htmlFor="signup-name" className="block text-[13px] font-bold mb-1.5" style={{ color: 'rgba(196,181,253,0.8)' }}>Prénom</label>
               <input
+                id="signup-name"
+                {...frValidation}
                 type="text"
                 required
                 value={name}
@@ -522,8 +525,10 @@ function SignupContent() {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-bold mb-1.5" style={{ color: 'rgba(196,181,253,0.8)' }}>Email</label>
+              <label htmlFor="signup-email" className="block text-[13px] font-bold mb-1.5" style={{ color: 'rgba(196,181,253,0.8)' }}>Email</label>
               <input
+                id="signup-email"
+                {...frValidation}
                 type="email"
                 required
                 value={email}
@@ -539,8 +544,10 @@ function SignupContent() {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-bold mb-1.5" style={{ color: 'rgba(196,181,253,0.8)' }}>Mot de passe</label>
+              <label htmlFor="signup-password" className="block text-[13px] font-bold mb-1.5" style={{ color: 'rgba(196,181,253,0.8)' }}>Mot de passe</label>
               <input
+                id="signup-password"
+                {...frValidation}
                 type="password"
                 required
                 value={password}
@@ -628,7 +635,10 @@ function WaitlistMiniForm() {
 
   return (
     <form onSubmit={submit} className="space-y-3 text-left">
+      <label htmlFor="waitlist-name" className="sr-only">Prénom</label>
       <input
+        id="waitlist-name"
+        {...frValidation}
         value={name}
         onChange={e => setName(e.target.value)}
         placeholder="Ton prénom"
@@ -636,7 +646,10 @@ function WaitlistMiniForm() {
         className="w-full rounded-xl px-4 py-3 text-sm outline-none"
         style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(139,92,246,0.2)', color: '#fff' }}
       />
+      <label htmlFor="waitlist-email" className="sr-only">Email</label>
       <input
+        id="waitlist-email"
+        {...frValidation}
         type="email"
         value={email}
         onChange={e => setEmail(e.target.value)}
@@ -645,7 +658,9 @@ function WaitlistMiniForm() {
         className="w-full rounded-xl px-4 py-3 text-sm outline-none"
         style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(139,92,246,0.2)', color: '#fff' }}
       />
+      <label htmlFor="waitlist-context" className="sr-only">Mon profil</label>
       <select
+        id="waitlist-context"
         value={context}
         onChange={e => setContext(e.target.value)}
         className="w-full rounded-xl px-4 py-3 text-sm outline-none"
@@ -674,12 +689,14 @@ function WaitlistMiniForm() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0d0d1a' }}>
-        <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#a78bfa' }} />
-      </div>
-    }>
-      <SignupContent />
-    </Suspense>
+    <main>
+      <Suspense fallback={
+        <div className="min-h-screen flex items-center justify-center" style={{ background: '#0d0d1a' }}>
+          <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#a78bfa' }} />
+        </div>
+      }>
+        <SignupContent />
+      </Suspense>
+    </main>
   )
 }

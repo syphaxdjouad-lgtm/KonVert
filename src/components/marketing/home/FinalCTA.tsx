@@ -49,7 +49,9 @@ export default function FinalCTA() {
         <div
           className="reveal delay-3 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto mb-5"
         >
+          <label htmlFor="final-cta-url" className="sr-only">URL de ta page produit</label>
           <input
+            id="final-cta-url"
             type="url"
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}

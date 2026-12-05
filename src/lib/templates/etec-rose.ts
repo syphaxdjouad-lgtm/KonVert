@@ -256,7 +256,7 @@ export function templateEtecRose(data: LandingPageData): string {
       <!-- Trust badges fond rosé -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};border-radius:16px;overflow:hidden;margin-bottom:24px;">
         ${[
-          [ico.star(22), 'Formule certifiée', 'Dermatologiquement testé'],
+          [ico.star(22), 'Formule soignée', 'Pensée pour vous'],
           [ico.truck(22), trans(lang, 'trust.freeShippingOffered'), ''],
           [ico.return(22), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.satisfiedOrRefundedFem')],
         ].map(([icon, title, sub]) => `

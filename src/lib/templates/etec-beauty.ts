@@ -93,8 +93,8 @@ export function templateEtecBeauty(data: LandingPageData): string {
     {
       icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${C.white}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
       bg: C.orange,
-      title: data.features?.[1]?.title || 'Sustainable',
-      desc: data.benefits[1] || `${data.product_name} — un choix responsable et durable.`,
+      title: data.features?.[1]?.title || 'Au quotidien',
+      desc: data.benefits[1] || `${data.product_name} — pensé pour votre quotidien.`,
     },
     {
       icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${C.white}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>`,
@@ -250,7 +250,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
 
     <!-- Colonne texte -->
     <div class="hero-text" style="flex:1;padding-left:40px;padding-right:32px;z-index:2;">
-      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};font-family:'DM Sans',sans-serif;margin-bottom:18px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium · Organic'}</p>
+      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};font-family:'DM Sans',sans-serif;margin-bottom:18px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</p>
 
       <h1 class="hero-title" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:68px;font-weight:600;line-height:1.0;letter-spacing:-.02em;color:${C.text};margin-bottom:20px;">
         Ultra<br/>${data.product_name}
@@ -325,7 +325,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
     <div class="stats-bar" style="display:flex;align-items:stretch;">
       ${[
         { label: 'QUALITY', value: data.hero_badges?.[0] || 'Premium' },
-        { label: 'FORMULA', value: data.unique_mechanism || 'Certifié' },
+        { label: 'FORMULA', value: data.unique_mechanism || 'Premium' },
         { label: 'VARIANTS', value: data.hero_badges?.[1] || data.benefits[0]?.split(' ').slice(0,2).join(' ') || 'Multi-usage' },
         { label: 'FORMAT', value: data.hero_badges?.[2] || 'Optimal' },
         { label: 'DELIVERY', value: 'Free' },

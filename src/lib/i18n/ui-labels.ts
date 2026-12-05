@@ -1184,9 +1184,9 @@ export const UI_LABELS: Record<string, LabelDict> = {
     nl: 'Verantwoorde productie', ar: 'تصنيع مسؤول', zh: '负责任的生产',
   },
   'natural.feat_fallback_2': {
-    fr: 'Durabilité certifiée', en: 'Certified durability', es: 'Durabilidad certificada',
-    de: 'Zertifizierte Langlebigkeit', it: 'Durabilità certificata', pt: 'Durabilidade certificada',
-    nl: 'Gecertificeerde duurzaamheid', ar: 'متانة معتمدة', zh: '认证耐用性',
+    fr: 'Conçu pour durer', en: 'Built to last', es: 'Hecho para durar',
+    de: 'Für die Dauer gemacht', it: 'Fatto per durare', pt: 'Feito para durar',
+    nl: 'Gemaakt om lang mee te gaan', ar: 'مصمم ليدوم', zh: '经久耐用',
   },
   'natural.feat_desc_0': {
     fr: 'Sélectionné à la source pour sa qualité supérieure.',
@@ -1280,10 +1280,6 @@ export const UI_LABELS: Record<string, LabelDict> = {
     ar: "الإرجاع متاح",
     zh: "支持退货",
   },
-  'natural.rr_carbon': {
-    fr: 'Neutre en carbone', en: 'Carbon neutral', es: 'Neutro en carbono', de: 'Klimaneutral',
-    it: 'Neutrale dal punto di vista climatico', pt: 'Neutro em carbono', nl: 'Klimaatneutraal', ar: 'محايد كربونيًا', zh: '碳中和',
-  },
   'natural.final_eyebrow': {
     fr: 'Prêt à commencer ?', en: 'Ready to start?', es: '¿Listo para empezar?', de: 'Bereit anzufangen?',
     it: 'Pronto per iniziare?', pt: 'Pronto para começar?', nl: 'Klaar om te beginnen?', ar: 'مستعد للبدء؟', zh: '准备好了吗？',
@@ -1293,15 +1289,15 @@ export const UI_LABELS: Record<string, LabelDict> = {
     it: 'Scopri ora', pt: 'Comprar agora', nl: 'Nu ontdekken', ar: 'تسوق الآن', zh: '立即选购',
   },
   'natural.final_sub': {
-    fr: "Livraison gratuite · Retours acceptés · Neutre en carbone",
-    en: "Free shipping · Returns accepted · Carbon neutral",
-    es: "Envío gratis · Devoluciones aceptadas · Neutro en carbono",
-    de: "Kostenloser Versand · Rückgabe möglich · Klimaneutral",
-    it: "Spedizione gratuita · Resi accettati · Neutrale dal punto di vista climatico",
-    pt: "Envio grátis · Devoluções aceites · Neutro em carbono",
-    nl: "Gratis verzending · Retourneren mogelijk · Klimaatneutraal",
-    ar: "شحن مجاني · الإرجاع متاح · محايد كربونيًا",
-    zh: "免费配送 · 支持退货 · 碳中和",
+    fr: "Livraison gratuite · Retours acceptés",
+    en: "Free shipping · Returns accepted",
+    es: "Envío gratis · Devoluciones aceptadas",
+    de: "Kostenloser Versand · Rückgabe möglich",
+    it: "Spedizione gratuita · Resi accettati",
+    pt: "Envio grátis · Devoluções aceites",
+    nl: "Gratis verzending · Retourneren mogelijk",
+    ar: "شحن مجاني · الإرجاع متاح",
+    zh: "免费配送 · 支持退货",
   },
   'natural.footer_privacy': {
     fr: 'Confidentialité', en: 'Privacy', es: 'Privacidad', de: 'Datenschutz', it: 'Privacy',
@@ -1414,8 +1410,8 @@ export const UI_LABELS: Record<string, LabelDict> = {
     zh: "可追踪配送",
   },
   'trust.certifiedShort': {
-    fr: 'Certifié', en: 'Certified', es: 'Certificado', de: 'Zertifiziert', it: 'Certificato',
-    pt: 'Certificado', nl: 'Gecertificeerd', ar: 'معتمد', zh: '认证',
+    fr: 'Sélection soignée', en: 'Carefully selected', es: 'Selección cuidada', de: 'Sorgfältig ausgewählt', it: 'Selezione accurata',
+    pt: 'Seleção cuidada', nl: 'Zorgvuldig geselecteerd', ar: 'مختار بعناية', zh: '精心挑选',
   },
   'trust.guaranteedShort': {
     fr: 'Garanti', en: 'Guaranteed', es: 'Garantizado', de: 'Garantiert', it: 'Garantito',
@@ -1505,10 +1501,6 @@ export const UI_LABELS: Record<string, LabelDict> = {
     fr: 'Authentique', en: 'Authentic', es: 'Auténtico', de: 'Authentisch', it: 'Autentico',
     pt: 'Autêntico', nl: 'Authentiek', ar: 'أصلي', zh: '正品',
   },
-  'trust.organicShort': {
-    fr: 'Bio', en: 'Organic', es: 'Ecológico', de: 'Bio', it: 'Bio',
-    pt: 'Biológico', nl: 'Bio', ar: 'عضوي', zh: '有机',
-  },
   'trust.testedShort': {
     fr: 'Testé', en: 'Tested', es: 'Probado', de: 'Getestet', it: 'Testato',
     pt: 'Testado', nl: 'Getest', ar: 'مُختبَر', zh: '已测试',
@@ -1539,9 +1531,9 @@ export const UI_LABELS: Record<string, LabelDict> = {
     it: 'Spedizione sicura', pt: 'Envio seguro', nl: 'Veilige verzending', ar: 'شحن آمن', zh: '安全配送',
   },
   'trust.certificateOfAuthenticity': {
-    fr: "Certificat d'authenticité", en: 'Certificate of authenticity', es: 'Certificado de autenticidad',
-    de: 'Echtheitszertifikat', it: 'Certificato di autenticità', pt: 'Certificado de autenticidade',
-    nl: 'Echtheidscertificaat', ar: 'شهادة أصالة', zh: '真品证书',
+    fr: 'Pièce choisie avec soin', en: 'Carefully chosen piece', es: 'Pieza elegida con cuidado',
+    de: 'Sorgfältig ausgewähltes Stück', it: 'Pezzo scelto con cura', pt: 'Peça escolhida com cuidado',
+    nl: 'Zorgvuldig gekozen stuk', ar: 'قطعة مختارة بعناية', zh: '精心挑选的作品',
   },
   'trust.carefulPackaging': {
     fr: 'Emballage soigné', en: 'Careful packaging', es: 'Embalaje cuidado', de: 'Sorgfältige Verpackung',

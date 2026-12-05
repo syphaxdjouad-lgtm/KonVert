@@ -51,15 +51,15 @@ function stars(n: number) {
 }
 
 const MATERIALS = [
-  { icon: '🪵', name: 'Natural Wood',   desc: 'Solid oak and walnut sourced from sustainable FSC-certified forests. Each piece is unique.' },
-  { icon: '🧵', name: 'Linen & Cotton', desc: 'OEKO-TEX certified fabric — soft, breathable, and designed to age beautifully over time.' },
+  { icon: '🪵', name: 'Natural Wood',   desc: 'Warm natural wood tones. Each piece is unique.' },
+  { icon: '🧵', name: 'Linen & Cotton', desc: 'Soft, breathable fabric designed to age beautifully over time.' },
   { icon: '🏺', name: 'Handmade Ceramic', desc: 'Hand-thrown by artisans. Slight variations in glaze make every piece one of a kind.' },
 ]
 
 const REASSURANCE = [
   { icon: ICON_TRUCK,   label: 'Free Delivery',    sub: 'On all orders' },
   { icon: ICON_LEAF,    label: 'Handcrafted',      sub: 'By artisans' },
-  { icon: ICON_RECYCLE, label: 'Eco Packaging',    sub: '100% recyclable' },
+  { icon: ICON_RECYCLE, label: 'Careful Packaging', sub: 'Packed with care' },
   { icon: ICON_SHIELD,  label: 'Returns Accepted',   sub: 'No hassle' },
 ]
 
@@ -95,7 +95,7 @@ export function templateEtecCasa(data: LandingPageData): string {
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
-    benefitsRaw[0] || 'Sustainably sourced FSC-certified wood',
+    benefitsRaw[0] || 'Thoughtfully designed for everyday living',
     benefitsRaw[1] || 'Handcrafted by skilled artisans — no mass production',
     benefitsRaw[2] || 'Unique grain pattern — every piece is one of a kind',
     benefitsRaw[3] || 'Ships fully assembled — ready to place in your home',
@@ -403,7 +403,6 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
       <button class="sec-btn">Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Free delivery</div>
-        <div class="trust-item">${ICON_LEAF} FSC certified</div>
         <div class="trust-item">${ICON_SHIELD} Returns accepted</div>
       </div>
     </div>
@@ -505,7 +504,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
     </div>
     <div class="footer-bottom">
       <span class="footer-copy">© ${new Date().getFullYear()} Casa. All rights reserved.</span>
-      <span class="footer-copy">FSC Certified · OEKO-TEX · Handmade in EU</span>
+      <span class="footer-copy"></span>
     </div>
   </div>
 </footer>

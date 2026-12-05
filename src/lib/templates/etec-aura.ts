@@ -210,7 +210,7 @@ export function templateEtecAura(data: LandingPageData): string {
 <!-- ═══ TRUST PILLS ═══════════════════════════════════════════════════════ -->
 <section style="background:${C.card};border-bottom:1px solid ${C.border};padding:16px 0;">
   <div style="max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
-    ${([['✓', data.hero_badges?.[0] || 'Certifié'],['🌿', data.hero_badges?.[1] || 'Qualité Premium'],['💜', data.hero_badges?.[2] || 'Testé & Approuvé'],['♻️', data.hero_badges?.[3] || 'Éco Responsable']] as [string,string][]).map(([icon, label]) => `
+    ${([['✓', data.hero_badges?.[0] || 'Fait avec soin'],['🌿', data.hero_badges?.[1] || 'Qualité Premium'],['💜', data.hero_badges?.[2] || 'Testé & Approuvé'],['♻️', data.hero_badges?.[3] || 'Un moment pour soi']] as [string,string][]).map(([icon, label]) => `
     <div style="display:inline-flex;align-items:center;gap:8px;background:${C.accentLight};border-radius:100px;padding:8px 18px;">
       <span>${icon}</span><span style="font-size:13px;font-weight:500;color:${C.accent};font-family:'DM Sans',sans-serif;">${label}</span>
     </div>`).join('')}
@@ -250,11 +250,6 @@ export function templateEtecAura(data: LandingPageData): string {
           ${data.price ? `<span style="font-size:38px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
           ${data.original_price ? `<span style="font-size:18px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
           ${savePct > 0 ? `<span style="background:${C.gold};color:#fff;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
-          <span style="background:${C.bg};border:1px solid ${C.border};border-radius:100px;padding:5px 12px;font-size:12px;color:${C.muted};font-family:'DM Sans',sans-serif;">🌿 Organic</span>
-          <span style="background:${C.bg};border:1px solid ${C.border};border-radius:100px;padding:5px 12px;font-size:12px;color:${C.muted};font-family:'DM Sans',sans-serif;">✓ Vegan</span>
-          <span style="background:${C.bg};border:1px solid ${C.border};border-radius:100px;padding:5px 12px;font-size:12px;color:${C.muted};font-family:'DM Sans',sans-serif;">💜 Cruelty Free</span>
         </div>
         <ul style="list-style:none;margin-bottom:28px;">${benefitsHTML}</ul>
         <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:17px 32px;border-radius:100px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;margin-bottom:12px;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">${data.cta || 'Add to Ritual'}</a>

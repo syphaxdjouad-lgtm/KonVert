@@ -1222,10 +1222,6 @@ export function templateEtecNatural(data: LandingPageData): string {
       <span class="nat-rr-icon">${ICO.return_}</span>
       ${trans(lang, 'natural.rr_returns')}
     </span>
-    <span class="nat-rr-item">
-      <span class="nat-rr-icon">${ICO.leaf}</span>
-      ${trans(lang, 'natural.rr_carbon')}
-    </span>
   </div>
 
   <!-- ── FINAL CTA ── -->

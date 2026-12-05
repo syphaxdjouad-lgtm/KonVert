@@ -325,7 +325,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
 
 <section class="hero">
   <div class="hero-left">
-    <div class="hero-badge">${ICON_BOLT} 2025 Award Winner</div>
+    ${data.hero_badges?.[0] ? `<div class="hero-badge">${ICON_BOLT} ${data.hero_badges[0]}</div>` : ''}
     <h1 class="hero-h1">${headline}</h1>
     <p class="hero-sub">${subtitle}</p>
     ${benefitsList.length > 0 ? `<ul class="hero-benefits">${benefitsHTML}</ul>` : ''}
@@ -447,7 +447,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
     </div>
     <div class="footer-bottom">
       <span class="footer-copy">© ${new Date().getFullYear()} ${productName}. All rights reserved.</span>
-      <span class="footer-copy">${data.hero_badges?.join(' · ') || 'Certified · Tested · Guaranteed'}</span>
+      <span class="footer-copy">${data.hero_badges?.join(' · ') || ''}</span>
     </div>
   </div>
 </footer>

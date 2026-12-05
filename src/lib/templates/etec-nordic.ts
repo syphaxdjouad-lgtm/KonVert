@@ -202,7 +202,7 @@ export function templateEtecNordic(data: LandingPageData): string {
 
 <!-- VALUES -->
 <div class="values-nd" style="background:${C.accentLight};padding:28px 64px;display:flex;align-items:center;justify-content:center;">
-  ${['Handcrafted','Sustainable','Timeless','Minimal'].map(v => `
+  ${['Thoughtful','Simple','Timeless','Minimal'].map(v => `
   <div class="val-item-nd" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 32px;border-right:1px solid ${C.border};">
     <div style="width:24px;height:1px;background:${C.accentWarm};"></div>
     <span style="font-family:'Manrope',sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${C.text};">${v}</span>

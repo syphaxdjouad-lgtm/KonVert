@@ -82,7 +82,7 @@ export function templateEtecSolo(data: LandingPageData): string {
     { icon: ico.flash(24), title: benefits[0] || 'Performance', desc: data.subtitle || 'Conçu pour dépasser vos attentes au quotidien' },
     { icon: ico.shield(24), title: benefits[1] || 'Qualité premium', desc: 'Matériaux sélectionnés avec exigence pour une durabilité maximale' },
     { icon: ico.trophy(24), title: benefits[2] || 'Design primé', desc: 'Esthétique moderne récompensée par les experts du design' },
-    { icon: ico.leaf(24), title: benefits[3] || 'Éco-responsable', desc: 'Fabrication respectueuse de l\'environnement, emballage recyclable' },
+    { icon: ico.leaf(24), title: benefits[3] || 'Fait avec soin', desc: 'Une fabrication attentive, du choix des matières à l\'emballage' },
   ]
 
   return `<!DOCTYPE html>

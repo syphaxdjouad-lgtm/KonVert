@@ -85,9 +85,9 @@ export function templateEtecEnergy(data: LandingPageData): string {
       img:   imgs[1],
     },
     {
-      label: 'Qualité & Certification',
-      title: data.benefits[2] || 'QUALITÉ CERTIFIÉE. RÉSULTATS GARANTIS.',
-      desc:  data.benefits[4] || `Testé et certifié par des laboratoires indépendants. Aucun additif interdit. ${data.product_name} répond aux standards les plus exigeants.`,
+      label: 'Qualité',
+      title: data.benefits[2] || 'LA QUALITÉ AVANT TOUT.',
+      desc:  data.benefits[4] || `${data.product_name}, pensé pour accompagner vos efforts.`,
       img:   imgs[2],
     },
   ]
@@ -281,7 +281,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
       <!-- Trust badges -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};margin-bottom:22px;">
         ${[
-          [ico.trophy(22), trans(lang, 'trust.certifiedShort'), 'Anti-dopage'],
+          [ico.trophy(22), trans(lang, 'trust.certifiedShort'), 'Pour vos entraînements'],
           [ico.truck(22), trans(lang, 'trust.shippingLabel'), trans(lang, 'trust.expressHours')],
           [ico.return(22), trans(lang, 'trust.returnLabel'), trans(lang, 'trust.returnsAccepted')],
         ].map(([icon, title, sub]) => `
@@ -404,7 +404,7 @@ ${renderRichSections(data, withNativeFaq(ENERGY_THEME, data))}
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:20px 56px;border-radius:100px;font-size:18px;font-weight:900;text-decoration:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 32px rgba(0,0,0,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || 'COMMANDER MAINTENANT'} →
   </a>
-  <p style="margin-top:24px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Barlow',sans-serif;">${trans(lang, 'hero.securePayment')} · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.returnsAccepted')} · ${trans(lang, 'trust.certifiedShort')} anti-dopage</p>
+  <p style="margin-top:24px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Barlow',sans-serif;">${trans(lang, 'hero.securePayment')} · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.returnsAccepted')}</p>
 </div>
 
 <!-- ═══ COUNTDOWN JS ══════════════════════════════════════════════════ -->

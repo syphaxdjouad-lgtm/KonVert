@@ -159,7 +159,7 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
         <span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.leaf(13)} Clean</span>
         <span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.shield(13)} ${trans(lang, 'trust.certifiedShort')}</span>
         <span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.truck(13)} ${trans(lang, 'trust.offeredShort')}</span>
-        <span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.return(13)} ${trans(lang, 'trust.returnDaysShort', { n: 30 })}</span>
+        <span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.return(13)} ${trans(lang, 'trust.returnsAccepted')}</span>
       </div>
     </div>
   </div>

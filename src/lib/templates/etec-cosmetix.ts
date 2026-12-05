@@ -160,7 +160,7 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
         <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.03em;">${ico.leaf(14)} ${trans(lang, 'trust.naturalShort')}</span>
         <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.03em;">${ico.shield(14)} ${trans(lang, 'trust.certifiedShort')}</span>
         <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.03em;">${ico.truck(14)} ${trans(lang, 'trust.offeredShort')}</span>
-        <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.03em;">${ico.return(14)} ${trans(lang, 'trust.returnDaysBare', { n: 30 })}</span>
+        <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.03em;">${ico.return(14)} ${trans(lang, 'trust.returnsAccepted')}</span>
       </div>
     </div>
   </div>

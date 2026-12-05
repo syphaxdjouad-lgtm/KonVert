@@ -283,7 +283,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
         ${[
           [ico.trophy(22), trans(lang, 'trust.certifiedShort'), 'Anti-dopage'],
           [ico.truck(22), trans(lang, 'trust.shippingLabel'), trans(lang, 'trust.expressHours', { n: 48 })],
-          [ico.return(22), trans(lang, 'trust.returnLabel'), trans(lang, 'trust.returnDaysBare', { n: 30 })],
+          [ico.return(22), trans(lang, 'trust.returnLabel'), trans(lang, 'trust.returnsAccepted')],
         ].map(([icon, title, sub]) => `
           <div style="background:${C.card};padding:12px 8px;text-align:center;">
             <div style="color:${C.accent};display:flex;justify-content:center;margin-bottom:5px;">${icon}</div>
@@ -303,10 +303,10 @@ export function templateEtecEnergy(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;background:${C.card};font-family:'Barlow',sans-serif;">
-          <strong style="color:${C.text};">Satisfait ou remboursé 30 jours.</strong> Si tu ne vois pas de résultats après 30 jours d'utilisation conforme, on te rembourse intégralement. Sans question, sans frais. Notre confiance en nos produits est totale.
+          <strong style="color:${C.text};">Satisfait ou remboursé.</strong> Si tu ne vois pas de résultats après une utilisation conforme, on te rembourse intégralement. Sans question, sans frais. Notre confiance en nos produits est totale.
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;display:none;background:${C.card};font-family:'Barlow',sans-serif;">
-          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">express 24–48h</strong> partout en France. Commande avant 14h = expédition le jour même. Suivi en temps réel par SMS. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')} ${trans(lang, 'trust.fromAmount', { n: 50 })}.</strong>
+          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">express 24–48h</strong> partout en France. Commande avant 14h = expédition le jour même. Suivi en temps réel par SMS. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;display:none;background:${C.card};font-family:'Barlow',sans-serif;">
           Notre équipe de coachs est disponible <strong style="color:${C.text};">7j/7</strong>. Conseils personnalisés, protocoles d'entraînement, suivi nutrition. Répond en moins d'1h en semaine.
@@ -404,7 +404,7 @@ ${renderRichSections(data, withNativeFaq(ENERGY_THEME, data))}
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:20px 56px;border-radius:100px;font-size:18px;font-weight:900;text-decoration:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 32px rgba(0,0,0,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || 'COMMANDER MAINTENANT'} →
   </a>
-  <p style="margin-top:24px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Barlow',sans-serif;">${trans(lang, 'hero.securePayment')} · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.returnDays', { n: 30 })} · ${trans(lang, 'trust.certifiedShort')} anti-dopage</p>
+  <p style="margin-top:24px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Barlow',sans-serif;">${trans(lang, 'hero.securePayment')} · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.returnsAccepted')} · ${trans(lang, 'trust.certifiedShort')} anti-dopage</p>
 </div>
 
 <!-- ═══ COUNTDOWN JS ══════════════════════════════════════════════════ -->

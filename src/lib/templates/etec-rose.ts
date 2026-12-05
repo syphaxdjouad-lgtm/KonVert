@@ -257,8 +257,8 @@ export function templateEtecRose(data: LandingPageData): string {
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};border-radius:16px;overflow:hidden;margin-bottom:24px;">
         ${[
           [ico.star(22), 'Formule certifiée', 'Dermatologiquement testé'],
-          [ico.truck(22), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.fromAmount', { n: 50 })],
-          [ico.return(22), trans(lang, 'trust.returnDays', { n: 30 }), trans(lang, 'trust.satisfiedOrRefundedFem')],
+          [ico.truck(22), trans(lang, 'trust.freeShippingOffered'), ''],
+          [ico.return(22), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.satisfiedOrRefundedFem')],
         ].map(([icon, title, sub]) => `
           <div style="background:${C.accentLight};padding:14px 10px;text-align:center;">
             <div style="color:${C.accent};display:flex;justify-content:center;margin-bottom:6px;">${icon}</div>
@@ -278,10 +278,10 @@ export function templateEtecRose(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;background:${C.card};font-family:'Inter',sans-serif;">
-          Tous nos produits sont couverts par une <strong style="color:${C.text};">garantie satisfaite ou remboursée 30 jours</strong>. Si vous n'êtes pas entièrement convaincue des résultats, nous remboursons sans question ni frais.
+          Tous nos produits sont couverts par une <strong style="color:${C.text};">garantie satisfaite ou remboursée</strong>. Si vous n'êtes pas entièrement convaincue des résultats, nous remboursons sans question ni frais.
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'Inter',sans-serif;">
-          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">2–4 jours ouvrés</strong> partout en France. Expédition le jour même si commande avant 13h. Suivi par SMS. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')} ${trans(lang, 'trust.fromAmount', { n: 50 })}.</strong>
+          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">2–4 jours ouvrés</strong> partout en France. Expédition le jour même si commande avant 13h. Suivi par SMS. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'Inter',sans-serif;">
           Notre équipe beauté est disponible <strong style="color:${C.text};">7j/7 par chat et email</strong>. Des conseillères expertes répondent en moins de 2h. Votre satisfaction est notre priorité absolue.
@@ -379,7 +379,7 @@ ${renderRichSections(data, withNativeFaq(ROSE_THEME, data))}
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:18px 52px;border-radius:100px;font-size:16px;font-weight:700;text-decoration:none;font-family:'Inter',sans-serif;letter-spacing:.01em;box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:transform .2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || trans(lang, 'cta.orderNow')} →
   </a>
-  <p style="margin-top:22px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Inter',sans-serif;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.returnDays', { n: 30 }), trans(lang, 'trust.satisfiedOrRefundedFem')].join(' · ')}</p>
+  <p style="margin-top:22px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Inter',sans-serif;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.satisfiedOrRefundedFem')].join(' · ')}</p>
 </div>
 
 </body>

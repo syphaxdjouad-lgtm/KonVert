@@ -153,7 +153,7 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
       <div style="display:flex;gap:24px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(46,42,57,0.08);">
         <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.04em;">${ico.shield(14)} ${trans(lang, 'trust.authenticShort')}</span>
         <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.04em;">${ico.truck(14)} ${trans(lang, 'trust.expressShort')}</span>
-        <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.04em;">${ico.return(14)} ${trans(lang, 'trust.returnDaysBare', { n: 30 })}</span>
+        <span style="font-size:11px;color:#999;display:flex;align-items:center;gap:6px;letter-spacing:0.04em;">${ico.return(14)} ${trans(lang, 'trust.returnsAccepted')}</span>
       </div>
     </div>
   </div>
@@ -274,7 +274,7 @@ ${renderRichSections(data, withNativeFaq(PRESTIGE_THEME, data))}
     <p style="font-size:15px;color:rgba(253,251,247,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'DM Serif Display',serif;font-size:52px;color:#FDFBF7;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="pr-btn" style="font-size:14px;padding:20px 56px;">${data.cta || 'Acquérir maintenant'}</button>
-    <p style="font-size:11px;color:rgba(253,251,247,0.3);margin-top:24px;letter-spacing:0.06em;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears', { n: 2 }), trans(lang, 'trust.returnDays', { n: 30 })].join(' · ')}</p>
+    <p style="font-size:11px;color:rgba(253,251,247,0.3);margin-top:24px;letter-spacing:0.06em;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears', { n: 2 }), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
   </div>
 </section>
 

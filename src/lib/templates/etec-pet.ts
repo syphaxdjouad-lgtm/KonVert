@@ -90,7 +90,7 @@ export function templateEtecPet(data: LandingPageData): string {
   const headline      = data.headline       || 'Because your pet deserves the best.'
   const subtitle      = data.subtitle       || '100% natural materials, vet-approved, built to last. The toy your dog or cat won\'t be able to put down.'
   const ctaText       = data.cta            || 'Get Yours — Free Shipping 🐾'
-  const urgency       = data.urgency        || '🐾 Free shipping on all orders · 30-day guarantee'
+  const urgency       = data.urgency        || '🐾 Free shipping on all orders · Money-back guarantee'
   const prices        = resolveDisplayPrices(data.price, data.original_price, '49', lang)
 
   const benefitsRaw = data.benefits || []
@@ -99,16 +99,12 @@ export function templateEtecPet(data: LandingPageData): string {
     benefitsRaw[1] || 'Ultra durable — tested to 10,000+ uses',
     benefitsRaw[2] || 'Available in 5 sizes — from chihuahua to great dane',
     benefitsRaw[3] || 'Easy to clean — dishwasher safe',
-    benefitsRaw[4] || '30-day money-back guarantee if your pet doesn\'t love it',
+    benefitsRaw[4] || 'Money-back guarantee if your pet doesn\'t love it',
   ]
 
-  const faqRaw = data.faq || []
-  const faqs = faqRaw.length > 0 ? faqRaw : [
-    { question: 'Is it safe if my pet swallows pieces?', answer: 'Yes. Made from 100% natural, non-toxic rubber and organic cotton. All materials are food-grade safe and vet-approved.' },
-    { question: 'Which size should I choose?',           answer: 'XS (under 5kg), S (5–10kg), M (10–20kg), L (20–35kg), XL (35kg+). When in doubt, size up for safety.' },
-    { question: 'How long does shipping take?',          answer: 'Ships within 24h. Delivered in 2–4 business days. Free shipping on all orders.' },
-    { question: 'What if my pet doesn\'t like it?',     answer: '30-day happiness guarantee. If your pet doesn\'t go crazy for it, contact us for a full refund — no questions asked.' },
-  ]
+  // FAQ vide → section masquée : pas de questions d'exemple (résultats,
+  // garanties, matières, délais inventés pour un produit qu'on ne connaît pas).
+  const faqs = data.faq ?? []
 
   const benefitsHTML = benefitsList.map(b => `<li class="hero-b">${ICON_CHECK} ${b}</li>`).join('')
   const benefitsGridHTML = BENEFITS_GRID.map(b => `
@@ -359,7 +355,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
 </nav>
 
 <div class="announce">
-  🐾 Free shipping on all orders · 30-day money-back guarantee · Vet approved
+  🐾 Free shipping on all orders · Money-back guarantee · Vet approved
 </div>
 
 <section class="hero">
@@ -425,7 +421,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
         ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
-      <p class="price-note">Free shipping · 30-day guarantee</p>
+      <p class="price-note">Free shipping · Money-back guarantee</p>
       <div class="qty-row">
         <span class="qty-label">${trans(lang, 'qty.srLabel')}</span>
         <div class="qty-ctrl">
@@ -438,7 +434,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <button class="wish-btn">${ICON_HEART} Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Free shipping</div>
-        <div class="trust-item">${ICON_SHIELD} 30-day guarantee</div>
+        <div class="trust-item">${ICON_SHIELD} Money-back guarantee</div>
         <div class="trust-item">${ICON_LEAF} Natural materials</div>
       </div>
     </div>
@@ -468,8 +464,8 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
 <div class="guarantee">
   <div class="guar-inner">
     <span class="guar-emoji">🛡️</span>
-    <h2 class="guar-title">30-Day Pet Happiness Guarantee</h2>
-    <p class="guar-text">If your pet doesn't absolutely love it — for any reason — contact us within 30 days and we'll give you a full refund. No photos needed. No hassle. We trust you.</p>
+    <h2 class="guar-title">Pet Happiness Guarantee</h2>
+    <p class="guar-text">If your pet doesn't absolutely love it — for any reason — contact us and we'll give you a full refund. No photos needed. No hassle. We trust you.</p>
     <div class="guar-tags">
       <div class="guar-tag">${ICON_CHECK} Full refund</div>
       <div class="guar-tag">${ICON_CHECK} No return required</div>
@@ -478,17 +474,17 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
   </div>
 </div>
 
-<section class="faq-section">
+${faqs.length > 0 ? `<section class="faq-section">
   <div class="faq-inner">
     <div class="section-eyebrow">${trans(lang, 'bespoke.faqShort')}</div>
     <h2 style="font-size:clamp(24px,2.5vw,36px);font-weight:800;letter-spacing:-0.03em;margin-bottom:36px">${trans(lang, 'bespoke.faq.commonQuestions')}</h2>
     ${faqHTML}
   </div>
-</section>
+</section>` : ''}
 
 <div class="cta-section">
   <h2 class="cta-title">Your pet is waiting. 🐾</h2>
-  <p class="cta-sub">Join 12,000+ pet parents who made the switch. Free shipping, 30-day guarantee.</p>
+  <p class="cta-sub">Join 12,000+ pet parents who made the switch. Free shipping, money-back guarantee.</p>
   <a href="javascript:void(0)" class="cta-btn">${ctaText}</a>
 </div>
 

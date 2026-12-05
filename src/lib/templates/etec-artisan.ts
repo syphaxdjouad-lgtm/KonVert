@@ -142,7 +142,7 @@ body{font-family:'Jost',sans-serif;background:#FBF3ED;color:#111;}
         <span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.leaf(13)} ${trans(lang, 'trust.naturalShort')}</span>
         <span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.recycle(13)} Éco</span>
         <span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.truck(13)} ${trans(lang, 'trust.offeredShort')}</span>
-        <span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.return(13)} ${trans(lang, 'trust.returnDaysShort', { n: 30 })}</span>
+        <span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.return(13)} ${trans(lang, 'trust.returnsAccepted')}</span>
       </div>
     </div>
   </div>

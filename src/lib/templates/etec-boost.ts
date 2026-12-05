@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/3683056/pexels-photo-3683056.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -58,7 +61,7 @@ export function templateEtecBoost(data: LandingPageData): string {
 .bo-btn-alt{background:#FFF0F5;color:#FF2277;border:none;border-radius:14px;padding:15px 40px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;}.bo-btn-alt:hover{background:#FFE0EB;}
 @media(max-width:768px){.bo-hero{flex-direction:column!important;}.bo-hero-img{width:100%!important;height:460px!important;}.bo-hero-info{width:100%!important;padding:32px 20px!important;}.bo-grid3{grid-template-columns:1fr!important;}.bo-compare{flex-direction:column!important;}.bo-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:linear-gradient(90deg,#FF2277,#724CE9);color:#fff;text-align:center;padding:12px 20px;font-size:12px;font-weight:600;">${data.urgency || 'Offre flash — Plus que quelques unités en stock !'}</div>
-<nav style="background:#fff;border-bottom:1px solid #F0E0F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Wellness</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#1A1A2E;font-weight:600;">${data.product_name}</span></div></nav>
+<nav style="background:#fff;border-bottom:1px solid #F0E0F0;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#BBB;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#BBB;">Wellness</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#1A1A2E;font-weight:600;">${data.product_name}</span></div></nav>
 <section style="background:#fff;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="bo-hero">
 <div style="width:55%;position:relative;background:#FFF0F5;overflow:hidden;border-radius:0 14px 14px 0;" class="bo-hero-img"><img id="mi-bo" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], BOOST_THEME, 'mi-bo')}
@@ -69,7 +72,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:lin
 <h1 style="font-size:40px;font-weight:800;color:#1A1A2E;line-height:1.1;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#999;line-height:1.7;margin-bottom:20px;">${data.subtitle}</p>
 ${data.social_proof?.rating ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;"><div style="display:flex;">${'★★★★★'.split('').map(() => `<span style="color:#FF2277;font-size:16px;">★</span>`).join('')}</div><span style="font-size:13px;color:#999;">${data.social_proof.rating}</span></div>` : ''}
-<div style="background:#FFF0F5;border-radius:14px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:800;color:#FF2277;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="background:#FFF0F5;border-radius:14px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:800;color:#FF2277;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${features.map(f => `<li style="display:flex;align-items:center;gap:10px;"><span style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#FF2277,#724CE9);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✓</span><span style="font-size:14px;color:#555;">${f.title}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="bo-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.orderNow')}</button><button class="bo-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.nav.composition')}</button></div>
 <div style="display:flex;gap:16px;margin-top:20px;justify-content:center;"><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.truck(13)} ${trans(lang, 'trust.offeredShort')}</span><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.lock(13)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#BBB;display:flex;align-items:center;gap:5px;">${ico.shield(13)} ${trans(lang, 'trust.guaranteedShort')}</span><span style="font-size:11px;color:#039903;font-weight:600;display:flex;align-items:center;gap:5px;">${ico.flash(13)} ${trans(lang, 'trust.inStockShort')}</span></div>
@@ -85,12 +88,12 @@ ${featureCards.length > 0 ? `<section style="padding:80px 24px;background:#FFF0F
 <section style="padding:100px 24px;background:linear-gradient(135deg,#724CE9,#FF2277);"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-size:40px;font-weight:800;color:#fff;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#fff;color:#FF2277;border:none;border-radius:14px;padding:18px 52px;font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')}</button>
 <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.satisfiedOrRefunded'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, BOOST_THEME)}
+${renderRichSections(data, withNativeFaq(BOOST_THEME, data))}
 
 </body></html>`
 }

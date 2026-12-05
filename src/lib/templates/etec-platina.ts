@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1232931/pexels-photo-1232931.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2735970/pexels-photo-2735970.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -52,7 +55,7 @@ export function templateEtecPlatina(data: LandingPageData): string {
 .pl-btn-alt{background:#F7F5EF;color:#B8860B;border:1px solid #E8E4DC;border-radius:4px;padding:15px 40px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.06em;cursor:pointer;transition:all .3s;}.pl-btn-alt:hover{background:#EDE9DF;}
 @media(max-width:768px){.pl-hero{flex-direction:column!important;}.pl-hero-img{width:100%!important;height:460px!important;}.pl-hero-info{width:100%!important;padding:32px 20px!important;}.pl-grid3{grid-template-columns:1fr!important;}.pl-compare{flex-direction:column!important;}.pl-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#2D2D2D;color:#B8860B;text-align:center;padding:11px 20px;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;">${data.urgency || 'Collection exclusive — Pièces numérotées'}</div>
-<nav style="background:#FDFDFB;border-bottom:1px solid #E8E4DC;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Bijoux</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#2D2D2D;font-weight:500;">${data.product_name}</span></div></nav>
+<nav style="background:#FDFDFB;border-bottom:1px solid #E8E4DC;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#AAA;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#DDD;">›</span><span style="font-size:12px;color:#AAA;">Bijoux</span><span style="font-size:12px;color:#DDD;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#2D2D2D;font-weight:500;">${data.product_name}</span></div></nav>
 <section style="background:#FDFDFB;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="pl-hero">
 <div style="width:55%;position:relative;background:#F7F5EF;overflow:hidden;border-radius:0 4px 4px 0;" class="pl-hero-img"><img id="mi-pl" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], PLATINA_THEME, 'mi-pl')}
@@ -62,7 +65,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B8
 <p style="font-size:11px;font-weight:600;letter-spacing:0.16em;color:#B8860B;text-transform:uppercase;margin-bottom:12px;">Joaillerie Fine</p>
 <h1 style="font-family:'Cormorant',serif;font-size:44px;font-weight:500;color:#2D2D2D;line-height:1.1;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#999;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #E8E4DC;">${data.price ? `<span style="font-size:36px;font-weight:600;color:#2D2D2D;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #E8E4DC;">${data.price ? `<span style="font-size:36px;font-weight:600;color:#2D2D2D;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#B8860B;font-size:14px;">✓</span><span style="font-size:14px;color:#555;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="pl-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button><button class="pl-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.nav.sizeGuide')}</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #E8E4DC;"><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.giftBoxOffered')}</span><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.lock(14)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#AAA;display:flex;align-items:center;gap:5px;">${ico.shield(14)} ${trans(lang, 'trust.certifiedShort')}</span></div>
@@ -89,12 +92,12 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B8
 <section style="padding:100px 24px;background:#2D2D2D;"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-family:'Cormorant',serif;font-size:40px;font-weight:500;color:#FDFDFB;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(253,253,251,0.5);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-size:48px;font-weight:600;color:#B8860B;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-size:48px;font-weight:600;color:#B8860B;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button class="pl-btn" style="font-size:14px;padding:18px 52px;">${data.cta || 'Offrir ce bijou'}</button>
 <p style="font-size:12px;color:rgba(253,253,251,0.3);margin-top:20px;">${[trans(lang, 'trust.giftBoxOffered'), trans(lang, 'trust.certificateOfAuthenticity'), trans(lang, 'trust.freeReturn')].join(' · ')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, PLATINA_THEME)}
+${renderRichSections(data, withNativeFaq(PLATINA_THEME, data))}
 
 </body></html>`
 }

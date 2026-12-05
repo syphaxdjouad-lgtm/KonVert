@@ -4,9 +4,11 @@ import { exampleAttr } from './example-marker'
 
 import {
   renderRichSections,
+  withNativeFaq,
   renderHeroThumbs,
   type SectionTheme,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 
 // ─── I18N ────────────────────────────────────────────────────────────────────
 
@@ -259,11 +261,11 @@ export function templateEtecShopz(data: LandingPageData): string {
     .nav-icon-btn:hover { background: ${C.bg}; }
     .nav-avatar { width: 32px; height: 32px; border-radius: 50%; background: ${C.green}; display: flex; align-items: center; justify-content: center; color: ${C.white}; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .breadcrumb { padding: 14px 48px; background: ${C.white}; border-bottom: 1px solid ${C.border}; display: flex; align-items: center; gap: 6px; font-size: 13px; color: ${C.muted}; }
+    .breadcrumb { padding: 14px 48px; background: ${C.white}; border-bottom: 1px solid ${C.border}; display: flex; align-items: center; gap: 6px; font-size: 13px; color: ${C.muted}; ${CRUMB_ROW} }
     .breadcrumb a { color: ${C.muted}; transition: color 0.15s; }
     .breadcrumb a:hover { color: ${C.text}; }
     .breadcrumb-sep { color: #C9C9C9; }
-    .breadcrumb-current { color: ${C.text}; font-weight: 500; }
+    .breadcrumb-current { color: ${C.text}; font-weight: 500; ${CRUMB_CURRENT} }
 
     .product-section { background: ${C.white}; margin: 16px 48px; border-radius: 16px; padding: 32px; display: flex; gap: 40px; align-items: flex-start; }
 
@@ -687,7 +689,7 @@ export function templateEtecShopz(data: LandingPageData): string {
   </script>
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, SHOPZ_THEME)}
+${renderRichSections(data, withNativeFaq(SHOPZ_THEME, data))}
 
 </body>
 </html>`

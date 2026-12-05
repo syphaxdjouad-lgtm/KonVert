@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2783873/pexels-photo-2783873.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -75,6 +78,7 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
   .pr-pillars{grid-template-columns:1fr!important;}
   .pr-compare{flex-direction:column!important;}
   .pr-reviews-grid{grid-template-columns:1fr!important;}
+  .tbtn-pr{flex:1 1 0;min-width:0;padding:12px 6px!important;font-size:11px!important;letter-spacing:.04em!important;overflow-wrap:anywhere;}
 }
 </style>
 </head>
@@ -87,12 +91,12 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#FDFBF7;border-bottom:1px solid rgba(46,42,57,0.08);padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;${CRUMB_ROW}">
     <span style="font-size:11px;color:#999;letter-spacing:0.06em;">${trans(lang, 'bespoke.nav.home')}</span>
     <span style="font-size:11px;color:#DDD;">·</span>
     <span style="font-size:11px;color:#999;letter-spacing:0.06em;">${trans(lang, 'bespoke.nav.collection')}</span>
     <span style="font-size:11px;color:#DDD;">·</span>
-    <span style="font-size:11px;color:#2E2A39;font-weight:600;letter-spacing:0.06em;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:11px;color:#2E2A39;font-weight:600;letter-spacing:0.06em;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -122,8 +126,8 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid rgba(46,42,57,0.08);">
-        ${data.price ? `<span style="font-family:'DM Serif Display',serif;font-size:38px;color:#2E2A39;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'DM Serif Display',serif;font-size:38px;color:#2E2A39;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <!-- BENEFITS -->
@@ -249,7 +253,7 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, PRESTIGE_THEME)}
+${renderRichSections(data, withNativeFaq(PRESTIGE_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#F3F3F3;">
@@ -268,7 +272,7 @@ ${renderRichSections(data, PRESTIGE_THEME)}
     <div style="width:40px;height:2px;background:#DD1D1D;margin:0 auto 24px;"></div>
     <h2 style="font-family:'DM Serif Display',serif;font-size:40px;color:#FDFBF7;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(253,251,247,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'DM Serif Display',serif;font-size:52px;color:#FDFBF7;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'DM Serif Display',serif;font-size:52px;color:#FDFBF7;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="pr-btn" style="font-size:14px;padding:20px 56px;">${data.cta || 'Acquérir maintenant'}</button>
     <p style="font-size:11px;color:rgba(253,251,247,0.3);margin-top:24px;letter-spacing:0.06em;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears', { n: 2 }), trans(lang, 'trust.returnDays', { n: 30 })].join(' · ')}</p>
   </div>

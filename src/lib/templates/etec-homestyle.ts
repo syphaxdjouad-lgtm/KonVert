@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/1762851/pexels-photo-1762851.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/2693212/pexels-photo-2693212.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -87,12 +90,12 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
 
 <!-- BREADCRUMB -->
 <nav style="background:#FAF7F2;border-bottom:1px solid #E8E0D8;padding:14px 24px;">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}">
     <span style="font-size:12px;color:#A09688;">Maison</span>
     <span style="font-size:12px;color:#D4C5A9;">›</span>
     <span style="font-size:12px;color:#A09688;">${trans(lang, 'bespoke.nav.furniture')}</span>
     <span style="font-size:12px;color:#D4C5A9;">›</span>
-    <span style="font-size:12px;color:#2C2420;font-weight:500;">${data.product_name}</span>
+    <span style="${CRUMB_CURRENT}font-size:12px;color:#2C2420;font-weight:500;">${data.product_name}</span>
   </div>
 </nav>
 
@@ -117,8 +120,8 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
       <p style="font-size:15px;color:#7A7067;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #E8E0D8;">
-        ${data.price ? `<span style="font-family:'Lora',serif;font-size:36px;font-weight:600;color:#2C2420;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#A09688;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-family:'Lora',serif;font-size:36px;font-weight:600;color:#2C2420;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#A09688;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">
@@ -224,7 +227,7 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, HOMESTYLE_THEME)}
+${renderRichSections(data, withNativeFaq(HOMESTYLE_THEME, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#F0EBE3;">
@@ -239,7 +242,7 @@ ${renderRichSections(data, HOMESTYLE_THEME)}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-family:'Lora',serif;font-size:38px;font-weight:600;color:#FAF7F2;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(250,247,242,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(250,247,242,0.3);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears', { n: 5 }), trans(lang, 'trust.returnDays', { n: 30 })].join(' · ')}</p>
   </div>

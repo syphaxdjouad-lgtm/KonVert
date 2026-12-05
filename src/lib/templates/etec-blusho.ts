@@ -279,7 +279,8 @@ export function templateEtecBlusho(data: LandingPageData): string {
   .nav-leftb{display:flex;align-items:center;gap:20px;}
   .hamburgerb{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
   .hamburgerb span{display:block;width:22px;height:1.5px;background:${C.text};}
-  .logob{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;font-weight:600;color:${C.text};letter-spacing:-.5px;}
+  .logob{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;font-weight:600;color:${C.text};letter-spacing:-.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:360px;}
+  .nav-leftb{min-width:0;}
   /* Nom produit long (QA 05/12 : logo sur 3 lignes, header 16 px trop large à 390 px) : une ligne tronquée. */
   @media(max-width:768px){.nav-leftb{min-width:0;flex:1 1 auto;gap:12px;}.nav-rightb{gap:4px;flex-shrink:0;}.logob{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block;}}
   .nav-linksb{display:flex;align-items:center;gap:28px;list-style:none;}

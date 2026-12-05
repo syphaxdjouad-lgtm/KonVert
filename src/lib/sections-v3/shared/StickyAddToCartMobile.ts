@@ -167,6 +167,8 @@ function renderFlashSaleBanner(flashSale: StickyFlashSale, fontFamily: string, l
 <\/script>`
 }
 
+const STICKY_LABEL_MAX = 18
+
 export function renderStickyAddToCartMobile(options: StickyAddToCartOptions): string {
   const lang = resolveLanguage(options.lang)
   const {
@@ -193,6 +195,11 @@ export function renderStickyAddToCartMobile(options: StickyAddToCartOptions): st
     : stockSignal
       ? renderStockSignalBanner(stockSignal, fontFamily, lang)
       : ''
+
+  // Barre mobile (~170 px pour le bouton à 390 px) : un CTA long (« Ajoutez
+  // Miami à votre panier ») finissait en « Ajoutez Mia… » (QA 05/12). Au-delà
+  // de STICKY_LABEL_MAX caractères, libellé court générique.
+  const ctaText = ctaLabel.trim().length <= STICKY_LABEL_MAX ? ctaLabel : t(lang, 'cta.addToCart')
 
   const priceFormatted    = formatPrice(price.amount, price.currency)
   const compareFormatted  = price.compareAt ? formatPrice(price.compareAt, price.currency) : null
@@ -293,6 +300,10 @@ export function renderStickyAddToCartMobile(options: StickyAddToCartOptions): st
     max-width: 140px;
     line-height: 1.3;
   }
+  /* Petits écrans : le titre produit tronqué n'apporte rien, le bouton prend la place. */
+  @media (max-width: 480px) {
+    .kvt-sticky-product-name { display: none; }
+  }
   .kvt-sticky-price {
     font-size: 14px;
     font-weight: 700;
@@ -354,7 +365,7 @@ ${signalBanner}
         if (mainBtn) mainBtn.click();
         else console.warn('[Konvert] main-cta not found');
       "
-    >${ctaLabel}</button>
+    >${ctaText}</button>
   </div>
 </div>
 

@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 const IMGS = [
   'https://images.pexels.com/photos/2220316/pexels-photo-2220316.jpeg?auto=compress&cs=tinysrgb&w=800',
   'https://images.pexels.com/photos/1040945/pexels-photo-1040945.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -50,9 +53,9 @@ export function templateEtecStreetz(data: LandingPageData): string {
 <style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Barlow',sans-serif;background:#F8F8F8;color:#111;}
 .sz-btn{background:#E11D48;color:#fff;border:none;border-radius:0;padding:17px 40px;font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;transition:all .3s;}.sz-btn:hover{background:#BE123C;transform:translateY(-1px);}
 .sz-btn-alt{background:#111;color:#F8F8F8;border:none;border-radius:0;padding:15px 40px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;transition:all .3s;}.sz-btn-alt:hover{background:#222;}
-@media(max-width:768px){.sz-hero{flex-direction:column!important;}.sz-hero-img{width:100%!important;height:460px!important;}.sz-hero-info{width:100%!important;padding:32px 20px!important;}.sz-grid3{grid-template-columns:1fr!important;}.sz-compare{flex-direction:column!important;}.sz-reviews{grid-template-columns:1fr!important;}}</style></head><body>
+@media(max-width:768px){.sz-hero{flex-direction:column!important;}.sz-hero-img{width:100%!important;height:460px!important;}.sz-hero-info{width:100%!important;padding:32px 20px!important;}.sz-hero-info h1{font-size:40px!important;overflow-wrap:break-word;}.sz-grid3{grid-template-columns:1fr!important;}.sz-compare{flex-direction:column!important;}.sz-reviews{grid-template-columns:1fr!important;}}</style></head><body>
 <div style="background:#E11D48;color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">${data.urgency || `Drop limité — Dispo jusqu'à épuisement`}</div>
-<nav style="background:#F8F8F8;border-bottom:2px solid #111;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CCC;">›</span><span style="font-size:12px;color:#999;">Street</span><span style="font-size:12px;color:#CCC;">›</span><span style="font-size:12px;color:#111;font-weight:600;text-transform:uppercase;">${data.product_name}</span></div></nav>
+<nav style="background:#F8F8F8;border-bottom:2px solid #111;padding:14px 24px;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:8px;${CRUMB_ROW}"><span style="font-size:12px;color:#999;">${trans(lang, 'bespoke.nav.home')}</span><span style="font-size:12px;color:#CCC;">›</span><span style="font-size:12px;color:#999;">Street</span><span style="font-size:12px;color:#CCC;">›</span><span style="${CRUMB_CURRENT}font-size:12px;color:#111;font-weight:600;text-transform:uppercase;">${data.product_name}</span></div></nav>
 <section style="background:#F8F8F8;padding:0;"><div style="max-width:1200px;margin:0 auto;display:flex;align-items:stretch;min-height:620px;" class="sz-hero">
 <div style="width:55%;position:relative;background:#E5E5E5;overflow:hidden;" class="sz-hero-img"><img id="mi-sz" src="${imgs[0]}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;min-height:520px;" alt="${data.product_name}">
       ${renderHeroThumbs(_real ?? imgs ?? [], STREETZ_THEME, 'mi-sz')}
@@ -62,7 +65,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#E1
 <p style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:#E11D48;text-transform:uppercase;margin-bottom:12px;">New Drop</p>
 <h1 style="font-family:'Bebas Neue',sans-serif;font-size:52px;font-weight:400;color:#111;line-height:1.0;letter-spacing:0.02em;text-transform:uppercase;margin-bottom:14px;">${data.headline}</h1>
 <p style="font-size:15px;color:#888;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
-<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-family:'Bebas Neue',sans-serif;font-size:42px;color:#111;">${data.price}€</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${data.original_price}€</span>` : ''}</div>
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-family:'Bebas Neue',sans-serif;font-size:42px;color:#111;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#E11D48;font-size:14px;font-weight:800;">→</span><span style="font-size:14px;color:#555;">${b}</span></li>`).join('')}</ul>
 <div style="display:flex;gap:12px;"><button class="sz-btn" style="flex:1;text-align:center;">${data.cta || 'Cop maintenant'}</button><button class="sz-btn-alt" style="flex:1;text-align:center;">Size Guide</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:2px solid #E5E5E5;"><span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.expressShort')}</span><span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.lock(14)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#999;display:flex;align-items:center;gap:5px;">${ico.return(14)} ${trans(lang, 'trust.exchangeShort')}</span></div>
@@ -89,12 +92,12 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#E1
 <section style="padding:100px 24px;background:#E11D48;"><div style="max-width:700px;margin:0 auto;text-align:center;">
 <h2 style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:#fff;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:36px;">${data.subtitle}</p>
-${data.price ? `<p style="font-family:'Bebas Neue',sans-serif;font-size:56px;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+${data.price ? `<p style="font-family:'Bebas Neue',sans-serif;font-size:56px;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button style="background:#fff;color:#E11D48;border:none;padding:18px 52px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;">${data.cta || 'Cop maintenant'}</button>
 <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;">Édition limitée · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.freeExchanges')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, STREETZ_THEME)}
+${renderRichSections(data, withNativeFaq(STREETZ_THEME, data))}
 
 </body></html>`
 }

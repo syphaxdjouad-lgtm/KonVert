@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_BLOCK } from './breadcrumb'
 const FALLBACK_IMGS = [
   'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80',
   'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&q=80',
@@ -177,7 +180,7 @@ export function templateEtecSage(data: LandingPageData): string {
 
 <!-- ═══ BREADCRUMB ═════════════════════════════════════════════════════ -->
 <div style="background:${C.card};border-bottom:1px solid ${C.border};">
-  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">
+  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;${CRUMB_BLOCK}">
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;">${trans(lang, 'bespoke.nav.home')}</a>
     <span style="margin:0 8px;opacity:.4;">›</span>
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;">${trans(lang, 'bespoke.nav.shop')}</a>
@@ -220,8 +223,8 @@ export function templateEtecSage(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap;padding:20px 22px;background:${C.accentLight};border-radius:14px;border:1px solid ${C.border};">
-        ${data.price ? `<span style="font-size:40px;font-weight:800;letter-spacing:-.025em;color:${C.text};font-family:'DM Sans',sans-serif;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-size:40px;font-weight:800;letter-spacing:-.025em;color:${C.text};font-family:'DM Sans',sans-serif;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
       </div>
 
@@ -361,7 +364,7 @@ export function templateEtecSage(data: LandingPageData): string {
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, SAGE_THEME)}
+${renderRichSections(data, withNativeFaq(SAGE_THEME, data))}
 
 <!-- ═══ FAQ ═══════════════════════════════════════════════════════════ -->
 <div style="background:${C.bg};padding:88px 0;border-top:1px solid ${C.border};">

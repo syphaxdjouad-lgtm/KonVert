@@ -1,9 +1,11 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
@@ -148,8 +150,8 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#121212;}
 
         <!-- PRICE -->
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
-          ${data.price ? `<span style="font-size:40px;font-weight:900;color:#121212;">${data.price}€</span>` : ''}
-          ${data.original_price ? `<span style="font-size:20px;color:#999;text-decoration:line-through;">${data.original_price}€</span>` : ''}
+          ${data.price ? `<span style="font-size:40px;font-weight:900;color:#121212;">${formatPrice(data.price, data.language)}</span>` : ''}
+          ${data.original_price ? `<span style="font-size:20px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
         </div>
 
         <!-- BENEFITS COMPACT -->
@@ -258,7 +260,7 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#121212;}
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, theme)}
+${renderRichSections(data, withNativeFaq(theme, data))}
 
 <!-- FAQ -->
 <section style="padding:80px 24px;background:#fff;">
@@ -276,7 +278,7 @@ ${renderRichSections(data, theme)}
   <div style="max-width:700px;margin:0 auto;text-align:center;position:relative;z-index:1;">
     <h2 style="font-size:42px;font-weight:900;color:#fff;letter-spacing:-0.04em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:16px;color:rgba(255,255,255,0.6);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:52px;font-weight:900;color:#fff;margin-bottom:36px;">${data.price}€</p>` : ''}
+    ${data.price ? `<p style="font-size:52px;font-weight:900;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button class="so-btn" style="background:${ACCENT};font-size:16px;padding:20px 56px;">
       ${data.cta || 'Obtenir le mien'} →
     </button>

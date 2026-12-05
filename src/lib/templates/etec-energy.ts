@@ -1,12 +1,15 @@
 import type { LandingPageData } from '@/types'
+import { formatPrice } from '@/lib/utils/price'
 import { ico } from './icons'
 import { t as trans } from '@/lib/i18n/ui-labels'
 
 import {
   renderRichSections,
+  withNativeFaq,
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
+import { CRUMB_BLOCK } from './breadcrumb'
 const FALLBACK_IMGS = [
   'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80',
   'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
@@ -182,7 +185,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
 
 <!-- ═══ BREADCRUMB ═══════════════════════════════════════════════════════════ -->
 <div style="background:${C.card};border-bottom:2px solid ${C.border};">
-  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:12px;color:${C.muted};font-family:'Barlow',sans-serif;letter-spacing:.03em;text-transform:uppercase;">
+  <div style="max-width:1100px;margin:0 auto;padding:13px 24px;font-size:12px;color:${C.muted};font-family:'Barlow',sans-serif;letter-spacing:.03em;text-transform:uppercase;${CRUMB_BLOCK}">
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;font-weight:600;">${trans(lang, 'bespoke.nav.home')}</a>
     <span style="margin:0 8px;opacity:.4;">›</span>
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="color:${C.accent};text-decoration:none;font-weight:600;">${trans(lang, 'bespoke.nav.shop')}</a>
@@ -227,8 +230,8 @@ export function templateEtecEnergy(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;padding:18px 20px;background:${C.accentLight};border-left:4px solid ${C.accent};">
-        ${data.price ? `<span style="font-size:40px;font-weight:900;letter-spacing:-.025em;color:${C.text};font-family:'Barlow Condensed',sans-serif;">${data.price}€</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Barlow',sans-serif;">${data.original_price}€</span>` : ''}
+        ${data.price ? `<span style="font-size:40px;font-weight:900;letter-spacing:-.025em;color:${C.text};font-family:'Barlow Condensed',sans-serif;">${formatPrice(data.price, data.language)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Barlow',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 12px;font-size:13px;font-weight:900;font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;">SAVE ${savePct}%</span>` : ''}
       </div>
 
@@ -379,7 +382,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
 
 
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
-${renderRichSections(data, ENERGY_THEME)}
+${renderRichSections(data, withNativeFaq(ENERGY_THEME, data))}
 
 <!-- ═══ FAQ ═══════════════════════════════════════════════════════════ -->
 <div style="background:${C.bg};padding:88px 0;border-top:2px solid ${C.border};">

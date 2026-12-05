@@ -103,12 +103,8 @@ function SignupContent() {
       })
     }
 
-    // Email de bienvenue J+0 — envoyé dès l'inscription, session ou pas.
-    // Si "Confirm email" est activé côté Supabase, data.session est null mais
-    // data.user.email est toujours disponible et l'email est syntaxiquement
-    // valide (Supabase vérifie avant d'émettre le lien de confirmation).
-    // On préfère un welcome envoyé avant confirmation plutôt que zéro email J0
-    // pour 100% des users en mode "confirm email" (risque prod DEIDARA QW2).
+    // Email de bienvenue J+0 — uniquement si la session est créée (la route
+    // refuse les appels anonymes). En mode "Confirm email", pas de welcome ici.
     const sessionCreated = !!data.session
     const recipientEmail = email || data.user?.email
     track.signupCompleted('email')
@@ -116,15 +112,10 @@ function SignupContent() {
     // (l'event représente l'intention, pas l'activation). On peut affiner
     // avec un event Activation séparé après 1ère page créée.
     pixels.completeRegistration({ method: 'email', value: 0 })
-    if (recipientEmail) {
-      // Route welcome email désormais publique (rate-limited) — pas de Bearer
-      // token requis. La session Supabase n'est pas encore hydratée côté serveur
-      // au moment du fetch post-signup, ce qui causait un 401 systématique.
-      fetch('/api/email/welcome', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: recipientEmail, name }),
-      }).catch(() => {})
+    if (recipientEmail && sessionCreated) {
+      // La route exige une session : elle envoie à l'email du compte connecté
+      // et lit le nom depuis le profil.
+      fetch('/api/email/welcome', { method: 'POST' }).catch(() => {})
     }
     if (sessionCreated) {
 

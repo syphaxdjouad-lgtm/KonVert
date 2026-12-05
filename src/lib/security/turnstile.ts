@@ -26,7 +26,7 @@ export async function verifyTurnstile(token: unknown, ip?: string | null): Promi
   // Pas configuré → bypass UNIQUEMENT en dev. En prod, fail-closed pour ne pas
   // exposer /api/generate/public au spam si la clé est manquante (H-01 MADARA).
   if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production') {
       return { ok: false, error: 'Captcha non configuré' }
     }
     return { ok: true }

@@ -635,13 +635,21 @@ export function renderCompetitorComparison(d: LandingPageData, t: SectionTheme =
   }).join('')
 
   return `
-${mq('cmpv', `.cmpv-wrap{padding:60px 20px!important;} .cmpv-scroll{overflow-x:auto!important;}`)}
+${mq('cmpv', `.cmpv-wrap{padding:60px 20px!important;} .cmpv-scroll{overflow-x:auto!important;}`
+  // Mobile : sans ça, nowrap + padding 18px + min-width 500px donnaient un
+  // tableau de ~815px dans un conteneur de 350px (QA B8). On compresse les
+  // colonnes (retour à la ligne, padding/typo réduits) et la colonne des
+  // critères reste collée à gauche si un défilement subsiste.
+  + ` .cmpv-table{min-width:0!important;}`
+  + ` .cmpv-table th,.cmpv-table td{padding:10px 8px!important;white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important;}`
+  + ` .cmpv-table td span{font-size:12px!important;}`
+  + ` .cmpv-table th:first-child,.cmpv-table td:first-child{position:sticky;left:0;z-index:1;}`)}
 <section class="cmpv-wrap" style="padding:80px 24px;background:${t.bgAlt};font-family:${t.fontFamily};">
   <div style="max-width:1100px;margin:0 auto;">
     <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:${t.textMuted};text-align:center;text-transform:uppercase;margin-bottom:8px;">${trans(lang, 'legacy.competitorComparison.eyebrow')}</p>
     <h2 style="font-size:32px;font-weight:800;color:${t.text};text-align:center;letter-spacing:-0.03em;margin-bottom:48px;line-height:1.2;">${trans(lang, 'legacy.competitorComparison.title')}</h2>
     <div class="cmpv-scroll" style="overflow-x:auto;border-radius:${t.radius};border:1px solid ${t.border};box-shadow:0 1px 4px rgba(0,0,0,.06);">
-      <table style="width:100%;border-collapse:collapse;min-width:500px;">
+      <table class="cmpv-table" style="width:100%;border-collapse:collapse;min-width:500px;">
         <thead>
           <tr>
             <th style="padding:14px 18px;font-size:11px;font-weight:700;color:${t.textMuted};text-transform:uppercase;letter-spacing:0.08em;background:${t.bg};text-align:left;">${trans(lang, 'legacy.competitorComparison.criterion')}</th>

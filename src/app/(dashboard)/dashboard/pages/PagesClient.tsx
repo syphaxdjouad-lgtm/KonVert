@@ -9,6 +9,7 @@ import {
 import type { Page, Store } from '@/types'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import { formatPagesCount } from './pages-count'
+import { formatPageDate, formatCount } from './format'
 
 type SortKey = 'created_desc' | 'created_asc' | 'views_desc' | 'title_asc'
 type StatusFilter = 'all' | 'draft' | 'published' | 'archived'
@@ -103,7 +104,7 @@ export default function PagesClient({ pages, stores }: { pages: Page[]; stores: 
           {[
             { icon: <FileText className="w-4 h-4" />, label: 'Total', value: pages.length, color: '#7c3aed', bg: 'rgba(124,58,237,0.08)' },
             { icon: <Globe    className="w-4 h-4" />, label: 'Publiées', value: published, color: '#16a34a', bg: 'rgba(22,163,74,0.08)' },
-            { icon: <Eye      className="w-4 h-4" />, label: 'Vues totales', value: totalViews.toLocaleString(), color: '#2563eb', bg: 'rgba(37,99,235,0.08)' },
+            { icon: <Eye      className="w-4 h-4" />, label: 'Vues totales', value: formatCount(totalViews), color: '#2563eb', bg: 'rgba(37,99,235,0.08)' },
           ].map(s => (
             <div key={s.label} className="rounded-2xl p-5 flex items-center gap-4" style={{ background: '#fff', border: '1px solid #e5e7eb' }}>
               <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: s.bg, color: s.color }}>
@@ -313,7 +314,7 @@ function PageRow({ page, last }: { page: Page; last: boolean }) {
           <div className="font-bold text-sm truncate" style={{ color: '#111' }}>{decodeHtmlEntities(page.title || '') || 'Sans titre'}</div>
           <div className="text-xs truncate mt-0.5 flex items-center gap-1" style={{ color: '#9ca3af' }}>
             <Clock className="w-3 h-3" />
-            {new Date(page.created_at).toLocaleDateString('fr-FR')}
+            {formatPageDate(page.created_at)}
           </div>
         </div>
       </div>
@@ -325,11 +326,11 @@ function PageRow({ page, last }: { page: Page; last: boolean }) {
       </div>
 
       <div className="text-right font-bold text-sm" style={{ color: '#374151' }}>
-        {(page.views || 0).toLocaleString()}
+        {formatCount(page.views || 0)}
       </div>
 
       <div className="text-right">
-        <div className="font-bold text-sm" style={{ color: '#7c3aed' }}>{(page.cta_clicks || 0).toLocaleString()}</div>
+        <div className="font-bold text-sm" style={{ color: '#7c3aed' }}>{formatCount(page.cta_clicks || 0)}</div>
         {ctr && <div className="text-[10px] font-semibold" style={{ color: '#9ca3af' }}>CTR {ctr}%</div>}
       </div>
 

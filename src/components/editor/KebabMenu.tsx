@@ -17,6 +17,10 @@ const t = T[lang]
 const MENU_MIN_WIDTH = 188
 const MENU_EST_HEIGHT = 120
 const VIEWPORT_MARGIN = 8
+// The menu is portaled to <body>, so it competes with the full-screen editor
+// shell (EditorRoot, position fixed, zIndex 1000): stay above it, otherwise
+// the menu opens hidden behind the editor.
+export const MENU_Z_INDEX = 1100
 
 const noopSubscribe = () => () => {}
 
@@ -42,25 +46,42 @@ export function computeMenuPosition(
   return { top: Math.max(VIEWPORT_MARGIN, Math.min(top, maxTop)), left }
 }
 
-interface KebabMenuProps {
+export interface KebabMenuItem {
+  key: string
+  label: string
+  icon?: React.ReactNode
+  onSelect: () => void
+  danger?: boolean
+  /** Radio-like item (e.g. current device): rendered as menuitemradio. */
+  checked?: boolean
+  separatorBefore?: boolean
+}
+
+type KebabMenuBaseProps = {
   sectionLabel: string
   anchorRef: React.RefObject<HTMLButtonElement | null>
   isOpen: boolean
   onClose: () => void
-  onEdit: () => void
-  onDuplicate: () => void
-  onDelete: () => void
 }
 
-export default function KebabMenu({
-  sectionLabel,
-  anchorRef,
-  isOpen,
-  onClose,
-  onEdit,
-  onDuplicate,
-  onDelete,
-}: KebabMenuProps) {
+// Either the historical section actions (Edit / Duplicate / Delete) or a free
+// list of items — the editor topbar reuses the menu for its overflow actions.
+type KebabMenuProps = KebabMenuBaseProps & (
+  | { items: KebabMenuItem[] }
+  | { items?: undefined; onEdit: () => void; onDuplicate: () => void; onDelete: () => void }
+)
+
+function sectionItems(props: { onEdit: () => void; onDuplicate: () => void; onDelete: () => void }): KebabMenuItem[] {
+  return [
+    { key: 'edit', label: t.edit, icon: <IconEdit size={14} />, onSelect: props.onEdit },
+    { key: 'duplicate', label: t.duplicate, icon: <IconCopy size={14} />, onSelect: props.onDuplicate },
+    { key: 'delete', label: t.delete, icon: <IconTrash size={14} />, onSelect: props.onDelete, danger: true, separatorBefore: true },
+  ]
+}
+
+export default function KebabMenu(props: KebabMenuProps) {
+  const { sectionLabel, anchorRef, isOpen, onClose } = props
+  const items = props.items ?? sectionItems(props)
   const menuRef = useRef<HTMLDivElement>(null)
 
   // Close on ESC
@@ -144,7 +165,7 @@ export default function KebabMenu({
       {isOpen && (
         <div
           aria-hidden="true"
-          style={{ position: 'fixed', inset: 0, zIndex: 599 }}
+          style={{ position: 'fixed', inset: 0, zIndex: MENU_Z_INDEX - 1 }}
           onMouseDown={onClose}
         />
       )}
@@ -158,7 +179,7 @@ export default function KebabMenu({
           border: '1px solid #EDE8DF',
           borderRadius: 8,
           boxShadow: '0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06)',
-          zIndex: 600,
+          zIndex: MENU_Z_INDEX,
           padding: '4px 0',
           opacity: isOpen ? 1 : 0,
           transform: isOpen ? 'scale(1) translateY(0)' : 'scale(0.96) translateY(-4px)',
@@ -167,89 +188,40 @@ export default function KebabMenu({
           pointerEvents: isOpen ? 'all' : 'none',
         }}
       >
-        <button
-          role="menuitem"
-          onClick={() => { onEdit(); onClose() }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            width: '100%',
-            height: 34,
-            padding: '0 14px',
-            fontSize: 13,
-            fontWeight: 400,
-            color: '#2D2D2D',
-            background: 'none',
-            border: 'none',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontFamily: 'inherit',
-            transition: 'background 100ms ease',
-          }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#FAFAF7')}
-          onMouseLeave={e => (e.currentTarget.style.background = 'none')}
-        >
-          <IconEdit size={14} />
-          {t.edit}
-        </button>
-
-        <button
-          role="menuitem"
-          onClick={() => { onDuplicate(); onClose() }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            width: '100%',
-            height: 34,
-            padding: '0 14px',
-            fontSize: 13,
-            fontWeight: 400,
-            color: '#2D2D2D',
-            background: 'none',
-            border: 'none',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontFamily: 'inherit',
-            transition: 'background 100ms ease',
-          }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#FAFAF7')}
-          onMouseLeave={e => (e.currentTarget.style.background = 'none')}
-        >
-          <IconCopy size={14} />
-          {t.duplicate}
-        </button>
-
-        {/* Separator */}
-        <div style={{ height: 1, background: '#EDE8DF', margin: '4px 0' }} role="separator" />
-
-        <button
-          role="menuitem"
-          onClick={() => { onDelete(); onClose() }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            width: '100%',
-            height: 34,
-            padding: '0 14px',
-            fontSize: 13,
-            fontWeight: 400,
-            color: '#D9534F',
-            background: 'none',
-            border: 'none',
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontFamily: 'inherit',
-            transition: 'background 100ms ease, color 100ms ease',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = '#FEF2F2' }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'none' }}
-        >
-          <IconTrash size={14} />
-          {t.delete}
-        </button>
+        {items.map(item => (
+          <div key={item.key}>
+            {item.separatorBefore && (
+              <div style={{ height: 1, background: '#EDE8DF', margin: '4px 0' }} role="separator" />
+            )}
+            <button
+              role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+              aria-checked={item.checked}
+              onClick={() => { item.onSelect(); onClose() }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                width: '100%',
+                height: 34,
+                padding: '0 14px',
+                fontSize: 13,
+                fontWeight: item.checked ? 600 : 400,
+                color: item.danger ? '#D9534F' : '#2D2D2D',
+                background: 'none',
+                border: 'none',
+                textAlign: 'left',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                transition: 'background 100ms ease, color 100ms ease',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = item.danger ? '#FEF2F2' : '#FAFAF7' }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'none' }}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          </div>
+        ))}
       </div>
     </>,
     document.body,

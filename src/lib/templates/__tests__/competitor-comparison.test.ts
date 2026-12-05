@@ -23,3 +23,18 @@ describe('renderCompetitorComparison — lignes incomplètes (QA 2026-12-05)', (
     expect(renderCompetitorComparison(table(['Oui', '', 'Laine', ''], ['Non', 'Lourd', '', 'Main']))).toBe('')
   })
 })
+
+describe('renderCompetitorComparison — mobile (QA B8, tableau 815px dans 350px)', () => {
+  const html = renderCompetitorComparison(table(['Oui', 'Léger', 'Laine', 'Machine'], ['Non', 'Lourd', 'Synthétique', 'Main']))
+  it('cible le tableau avec une classe dédiée', () => {
+    expect(html).toContain('<table class="cmpv-table"')
+  })
+  it('compresse le tableau sous 768px sans toucher au desktop', () => {
+    const media = html.match(/@media\(max-width:768px\)\{([^<]*)\}<\/style>/)?.[1] ?? ''
+    expect(media).toContain('.cmpv-table{min-width:0!important;}')
+    expect(media).toContain('white-space:normal!important')
+    expect(media).toContain('position:sticky')
+    // Desktop : styles inline inchangés.
+    expect(html).toContain('min-width:500px;')
+  })
+})

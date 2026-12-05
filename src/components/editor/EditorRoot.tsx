@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback, useRef } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import { useEditorStore, hydrateFromPage, buildJsonForDb } from './store'
 // Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
 import { renderStoredPage } from '@/lib/pages/render-stored-page'
@@ -8,17 +8,18 @@ import Fab from './Fab'
 import Panel from './Panel'
 import { PanelRight } from './PanelRight'
 import PreviewIframe from './PreviewIframe'
-import DeviceSwitcher from './DeviceSwitcher'
-import { IconArrowLeft, IconSave, IconCheckCircle } from './Icons'
+import DeviceSwitcher, { DEVICES } from './DeviceSwitcher'
+import KebabMenu from './KebabMenu'
+import { IconArrowLeft, IconSave, IconCheckCircle, IconKebab } from './Icons'
 import type { LandingPageData } from '@/types'
 import type { SectionInstance, VisualSettings, GlobalStyles } from '@/types/editor'
 
 // Labels i18n inline
 const T = {
-  fr: { back: 'Retour', save: 'Sauvegarder', saved: 'Sauvegardé', saving: '...', editor: 'Konvert' },
-  en: { back: 'Back', save: 'Save', saved: 'Saved', saving: '...', editor: 'Konvert' },
-  ar: { back: 'رجوع', save: 'حفظ', saved: 'تم الحفظ', saving: '...', editor: 'Konvert' },
-  es: { back: 'Volver', save: 'Guardar', saved: 'Guardado', saving: '...', editor: 'Konvert' },
+  fr: { back: 'Retour', save: 'Sauvegarder', saved: 'Sauvegardé', saving: '...', editor: 'Konvert', more: 'Plus d’actions', preview: 'Aperçu' },
+  en: { back: 'Back', save: 'Save', saved: 'Saved', saving: '...', editor: 'Konvert', more: 'More actions', preview: 'Preview' },
+  ar: { back: 'رجوع', save: 'حفظ', saved: 'تم الحفظ', saving: '...', editor: 'Konvert', more: 'المزيد', preview: 'معاينة' },
+  es: { back: 'Volver', save: 'Guardar', saved: 'Guardado', saving: '...', editor: 'Konvert', more: 'Más acciones', preview: 'Vista' },
 } as const
 const lang = 'fr'
 const t = T[lang]
@@ -64,6 +65,15 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
   // C2 — auto-save trigger
   const sectionData = useEditorStore(s => s.sectionData)
   const scheduleAutoSave = useEditorStore(s => s.scheduleAutoSave)
+  const device = useEditorStore(s => s.device)
+  const setDevice = useEditorStore(s => s.setDevice)
+
+  // Below the `sm` breakpoint (phones, 360-430 px) the device switcher no
+  // longer fits next to "Sauvegarder": it moves into this overflow menu so the
+  // save button always stays on screen (QA bug B6).
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreBtnRef = useRef<HTMLButtonElement>(null)
+  const closeMore = useCallback(() => setMoreOpen(false), [])
 
   // Armé à la fin de l'effet d'hydratation ci-dessous, consommé par le run
   // suivant de l'effet auto-save (cf commentaire détaillé plus bas).
@@ -213,6 +223,7 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
     >
       {/* ── TOPBAR ─────────────────────────────────────────── */}
       <header
+        className="px-3 sm:px-5"
         style={{
           height: TOPBAR_H,
           background: '#FFFFFF',
@@ -220,14 +231,14 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 20px',
+          gap: 8,
           flexShrink: 0,
           zIndex: 400,
           position: 'relative',
         }}
       >
         {/* Left: back + product name */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <button
             aria-label={t.back}
             onClick={() => window.history.back()}
@@ -250,10 +261,10 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#8B8680'; (e.currentTarget as HTMLElement).style.background = 'none' }}
           >
             <IconArrowLeft size={14} />
-            {t.back}
+            <span className="hidden sm:inline">{t.back}</span>
           </button>
 
-          <div style={{ width: 1, height: 18, background: '#EDE8DF' }} aria-hidden="true" />
+          <div className="hidden sm:block" style={{ width: 1, height: 18, background: '#EDE8DF' }} aria-hidden="true" />
 
           <span
             style={{
@@ -263,6 +274,7 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
               fontWeight: 400,
               color: '#2D2D2D',
               maxWidth: 200,
+              minWidth: 0,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -272,11 +284,48 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
           </span>
         </div>
 
-        {/* Center: device switcher */}
-        <DeviceSwitcher />
+        {/* Center: device switcher (sm and up — in the overflow menu below) */}
+        <div className="hidden sm:block">
+          <DeviceSwitcher />
+        </div>
 
-        {/* Right: save button */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {/* Right: overflow menu (phones only) + save button (always visible) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <button
+            ref={moreBtnRef}
+            type="button"
+            className="flex sm:hidden"
+            aria-label={t.more}
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen(o => !o)}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 34,
+              height: 34,
+              borderRadius: 8,
+              color: '#2D2D2D',
+              background: 'none',
+              border: '1px solid #DDD8CF',
+              cursor: 'pointer',
+            }}
+          >
+            <IconKebab size={16} />
+          </button>
+          <KebabMenu
+            sectionLabel={t.more}
+            anchorRef={moreBtnRef}
+            isOpen={moreOpen}
+            onClose={closeMore}
+            items={DEVICES.map(({ key, label, Icon }) => ({
+              key,
+              label: `${t.preview} ${label.toLowerCase()}`,
+              icon: <Icon size={14} />,
+              checked: device === key,
+              onSelect: () => setDevice(key),
+            }))}
+          />
           {onSave && (
             <button
               onClick={handleSave}
@@ -294,6 +343,8 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
                 background: 'none',
                 cursor: saving ? 'not-allowed' : 'pointer',
                 fontFamily: 'inherit',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 transition: 'background 150ms ease, border-color 150ms ease',
                 opacity: saving ? 0.7 : 1,
               }}

@@ -32,7 +32,7 @@ export default function TemplatesPreview() {
             Chaque niche a son template.
           </h2>
           <p className="reveal delay-2 text-lg text-gray-500 max-w-xl mx-auto">
-            {TEMPLATE_COUNT}+ designs calibrés pour convertir — Tech, Beauté, Luxe, Streetwear, Joaillerie, Maison et plus. Le bon design pour le bon produit, immédiatement.
+            {TEMPLATE_COUNT} designs calibrés pour convertir — Tech, Beauté, Luxe, Streetwear, Joaillerie, Maison et plus. Le bon design pour le bon produit, immédiatement.
           </p>
         </div>
 

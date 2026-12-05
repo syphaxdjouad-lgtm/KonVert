@@ -113,7 +113,7 @@ export default function PricingPage() {
               ...(storeBuilder
                 ? [{ feature: 'Store Builder Shopify', values: [false, storeBuilder.pro, storeBuilder.agency, storeBuilder.agency] }]
                 : []),
-              { feature: 'Templates',        values: [`${TEMPLATE_COUNT}+`, 'Tous', 'Tous', 'Tous'] },
+              { feature: 'Templates',        values: [`${TEMPLATE_COUNT}`, 'Tous', 'Tous', 'Tous'] },
               { feature: 'Copy AI',          values: [true, true, true, true] },
               { feature: 'Export HTML',      values: [true, true, true, true] },
               { feature: 'Analytics',        values: [false, true, true, true] },

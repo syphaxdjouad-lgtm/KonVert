@@ -373,7 +373,7 @@ function Slide2() {
             style={{ background: 'rgba(91,71,245,0.18)', color: '#a78bfa', border: '1px solid rgba(91,71,245,0.3)' }}
           >
             <Palette className="w-3.5 h-3.5" />
-            {TEMPLATE_COUNT}+ templates premium
+            {TEMPLATE_COUNT} templates premium
           </div>
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white mb-5">
             Tes visiteurs jugent ta page{' '}
@@ -382,7 +382,7 @@ function Slide2() {
             </span>
           </h2>
           <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0">
-            {TEMPLATE_COUNT}+ templates premium — chaque design suit les tendances mondiales et est calibré pour déclencher l&apos;achat. Mode, Tech, Beauté, Luxe, Streetwear, Joaillerie et plus.
+            {TEMPLATE_COUNT} templates premium — chaque design suit les tendances mondiales et est calibré pour déclencher l&apos;achat. Mode, Tech, Beauté, Luxe, Streetwear, Joaillerie et plus.
           </p>
           <Link
             href="/templates"

@@ -69,7 +69,7 @@ export function TrustBar() {
 ═══════════════════════════════════════════════════════════════════════════ */
 const PROOF_STATS = [
   { value: '< 30s',              label: 'pour générer une page complète' },
-  { value: `${TEMPLATE_COUNT}+`, label: 'templates optimisés conversion' },
+  { value: `${TEMPLATE_COUNT}`, label: 'templates optimisés conversion' },
   { value: '3',                  label: 'plateformes : Shopify, WooCommerce, YouCan' },
 ]
 
@@ -137,7 +137,7 @@ const FEATURES = [
     Icon: Palette,
     color: '#f97316',
     bg: 'rgba(249,115,22,0.08)',
-    title: `${TEMPLATE_COUNT}+ templates qui convertissent`,
+    title: `${TEMPLATE_COUNT} templates qui convertissent`,
     desc: 'Chaque template suit les tendances mondiales. Tech, Beauté, Luxe, Streetwear, Joaillerie, Maison — le bon design pour chaque niche.',
     tooltip: `${TEMPLATE_COUNT} designs optimisés par niche e-commerce`,
   },

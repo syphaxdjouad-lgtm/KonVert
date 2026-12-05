@@ -46,6 +46,7 @@ import {
   templateEtecSupreme,
   templateEtecQuarter,
   templateEtecBoost,
+  templateEtecNatural,
 } from '@/lib/templates'
 import type { LandingPageData } from '@/types'
 
@@ -1693,6 +1694,19 @@ const TEMPLATES = [
     fn: templateEtecBoost,
     sample: SAMPLE_BOOST,
     preview: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&q=80',
+  },
+  {
+    id: 'etec-natural',
+    name: 'Natural',
+    tagline: 'Eco · Premium · Minimaliste',
+    desc: 'Tons sauge, terre et sable, grands espaces et typographie douce. Pour les marques éco-responsables, cosmétiques naturels et objets du quotidien durables.',
+    accent: '#A8B5A0',
+    badgeBg: '#7A8C6E',
+    badge: 'Nouveau',
+    niches: ['Éco', 'Naturel', 'Lifestyle'],
+    fn: templateEtecNatural,
+    sample: SAMPLE_SAGE,
+    preview: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80',
   },
 ]
 

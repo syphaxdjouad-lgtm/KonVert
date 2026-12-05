@@ -41,7 +41,7 @@ const PLANS = [
     features: [
       pagesPerMonth('starter'),
       connectedStores('starter'),
-      `${TEMPLATE_COUNT}+ templates`,
+      `${TEMPLATE_COUNT} templates`,
       'Génération copy AI',
       'Export HTML',
       'Support email',

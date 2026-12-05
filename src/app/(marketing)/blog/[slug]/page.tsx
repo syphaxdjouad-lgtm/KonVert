@@ -16,6 +16,9 @@ export const revalidate = 300
 
 /* ── Static params for SSG ────────────────────────────────────────────────── */
 
+// Unknown slugs (and /blog/rss.xml) must answer a real 404, not a 200 page.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }))
 }

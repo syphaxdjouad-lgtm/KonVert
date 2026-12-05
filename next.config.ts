@@ -75,6 +75,13 @@ const nextConfig: NextConfig = {
       // Pages de lancement (juin 2026) périmées : code et urgence expirés
       { source: '/launch-day', destination: '/pricing', permanent: true },
       { source: '/producthunt', destination: '/pricing', permanent: true },
+      // www served the same content with a 200 (audit QA 06/12, M6): one host only.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.konvertpilot.com' }],
+        destination: 'https://konvertpilot.com/:path*',
+        permanent: true,
+      },
     ]
   },
   async headers() {

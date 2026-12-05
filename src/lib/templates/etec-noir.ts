@@ -53,7 +53,7 @@ export function templateEtecNoir(data: LandingPageData): string {
 
   const tabContents = [
     { id: 'tab2-garantie', label: trans(lang, 'style.footer_guarantee'), content: `<p style="font-size:15px;color:#8A8A8A;line-height:1.8;margin:0;">${trans(lang, 'bespoke.noir.tabGuaranteeBody')}</p>` },
-    { id: 'tab2-livraison', label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:15px;color:#8A8A8A;line-height:1.8;margin:0;">Expédition sous 24h. Livraison express disponible. Emballage sécurisé anti-choc. Suivi en temps réel. Livraison internationale disponible.</p>` },
+    { id: 'tab2-livraison', label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:15px;color:#8A8A8A;line-height:1.8;margin:0;">Emballage sécurisé anti-choc. Suivi en temps réel. Livraison internationale disponible.</p>` },
     { id: 'tab2-support', label: trans(lang, 'bespoke.nav.support'), content: `<p style="font-size:15px;color:#8A8A8A;line-height:1.8;margin:0;">Support 7j/7 via chat et email. Temps de réponse garanti sous 1h. Hotline dédiée pour les membres premium. Discord communautaire actif.</p>` },
   ]
 
@@ -62,13 +62,12 @@ export function templateEtecNoir(data: LandingPageData): string {
     ['Performance', benefits[1] || 'Grade professionnel'],
     ['Compatibilité', benefits[2] || 'Universel'],
     ['Finition', benefits[3] || 'Premium'],
-    [trans(lang, 'style.footer_guarantee'), '12 mois constructeur'],
+    [trans(lang, 'style.footer_guarantee'), trans(lang, 'trust.warrantyYears')],
   ]
 
   const stats = [
     { value: '4.9/5', label: 'Note moyenne' },
     { value: '2 847', label: 'Clients satisfaits' },
-    { value: '24h', label: trans(lang, 'trust.expressShipping') },
   ]
 
   return `<!DOCTYPE html>

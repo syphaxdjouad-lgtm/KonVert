@@ -289,10 +289,10 @@ export function templateEtecGold(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp5" style="padding:20px;font-size:13px;color:${C.muted};line-height:1.9;background:${C.card};font-family:'Montserrat',sans-serif;">
-          Toutes nos pièces bénéficient d'une <strong style="color:${C.text};">garantie authenticité et qualité 2 ans</strong>. En cas de défaillance, nous remplaçons ou remboursons intégralement. Notre réputation repose sur votre satisfaction totale.
+          Toutes nos pièces bénéficient de la <strong style="color:${C.text};">garantie légale de conformité</strong>. En cas de défaillance, nous remplaçons ou remboursons intégralement. Notre réputation repose sur votre satisfaction totale.
         </div>
         <div class="tp5" style="padding:20px;font-size:13px;color:${C.muted};line-height:1.9;display:none;background:${C.card};font-family:'Montserrat',sans-serif;">
-          Livraison <strong style="color:${C.text};">express 24h</strong> en coffret luxe signé. Signature obligatoire, assurance incluse. Livraison internationale disponible. Discrétion et soin garantis pour chaque expédition.
+          Livraison <strong style="color:${C.text};">suivie</strong> en coffret soigné. Signature obligatoire, assurance incluse. Livraison internationale disponible. Discrétion et soin garantis pour chaque expédition.
         </div>
         <div class="tp5" style="padding:20px;font-size:13px;color:${C.muted};line-height:1.9;display:none;background:${C.card};font-family:'Montserrat',sans-serif;">
           Un <strong style="color:${C.text};">conseiller dédié</strong> est attribué à chaque client. Disponible par téléphone, email et WhatsApp. Conseil personnalisé, retouches et services sur mesure disponibles sur demande.

@@ -67,10 +67,9 @@ describe('renderPageV3 — i18n de la coque (habillage)', () => {
     }
   })
 
-  it('language="en" : FAQ par défaut traduite quand copy.faq absent', () => {
-    const data = buildData({ language: 'en' })
-    const html = renderPageV3('soft', data)
-    expect(html).toContain('How long does shipping take?')
-    expect(html).not.toContain('Combien de temps pour la livraison')
+  it('copy.faq absent : aucune FAQ d\'exemple, quelle que soit la langue', () => {
+    const html = renderPageV3('soft', buildData({ language: 'en' }))
+    expect(html).not.toContain('How long does shipping take?')
+    expect(html).not.toContain('kvt-faq-details')
   })
 })

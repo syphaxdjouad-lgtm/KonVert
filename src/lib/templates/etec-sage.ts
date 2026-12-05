@@ -288,7 +288,7 @@ export function templateEtecSage(data: LandingPageData): string {
           Satisfait ou remboursé, sans condition. Notre produit est certifié bio et contrôlé en laboratoire indépendant. Votre santé, notre priorité.
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'DM Sans',sans-serif;">
-          Livraison <strong style="color:${C.text};">sous 2–4 jours ouvrés</strong>. Expédition en emballage éco-responsable. Numéro de suivi par email. <strong style="color:${C.text};">Gratuit dès 40€.</strong>
+          Livraison <strong style="color:${C.text};">suivie</strong>. Expédition en emballage éco-responsable. Numéro de suivi par email. Frais et délais indiqués au moment du paiement.
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'DM Sans',sans-serif;">
           Notre équipe bien-être répond <strong style="color:${C.text};">7j/7</strong> par chat et email. Conseils nutritionnels personnalisés inclus avec votre commande. Réponse sous 12h.

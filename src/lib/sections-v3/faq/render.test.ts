@@ -23,9 +23,9 @@ describe('renderFaq', () => {
     expect(html).toContain('Q2')
   })
 
-  it('renders default faq when none provided', () => {
-    const html = renderFaq(base, softTokens)
-    expect(html).toContain('Questions fréquentes')
+  it('renders nothing when no faq provided (no invented example Q&A)', () => {
+    expect(renderFaq(base, softTokens)).toBe('')
+    expect(renderFaq({ ...base, copy: { faq: [] } }, softTokens)).toBe('')
   })
 
   it('uses details/summary HTML for accordion', () => {

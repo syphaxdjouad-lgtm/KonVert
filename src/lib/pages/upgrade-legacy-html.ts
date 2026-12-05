@@ -145,11 +145,84 @@ export function moveTrailingSectionsBeforeFooter(html: string): string {
   return rest.slice(0, footerStart) + blocks.join('\n') + '\n' + rest.slice(footerStart)
 }
 
+// Libellés chiffrés imprimés par les anciens gabarits (avant le 06/12) :
+// délais, seuils et durées de garantie que le marchand n'a jamais fixés.
+// {n} = nombre en dur passé par le gabarit. Clé = libellé actuel (sans chiffre).
+const OLD_POLICY_LABELS: Record<string, Partial<Record<string, string>>> = {
+  'trust.fromAmount': {
+    fr: "Dès {n}€ d'achat", en: 'From €{n} purchase', es: 'Desde {n}€ de compra', de: 'Ab {n}€ Einkauf',
+    it: 'Da {n}€ di spesa', pt: 'A partir de {n}€ de compra', nl: 'Vanaf {n}€ aankoop', ar: 'من {n}€ للشراء', zh: '满{n}欧元起',
+  },
+  'trust.returnDays': {
+    fr: 'Retour {n}j', en: '{n}-day return', es: 'Devolución {n}d', de: '{n} Tage Rückgabe',
+    it: 'Reso {n}g', pt: 'Devolução {n}d', nl: '{n} dagen retour', ar: 'إرجاع خلال {n} يومًا', zh: '{n}天退货',
+  },
+  'trust.returnDaysShort': { fr: '{n}j', it: '{n}g', de: '{n}T', ar: '{n} ي' },
+  'trust.expressHours': {
+    fr: 'Express {n}h', en: 'Express {n}h', es: 'Exprés {n}h', de: 'Express {n}Std',
+    it: 'Express {n}h', pt: 'Expresso {n}h', nl: 'Express {n}u', ar: 'سريع خلال {n} ساعة', zh: '{n}小时特快',
+  },
+  'trust.warrantyYears': {
+    fr: 'Garantie {n} ans', en: '{n}-year warranty', es: 'Garantía de {n} años', de: '{n} Jahre Garantie',
+    it: 'Garanzia di {n} anni', pt: 'Garantia de {n} anos', nl: '{n} jaar garantie', ar: 'ضمان {n} سنوات', zh: '{n}年保修',
+  },
+  'bespoke.badge.warranty2y': { ar: 'ضمان لمدة عامين' },
+  'hero.guarantee30': {
+    fr: 'Garantie 30 jours', en: '30-day guarantee', es: 'Garantía de 30 días',
+    de: '30 Tage Garantie', it: 'Garanzia di 30 giorni', pt: 'Garantia de 30 dias',
+    nl: '30 dagen garantie', ar: 'ضمان 30 يومًا', zh: '30天保证',
+  },
+  'trust.fastShipping48h': {
+    fr: 'Livraison rapide 48h', en: 'Fast shipping in 48h', es: 'Envío rápido en 48h',
+    de: 'Schneller Versand in 48h', it: 'Spedizione rapida in 48h', pt: 'Envio rápido em 48h',
+    nl: 'Snelle levering binnen 48u', ar: 'شحن سريع خلال 48 ساعة', zh: '48小时快速配送',
+  },
+}
+
+function policyPattern(label: string): string {
+  return label
+    .split('{n}')
+    .map((part) =>
+      part
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/'/g, "(?:'|&#39;|&#x27;|&apos;|’)")
+        .replace(/ /g, '\\s+'),
+    )
+    .join('\\d{1,4}')
+}
+
+const OLD_POLICY_RULES = Object.entries(OLD_POLICY_LABELS).flatMap(([key, byLang]) =>
+  Object.entries(byLang).map(([lang, label]) => ({
+    key,
+    lang,
+    re: new RegExp(`^${policyPattern(label ?? '')}$`, 'i'),
+  })),
+)
+
+/**
+ * Nœud texte entier égal à un ancien libellé chiffré (« Dès 50€ d'achat »,
+ * « Retour 30j », « Garantie 2 ans »…) → libellé actuel sans chiffre, dans la
+ * langue du libellé trouvé. Un texte libre qui contient ces mots ne bouge pas.
+ */
+export function neutralizeInventedPolicies(html: string): string {
+  return html.replace(/>([^<>]{2,60})</g, (match, raw: string) => {
+    const text = raw.trim()
+    if (!/\d/.test(text)) return match
+    const rule = OLD_POLICY_RULES.find((r) => r.re.test(text))
+    if (!rule) return match
+    const label = t(rule.lang, rule.key)
+    const upper = text === text.toUpperCase() && text !== text.toLowerCase()
+    const pre = raw.slice(0, raw.length - raw.trimStart().length)
+    const post = raw.slice(raw.trimEnd().length)
+    return `>${pre}${escapeHtml(upper ? label.toUpperCase() : label)}${post}<`
+  })
+}
+
 /** Passe complète, idempotente, sur un HTML de page déjà rendu. */
 export function upgradeLegacyHtml(html: string, ctx: LegacyHtmlContext = {}): string {
   if (!html) return html
   const lang = ctx.lang || htmlLang(html) || 'fr'
-  let out = translateRawI18nKeys(html, lang)
+  let out = neutralizeInventedPolicies(translateRawI18nKeys(html, lang))
   out = moveTrailingSectionsBeforeFooter(moveRichSectionsBeforeFooter(out))
   out = replaceStockImages(out, ctx.images)
   out = addCurrencyToBarePrices(out, lang, [ctx.price, ctx.originalPrice])

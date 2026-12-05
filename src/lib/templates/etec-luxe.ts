@@ -70,7 +70,7 @@ export function templateEtecLuxe(data: LandingPageData): string {
   const savoirFaire = [
     { icon: '◆', title: 'Master Craftsmanship', desc: data.benefits[0] || 'Every piece passes through the hands of artisans with decades of experience, trained in techniques refined over generations.' },
     { icon: '✦', title: 'Rare Materials',        desc: data.benefits[1] || "Sourced from the world's finest estates. Only materials that meet our exacting standards for provenance and quality are selected." },
-    { icon: '♾', title: 'Lifetime Guarantee',   desc: data.benefits[2] || 'We stand behind every creation with an unconditional lifetime guarantee. Our commitment to excellence has no expiry date.' },
+    { icon: '♾', title: 'Made to Last',   desc: data.benefits[2] || 'Every creation is crafted with care and covered by the legal warranty of conformity.' },
   ]
 
   const savoirFaireHTML = savoirFaire.map(item => `
@@ -290,7 +290,7 @@ ${galleryImgs.length >= 2 ? `<!-- ═══ COLLECTION ════════�
 <section style="background:${C.bg};padding:72px 0;border-top:1px solid ${C.border};">
   <div style="max-width:1240px;margin:0 auto;padding:0 24px;">
     <div class="grid4-lx" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};">
-      ${[['◆','Lifetime Warranty','Our guarantee has no expiry'],['✦','Authenticity Certificate','Every piece documented'],['⟳','Free Returns','No questions asked'],['🔒','Secure Payment','256-bit encryption']].map(([icon, title, sub]) => `
+      ${[['◆','Legal Warranty','Conformity guaranteed'],['✦','Authenticity Certificate','Every piece documented'],['⟳','Free Returns','No questions asked'],['🔒','Secure Payment','256-bit encryption']].map(([icon, title, sub]) => `
       <div style="background:${C.bgAlt};padding:32px 20px;text-align:center;">
         <div style="font-size:18px;color:${C.accent};margin-bottom:14px;letter-spacing:2px;">${icon}</div>
         <p style="font-size:14px;font-weight:500;color:${C.text};margin-bottom:6px;font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.04em;">${title}</p>

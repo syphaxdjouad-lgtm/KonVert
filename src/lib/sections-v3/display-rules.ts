@@ -18,9 +18,14 @@ export function shouldRenderSection(key: V3SectionKey, data: V3PageData): boolea
     case 'why_we_love':
     case 'thoughtfully_designed':
     case 'best_for':
-    case 'faq':
     case 'brand_manifesto':
       return true
+
+    // Pas de FAQ d'exemple : la section n'existe que si l'IA/le marchand a
+    // fourni de vraies questions (un délai ou un retour inventé engagerait le
+    // marchand sur des conditions qu'il n'a pas fixées).
+    case 'faq':
+      return (data.copy.faq?.length ?? 0) > 0
 
     // Sprint 1 — conditionnel : uniquement si catégorie textile/sport/beauty/fashion.
     // Si category est absent (non fourni par le scraper), on l'affiche par défaut

@@ -56,7 +56,7 @@ const BENEFITS_GRID = [
 
 const HOW_STEPS = [
   { num: '01', title: 'Choose your size',  desc: 'Use our fit guide to find the perfect size for your pet\'s weight and breed.' },
-  { num: '02', title: 'We deliver fast',   desc: 'Ships in 24h. Arrives in 2–4 days in eco-friendly, plastic-free packaging.' },
+  { num: '02', title: 'We deliver fast',   desc: 'Tracked shipping in eco-friendly, plastic-free packaging.' },
   { num: '03', title: 'Happy pet, happy you', desc: 'Watch your pet go wild. Not satisfied? We\'ll refund every cent.' },
 ]
 

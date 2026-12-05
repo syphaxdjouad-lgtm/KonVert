@@ -281,7 +281,7 @@ export function templateEtecRose(data: LandingPageData): string {
           Tous nos produits sont couverts par une <strong style="color:${C.text};">garantie satisfaite ou remboursée</strong>. Si vous n'êtes pas entièrement convaincue des résultats, nous remboursons sans question ni frais.
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'Inter',sans-serif;">
-          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">2–4 jours ouvrés</strong> partout en France. Expédition le jour même si commande avant 13h. Suivi par SMS. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
+          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">suivie</strong>. Frais et délais indiqués au moment du paiement. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'Inter',sans-serif;">
           Notre équipe beauté est disponible <strong style="color:${C.text};">7j/7 par chat et email</strong>. Des conseillères expertes répondent en moins de 2h. Votre satisfaction est notre priorité absolue.

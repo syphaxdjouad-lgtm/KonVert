@@ -30,8 +30,10 @@ describe('renderPressQuote', () => {
     const html = renderPressQuote(base, softTokens)
     expect(html).toContain('clients satisfaits')
     expect(html).toContain('4,8')
-    expect(html).toContain('48h')
-    expect(html).toContain('30 jours')
+    // Pas de délai ni de durée de garantie inventés (le marchand ne les a pas fixés)
+    expect(html).toContain('Livraison rapide')
+    expect(html).toContain('Garantie satisfaction')
+    expect(html).not.toMatch(/48h|30 jours/)
   })
 
   it('trust stats bar uses bgAlt background', () => {

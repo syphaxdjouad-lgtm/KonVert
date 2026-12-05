@@ -278,7 +278,7 @@ export function templateEtecRose(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;background:${C.card};font-family:'Inter',sans-serif;">
-          Tous nos produits sont couverts par une <strong style="color:${C.text};">garantie satisfaite ou remboursée</strong>. Si vous n'êtes pas entièrement convaincue des résultats, nous remboursons sans question ni frais.
+          Tous nos produits bénéficient de la <strong style="color:${C.text};">garantie légale de conformité</strong>. Conditions de retour indiquées au paiement.
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'Inter',sans-serif;">
           ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">suivie</strong>. Frais et délais indiqués au moment du paiement. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>

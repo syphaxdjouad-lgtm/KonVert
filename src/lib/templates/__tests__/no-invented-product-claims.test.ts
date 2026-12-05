@@ -42,12 +42,22 @@ describe('détecteur — affirmations produit', () => {
     'Certifié ECOCERT', 'Dermatologiquement testé', 'Hypoallergénique', '100% vegan', 'Cruelty-free',
     'Élu produit de l\'année', 'Cliniquement prouvé', '98 % des utilisatrices satisfaites', 'Emballage 100 % recyclable',
     'Éco-responsable', 'Approuvé FDA', 'Carbon neutral shipping', 'Award-winning formula',
+    // Promesses non chiffrées et matières (06/12)
+    'Satisfait ou remboursé, sans condition', 'Money-back guarantee', 'Free shipping on all orders',
+    'Livraison offerte', 'Livraison gratuite', 'Retours gratuits', 'Free returns', 'Retours acceptés',
+    'No questions asked', 'Testé & Approuvé', 'Qualité premium garantie', 'Satisfaction garantie',
+    'Écrin cadeau offert', 'Vet Approved', 'Or 18 carats', 'Bague en or', 'Plaqué or', '18K gold plated',
+    'Argent 925', 'Sterling silver', 'Cuir véritable', 'Genuine leather', '100 % cachemire', 'Pierres précieuses',
   ])('détecte « %s »', (text) => expect(claims(text).length).toBeGreaterThan(0))
 
   it.each([
     'Un meilleur sommeil chaque soir', 'Texture fluide, pénètre vite', 'Biographie de la marque',
     'Livraison suivie', 'Garantie fabricant', 'Le prix le plus juste', 'Design élégant et durable',
     '4,8/5 — 2 400 avis', 'Plus de 10 000 clients', 'Doux pour la peau', 'Nature et simplicité',
+    // « or » conjonction, libellés neutres de remplacement
+    'Or bien choisissez le format', 'Choose silver or rose gold', 'Pay in full or 3 payments', 'Couleur : doré',
+    'Conditions de livraison et de retour au paiement', 'Garantie légale de conformité', 'Paiement sécurisé',
+    'Frais de livraison au paiement', 'Return terms at checkout', 'Idée cadeau', 'Similicuir doux',
   ])('ignore « %s »', (text) => expect(claims(text)).toEqual([]))
 })
 

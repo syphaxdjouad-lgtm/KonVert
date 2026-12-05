@@ -279,7 +279,7 @@ export function templateEtecSage(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;background:${C.card};font-family:'DM Sans',sans-serif;">
-          Satisfait ou remboursé, sans condition. Votre bien-être, notre priorité.
+          ${trans(lang, 'bespoke.blue.tabGuaranteeBody')}
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'DM Sans',sans-serif;">
           Livraison <strong style="color:${C.text};">suivie</strong>.  Numéro de suivi par email. Frais et délais indiqués au moment du paiement.

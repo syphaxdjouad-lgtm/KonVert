@@ -74,7 +74,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B8
 <p style="font-size:11px;font-weight:600;letter-spacing:0.16em;color:#B8860B;text-align:center;text-transform:uppercase;margin-bottom:8px;">${trans(lang, 'bespoke.nav.craftsmanship')}</p>
 <h2 style="font-family:'Cormorant',serif;font-size:32px;font-weight:500;color:#2D2D2D;text-align:center;margin-bottom:56px;">L'excellence en détail</h2>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;" class="pl-grid3">${[
-  { t: benefits[0]||'Or 18 carats', d: 'Métaux précieux travaillés avec la plus grande précision' },
+  { t: benefits[0]||'Finitions soignées', d: 'Un bijou pensé dans les moindres détails' },
   { t: benefits[1]||'Pierres naturelles', d: 'Gemmes soigneusement sélectionnées pour leur éclat et leur pureté' },
   { t: benefits[2]||'Fait main', d: 'Chaque bijou est façonné à la main par nos artisans joailliers' },
 ].map(s => `<div style="background:#FDFDFB;border-radius:4px;padding:36px 28px;text-align:center;border:1px solid #E8E4DC;"><h3 style="font-family:'Cormorant',serif;font-size:20px;font-weight:600;color:#2D2D2D;margin-bottom:10px;">${s.t}</h3><p style="font-size:14px;color:#999;line-height:1.7;">${s.d}</p></div>`).join('')}</div></div></section>

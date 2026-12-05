@@ -384,9 +384,9 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
       </div>
       <button class="add-btn">${ctaText}</button>
       <div class="trust-badges">
-        <div class="trust-badge">${ICON_TRUCK} Free shipping</div>
+        <div class="trust-badge">${ICON_TRUCK} Shipping costs at checkout</div>
         <div class="trust-badge">${ICON_SHIELD} Legal warranty</div>
-        <div class="trust-badge">${ICON_CHECK} Returns accepted</div>
+        <div class="trust-badge">${ICON_CHECK} Return terms at checkout</div>
       </div>
     </div>
   </div>
@@ -412,7 +412,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 
 <div class="cta-strip">
   <h2>Ready to upgrade?</h2>
-  <p>Join 200,000+ customers who made the switch. Returns accepted, legal warranty, secure payment.</p>
+  <p>Join 200,000+ customers who made the switch. Secure payment, legal warranty, return terms shown at checkout.</p>
   <a href="javascript:void(0)">${ctaText}</a>
 </div>
 

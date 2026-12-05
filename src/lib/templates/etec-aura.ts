@@ -210,7 +210,7 @@ export function templateEtecAura(data: LandingPageData): string {
 <!-- ═══ TRUST PILLS ═══════════════════════════════════════════════════════ -->
 <section style="background:${C.card};border-bottom:1px solid ${C.border};padding:16px 0;">
   <div style="max-width:1240px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
-    ${([['✓', data.hero_badges?.[0] || 'Fait avec soin'],['🌿', data.hero_badges?.[1] || 'Qualité Premium'],['💜', data.hero_badges?.[2] || 'Testé & Approuvé'],['♻️', data.hero_badges?.[3] || 'Un moment pour soi']] as [string,string][]).map(([icon, label]) => `
+    ${([['✓', data.hero_badges?.[0] || 'Fait avec soin'],['🌿', data.hero_badges?.[1] || 'Qualité Premium'],['💜', data.hero_badges?.[2] || 'Sélection soignée'],['♻️', data.hero_badges?.[3] || 'Un moment pour soi']] as [string,string][]).map(([icon, label]) => `
     <div style="display:inline-flex;align-items:center;gap:8px;background:${C.accentLight};border-radius:100px;padding:8px 18px;">
       <span>${icon}</span><span style="font-size:13px;font-weight:500;color:${C.accent};font-family:'DM Sans',sans-serif;">${label}</span>
     </div>`).join('')}
@@ -256,8 +256,8 @@ export function templateEtecAura(data: LandingPageData): string {
         <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.accent};padding:15px 32px;border-radius:100px;font-size:14px;font-family:'DM Sans',sans-serif;border:1px solid ${C.border};margin-bottom:22px;transition:border-color .2s;" onmouseover="this.style.borderColor='${C.accent}'" onmouseout="this.style.borderColor='${C.border}'">Save to Wishlist</a>
         ${data.urgency ? `<div style="display:flex;align-items:center;gap:10px;background:${C.accentLight};border:1px solid ${C.border};border-radius:12px;padding:13px 16px;margin-bottom:22px;"><span style="color:${C.gold};font-size:16px;">⚡</span><p style="font-size:13px;color:${C.accent};font-weight:500;font-family:'DM Sans',sans-serif;">${data.urgency}</p></div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};border-radius:14px;overflow:hidden;">
-          <div style="background:${C.card};padding:14px 8px;text-align:center;"><div style="color:${C.accent};margin-bottom:5px;display:flex;justify-content:center;">${ico.truck(16)}</div><div style="font-size:11px;font-weight:600;color:${C.text};margin-bottom:2px;font-family:'DM Sans',sans-serif;">Free Shipping</div><div style="font-size:10px;color:${C.muted};font-family:'DM Sans',sans-serif;"></div></div>
-          <div style="background:${C.card};padding:14px 8px;text-align:center;"><div style="color:${C.accent};margin-bottom:5px;display:flex;justify-content:center;">${ico.shield(16)}</div><div style="font-size:11px;font-weight:600;color:${C.text};margin-bottom:2px;font-family:'DM Sans',sans-serif;">Money-Back Guarantee</div><div style="font-size:10px;color:${C.muted};font-family:'DM Sans',sans-serif;">Full refund</div></div>
+          <div style="background:${C.card};padding:14px 8px;text-align:center;"><div style="color:${C.accent};margin-bottom:5px;display:flex;justify-content:center;">${ico.truck(16)}</div><div style="font-size:11px;font-weight:600;color:${C.text};margin-bottom:2px;font-family:'DM Sans',sans-serif;">Shipping costs at checkout</div><div style="font-size:10px;color:${C.muted};font-family:'DM Sans',sans-serif;"></div></div>
+          <div style="background:${C.card};padding:14px 8px;text-align:center;"><div style="color:${C.accent};margin-bottom:5px;display:flex;justify-content:center;">${ico.shield(16)}</div><div style="font-size:11px;font-weight:600;color:${C.text};margin-bottom:2px;font-family:'DM Sans',sans-serif;">Legal warranty</div><div style="font-size:10px;color:${C.muted};font-family:'DM Sans',sans-serif;">Conformity</div></div>
           <div style="background:${C.card};padding:14px 8px;text-align:center;"><div style="color:${C.accent};margin-bottom:5px;display:flex;justify-content:center;">${ico.lock(16)}</div><div style="font-size:11px;font-weight:600;color:${C.text};margin-bottom:2px;font-family:'DM Sans',sans-serif;">Secure Payment</div><div style="font-size:10px;color:${C.muted};font-family:'DM Sans',sans-serif;">256-bit SSL</div></div>
         </div>
       </div>
@@ -336,7 +336,7 @@ ${renderRichSections(data, withNativeFaq(AURA_THEME, data))}
     <p style="color:rgba(232,222,255,.65);font-size:16px;margin-bottom:14px;max-width:460px;margin-left:auto;margin-right:auto;font-family:'DM Sans',sans-serif;line-height:1.75;">${data.subtitle || 'Join 50,000+ people who transformed their wellness with a simple, daily ritual.'}</p>
     ${data.urgency ? `<p style="color:${C.gold};font-size:13px;font-weight:500;margin-bottom:36px;font-family:'DM Sans',sans-serif;">${data.urgency}</p>` : '<div style="margin-bottom:36px;"></div>'}
     <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accentDark};padding:18px 54px;border-radius:100px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">${data.cta || 'Begin your ritual'} →</a>
-    <p style="margin-top:20px;font-size:12px;color:rgba(232,222,255,.4);font-family:'DM Sans',sans-serif;">Free shipping · Money-back guarantee · Cancel anytime</p>
+    <p style="margin-top:20px;font-size:12px;color:rgba(232,222,255,.4);font-family:'DM Sans',sans-serif;">Secure payment · Legal warranty · Cancel anytime</p>
   </div>
 </section>
 

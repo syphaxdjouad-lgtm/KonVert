@@ -243,7 +243,7 @@ ${marqueeText ? `<div style="background:${C.accent};overflow:hidden;padding:10px
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};">
           <div style="background:${C.bgAlt};padding:16px 10px;text-align:center;"><div style="color:${C.accent};margin-bottom:6px;display:flex;justify-content:center;">${ico.shield(16)}</div><div style="font-size:11px;font-weight:500;color:${C.text};margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:.04em;">Authenticity</div><div style="font-size:10px;color:${C.muted};font-family:'Inter',sans-serif;">Selected</div></div>
           <div style="background:${C.bgAlt};padding:16px 10px;text-align:center;"><div style="color:${C.accent};margin-bottom:6px;display:flex;justify-content:center;">${ico.truck(16)}</div><div style="font-size:11px;font-weight:500;color:${C.text};margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:.04em;">Private Delivery</div><div style="font-size:10px;color:${C.muted};font-family:'Inter',sans-serif;">Luxury packaging</div></div>
-          <div style="background:${C.bgAlt};padding:16px 10px;text-align:center;"><div style="color:${C.accent};margin-bottom:6px;display:flex;justify-content:center;">${ico.lock(16)}</div><div style="font-size:11px;font-weight:500;color:${C.text};margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:.04em;">Returns Accepted</div><div style="font-size:10px;color:${C.muted};font-family:'Inter',sans-serif;">No conditions</div></div>
+          <div style="background:${C.bgAlt};padding:16px 10px;text-align:center;"><div style="color:${C.accent};margin-bottom:6px;display:flex;justify-content:center;">${ico.lock(16)}</div><div style="font-size:11px;font-weight:500;color:${C.text};margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:.04em;">Returns</div><div style="font-size:10px;color:${C.muted};font-family:'Inter',sans-serif;">Terms at checkout</div></div>
         </div>
       </div>
     </div>
@@ -290,7 +290,7 @@ ${galleryImgs.length >= 2 ? `<!-- ═══ COLLECTION ════════�
 <section style="background:${C.bg};padding:72px 0;border-top:1px solid ${C.border};">
   <div style="max-width:1240px;margin:0 auto;padding:0 24px;">
     <div class="grid4-lx" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};">
-      ${[['◆','Legal Warranty','Conformity guaranteed'],['✦','Careful Selection','Every piece chosen with care'],['⟳','Free Returns','No questions asked'],['🔒','Secure Payment','256-bit encryption']].map(([icon, title, sub]) => `
+      ${[['◆','Legal Warranty','Conformity guaranteed'],['✦','Careful Selection','Every piece chosen with care'],['⟳','Returns','Terms shown at checkout'],['🔒','Secure Payment','256-bit encryption']].map(([icon, title, sub]) => `
       <div style="background:${C.bgAlt};padding:32px 20px;text-align:center;">
         <div style="font-size:18px;color:${C.accent};margin-bottom:14px;letter-spacing:2px;">${icon}</div>
         <p style="font-size:14px;font-weight:500;color:${C.text};margin-bottom:6px;font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:.04em;">${title}</p>
@@ -332,7 +332,7 @@ ${renderRichSections(data, withNativeFaq(LUXE_THEME, data))}
   <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:52px;font-weight:400;color:${C.text};letter-spacing:-.01em;margin-bottom:18px;line-height:1.1;">${data.product_name}</h2>
   <p style="color:${C.muted};font-size:15px;margin-bottom:40px;max-width:460px;margin-left:auto;margin-right:auto;font-family:'Inter',sans-serif;font-weight:300;line-height:1.85;">${data.subtitle || 'Excellence merits your attention.'}</p>
   <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:transparent;color:${C.accent};padding:18px 56px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1px solid ${C.accent};transition:all .25s;" onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${data.cta || 'Acquire this piece'} →</a>
-  <p style="margin-top:24px;font-size:12px;color:${C.muted};font-family:'Inter',sans-serif;letter-spacing:.04em;">Private delivery · Authenticity guaranteed · Returns accepted</p>
+  <p style="margin-top:24px;font-size:12px;color:${C.muted};font-family:'Inter',sans-serif;letter-spacing:.04em;">Secure payment · Legal warranty · Return terms at checkout</p>
 </section>
 
 <!-- ═══ FOOTER ══════════════════════════════════════════════════════════ -->

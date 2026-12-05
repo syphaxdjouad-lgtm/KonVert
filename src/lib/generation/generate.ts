@@ -532,6 +532,7 @@ IMPORTANT : Tu génères TOUT le contenu textuel en ${langName}. Chaque mot du J
 RÈGLE ABSOLUE ANTI-INVENTION (prime sur toutes les autres consignes) :
 N'écris JAMAIS un fait qui n'est pas présent dans les DONNÉES PRODUIT fournies : aucun chiffre, aucun pourcentage, aucun avis ni note, aucun nombre de clients ou de ventes, aucune garantie ni durée de garantie, aucun délai ni zone de livraison, aucune politique de retour, aucune certification, étude ou test, aucune technologie nommée, aucun nom de marque déposée (™, ®), aucun fondateur, aucun bonus ni cadeau. Si l'information n'est pas dans les données : laisse le champ vide ("" ou []) — ne la suppose pas, ne l'arrondis pas, ne la rends pas « plausible ». Écris de la copy émotionnelle sur les bénéfices réels du produit, sans affirmation vérifiable inventée. Le non-respect de cette règle expose le marchand à des poursuites pour pratique commerciale trompeuse.
 Affirmations produit : n'affirme une certification ou un label (bio, Ecocert, vegan, cruelty-free, hypoallergénique, dermatologiquement testé, CE médical, FDA…), un prix ou une récompense (« meilleur produit 20XX », « élu… », « award »), une allégation environnementale (neutre en carbone, éco-responsable, recyclable, biodégradable…) ou une allégation santé/efficacité clinique ou chiffrée (« cliniquement prouvé », « 98 % des utilisatrices ») QUE si elle figure telle quelle dans les DONNÉES PRODUIT. Sinon, n'en parle pas du tout — ni dans le titre, ni dans les badges, ni dans les bénéfices, ni dans la FAQ.
+Même règle pour les promesses commerciales sans chiffre (satisfait ou remboursé, livraison ou retours gratuits, « sans condition », « testé et approuvé », qualité garantie, cadeau offert) et pour la matière (or, plaqué or, carats, argent 925, cuir véritable, soie, cachemire, pierres précieuses) : seulement si les DONNÉES PRODUIT le disent.
 
 Tu réponds UNIQUEMENT avec un JSON valide, sans markdown, sans explication, sans texte avant ou après.
 
@@ -763,7 +764,7 @@ interface DeepSeekResponse {
 // ─── Versioning prompt ──────────────────────────────────────────────────────
 // KONVERT_PROMPT_VERSION=v1 → ancien schema sans champs CRO enrichis.
 // Non défini ou =v2 → schema v2 (défaut).
-export const PROMPT_VERSION = 'v2.3-no-fake-claims-2026-12-04'
+export const PROMPT_VERSION = 'v2.4-no-fake-promises-2026-12-06'
 const USE_V2_PROMPT = (process.env.KONVERT_PROMPT_VERSION ?? 'v2') !== 'v1'
 
 export const GENERATION_MODEL = 'deepseek-chat'

@@ -57,10 +57,10 @@ const MATERIALS = [
 ]
 
 const REASSURANCE = [
-  { icon: ICON_TRUCK,   label: 'Free Delivery',    sub: 'On all orders' },
+  { icon: ICON_TRUCK,   label: 'Delivery',         sub: 'Costs shown at checkout' },
   { icon: ICON_LEAF,    label: 'Handcrafted',      sub: 'By artisans' },
   { icon: ICON_RECYCLE, label: 'Careful Packaging', sub: 'Packed with care' },
-  { icon: ICON_SHIELD,  label: 'Returns Accepted',   sub: 'No hassle' },
+  { icon: ICON_SHIELD,  label: 'Returns',            sub: 'Terms shown at checkout' },
 ]
 
 const REVIEWS_DATA = [
@@ -89,7 +89,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const productName   = data.product_name   || 'Artisan Oak Side Table'
   const headline      = data.headline       || 'Your home should tell your story.'
   const subtitle      = data.subtitle       || 'Handcrafted from sustainably sourced oak. Designed to last a lifetime — and look better with every year that passes.'
-  const ctaText       = data.cta            || 'Shop Now — Free Delivery'
+  const ctaText       = data.cta            || 'Shop Now'
   const urgency       = data.urgency        || '🌿 Limited batch — Handcrafted in small quantities'
   const prices        = resolveDisplayPrices(data.price, data.original_price, '249', lang)
 
@@ -99,7 +99,7 @@ export function templateEtecCasa(data: LandingPageData): string {
     benefitsRaw[1] || 'Handcrafted by skilled artisans — no mass production',
     benefitsRaw[2] || 'Unique grain pattern — every piece is one of a kind',
     benefitsRaw[3] || 'Ships fully assembled — ready to place in your home',
-    benefitsRaw[4] || 'Returns accepted',
+    benefitsRaw[4] || 'Return terms shown at checkout',
   ]
 
   // FAQ vide → section masquée : pas de questions d'exemple (résultats,
@@ -398,12 +398,12 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
-      <p class="price-note">Free delivery · Fully assembled · Returns accepted</p>
+      <p class="price-note">Shipping and return terms at checkout</p>
       <button class="add-btn">${ctaText}</button>
       <button class="sec-btn">Add to Wishlist</button>
       <div class="trust-row">
-        <div class="trust-item">${ICON_TRUCK} Free delivery</div>
-        <div class="trust-item">${ICON_SHIELD} Returns accepted</div>
+        <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
+        <div class="trust-item">${ICON_SHIELD} Return terms at checkout</div>
       </div>
     </div>
   </div>

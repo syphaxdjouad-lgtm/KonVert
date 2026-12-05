@@ -32,7 +32,7 @@ describe('renderPressQuote', () => {
     expect(html).toContain('4,8')
     // Pas de délai ni de durée de garantie inventés (le marchand ne les a pas fixés)
     expect(html).toContain('Livraison rapide')
-    expect(html).toContain('Garantie satisfaction')
+    expect(html).toContain('Garantie légale de conformité')
     expect(html).not.toMatch(/48h|30 jours/)
   })
 

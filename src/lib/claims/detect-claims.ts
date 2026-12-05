@@ -7,6 +7,11 @@
 //    allégations environnementales, allégations santé/efficacité cliniques ou
 //    chiffrées — décision founder 06/12 (prod : « Neutre en carbone » sur des
 //    écouteurs, « Meilleur Produit Pharma 2027 » sur un lait corps).
+// 3. Promesses commerciales NON chiffrées (satisfait ou remboursé, livraison /
+//    retours gratuits, « sans condition », « testé & approuvé », qualité
+//    garantie) et affirmations de matière (or 18 carats, plaqué or, argent 925,
+//    cuir véritable…) — décision founder 06/12 : le marchand ne les offre /
+//    ne les vend peut-être pas.
 //
 // Utilisé par : le fact-guard (génération IA), les tests de templates et le
 // repère « Promesse à vérifier » de l'éditeur (anciennes pages).
@@ -79,7 +84,7 @@ export function findPolicyPromises(text: string): string[] {
 
 // ─── Affirmations produit (texte replié : minuscules, sans accents) ─────────
 
-export type ProductClaimKind = 'certification' | 'récompense' | 'environnement' | 'santé'
+export type ProductClaimKind = 'certification' | 'récompense' | 'environnement' | 'santé' | 'promesse' | 'matière'
 
 export type ProductClaimPattern = { id: string; kind: ProductClaimKind; re: RegExp }
 
@@ -96,6 +101,7 @@ export const PRODUCT_CLAIM_PATTERNS: ProductClaimPattern[] = [
   { id: 'hypoallergenic', kind: 'certification', re: /\bhypo.?allergeni\w*/ },
   { id: 'dermatological', kind: 'certification', re: /dermatologiquement teste\w*|teste\w* dermatologiquement|sous controle dermatologique|dermatologically tested|dermatologist.?(?:tested|approved|recommended)|approuve\w* par (?:les )?dermatologues|recommande\w* par (?:les )?(?:dermatologues|medecins|pediatres|pharmaciens)/ },
   { id: 'medical-device', kind: 'certification', re: /\bfda\b|marquage ce\b|\bce medical|dispositif medical|medical device/ },
+  { id: 'vet-approved', kind: 'certification', re: /vet(?:erinarian)?.(?:approved|recommended)|approuve\w* par (?:les )?veterinaires|recommande\w* par (?:les )?veterinaires/ },
   { id: 'lab-tested', kind: 'certification', re: /(?:teste|controle|valide)e?s? en laboratoire|lab(?:oratory)?.tested/ },
   // Prix / récompenses
   { id: 'award', kind: 'récompense', re: /meilleur produit|produit de l.annee|product of the year|best product of|\belue?s? (?:meilleure?s?|produit|n°|numero|1ere?|premiere?)|prix de l.innovation|\bawards?\b|award.winning|medaille d.or|gold medal|\blaureat/ },
@@ -106,6 +112,22 @@ export const PRODUCT_CLAIM_PATTERNS: ProductClaimPattern[] = [
   // Allégations santé / efficacité cliniques ou chiffrées
   { id: 'clinical', kind: 'santé', re: /cliniquement|clinically|etude clinique|clinical (?:study|trial)|scientifiquement (?:prouve|demontre)|prouve\w* scientifiquement|scientifically proven/ },
   { id: 'percent-users', kind: 'santé', re: /\d+(?:[.,]\d+)?\s?% (?:des |of )?(?:utilisat|client|femme|homme|personne|testeu|participant|users|customers|women|men|people|testers)/ },
+  // Promesses commerciales non chiffrées (« Garantie fabricant », « Livraison
+  // suivie » restent neutres : seule la promesse de gratuité / remboursement compte)
+  { id: 'money-back', kind: 'promesse', re: /satisfait\w* ou rembourse\w*|money.?back|remboursement garanti|garantie (?:de )?remboursement|rembourse\w* sans|full refund|soddisfatti o rimborsati|satisfeito ou reembolsado|devolucion (?:del|de su) dinero|geld.?zuruck/ },
+  { id: 'free-shipping', kind: 'promesse', re: /(?:livraison|expedition|envoi|frais de port|frais d.envoi)s? (?:offert|gratuit|gratis)\w*|free (?:shipping|delivery|standard shipping)|ships? (?:for )?free|complimentary (?:shipping|delivery)|envio gratis|envio gratuito|entrega gratuita|kostenlose?r? (?:versand|lieferung)|versandkostenfrei|spedizione gratuita|gratis verzending|frete gratis/ },
+  { id: 'free-returns', kind: 'promesse', re: /retours? (?:gratuit|offert|facile|accepte)\w*|free returns?|easy returns?|hassle.free returns?|returns? (?:are )?(?:free|accepted)|devoluci(?:on|ones) gratis|kostenlose? (?:ruckgabe|rucksendung)|reso gratuito|gratis retour|resi accettati|devoluciones aceptadas|devolucoes aceites|ruckgabe moglich|retourneren mogelijk/ },
+  { id: 'no-conditions', kind: 'promesse', re: /sans (?:aucune )?conditions?\b|no conditions|no questions asked|sans poser de questions?|sin condiciones|ohne bedingungen|senza condizioni/ },
+  { id: 'satisfaction', kind: 'promesse', re: /satisfaction (?:garantie|guarantee|guaranteed|assuree)|garantie satisfaction|100 ?% satisfait|satisfait a 100/ },
+  { id: 'authenticity', kind: 'promesse', re: /authenticite garantie|authenticity guaranteed|guaranteed authentic|certificat d.authenticite|certificate of authenticity/ },
+  { id: 'free-gift', kind: 'promesse', re: /(?:ecrin|coffret|boite|emballage) (?:cadeau )?offert|cadeau offert|echantillon (?:gratuit|offert)|gift box (?:included|offered)|free (?:gift|sample)/ },
+  { id: 'tested-approved', kind: 'promesse', re: /teste\w* (?:&|et|and) approuve\w*|tested (?:&|and) approved|qualite (?:premium |superieure )?garantie|quality guaranteed|guaranteed quality|qualite certifiee|calidad garantizada|qualitat garantiert|qualita garantita/ },
+  // Matières (« or » conjonction exclue : seulement « en or », « plaqué or », « or 18 carats »…)
+  { id: 'gold', kind: 'matière', re: /\b(?:en|plaque|plaquee|plaques|plaquees|dore\w* a l.)\s?or\b|\bor (?:massif|jaune|blanc|rose|fin|\d+\s?(?:carats?|k|kt))\b(?! gold)|\b(?:9|14|18|22|24)\s?(?:carats?|kt|ct)\b|\b(?:9|14|18|22|24)\s?k\s?(?:gold|or)\b|gold.?(?:plated|filled)|(?:solid|real|pure) gold|\bvermeil\b|\boro (?:macizo|de \d+)|\becht ?gold|\bvergoldet/ },
+  { id: 'silver', kind: 'matière', re: /argent (?:925|massif|sterling|fin|veritable)|(?:plaque|plaquee) argent|sterling silver|silver 925|925 (?:sterling )?silver|\bs925\b|silver.?plated|(?:solid|real|pure) silver|plata (?:de ley|925|esterlina)|sterlingsilber|argento 925/ },
+  { id: 'leather', kind: 'matière', re: /cuir (?:veritable|pleine fleur|de vachette|vachette|d.agneau|italien|naturel)|vrai cuir|(?:genuine|real|full.grain|top.grain|italian) leather|cuero (?:genuino|autentico|legitimo)|echtleder|echtes leder|vera pelle|pelle vera|couro legitimo/ },
+  { id: 'fine-fabric', kind: 'matière', re: /(?:pure|100 ?%) (?:soie|cachemire|silk|cashmere|seda|seide|seta)|(?:soie|cachemire) (?:naturelle?|veritable|de mongolie)|(?:pure|100 ?%) (?:laine )?merinos|100 ?% merino|(?:pure|100 ?%) (?:lin|linen)\b/ },
+  { id: 'gem', kind: 'matière', re: /(?:vrais?|veritables?|naturel(?:le)?s?) (?:diamants?|saphirs?|rubis|emeraudes?|perles?)|(?:diamants?|saphirs?|emeraudes?|perles?) (?:veritables?|naturel(?:le)?s?|fines?|de culture)|(?:real|natural|genuine) (?:diamonds?|sapphires?|rubies|emeralds?|pearls?)|freshwater pearls?|perles? d.eau douce|pierres? precieuses|precious (?:stones|gems)/ },
 ]
 
 export type ProductClaimHit = { id: string; kind: ProductClaimKind; match: string }

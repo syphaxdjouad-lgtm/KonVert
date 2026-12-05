@@ -20,3 +20,12 @@ export function safeNextPath(raw: string | null | undefined, fallback: string = 
   }
   return value
 }
+
+// Cible de redirection vers /login pour un visiteur non connecté qui demandait
+// `requested` (chemin + query). Le chemin n'est transmis que s'il passe
+// safeNextPath : sinon simple /login, sans paramètre.
+export function loginRedirectPath(requested: string): string {
+  const next = safeNextPath(requested, '')
+  if (!next || next === DEFAULT_NEXT) return '/login'
+  return `/login?next=${encodeURIComponent(next)}`
+}

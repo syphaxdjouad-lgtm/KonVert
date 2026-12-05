@@ -167,7 +167,7 @@ function SignupForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form id="affiliate-waitlist" onSubmit={submit} className="space-y-4 scroll-mt-24">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Prénom</label>
@@ -387,11 +387,7 @@ export default function AffiliatePage() {
           5 minutes pour t&apos;inscrire, des années pour toucher tes commissions.
         </p>
         <Link
-          href="#"
-          onClick={(e) => {
-            e.preventDefault()
-            document.querySelector('form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          }}
+          href="#affiliate-waitlist"
           className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-white font-bold text-sm transition-all"
           style={{ background: 'linear-gradient(135deg, #5B47F5, #7c3aed)', boxShadow: '0 4px 20px rgba(91,71,245,0.4)' }}
         >

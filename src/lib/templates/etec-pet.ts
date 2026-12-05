@@ -46,7 +46,7 @@ function stars(n: number) {
 }
 
 const BENEFITS_GRID = [
-  { emoji: '🌱', title: 'All Natural',      desc: 'Zero artificial ingredients. Every component is safe if your pet chews on it.' },
+  { emoji: '🌱', title: 'Thoughtful Design', desc: 'Designed with your pet\'s comfort in mind.' },
   { emoji: '🛡️', title: 'Made for Daily Use', desc: 'Designed for everyday play, walks and cuddles.' },
   { emoji: '💪', title: 'Ultra Durable',    desc: 'Tested to withstand 10,000+ uses. Built for the most energetic dogs and cats.' },
   { emoji: '💚', title: 'Made with Care',  desc: 'Thoughtfully designed for your pet\'s everyday comfort.' },

@@ -48,6 +48,7 @@ describe('détecteur — affirmations produit', () => {
     'No questions asked', 'Testé & Approuvé', 'Qualité premium garantie', 'Satisfaction garantie',
     'Écrin cadeau offert', 'Vet Approved', 'Or 18 carats', 'Bague en or', 'Plaqué or', '18K gold plated',
     'Argent 925', 'Sterling silver', 'Cuir véritable', 'Genuine leather', '100 % cachemire', 'Pierres précieuses',
+    'LIVRAISON ET RETOURS GRATUITS', 'Pas convaincu ? On vous rembourse.', '100% Naturel', 'All-natural formula',
   ])('détecte « %s »', (text) => expect(claims(text).length).toBeGreaterThan(0))
 
   it.each([
@@ -58,6 +59,7 @@ describe('détecteur — affirmations produit', () => {
     'Or bien choisissez le format', 'Choose silver or rose gold', 'Pay in full or 3 payments', 'Couleur : doré',
     'Conditions de livraison et de retour au paiement', 'Garantie légale de conformité', 'Paiement sécurisé',
     'Frais de livraison au paiement', 'Return terms at checkout', 'Idée cadeau', 'Similicuir doux',
+    'Quel est le délai de livraison ?', 'Comment obtenir un remboursement ?', 'Inspiré de la nature',
   ])('ignore « %s »', (text) => expect(claims(text)).toEqual([]))
 })
 
@@ -100,6 +102,7 @@ const DEMO_REVIEW_FRAGMENTS = [
   'Enfin un produit bio',               // etec-sage
   'pour du 100% bio',                   // etec-sage
   'All organic, all effective',         // etec-velvety
+  'love that it\'s all natural',        // etec-pet
 ]
 
 function withoutDemoReviews(text: string): string {

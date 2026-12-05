@@ -284,7 +284,7 @@ export function templateEtecRose(data: LandingPageData): string {
           ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">suivie</strong>. Frais et délais indiqués au moment du paiement. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
         </div>
         <div class="tp3" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'Inter',sans-serif;">
-          Notre équipe beauté est disponible <strong style="color:${C.text};">7j/7 par chat et email</strong>. Des conseillères expertes répondent en moins de 2h. Votre satisfaction est notre priorité absolue.
+          Une question avant ou après votre commande ? Contactez-nous par email ou via le formulaire de contact.
         </div>
       </div>
     </div>

@@ -37,7 +37,7 @@ const DELAY = `\\d+\\s*(?:[-–à]|to|a|bis|tot)?\\s*\\d*\\s*(?:h\\b|hrs?\\b|heu
 const WARRANTY = '(?:garantie|warranty|guarantee|garant[ií]a|garanzia|gegarandeerd|guaranteed)'
 const DURATION = '(?:\\d+[\\s-]?(?:ans?|years?|yrs?|mois|months?|a[ñn]os?|anni|jahre?n?|jaar|meses)\\b|lifetime|[àa] vie|de por vida|a vida|lebenslang|a vita|levenslang)'
 
-export type PolicyKind = 'seuil de livraison' | 'délai de retour' | 'délai de livraison' | 'durée de garantie'
+export type PolicyKind = 'seuil de livraison' | 'délai de retour' | 'délai de livraison' | 'durée de garantie' | 'délai de support'
 
 export const POLICY_PROMISE_PATTERNS: { label: PolicyKind; re: RegExp }[] = [
   // « livraison offerte dès 50€ », « free shipping over $49 », « 150€ … shipping »
@@ -63,6 +63,8 @@ export const POLICY_PROMISE_PATTERNS: { label: PolicyKind; re: RegExp }[] = [
   // libellé « Garantie » + valeur « 12 mois constructeur », carte « 24h » + « Livraison express »
   { label: 'durée de garantie', re: new RegExp(`${WARRANTY}\\s*\\n\\s*${DURATION}`, 'i') },
   { label: 'délai de livraison', re: new RegExp(`(?:^|\\n)\\s*${DELAY}\\s*\\n\\s*${DISPATCH}`, 'i') },
+  // « Réponse sous 24 h », « Support 7j/7 en moins de 2 h », « We reply within 24 hours »
+  { label: 'délai de support', re: /(?:r[ée]pon(?:se|dons|d)|support|service client|sav\b|answer|repl(?:y|ies)|respond\w*|respuesta|antwort|risposta|resposta)[^.\n]{0,25}?(?:sous|en moins de|within|in under|under|en|in|dans les)\s*\d+\s*(?:h\b|heures?|hours?|hrs?\b|min\b|minutes?|jours?|days?|horas?|stunden|ore)/i },
 ]
 
 /**
@@ -111,11 +113,12 @@ export const PRODUCT_CLAIM_PATTERNS: ProductClaimPattern[] = [
   { id: 'recyclable', kind: 'environnement', re: /\brecyclable|\brecycle(?:e|s|es|d)?\b|biodegradable|compostable/ },
   // Allégations santé / efficacité cliniques ou chiffrées
   { id: 'clinical', kind: 'santé', re: /cliniquement|clinically|etude clinique|clinical (?:study|trial)|scientifiquement (?:prouve|demontre)|prouve\w* scientifiquement|scientifically proven/ },
+  { id: 'natural', kind: 'santé', re: /100 ?% (?:naturel|natural|natur|naturale|natureza)\w*|(?:entierement|totalement|purement|100 ?% d.origine) naturel\w*|all.natural|chemical.free|sans (?:aucun )?(?:produits? )?chimiques?/ },
   { id: 'percent-users', kind: 'santé', re: /\d+(?:[.,]\d+)?\s?% (?:des |of )?(?:utilisat|client|femme|homme|personne|testeu|participant|users|customers|women|men|people|testers)/ },
   // Promesses commerciales non chiffrées (« Garantie fabricant », « Livraison
   // suivie » restent neutres : seule la promesse de gratuité / remboursement compte)
-  { id: 'money-back', kind: 'promesse', re: /satisfait\w* ou rembourse\w*|money.?back|remboursement garanti|garantie (?:de )?remboursement|rembourse\w* sans|full refund|soddisfatti o rimborsati|satisfeito ou reembolsado|devolucion (?:del|de su) dinero|geld.?zuruck/ },
-  { id: 'free-shipping', kind: 'promesse', re: /(?:livraison|expedition|envoi|frais de port|frais d.envoi)s? (?:offert|gratuit|gratis)\w*|free (?:shipping|delivery|standard shipping)|ships? (?:for )?free|complimentary (?:shipping|delivery)|envio gratis|envio gratuito|entrega gratuita|kostenlose?r? (?:versand|lieferung)|versandkostenfrei|spedizione gratuita|gratis verzending|frete gratis/ },
+  { id: 'money-back', kind: 'promesse', re: /satisfait\w* ou rembourse\w*|on vous rembourse|nous vous remboursons|on te rembourse|vous (?:etes|serez) rembourse\w*|we(?:'ll| will)? refund you|we.ll give you a (?:full )?refund|money.?back|remboursement garanti|garantie (?:de )?remboursement|rembourse\w* sans|full refund|soddisfatti o rimborsati|satisfeito ou reembolsado|devolucion (?:del|de su) dinero|geld.?zuruck/ },
+  { id: 'free-shipping', kind: 'promesse', re: /livraison (?:et|&) retours? (?:gratuit|offert)\w*|free shipping (?:and|&) returns|(?:livraison|expedition|envoi|frais de port|frais d.envoi)s? (?:offert|gratuit|gratis)\w*|free (?:shipping|delivery|standard shipping)|ships? (?:for )?free|complimentary (?:shipping|delivery)|envio gratis|envio gratuito|entrega gratuita|kostenlose?r? (?:versand|lieferung)|versandkostenfrei|spedizione gratuita|gratis verzending|frete gratis/ },
   { id: 'free-returns', kind: 'promesse', re: /retours? (?:gratuit|offert|facile|accepte)\w*|free returns?|easy returns?|hassle.free returns?|returns? (?:are )?(?:free|accepted)|devoluci(?:on|ones) gratis|kostenlose? (?:ruckgabe|rucksendung)|reso gratuito|gratis retour|resi accettati|devoluciones aceptadas|devolucoes aceites|ruckgabe moglich|retourneren mogelijk/ },
   { id: 'no-conditions', kind: 'promesse', re: /sans (?:aucune )?conditions?\b|no conditions|no questions asked|sans poser de questions?|sin condiciones|ohne bedingungen|senza condizioni/ },
   { id: 'satisfaction', kind: 'promesse', re: /satisfaction (?:garantie|guarantee|guaranteed|assuree)|garantie satisfaction|100 ?% satisfait|satisfait a 100/ },

@@ -14,7 +14,7 @@ const T = {
 const lang = 'fr'
 const t = T[lang]
 
-const DEVICES: { key: Device; label: string; Icon: React.FC<{ size?: number; className?: string }> }[] = [
+export const DEVICES: { key: Device; label: string; Icon: React.FC<{ size?: number; className?: string }> }[] = [
   { key: 'desktop', label: t.desktop, Icon: IconDesktop },
   { key: 'tablet',  label: t.tablet,  Icon: IconTablet },
   { key: 'mobile',  label: t.mobile,  Icon: IconMobile },

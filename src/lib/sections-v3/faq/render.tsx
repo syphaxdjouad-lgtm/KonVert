@@ -4,16 +4,11 @@ import { escapeHtml } from '@/lib/utils/html'
 import { t } from '@/lib/i18n/ui-labels'
 import { resolveLanguage } from '@/lib/i18n/languages'
 
-function buildDefaultFaq(lang: string): Array<{ q: string; a: string }> {
-  return [
-    { q: t(lang, 'faq.defaultQ1'), a: t(lang, 'faq.defaultA1') },
-    { q: t(lang, 'faq.defaultQ2'), a: t(lang, 'faq.defaultA2') },
-  ]
-}
-
 export function renderFaq(data: V3PageData, tokens: StyleTokens): string {
   const lang = resolveLanguage(data.language)
-  const items = data.copy.faq ?? buildDefaultFaq(lang)
+  const items = data.copy.faq ?? []
+  // Pas de FAQ d'exemple (délais/retours inventés) : rien sans vraie FAQ.
+  if (items.length === 0) return ''
 
   // Sprint 3 T4 — animation max-height CSS pure sur <details>
   // L'astuce : on anime .kvt-faq-answer avec max-height 0 → max-height 2000px

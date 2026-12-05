@@ -77,7 +77,7 @@ export function templateEtecGadget(data: LandingPageData): string {
   const productName   = data.product_name   || 'ProTech Ultra'
   const headline      = data.headline       || 'Technology that disappears. Performance that doesn\'t.'
   const subtitle      = data.subtitle       || 'The most advanced wearable tech we\'ve ever built. Engineered to the millimeter. Designed to last a decade.'
-  const ctaText       = data.cta            || 'Order Now — Ships in 24h'
+  const ctaText       = data.cta            || 'Order Now'
   const urgency       = data.urgency        || '⚡ Launch offer — Save 30% · Only 247 units left'
   const prices        = resolveDisplayPrices(data.price, data.original_price, '219', lang)
 
@@ -385,7 +385,7 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
       <button class="add-btn">${ctaText}</button>
       <div class="trust-badges">
         <div class="trust-badge">${ICON_TRUCK} Free shipping</div>
-        <div class="trust-badge">${ICON_SHIELD} 2-year warranty</div>
+        <div class="trust-badge">${ICON_SHIELD} Legal warranty</div>
         <div class="trust-badge">${ICON_CHECK} Returns accepted</div>
       </div>
     </div>
@@ -412,7 +412,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 
 <div class="cta-strip">
   <h2>Ready to upgrade?</h2>
-  <p>Join 200,000+ customers who made the switch. Free shipping, returns accepted, 2-year warranty.</p>
+  <p>Join 200,000+ customers who made the switch. Returns accepted, legal warranty, secure payment.</p>
   <a href="javascript:void(0)">${ctaText}</a>
 </div>
 

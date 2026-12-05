@@ -139,7 +139,7 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
 
       <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #E8E0D8;">
         <span style="font-size:11px;color:#A09688;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.carefulShipping')}</span>
-        <span style="font-size:11px;color:#A09688;display:flex;align-items:center;gap:5px;">${ico.shield(14)} ${trans(lang, 'trust.warrantyYears', { n: 5 })}</span>
+        <span style="font-size:11px;color:#A09688;display:flex;align-items:center;gap:5px;">${ico.shield(14)} ${trans(lang, 'trust.warrantyYears')}</span>
         <span style="font-size:11px;color:#A09688;display:flex;align-items:center;gap:5px;">${ico.return(14)} ${trans(lang, 'trust.returnsAccepted')}</span>
       </div>
     </div>
@@ -244,7 +244,7 @@ ${renderRichSections(data, withNativeFaq(HOMESTYLE_THEME, data))}
     <p style="font-size:15px;color:rgba(250,247,242,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
     <button style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
-    <p style="font-size:12px;color:rgba(250,247,242,0.3);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears', { n: 5 }), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
+    <p style="font-size:12px;color:rgba(250,247,242,0.3);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears'), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
   </div>
 </section>
 

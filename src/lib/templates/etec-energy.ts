@@ -282,7 +282,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};margin-bottom:22px;">
         ${[
           [ico.trophy(22), trans(lang, 'trust.certifiedShort'), 'Anti-dopage'],
-          [ico.truck(22), trans(lang, 'trust.shippingLabel'), trans(lang, 'trust.expressHours', { n: 48 })],
+          [ico.truck(22), trans(lang, 'trust.shippingLabel'), trans(lang, 'trust.expressHours')],
           [ico.return(22), trans(lang, 'trust.returnLabel'), trans(lang, 'trust.returnsAccepted')],
         ].map(([icon, title, sub]) => `
           <div style="background:${C.card};padding:12px 8px;text-align:center;">
@@ -306,7 +306,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
           <strong style="color:${C.text};">Satisfait ou remboursé.</strong> Si tu ne vois pas de résultats après une utilisation conforme, on te rembourse intégralement. Sans question, sans frais. Notre confiance en nos produits est totale.
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;display:none;background:${C.card};font-family:'Barlow',sans-serif;">
-          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">express 24–48h</strong> partout en France. Commande avant 14h = expédition le jour même. Suivi en temps réel par SMS. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
+          ${trans(lang, 'trust.shippingLabel')} <strong style="color:${C.text};">suivie</strong>. Frais et délais indiqués au moment du paiement. <strong style="color:${C.text};">${trans(lang, 'trust.freeShippingOffered')}.</strong>
         </div>
         <div class="tp6" style="padding:16px;font-size:13px;color:${C.muted};line-height:1.8;display:none;background:${C.card};font-family:'Barlow',sans-serif;">
           Notre équipe de coachs est disponible <strong style="color:${C.text};">7j/7</strong>. Conseils personnalisés, protocoles d'entraînement, suivi nutrition. Répond en moins d'1h en semaine.

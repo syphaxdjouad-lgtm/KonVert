@@ -169,14 +169,14 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
       ${[
         { label: 'Détails', content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Façonné à la main dans notre atelier parisien. Or 18 carats, pierres précieuses certifiées. Poinçon de maître. Finition polie miroir. Livré dans un écrin de luxe avec certificat d'authenticité.</p>` },
         { label: 'Entretien', content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Nettoyez avec un chiffon doux. Évitez le contact avec les produits chimiques. Rangez dans l'écrin fourni. Révision gratuite chaque année dans notre atelier.</p>` },
-        { label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Livraison sécurisée et assurée sous 48h. Emballage cadeau premium inclus. Suivi en temps réel. Livraison en Europe et international disponible.</p>` },
+        { label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:14px;color:#868686;line-height:1.8;">Livraison suivie. Emballage soigné. Frais et délais indiqués au moment du paiement. Suivi en temps réel. Livraison en Europe et international disponible.</p>` },
       ].map((t, i) => `
       <button onclick="(function(){document.querySelectorAll('.tp-jw').forEach(function(p,j){p.style.display=j===${i}?'block':'none';});document.querySelectorAll('.tbtn-jw').forEach(function(b,j){b.style.borderBottom=j===${i}?'1px solid #a37249':'1px solid transparent';b.style.color=j===${i}?'#ddab6a':'#666';b.style.marginBottom='-1px';});})()" class="tbtn-jw" style="padding:14px 28px;background:none;border:none;border-bottom:${i===0?'1px solid #a37249':'1px solid transparent'};color:${i===0?'#ddab6a':'#666'};font-family:'Poppins',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-bottom:-1px;transition:all .3s;">${t.label}</button>`).join('')}
     </div>
     ${[
       `<p style="font-size:14px;color:#868686;line-height:1.8;">Façonné à la main dans notre atelier parisien. Or 18 carats, pierres précieuses certifiées. Poinçon de maître. Finition polie miroir. Livré dans un écrin de luxe avec certificat d'authenticité.</p>`,
       `<p style="font-size:14px;color:#868686;line-height:1.8;">Nettoyez avec un chiffon doux. Évitez le contact avec les produits chimiques. Rangez dans l'écrin fourni. Révision gratuite chaque année dans notre atelier.</p>`,
-      `<p style="font-size:14px;color:#868686;line-height:1.8;">Livraison sécurisée et assurée sous 48h. Emballage cadeau premium inclus. Suivi en temps réel. Livraison en Europe et international disponible.</p>`,
+      `<p style="font-size:14px;color:#868686;line-height:1.8;">Livraison suivie. Emballage soigné. Frais et délais indiqués au moment du paiement. Suivi en temps réel. Livraison en Europe et international disponible.</p>`,
     ].map((c, i) => `<div class="tp-jw" style="display:${i===0?'block':'none'};">${c}</div>`).join('')}
   </div>
 </section>

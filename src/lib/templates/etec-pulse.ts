@@ -1254,7 +1254,7 @@ ${faqs.length > 0 ? `<!-- FAQ ACCORDION -->
       <div class="fpls-final-trust-item">${ICON_TRUCK} ${trans(lang, 'trust.freeShippingOffered')}</div>
       <div class="fpls-final-trust-item">${ICON_SHIELD} ${trans(lang, 'hero.securePayment')}</div>
       <div class="fpls-final-trust-item">${ICON_ROTATE} ${trans(lang, 'trust.freeReturn')}</div>
-      <div class="fpls-final-trust-item">${ICON_CHECK} ${trans(lang, 'trust.warrantyYears', { n: 2 })}</div>
+      <div class="fpls-final-trust-item">${ICON_CHECK} ${trans(lang, 'trust.warrantyYears')}</div>
     </div>
   </div>
 </section>

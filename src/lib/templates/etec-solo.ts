@@ -192,8 +192,8 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#121212;}
       <p style="font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-top:4px;">Recommandent</p>
     </div>
     <div>
-      <p style="font-size:36px;font-weight:900;color:${ACCENT};">24h</p>
-      <p style="font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-top:4px;">Expédition</p>
+      <p style="font-size:36px;font-weight:900;color:${ACCENT};">✓</p>
+      <p style="font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-top:4px;">Livraison suivie</p>
     </div>
   </div>
 </section>

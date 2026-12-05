@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { TrendingUp, Zap, Eye, Shield, Sparkles, Check, X, Minus, BarChart3 } from 'lucide-react'
+import { Eye, Shield, Sparkles, Check, X, Minus, BarChart3 } from 'lucide-react'
 
 /* ─────────────────────────────────────────────
    TYPES
@@ -326,8 +326,8 @@ export default function Leadmeter({ html }: Props) {
 
   const palette = getScorePalette(score)
 
-  // Métriques business dérivées
-  const conversionRate = +(0.5 + (score / 100) * 4).toFixed(1)
+  // Métriques dérivées de la page (aucune projection de conversion ou de CA :
+  // elles seraient inventées, la page n'a pas de données de trafic).
   const trustScore = Math.min(100, Math.round(
     (criteria.find(c => c.id === 'proof')?.passed ? 30 : 0) +
     (criteria.find(c => c.id === 'guarantee')?.passed ? 20 : 0) +
@@ -335,9 +335,6 @@ export default function Leadmeter({ html }: Props) {
     (criteria.find(c => c.id === 'leaks')?.passed ? 25 : 0)
   ))
   const readTime = Math.max(1, Math.round(metrics.words / 200))
-  const monthlyRevenue = metrics.priceDetected
-    ? Math.round((metrics.priceDetected * 1000 * conversionRate) / 100)
-    : Math.round(score * 47)
 
   const passed = criteria.filter(c => c.passed)
   const suggestions = criteria.filter(c => !c.passed).slice(0, 3)
@@ -464,23 +461,8 @@ export default function Leadmeter({ html }: Props) {
                 <ScoreRing score={score} ringColor={palette.ringColor} ringTrack={palette.ringTrack} />
               </div>
 
-              {/* KPIs 2x2 */}
+              {/* KPIs — uniquement des mesures de la page (pas de projection de ventes inventée) */}
               <div className="grid grid-cols-2 gap-2">
-                <KpiTile
-                  icon={TrendingUp}
-                  label="Conv. est."
-                  value={conversionRate}
-                  decimals={1}
-                  suffix="%"
-                  valueColor={palette.accentHex}
-                />
-                <KpiTile
-                  icon={Zap}
-                  label="CA / mois"
-                  value={monthlyRevenue}
-                  suffix={` ${metrics.currency}`}
-                  valueColor={palette.accentHex}
-                />
                 <KpiTile
                   icon={Eye}
                   label="Lecture"

@@ -49,14 +49,14 @@ const BENEFITS_GRID = [
   { emoji: '🌱', title: 'All Natural',      desc: 'Zero artificial ingredients. Every component is safe if your pet chews on it.' },
   { emoji: '🛡️', title: 'Vet Approved',    desc: 'Reviewed and recommended by 200+ licensed veterinarians across North America.' },
   { emoji: '💪', title: 'Ultra Durable',    desc: 'Tested to withstand 10,000+ uses. Built for the most energetic dogs and cats.' },
-  { emoji: '♻️', title: 'Eco-Friendly',    desc: 'Sustainable materials and packaging. Good for your pet and good for the planet.' },
+  { emoji: '💚', title: 'Made with Care',  desc: 'Thoughtfully designed for your pet\'s everyday comfort.' },
   { emoji: '🎯', title: 'Perfect Fit',      desc: 'Available in 4 sizes. Our fit guide ensures your pet\'s perfect match every time.' },
   { emoji: '❤️', title: 'Made with Love',   desc: 'Designed by pet parents, for pet parents. We have a dog and 2 cats ourselves.' },
 ]
 
 const HOW_STEPS = [
   { num: '01', title: 'Choose your size',  desc: 'Use our fit guide to find the perfect size for your pet\'s weight and breed.' },
-  { num: '02', title: 'We deliver fast',   desc: 'Tracked shipping in eco-friendly, plastic-free packaging.' },
+  { num: '02', title: 'We deliver fast',   desc: 'Tracked shipping, carefully packed.' },
   { num: '03', title: 'Happy pet, happy you', desc: 'Watch your pet go wild. Not satisfied? We\'ll refund every cent.' },
 ]
 
@@ -95,7 +95,7 @@ export function templateEtecPet(data: LandingPageData): string {
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
-    benefitsRaw[0] || '100% natural, non-toxic materials — vet certified safe',
+    benefitsRaw[0] || 'Designed with your pet\'s comfort in mind',
     benefitsRaw[1] || 'Ultra durable — tested to 10,000+ uses',
     benefitsRaw[2] || 'Available in 5 sizes — from chihuahua to great dane',
     benefitsRaw[3] || 'Easy to clean — dishwasher safe',

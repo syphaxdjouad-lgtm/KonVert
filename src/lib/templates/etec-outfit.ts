@@ -75,7 +75,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B5
 <p style="font-size:11px;font-weight:600;letter-spacing:0.14em;color:#B5854B;text-align:center;text-transform:uppercase;margin-bottom:8px;">Qualité</p>
 <h2 style="font-size:32px;font-weight:700;color:#1A1A1A;text-align:center;margin-bottom:56px;">Pourquoi choisir ${data.product_name}</h2>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;" class="of-grid3">${[
-  { t: benefits[0]||'Coton bio', d: 'Matières naturelles certifiées GOTS, douces et durables' },
+  { t: benefits[0]||'Confort', d: 'Des matières douces et agréables à porter' },
   { t: benefits[1]||'Coupe parfaite', d: 'Patronage étudié pour un tombé impeccable sur toutes les morphologies' },
   { t: benefits[2]||'Fait en Europe', d: 'Confection éthique dans nos ateliers partenaires européens' },
 ].map(s => `<div style="background:#FFFDF8;border-radius:12px;padding:36px 28px;text-align:center;"><h3 style="font-size:18px;font-weight:600;color:#1A1A1A;margin-bottom:10px;">${s.t}</h3><p style="font-size:14px;color:#888;line-height:1.7;">${s.d}</p></div>`).join('')}</div></div></section>
@@ -95,7 +95,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#B5
 <p style="font-size:15px;color:rgba(255,253,248,0.5);margin-bottom:36px;">${data.subtitle}</p>
 ${data.price ? `<p style="font-size:48px;font-weight:700;color:#B5854B;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
 <button class="of-btn" style="background:#B5854B;font-size:15px;padding:18px 52px;">${data.cta || trans(lang, 'cta.orderNow')}</button>
-<p style="font-size:12px;color:rgba(255,253,248,0.3);margin-top:20px;">Coton bio · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.freeExchanges')}</p>
+<p style="font-size:12px;color:rgba(255,253,248,0.3);margin-top:20px;">${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.freeExchanges')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->
 ${renderRichSections(data, withNativeFaq(OUTFIT_THEME, data))}

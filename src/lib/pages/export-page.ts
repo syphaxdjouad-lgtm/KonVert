@@ -1,4 +1,5 @@
 import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
+import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
 import { PRICE_MISSING_LABEL } from '@/lib/utils/price'
 import { renderStoredPage, type StoredPage } from './render-stored-page'
 
@@ -12,6 +13,7 @@ import { renderStoredPage, type StoredPage } from './render-stored-page'
 /** Attributs posés pour l'éditeur uniquement (badges, repères, sélection). */
 export const EDITOR_ONLY_ATTRS = [
   'data-kvt-example',
+  'data-kvt-verify',
   'data-kvt-price-missing',
   'data-kvt-section-id',
   'data-kvt-visual-settings',
@@ -26,10 +28,18 @@ const EDITOR_ATTR_RE = new RegExp(
 // au cas où un HTML d'aperçu éditeur aurait été enregistré tel quel.
 const BADGE_STYLE_RE = new RegExp(`<style id="${EDITOR_STYLE_ID}">[\\s\\S]*?</style>\\s*`, 'g')
 const BADGE_SCRIPT_RE = new RegExp(`<script id="${EDITOR_STYLE_ID}-anchor">[\\s\\S]*?</script>\\s*`, 'g')
+// Repère « Promesse à vérifier » (withPromiseFlags) : feuille + script.
+const PROMISE_STYLE_RE = new RegExp(`<style id="${PROMISE_STYLE_ID}">[\\s\\S]*?</style>\\s*`, 'g')
+const PROMISE_SCRIPT_RE = new RegExp(`<script id="${PROMISE_SCRIPT_ID}">[\\s\\S]*?</script>\\s*`, 'g')
 
 /** Retire tout le balisage propre à l'éditeur d'un HTML de page. */
 export function stripEditorMarkup(html: string): string {
-  return html.replace(BADGE_STYLE_RE, '').replace(BADGE_SCRIPT_RE, '').replace(EDITOR_ATTR_RE, '')
+  return html
+    .replace(BADGE_STYLE_RE, '')
+    .replace(BADGE_SCRIPT_RE, '')
+    .replace(PROMISE_STYLE_RE, '')
+    .replace(PROMISE_SCRIPT_RE, '')
+    .replace(EDITOR_ATTR_RE, '')
 }
 
 /** true si la page affiche encore le repère « Prix à compléter ». */

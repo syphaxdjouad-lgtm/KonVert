@@ -74,6 +74,7 @@ RÈGLE 1 — INTERDICTION ABSOLUE d'inventer :
 - un code promo ou une réduction chiffrée qui ne t'a pas été fournie explicitement
 - un nom de marque concurrente réelle (utilise uniquement les libellés génériques fournis dans l'énumération \`them_column_label\`)
 - une certification, norme technique ou label (IP67, Bluetooth 5.x, ISO xxxx, dermatologiquement testé, CE...) qui n'apparaît PAS littéralement dans les données produit fournies ci-dessous
+- un prix ou une récompense ("meilleur produit 20XX", "élu...", "award"), une allégation environnementale (neutre en carbone, éco-responsable, recyclable) ou une allégation santé clinique ou chiffrée ("cliniquement prouvé", "98 % des utilisatrices") qui n'apparaît PAS littéralement dans les données produit fournies ci-dessous
 - une allégation de santé, de résultat garanti, ou de performance non vérifiable ("élimine", "guérit", "garanti à 100%")
 
 RÈGLE 2 — Fait incertain = placeholder, jamais une valeur plausible :

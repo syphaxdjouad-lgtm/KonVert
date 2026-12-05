@@ -74,7 +74,7 @@ export function templateEtecSage(data: LandingPageData): string {
     {
       label: data.features?.[0]?.title || data.unique_mechanism || 'Composition',
       title: data.benefits[0] || `${data.product_name} — Une sélection rigoureuse`,
-      desc:  data.subtitle || `Chaque composant de ${data.product_name} est soigneusement sélectionné pour son efficacité prouvée et sa qualité certifiée.`,
+      desc:  data.subtitle || `Chaque composant de ${data.product_name} est soigneusement sélectionné pour sa qualité.`,
       img:   imgs[0],
     },
     {
@@ -228,12 +228,6 @@ export function templateEtecSage(data: LandingPageData): string {
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
       </div>
 
-      <!-- Badges certifications BIO — élément unique Sage -->
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px;">
-        <span style="display:inline-flex;align-items:center;gap:5px;background:#E8F5E9;color:${C.accent};font-size:12px;font-weight:700;padding:5px 12px;border-radius:100px;border:1px solid ${C.border};font-family:'DM Sans',sans-serif;">${ico.leaf(12)} ${trans(lang, 'trust.organicShort')}</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;background:#E8F5E9;color:${C.accent};font-size:12px;font-weight:700;padding:5px 12px;border-radius:100px;border:1px solid ${C.border};font-family:'DM Sans',sans-serif;">${ico.flask(12)} Sans additifs</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;background:#E8F5E9;color:${C.accent};font-size:12px;font-weight:700;padding:5px 12px;border-radius:100px;border:1px solid ${C.border};font-family:'DM Sans',sans-serif;">${ico.recycle(12)} Éco-responsable</span>
-      </div>
 
       <!-- Description courte -->
       <p style="font-size:14px;color:${C.muted};line-height:1.85;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid ${C.border};font-family:'DM Sans',sans-serif;">${data.subtitle || ''}</p>
@@ -263,7 +257,7 @@ export function templateEtecSage(data: LandingPageData): string {
       <!-- Trust badges fond vert clair -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};border-radius:14px;overflow:hidden;margin-bottom:24px;">
         ${[
-          [ico.leaf(22), 'Certifié bio', 'Agriculture raisonnée'],
+          [ico.leaf(22), 'Sélection soignée', 'Choisi avec attention'],
           [ico.truck(22), trans(lang, 'trust.freeShippingOffered'), ''],
           [ico.return(22), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.noFees')],
         ].map(([icon, title, sub]) => `
@@ -285,10 +279,10 @@ export function templateEtecSage(data: LandingPageData): string {
             >${tab}</button>`).join('')}
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;background:${C.card};font-family:'DM Sans',sans-serif;">
-          Satisfait ou remboursé, sans condition. Notre produit est certifié bio et contrôlé en laboratoire indépendant. Votre santé, notre priorité.
+          Satisfait ou remboursé, sans condition. Votre bien-être, notre priorité.
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'DM Sans',sans-serif;">
-          Livraison <strong style="color:${C.text};">suivie</strong>. Expédition en emballage éco-responsable. Numéro de suivi par email. Frais et délais indiqués au moment du paiement.
+          Livraison <strong style="color:${C.text};">suivie</strong>.  Numéro de suivi par email. Frais et délais indiqués au moment du paiement.
         </div>
         <div class="tp4" style="padding:18px;font-size:13px;color:${C.muted};line-height:1.85;display:none;background:${C.card};font-family:'DM Sans',sans-serif;">
           Notre équipe bien-être répond <strong style="color:${C.text};">7j/7</strong> par chat et email. Conseils nutritionnels personnalisés inclus avec votre commande. Réponse sous 12h.

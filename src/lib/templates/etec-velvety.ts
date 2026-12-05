@@ -83,11 +83,11 @@ export function templateEtecVelvety(data: LandingPageData): string {
   const savePct       = prices.percent
 
   const benefits = [
-    data.benefits?.[0] || 'Formulated with 100% certified organic ingredients — no parabens, no sulfates, no compromise.',
-    data.benefits?.[1] || 'Dermatologist-tested and adapted to all skin types, including sensitive and reactive skin.',
+    data.benefits?.[0] || 'A gentle formula designed for your daily ritual.',
+    data.benefits?.[1] || 'A light texture that melts into your routine.',
     data.benefits?.[2] || 'Ready-to-use ritual — just one step for radiant, moisturized skin every morning.',
-    data.benefits?.[3] || 'Made from plant-based actives sourced from sustainable, cruelty-free farms.',
-    data.benefits?.[4] || 'Biodegradable packaging — our commitment to your skin and to the planet.',
+    data.benefits?.[3] || 'Thoughtfully made, from formula to finish.',
+    data.benefits?.[4] || 'Beautiful packaging that makes every use feel special.',
   ]
 
   // ── PRODUCT CARDS (3 variantes) ───────────────────────────────
@@ -265,7 +265,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
         <!-- Badge -->
         <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(214,232,217,.15);border:1px solid rgba(214,232,217,.3);padding:8px 18px;border-radius:100px;margin-bottom:28px;">
           <span style="color:${C.accentLight};font-size:13px;">${ico.leaf(14)}</span>
-          <span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${C.accentLight};font-family:'DM Sans',sans-serif;">Natural & Certified Organic</span>
+          <span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${C.accentLight};font-family:'DM Sans',sans-serif;">Your Skincare Ritual</span>
         </div>
 
         <!-- H1 -->
@@ -558,7 +558,7 @@ ${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
 
       ${[
         { label: 'Loyalty Program', title: 'For Happy Skin', desc: 'Earn points with every purchase and unlock exclusive rewards, early access, and personalised gifts.', link: 'Join the program →' },
-        { label: 'Find a Store Near You', title: 'Sponsor Those You Love', desc: 'Discover our retail partners worldwide. Bring the gift of organic skincare to someone you care about.', link: 'Find a store →' },
+        { label: 'Find a Store Near You', title: 'Sponsor Those You Love', desc: 'Discover our retail partners worldwide. Bring the gift of skincare to someone you care about.', link: 'Find a store →' },
         { label: 'Find Your Nearest Retailer', title: 'at Maison Absoluthion', desc: 'Our flagship concept store carries the full Velvety range alongside curated botanical apothecary selections.', link: 'Get directions →' },
       ].map((pillar, i) => `
         <div style="padding:40px 36px;border-bottom:2px solid ${i === 0 ? C.accent : i === 1 ? C.gold : C.accentLight};transition:background .2s;" onmouseover="this.style.background='rgba(74,124,89,.12)'" onmouseout="this.style.background='transparent'">

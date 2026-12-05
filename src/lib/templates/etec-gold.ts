@@ -264,7 +264,7 @@ export function templateEtecGold(data: LandingPageData): string {
       <!-- Trust badges fond card sombre -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.divider};border:1px solid ${C.divider};margin-bottom:24px;">
         ${[
-          ['◆', 'Authenticité', 'Certification d\'origine'],
+          ['◆', 'Authenticité', 'Pièce choisie avec soin'],
           ['✦', 'Livraison privée', 'Emballage luxe'],
           ['⟳', 'Retours acceptés', 'Sans condition'],
         ].map(([icon, title, sub]) => `

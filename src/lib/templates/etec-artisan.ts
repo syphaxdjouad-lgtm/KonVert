@@ -52,7 +52,7 @@ export function templateEtecArtisan(data: LandingPageData): string {
 
   const values = [
     { icon: ico.leaf(24), title: benefits[0] || '100% Naturel', desc: data.subtitle || 'Ingrédients naturels et biologiques, sans produit chimique' },
-    { icon: ico.recycle(24), title: benefits[1] || 'Éco-responsable', desc: 'Emballages recyclables et production zéro déchet' },
+    { icon: ico.recycle(24), title: benefits[1] || 'Fait avec soin', desc: 'Chaque pièce est préparée avec attention' },
     { icon: ico.flask(24), title: benefits[2] || 'Fait main', desc: 'Chaque produit est fabriqué artisanalement avec amour' },
   ]
 

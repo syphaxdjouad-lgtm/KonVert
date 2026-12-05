@@ -55,14 +55,7 @@ function stars(count: number): string {
   ).join('')
 }
 
-const BADGE_BRANDS_FALLBACK = ['Featured', 'Recognized', 'Award Winner', 'Certified', 'Trusted']
-
-const CERTIFICATIONS = [
-  { icon: ICON_LEAF,    label: 'Vegan Certified'   },
-  { icon: ICON_SHIELD,  label: 'NSF Tested'        },
-  { icon: ICON_FLASK,   label: 'Lab Verified'      },
-  { icon: ICON_RECYCLE, label: 'Eco Packaging'     },
-]
+const BADGE_BRANDS_FALLBACK = [] as string[]
 
 const INGREDIENTS_FALLBACK = [
   { name: 'Ingrédient actif #1',  dose: '—', benefit: 'Soutien du bien-être général',       color: '#F3F0E8' },
@@ -184,12 +177,6 @@ export function templateEtecPrime(data: LandingPageData): string {
       <p class="benefit-desc">${b.desc}</p>
     </div>`).join('')
 
-  const certsHTML = CERTIFICATIONS.map(c => `
-    <div class="cert-badge">
-      <div class="cert-icon">${c.icon}</div>
-      <span>${c.label}</span>
-    </div>`).join('')
-
   const statsList = data.social_proof
     ? [
         { value: data.social_proof.customers || '94%', label: 'clients satisfaits' },
@@ -230,13 +217,9 @@ export function templateEtecPrime(data: LandingPageData): string {
   const mediaHTML = mediaBrands.map(b => `
     <div class="media-logo">${b}</div>`).join('')
 
-  const benefitsListHTML = (benefits.length > 0 ? benefits : [
-    'Clinically dosed — no proprietary blends, ever',
-    '75 nutrients in one capsule — simplify your routine',
-    'Third-party tested for purity and potency',
-    'Ships in sustainable, plastic-neutral packaging',
-    'Backed by a money-back guarantee',
-  ]).map(b => `<li class="hero-benefit">${ICON_CHECK} ${b}</li>`).join('')
+  // Pas de bénéfices d'exemple (« Clinically dosed », « Third-party tested »…) :
+  // affirmations santé/certification inventées pour un produit inconnu.
+  const benefitsListHTML = benefits.map(b =>`<li class="hero-benefit">${ICON_CHECK} ${b}</li>`).join('')
 
   return `<!DOCTYPE html>
 <html lang="${data.language || 'fr'}" dir="${data.language === 'ar' ? 'rtl' : 'ltr'}">
@@ -497,18 +480,16 @@ export function templateEtecPrime(data: LandingPageData): string {
     <span>✦ Free shipping on all orders</span>
     <span>✦ Money-back guarantee</span>
     <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
-    <span>✦ NSF Certified & Third-Party Tested</span>
     <span>✦ Free shipping on all orders</span>
     <span>✦ Money-back guarantee</span>
     <span ${EXAMPLE_ATTR}>✦ 12,000+ five-star reviews</span>
-    <span>✦ NSF Certified & Third-Party Tested</span>
   </div>
 </div>
 
 <!-- HERO -->
 <section class="hero">
   <div class="hero-left">
-    <div class="hero-badge">${ICON_LEAF} Science-Backed Formula</div>
+    ${data.hero_badges?.[0] ? `<div class="hero-badge">${ICON_LEAF} ${data.hero_badges[0]}</div>` : ''}
     <h1 class="hero-headline">${headline.replace(/(every|extraordinary|thrive|daily)/gi, '<span>$1</span>')}</h1>
     <p class="hero-subtitle">${subtitle}</p>
     <ul class="hero-benefits-list">
@@ -556,16 +537,12 @@ export function templateEtecPrime(data: LandingPageData): string {
     <div class="section-header">
       <div class="section-label">Why Prime Works</div>
       <h2 class="section-title">Everything you need.<br>Nothing you don't.</h2>
-      <p class="section-subtitle">Built from the ground up with clinically studied ingredients at doses that actually make a difference.</p>
+      <p class="section-subtitle">Built from the ground up with ingredients chosen for what they do.</p>
     </div>
     <div class="benefits-grid">${benefitsHTML}</div>
   </div>
 </section>
 
-<!-- CERTS BAR -->
-<div class="certs-bar">
-  <div class="certs-inner">${certsHTML}</div>
-</div>
 
 <!-- PRODUCT -->
 <section class="product-section" id="product">
@@ -714,7 +691,6 @@ ${faqItems.length > 0 ? `<section class="faq-section">
         <div class="footer-col-title">${trans(lang, 'bespoke.nav.product')}</div>
         <a class="footer-link" href="javascript:void(0)">Daily Formula</a>
         <a class="footer-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.ingredients')}</a>
-        <a class="footer-link" href="javascript:void(0)">Certifications</a>
         <a class="footer-link" href="javascript:void(0)">Subscribe & Save</a>
       </div>
       <div>
@@ -735,9 +711,6 @@ ${faqItems.length > 0 ? `<section class="faq-section">
     <div class="footer-bottom">
       <span class="footer-copy">© ${new Date().getFullYear()} ${productName}. All rights reserved.</span>
       <div class="footer-certs">
-        <span class="footer-cert">NSF Certified</span>
-        <span class="footer-cert">GMP Facility</span>
-        <span class="footer-cert">Third-Party Tested</span>
       </div>
     </div>
   </div>

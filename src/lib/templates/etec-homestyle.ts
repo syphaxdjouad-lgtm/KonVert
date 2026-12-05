@@ -167,14 +167,14 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
   <div style="max-width:800px;margin:0 auto;">
     <div style="display:flex;border-bottom:1px solid #E8E0D8;margin-bottom:32px;">
       ${[
-        { label: 'Matériaux', content: `<p style="font-size:14px;color:#7A7067;line-height:1.8;">Bois massif certifié FSC, finitions huilées naturelles. Assemblages traditionnels à tenon et mortaise. Chaque pièce est unique grâce aux veines naturelles du bois.</p>` },
+        { label: 'Matériaux', content: `<p style="font-size:14px;color:#7A7067;line-height:1.8;">Bois massif, finitions huilées naturelles. Assemblages traditionnels à tenon et mortaise. Chaque pièce est unique grâce aux veines naturelles du bois.</p>` },
         { label: 'Dimensions', content: `<p style="font-size:14px;color:#7A7067;line-height:1.8;">Dimensions standards adaptées aux intérieurs modernes. Sur demande : dimensions personnalisées disponibles. Poids optimisé pour faciliter la livraison et l'installation.</p>` },
         { label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:14px;color:#7A7067;line-height:1.8;">${trans(lang, 'bespoke.homestyle.tabShippingBody')}</p>` },
       ].map((t, i) => `
       <button onclick="(function(){document.querySelectorAll('.tp-hs').forEach(function(p,j){p.style.display=j===${i}?'block':'none';});document.querySelectorAll('.tbtn-hs').forEach(function(b,j){b.style.borderBottom=j===${i}?'2px solid #8B6914':'2px solid transparent';b.style.color=j===${i}?'#2C2420':'#A09688';b.style.marginBottom='-1px';});})()" class="tbtn-hs" style="padding:14px 28px;background:none;border:none;border-bottom:${i===0?'2px solid #8B6914':'2px solid transparent'};color:${i===0?'#2C2420':'#A09688'};font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:-1px;transition:all .2s;">${t.label}</button>`).join('')}
     </div>
     ${[
-      `<p style="font-size:14px;color:#7A7067;line-height:1.8;">Bois massif certifié FSC, finitions huilées naturelles. Assemblages traditionnels à tenon et mortaise. Chaque pièce est unique grâce aux veines naturelles du bois.</p>`,
+      `<p style="font-size:14px;color:#7A7067;line-height:1.8;">Bois massif, finitions huilées naturelles. Assemblages traditionnels à tenon et mortaise. Chaque pièce est unique grâce aux veines naturelles du bois.</p>`,
       `<p style="font-size:14px;color:#7A7067;line-height:1.8;">Dimensions standards adaptées aux intérieurs modernes. Sur demande : dimensions personnalisées disponibles. Poids optimisé pour faciliter la livraison et l'installation.</p>`,
       `<p style="font-size:14px;color:#7A7067;line-height:1.8;">${trans(lang, 'bespoke.homestyle.tabShippingBody')}</p>`,
     ].map((c, i) => `<div class="tp-hs" style="display:${i===0?'block':'none'};">${c}</div>`).join('')}

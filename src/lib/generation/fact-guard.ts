@@ -17,6 +17,7 @@
 import type { LandingPageData, ScrapedProduct } from '@/types'
 import { parsePrice } from '@/lib/price/parse-price'
 import { sanitizeSocialLinks } from '@/lib/scraper/social-links'
+import { findProductClaims } from '@/lib/claims/detect-claims'
 
 // ─── Normalisation texte ────────────────────────────────────────────────────
 
@@ -84,6 +85,8 @@ export type SourceFacts = {
   text: string
   numbers: number[]
   families: Set<ClaimFamily>
+  /** Affirmations produit (certification, label, récompense, environnement, santé) présentes dans la source. */
+  claimIds: Set<string>
 }
 
 export function buildSourceFacts(product: ScrapedProduct): SourceFacts {
@@ -108,7 +111,8 @@ export function buildSourceFacts(product: ScrapedProduct): SourceFacts {
   }
   // Une note/nb d'avis scrapé = preuve sociale sourcée
   if (product.rating != null || product.reviews_count != null) families.add('social')
-  return { text, numbers, families }
+  const claimIds = new Set(findProductClaims(parts.join(' \n ')).map(c => c.id))
+  return { text, numbers, families, claimIds }
 }
 
 // Vrai si le texte contient une allégation non présente dans la source.
@@ -129,6 +133,13 @@ export function hasUnsupportedClaim(text: string, src: SourceFacts): boolean {
   for (const [family, re] of Object.entries(FAMILY_PATTERNS) as [ClaimFamily, RegExp][]) {
     // L'urgence n'est jamais acceptée sans donnée source explicite
     if (re.test(folded) && !src.families.has(family)) return true
+  }
+
+  // Certification, label, récompense, allégation environnementale ou santé :
+  // autorisée seulement si la source affirme la MÊME chose (« bio » dans la
+  // source n'autorise ni « vegan » ni « neutre en carbone »). Décision founder 06/12.
+  for (const claim of findProductClaims(text)) {
+    if (!src.claimIds.has(claim.id)) return true
   }
   return false
 }

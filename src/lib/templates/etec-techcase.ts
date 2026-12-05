@@ -175,15 +175,15 @@ body{font-family:'Jost',sans-serif;background:#fff;color:#000;}
   <div style="max-width:800px;margin:0 auto;">
     <div style="display:flex;border-bottom:2px solid #EBEBEB;margin-bottom:32px;">
       ${[
-        { label: 'Description', content: `<p style="font-size:14px;color:#777;line-height:1.8;">Protection anti-choc certifiée MIL-STD-810G. Compatible charge sans fil et MagSafe. Boutons tactiles réactifs. Découpes précises pour tous les ports. Grip anti-dérapant.</p>` },
-        { label: 'Compatibilité', content: `<p style="font-size:14px;color:#777;line-height:1.8;">Compatible avec les derniers modèles iPhone et Samsung Galaxy. Vérifiez la compatibilité exacte dans le sélecteur de modèle. Support MagSafe et Qi certifié.</p>` },
+        { label: 'Description', content: `<p style="font-size:14px;color:#777;line-height:1.8;">Protection anti-choc. Compatible charge sans fil et MagSafe. Boutons tactiles réactifs. Découpes précises pour tous les ports. Grip anti-dérapant.</p>` },
+        { label: 'Compatibilité', content: `<p style="font-size:14px;color:#777;line-height:1.8;">Compatible avec les derniers modèles iPhone et Samsung Galaxy. Vérifiez la compatibilité exacte dans le sélecteur de modèle. Support MagSafe et Qi.</p>` },
         { label: trans(lang, 'trust.shippingLabel'), content: `<p style="font-size:14px;color:#777;line-height:1.8;">${trans(lang, 'bespoke.techcase.tabShippingBody')}</p>` },
       ].map((t, i) => `
       <button onclick="(function(){document.querySelectorAll('.tp-tc').forEach(function(p,j){p.style.display=j===${i}?'block':'none';});document.querySelectorAll('.tbtn-tc').forEach(function(b,j){b.style.borderBottom=j===${i}?'2px solid #000':'2px solid transparent';b.style.color=j===${i}?'#000':'#999';b.style.marginBottom='-2px';});})()" class="tbtn-tc" style="padding:14px 24px;background:none;border:none;border-bottom:${i===0?'2px solid #000':'2px solid transparent'};color:${i===0?'#000':'#999'};font-family:'Jost',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:-2px;transition:all .2s;">${t.label}</button>`).join('')}
     </div>
     ${[
-      `<p style="font-size:14px;color:#777;line-height:1.8;">Protection anti-choc certifiée MIL-STD-810G. Compatible charge sans fil et MagSafe. Boutons tactiles réactifs. Découpes précises pour tous les ports. Grip anti-dérapant.</p>`,
-      `<p style="font-size:14px;color:#777;line-height:1.8;">Compatible avec les derniers modèles iPhone et Samsung Galaxy. Vérifiez la compatibilité exacte dans le sélecteur de modèle. Support MagSafe et Qi certifié.</p>`,
+      `<p style="font-size:14px;color:#777;line-height:1.8;">Protection anti-choc. Compatible charge sans fil et MagSafe. Boutons tactiles réactifs. Découpes précises pour tous les ports. Grip anti-dérapant.</p>`,
+      `<p style="font-size:14px;color:#777;line-height:1.8;">Compatible avec les derniers modèles iPhone et Samsung Galaxy. Vérifiez la compatibilité exacte dans le sélecteur de modèle. Support MagSafe et Qi.</p>`,
       `<p style="font-size:14px;color:#777;line-height:1.8;">${trans(lang, 'bespoke.techcase.tabShippingBody')}</p>`,
     ].map((c, i) => `<div class="tp-tc" style="display:${i===0?'block':'none'};">${c}</div>`).join('')}
   </div>

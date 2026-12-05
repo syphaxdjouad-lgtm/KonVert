@@ -78,9 +78,10 @@ function SignupContent() {
       redirectParams.set('interval', intervalParam === 'annual' ? 'annual' : 'monthly')
       if (couponParam) redirectParams.set('coupon', couponParam)
     }
-    const emailRedirectTo = planValid
-      ? `${origin}/pricing?${redirectParams.toString()}`
-      : `${origin}/dashboard`
+    // Le lien de confirmation passe par /auth/callback (échange du code côté
+    // serveur + email de bienvenue unique) puis redirige vers `next`.
+    const nextPath = planValid ? `/pricing?${redirectParams.toString()}` : '/dashboard'
+    const emailRedirectTo = `${origin}/auth/callback?${new URLSearchParams({ next: nextPath }).toString()}`
 
     const { data, error: authError } = await supabase.auth.signUp({
       email,
@@ -103,8 +104,8 @@ function SignupContent() {
       })
     }
 
-    // Email de bienvenue J+0 — uniquement si la session est créée (la route
-    // refuse les appels anonymes). En mode "Confirm email", pas de welcome ici.
+    // Email de bienvenue J+0 — ici seulement si la session est déjà créée
+    // (confirmation désactivée). Sinon il part depuis /auth/callback.
     const sessionCreated = !!data.session
     const recipientEmail = email || data.user?.email
     track.signupCompleted('email')

@@ -23,6 +23,15 @@
 --    search_path figé.
 -- ──────────────────────────────────────────────────────────────────────────
 
+-- ─── 0. Marqueur d'envoi de l'email de bienvenue ─────────────────────────
+-- Posé par le serveur (service_role) via src/lib/email/welcome.ts pour
+-- n'envoyer l'email qu'une fois. Non modifiable par le client (cf. §1 et §2).
+alter table public.users add column if not exists welcome_sent_at timestamptz;
+-- Comptes antérieurs à cette migration : considérés comme déjà accueillis.
+update public.users
+  set welcome_sent_at = created_at
+  where welcome_sent_at is null and created_at < '2026-12-06';
+
 -- ─── 1. Privilèges colonne sur public.users ──────────────────────────────
 -- REVOKE UPDATE au niveau table retire aussi les privilèges colonne
 -- existants ; on ne ré-accorde que `name`.

@@ -1,6 +1,12 @@
+import { generateMetadata as pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 
-export const metadata = { title: 'Status', alternates: { canonical: '/status' } }
+export const metadata = pageMetadata({
+  title: 'Status',
+  description:
+    "Page de statut de KONVERT : état des services de la plateforme de pages produit e-commerce et moyen de contacter le support en cas de problème.",
+  path: '/status',
+})
 
 // Static page: no live monitoring is wired here, so it shows no uptime
 // figures or incident history (project rule R5: no invented statistics).

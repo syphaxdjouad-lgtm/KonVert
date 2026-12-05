@@ -1,8 +1,14 @@
+import { generateMetadata as pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { BookOpen, Zap, Globe, Code, ArrowRight } from 'lucide-react'
 import { TEMPLATE_COUNT } from '@/lib/templates/count'
 
-export const metadata = { title: 'Documentation', alternates: { canonical: '/docs' } }
+export const metadata = pageMetadata({
+  title: 'Documentation',
+  description:
+    "Documentation KONVERT : démarrer, connecter Shopify ou WooCommerce, choisir un template et publier ta page produit. Guides pas à pas, en cours de rédaction.",
+  path: '/docs',
+})
 
 const GUIDES = [
   {

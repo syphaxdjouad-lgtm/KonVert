@@ -1,7 +1,13 @@
+import { generateMetadata as pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { Code, Lock, Zap, ArrowRight } from 'lucide-react'
 
-export const metadata = { title: 'API', alternates: { canonical: '/api-docs' } }
+export const metadata = pageMetadata({
+  title: 'API',
+  description:
+    "Page API de KONVERT : endpoints REST prévus, authentification par token et webhooks. La documentation technique complète est en cours de préparation.",
+  path: '/api-docs',
+})
 
 export default function ApiDocsPage() {
   return (

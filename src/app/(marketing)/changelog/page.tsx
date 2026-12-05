@@ -1,8 +1,14 @@
+import { generateMetadata as pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { Sparkles } from 'lucide-react'
 import { TEMPLATE_COUNT } from '@/lib/templates/count'
 
-export const metadata = { title: 'Changelog', alternates: { canonical: '/changelog' } }
+export const metadata = pageMetadata({
+  title: 'Changelog',
+  description:
+    "Historique des versions de KONVERT : nouvelles fonctionnalités, améliorations et correctifs du générateur de pages produit e-commerce, version par version.",
+  path: '/changelog',
+})
 
 const VERSIONS = [
   {

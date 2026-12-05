@@ -3,7 +3,8 @@ import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: "Conditions Générales d'Utilisation",
-  description: "CGU du service Konvert — konvertpilot.com",
+  description:
+    "Conditions générales d'utilisation de KONVERT (konvertpilot.com) : règles d'accès et d'usage du service, compte utilisateur, contenus générés, responsabilités.",
   alternates: { canonical: '/legal/cgu' },
 }
 

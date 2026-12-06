@@ -4,7 +4,7 @@ import { generateMetadata } from '@/lib/metadata'
 export const metadata: Metadata = generateMetadata({
   title: 'À propos',
   description:
-    "KONVERT est né d'une obsession : que chaque e-commerçant puisse avoir des pages produit aussi bonnes que les grandes marques, sans agence, sans freelance, en 30 secondes.",
+    "KONVERT est né d'une obsession : que chaque e-commerçant puisse avoir des pages produit aussi bonnes que les grandes marques, sans agence, sans freelance, en moins d'une minute.",
   path: '/about',
 })
 

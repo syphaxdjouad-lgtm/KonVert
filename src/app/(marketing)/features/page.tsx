@@ -6,7 +6,7 @@ import {
 } from '@phosphor-icons/react/ssr'
 import Tooltip from '@/components/ui/Tooltip'
 import { TEMPLATE_COUNT } from '@/lib/templates'
-import { ALLOWED_LANGS } from '@/lib/i18n/languages'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 import RevealController from '@/components/marketing/shared/RevealController'
 import DeepDiveTabs from '@/components/marketing/features/DeepDiveTabs'
 
@@ -26,7 +26,7 @@ const FEATURES_MAIN = [
     ],
     stats: [
       { value: '30s', label: 'Génération' },
-      { value: String(ALLOWED_LANGS.size), label: 'Langues' },
+      { value: String(UI_LANG_COUNT), label: 'Langues' },
       { value: '30 j', label: 'Satisfait ou remboursé' },
     ],
     visual: 'ai',
@@ -138,7 +138,7 @@ const FEATURES_MAIN = [
   {
     id: 'langues',
     icon: Globe,
-    badge: `${ALLOWED_LANGS.size} Langues`,
+    badge: `${UI_LANG_COUNT} Langues`,
     title: 'Génération Multi-langues',
     subtitle: 'Vendez partout dans le monde.',
     desc: "Génère tes pages en français, anglais, espagnol, allemand, italien, portugais, néerlandais, arabe et chinois. Chaque copy est natif — pas une traduction mécanique. Atteins des marchés internationaux sans agence de traduction.",
@@ -149,7 +149,7 @@ const FEATURES_MAIN = [
       'Sélection de la langue en 1 clic',
     ],
     stats: [
-      { value: String(ALLOWED_LANGS.size), label: 'Langues' },
+      { value: String(UI_LANG_COUNT), label: 'Langues' },
       { value: 'Natif', label: 'Qualité copy' },
       { value: '1 clic', label: 'Changement' },
     ],

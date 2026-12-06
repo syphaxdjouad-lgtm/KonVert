@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ALLOWED_LANGS } from '@/lib/i18n/languages'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
 type DeepDiveTab = {
   id: string
@@ -28,7 +28,7 @@ const DEEP_DIVE_TABS: DeepDiveTab[] = [
     metrics: [
       { value: '30s', label: 'Temps moyen de génération' },
       { value: '1 clic', label: 'Publication sur ta boutique' },
-      { value: String(ALLOWED_LANGS.size), label: 'Langues supportées' },
+      { value: String(UI_LANG_COUNT), label: 'Langues supportées' },
     ],
   },
   {

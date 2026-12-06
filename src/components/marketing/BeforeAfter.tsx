@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback } from 'react'
-import { ALLOWED_LANGS } from '@/lib/i18n/languages'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
 /* ── Avant / Après — slider réaliste mobile-first ─────────────────────────── */
 // TODO OBITO (cf. `06-ZARA-reecriture-hero-pricing.md` Section 2 Bloc 1) :
@@ -325,7 +325,7 @@ export default function BeforeAfter() {
         <div className="grid grid-cols-3 gap-3 sm:gap-8 max-w-2xl mx-auto mt-6 sm:mt-12">
           {[
             { value: '30 sec', label: 'Temps de création' },
-            { value: String(ALLOWED_LANGS.size), label: 'Langues supportées' },
+            { value: String(UI_LANG_COUNT), label: 'Langues supportées' },
             { value: '1 clic', label: 'Publication Shopify / WooCommerce' },
           ].map((s) => (
             <div key={s.label} className="text-center">

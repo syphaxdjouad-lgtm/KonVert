@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { ArrowRight, Target, Heart, Zap, Globe, Users, TrendingUp, Store, Building2, Bot, Mail, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Target, Heart, Zap, Globe, Users, Building2, Mail, type LucideIcon } from 'lucide-react'
 import RevealController from '@/components/marketing/shared/RevealController'
 import { TEMPLATE_COUNT } from '@/lib/templates'
-import { ALLOWED_LANGS } from '@/lib/i18n/languages'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 import StatsRow from '@/components/marketing/about/StatsRow'
 
 const VALUES = [
@@ -16,7 +16,7 @@ const VALUES = [
   {
     icon: Zap,
     title: "Vitesse d'exécution",
-    desc: "30 secondes, pas 3 heures. On croit que le temps de votre équipe est votre ressource la plus précieuse. On l'automatise.",
+    desc: "Moins d'une minute, pas 3 heures. On croit que le temps de votre équipe est votre ressource la plus précieuse. On l'automatise.",
     color: 'text-amber-500',
     bg: 'bg-amber-50',
   },
@@ -30,7 +30,7 @@ const VALUES = [
   {
     icon: Globe,
     title: 'Accessibilité globale',
-    desc: "L'e-commerce ne connaît pas de frontières. KONVERT supporte 9 langues et s'adapte à toutes les plateformes mondiales.",
+    desc: `L'e-commerce ne connaît pas de frontières. KONVERT génère tes pages en ${UI_LANG_COUNT} langues et s'exporte vers Shopify, WooCommerce et YouCan.`,
     color: 'text-teal-500',
     bg: 'bg-teal-50',
   },
@@ -41,50 +41,18 @@ const TEAM_NEW: { Icon: LucideIcon; iconBg: string; iconColor: string; name: str
     Icon: Building2,
     iconBg: 'rgba(91,71,245,0.1)',
     iconColor: '#5B47F5',
-    name: 'KONVERT × NEXARA',
-    role: 'Studio NEXARA · 2024',
-    desc: "KONVERT est l'un des produits du studio NEXARA, qui construit les outils SaaS que les e-commerçants et agences attendent. Une équipe obsédée par la conversion et l'automatisation, basée en France.",
-  },
-  {
-    Icon: Bot,
-    iconBg: 'rgba(16,185,129,0.1)',
-    iconColor: '#10b981',
-    name: 'Équipe IA',
-    role: 'Design, Dev, Contenu',
-    desc: "Une équipe d'agents IA s'occupe de tout : génération de copy, tests, optimisations, rapports. Disponible 24h/24, jamais en vacances.",
+    name: 'Luna Corporation LTD',
+    role: 'Éditeur de KONVERT',
+    desc: "KONVERT est édité par Luna Corporation LTD, société de droit britannique dont le siège est à Londres.",
   },
   {
     Icon: Mail,
     iconBg: 'rgba(249,115,22,0.1)',
     iconColor: '#f97316',
-    name: 'On recrute',
-    role: "Rejoindre l'aventure",
-    desc: "Tu veux construire le futur de l'e-commerce ? On cherche des profils passionnés. Écris-nous directement.",
+    name: 'Nous écrire',
+    role: 'contact@konvertpilot.com',
+    desc: "Une question, une suggestion ou envie de travailler avec nous ? Écris-nous directement.",
     link: '/contact',
-  },
-]
-
-const VISION_CARDS: { Icon: LucideIcon; title: string; desc: string; color: string; bg: string }[] = [
-  {
-    Icon: TrendingUp,
-    title: '1M€ ARR',
-    desc: "L'objectif : devenir le standard du copywriting e-commerce en Europe. 1 million d'euros de revenu annuel récurrent d'ici 2027.",
-    color: '#5B47F5',
-    bg: 'rgba(91,71,245,0.1)',
-  },
-  {
-    Icon: Globe,
-    title: '10 langues',
-    desc: "Expansion vers le marché anglophone, hispanophone et arabe. Chaque e-commerçant dans le monde mérite d'avoir KONVERT dans sa langue.",
-    color: '#10b981',
-    bg: 'rgba(16,185,129,0.1)',
-  },
-  {
-    Icon: Store,
-    title: '10 000 boutiques',
-    desc: "Atteindre 10 000 boutiques actives. Un réseau d'e-commerçants qui partagent les mêmes templates, les mêmes insights, le même avantage.",
-    color: '#f97316',
-    bg: 'rgba(249,115,22,0.1)',
   },
 ]
 
@@ -108,7 +76,7 @@ export default function AboutPage() {
           </h1>
           <p className="reveal delay-2 text-lg max-w-2xl mx-auto leading-relaxed text-slate-600">
             KONVERT est né d&apos;une frustration : créer une bonne page produit prenait des heures, nécessitait un designer,
-            un copywriter et un développeur. On a automatisé tout ça en 30 secondes.
+            un copywriter et un développeur. On a automatisé tout ça : ta page est prête en moins d&apos;une minute.
           </p>
         </div>
       </section>
@@ -117,7 +85,7 @@ export default function AboutPage() {
       <section className="py-14 bg-white border-b border-gray-100">
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
-            <StatsRow templateCount={TEMPLATE_COUNT} languageCount={ALLOWED_LANGS.size} />
+            <StatsRow templateCount={TEMPLATE_COUNT} languageCount={UI_LANG_COUNT} />
           </div>
         </div>
       </section>
@@ -157,8 +125,8 @@ export default function AboutPage() {
             <div className="reveal delay-2 space-y-6">
               {[
                 { year: 'Avant', event: "Création de KONVERT en interne pour nos propres boutiques.", col: '#5B47F5' },
-                { year: '2026', event: 'Lancement public. Intégration Shopify & WooCommerce native.', col: '#10b981' },
-                { year: 'Ensuite', event: `${TEMPLATE_COUNT} templates, A/B testing et mode Agence.`, col: '#f97316' },
+                { year: 'Déc. 2025', event: 'Lancement public de KONVERT.', col: '#10b981' },
+                { year: '2026', event: `Connexion Shopify et WooCommerce, ${TEMPLATE_COUNT} templates et mode Agence.`, col: '#f97316' },
               ].map(({ year, event, col }) => (
                 <div key={year} className="flex gap-4 items-start">
                   <div className="w-16 flex-shrink-0 pt-0.5">
@@ -197,34 +165,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── VISION 2027 ──────────────────────────────────────────────────── */}
-      <section className="py-20" style={{ background: '#faf8ff' }}>
-        <div className="max-w-5xl mx-auto px-5 sm:px-8">
-
-          <div className="text-center mb-12">
-            <p className="reveal text-xs font-bold uppercase tracking-widest text-[#5B47F5] mb-3">Vision</p>
-            <h2 className="reveal delay-1 text-3xl font-black text-gray-900">Notre vision 2027</h2>
-            <p className="reveal delay-2 text-sm text-gray-500 mt-3 max-w-xl mx-auto">On ne construit pas juste un outil. On construit l&apos;infrastructure copywriting de l&apos;e-commerce mondial.</p>
-          </div>
-
-          <div className="grid sm:grid-cols-3 gap-6">
-            {VISION_CARDS.map((card, idx) => (
-              <div
-                key={card.title}
-                className={`reveal delay-${idx + 1} rounded-3xl p-8 border-2 transition-all hover:-translate-y-1`}
-                style={{ background: '#fff', borderColor: `${card.color}30` }}
-              >
-                <div className="w-11 h-11 rounded-2xl flex items-center justify-center mb-4" style={{ background: card.bg }}>
-                  <card.Icon className="w-5 h-5" style={{ color: card.color }} />
-                </div>
-                <h3 className="text-2xl font-black mb-3" style={{ color: card.color }}>{card.title}</h3>
-                <p className="text-sm text-gray-500 leading-relaxed">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── ÉQUIPE ───────────────────────────────────────────────────────── */}
       <section className="py-20 bg-white">
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
@@ -234,7 +174,7 @@ export default function AboutPage() {
             <h2 className="reveal delay-1 text-3xl font-black text-gray-900">Une équipe, une obsession : vos conversions.</h2>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 gap-8 max-w-3xl mx-auto">
             {TEAM_NEW.map(({ name, role, Icon, iconBg, iconColor, desc, link }, idx) => (
               <div key={name} className={`reveal delay-${idx + 1} text-center p-8 rounded-3xl border border-gray-100 hover:shadow-lg hover:shadow-[#5B47F5]/8 transition-all`}>
                 <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: iconBg }}>
@@ -253,7 +193,7 @@ export default function AboutPage() {
           </div>
 
           <p className="reveal mt-12 text-center text-xs text-gray-400">
-            KONVERT est édité par <span className="font-semibold text-gray-500">LUNAnCO</span>, studio du groupe NEXARA. Pour toute question légale ou commerciale, passe par notre <Link href="/contact" className="underline hover:text-[#5B47F5]">formulaire de contact</Link>.
+            KONVERT est édité par <span className="font-semibold text-gray-500">Luna Corporation LTD</span> (Royaume-Uni, siège à Londres). Pour toute question légale ou commerciale, passe par notre <Link href="/contact" className="underline hover:text-[#5B47F5]">formulaire de contact</Link>.
           </p>
         </div>
       </section>

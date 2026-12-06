@@ -21,16 +21,6 @@ const BADGES = [
     ),
   },
   {
-    label: 'RGPD Conforme',
-    color: '#5B47F5',
-    icon: (
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="#5B47F5" />
-        <path d="M9 12l2 2 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
     label: 'Sans engagement',
     color: '#10b981',
     icon: (

@@ -5,7 +5,7 @@ import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { sendEmail } from '@/lib/email'
 import { escapeHtmlText } from '@/lib/security/sanitize'
 
-const TEAM_EMAIL = process.env.CONTACT_TEAM_EMAIL || 'hello@konvertpilot.com'
+const TEAM_EMAIL = process.env.CONTACT_TEAM_EMAIL || 'contact@konvertpilot.com'
 
 export async function POST(req: NextRequest) {
   try {
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       // Le message n'a pas été persisté — on ne peut pas garantir qu'il sera
       // traité (SEC-05). On renvoie une vraie erreur plutôt qu'un faux ok:true.
       return NextResponse.json(
-        { error: 'Erreur lors de l\'envoi. Réessaie ou écris directement à hello@konvertpilot.com.' },
+        { error: 'Erreur lors de l\'envoi. Réessaie ou écris directement à contact@konvertpilot.com.' },
         { status: 500 }
       )
     }

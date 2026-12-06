@@ -43,5 +43,17 @@ export default function BrandLogo({ name, color }: { name: string; color: string
       </svg>
     ),
   }
-  return <>{logos[name] ?? null}</>
+  return (
+    <>
+      {logos[name] ?? (
+        <span
+          className="w-full h-full flex items-center justify-center font-black text-2xl"
+          style={{ color }}
+          aria-hidden="true"
+        >
+          {name.charAt(0)}
+        </span>
+      )}
+    </>
+  )
 }

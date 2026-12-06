@@ -394,7 +394,7 @@ const SAMPLE_BLUSHO: LandingPageData = {
 const SAMPLE_AURA: LandingPageData = {
   product_name: 'Lavender Dream Diffuser',
   headline: 'Transforme ton intérieur en sanctuaire.',
-  subtitle: 'Diffuseur ultrasonique + huile de lavande bio offerte. Ambiance zen en 30 secondes.',
+  subtitle: 'Diffuseur ultrasonique + huile de lavande bio offerte. Ambiance zen en moins d’une minute.',
   cta: 'Découvrir — Livraison offerte',
   urgency: '🔮 Offre de lancement — Huile offerte avec chaque commande',
   benefits: [
@@ -836,7 +836,7 @@ const SAMPLE_ELLA: LandingPageData = {
 const SAMPLE_STARTER: LandingPageData = {
   product_name: 'SmartLamp Pro — LED Connectée',
   headline: 'L\'éclairage intelligent qui change tout.',
-  subtitle: 'WiFi + Bluetooth, 16M de couleurs, compatible Alexa & Google Home. Installation en 30 secondes.',
+  subtitle: 'WiFi + Bluetooth, 16M de couleurs, compatible Alexa & Google Home. Installation en moins d’une minute.',
   cta: 'Commander — 49€ livraison offerte',
   urgency: '⚡ -30% lancement — Offre limitée',
   benefits: [
@@ -844,7 +844,7 @@ const SAMPLE_STARTER: LandingPageData = {
     '16 millions de couleurs — ambiance parfaite en un tap',
     'Compatible Alexa, Google, HomeKit — intégration totale',
     'Mode circadien — lumière adaptée à votre rythme biologique',
-    'Installation 30 secondes — vis standard E27, prêt à l\'emploi',
+    'Installation en moins d’une minute — vis standard E27, prêt à l\'emploi',
   ],
   faq: [
     { question: 'Besoin d\'un hub ?', answer: 'Non, connexion WiFi directe à votre routeur.' },

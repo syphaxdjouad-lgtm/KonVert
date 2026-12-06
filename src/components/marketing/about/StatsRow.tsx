@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-type StatDatum = { raw: number; display: string; label: string; prefix?: string; suffix?: string }
+type StatDatum = { raw: number; display: string; label: string; prefix?: string; suffix?: string; animate?: boolean }
 
 function buildStats(templateCount: number, languageCount: number): StatDatum[] {
   return [
     { raw: templateCount, display: String(templateCount), label: 'templates de pages produit' },
     { raw: languageCount, display: String(languageCount), label: 'langues supportées' },
-    { raw: 30, display: '30 s', label: 'pour générer une page', suffix: ' s' },
+    { raw: 1, display: '< 1 min', label: 'pour générer une page', animate: false },
     { raw: 30, display: '30 j', label: 'satisfait ou remboursé', suffix: ' j' },
   ]
 }
@@ -36,7 +36,7 @@ function useCounter(target: number, started: boolean, duration = 1500) {
   return count
 }
 
-function StatCard({ raw, display, label, prefix, suffix }: StatDatum) {
+function StatCard({ raw, display, label, prefix, suffix, animate = true }: StatDatum) {
   const [started, setStarted] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const count = useCounter(raw, started)
@@ -58,7 +58,7 @@ function StatCard({ raw, display, label, prefix, suffix }: StatDatum) {
   return (
     <div ref={ref} className="text-center">
       <p className="text-3xl font-black text-[#5B47F5] mb-1" style={{ animation: started ? 'count-up .4s ease forwards' : 'none' }}>
-        {started ? `${prefix ?? ''}${formatNum(count)}${suffix ?? ''}` : display}
+        {started && animate ? `${prefix ?? ''}${formatNum(count)}${suffix ?? ''}` : display}
       </p>
       <p className="text-sm text-gray-500">{label}</p>
     </div>

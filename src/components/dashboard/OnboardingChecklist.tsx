@@ -37,7 +37,7 @@ export default function OnboardingChecklist({ pagesCount, storesCount, published
     {
       id: 'create_page',
       label: 'Créer ta première page de vente',
-      desc: 'Colle une URL produit AliExpress, Amazon ou Alibaba — la page se génère en 30 secondes.',
+      desc: 'Colle une URL produit AliExpress, Amazon ou Alibaba — la page se génère en moins d’une minute.',
       href: '/dashboard/new',
       cta: 'Créer une page →',
       done: pagesCount > 0,
@@ -61,7 +61,7 @@ export default function OnboardingChecklist({ pagesCount, storesCount, published
     {
       id: 'check_analytics',
       label: 'Analyser tes performances',
-      desc: 'Suis les vues, clics et taux de conversion de chaque page en temps réel.',
+      desc: 'Suis les vues, les clics et le défilement de chaque page.',
       href: '/dashboard/analytics',
       cta: 'Voir les analytics →',
       done: hasAnalytics,

@@ -12,22 +12,10 @@ export const metadata = pageMetadata({
 
 const VERSIONS = [
   {
-    version: 'v1.4.0',
-    date: '8 avril 2026',
-    badge: 'Dernière version',
-    badgeColor: 'bg-[#5B47F5]/10 text-[#5B47F5]',
-    changes: [
-      { type: 'new', text: 'A/B Testing en temps réel — jusqu\'à 4 variantes par page' },
-      { type: 'new', text: 'Répartition du trafic configurable (50/50, 70/30, etc.)' },
-      { type: 'new', text: 'Déclaration automatique du gagnant après seuil statistique' },
-      { type: 'improved', text: 'Dashboard de comparaison CVR side-by-side' },
-    ],
-  },
-  {
     version: 'v1.3.2',
     date: '24 mars 2026',
-    badge: null,
-    badgeColor: '',
+    badge: 'Dernière version',
+    badgeColor: 'bg-[#5B47F5]/10 text-[#5B47F5]',
     changes: [
       { type: 'new', text: 'Intégration WooCommerce — import produits + synchro stock' },
       { type: 'new', text: 'Support des variations de produits WooCommerce' },
@@ -44,7 +32,6 @@ const VERSIONS = [
       { type: 'new', text: '12 nouveaux templates — Gaming, Beauté, Bundle' },
       { type: 'new', text: '5 templates Gaming & Accessoires optimisés dark mode' },
       { type: 'new', text: '3 templates Bundle & Kits multi-produits avec upsell intégré' },
-      { type: 'improved', text: 'Temps de génération IA réduit de 40%' },
     ],
   },
   {
@@ -53,10 +40,6 @@ const VERSIONS = [
     badge: null,
     badgeColor: '',
     changes: [
-      { type: 'new', text: 'Analytics avancés — heatmaps de clics et funnel de conversion' },
-      { type: 'new', text: 'Export CSV des données sur 90 jours' },
-      { type: 'new', text: 'Intégration Google Analytics 4 et Meta Pixel' },
-      { type: 'improved', text: 'Score Lighthouse mobile +12 points en moyenne' },
       { type: 'improved', text: 'Templates optimisés mobile-first avec lazy loading' },
       { type: 'fix', text: 'Correction du comportement de la Navbar au scroll' },
     ],
@@ -82,7 +65,6 @@ const VERSIONS = [
       { type: 'new', text: 'Lancement public de Konvert 🎉' },
       { type: 'new', text: 'Génération de landing pages depuis n\'importe quelle URL produit' },
       { type: 'new', text: 'Éditeur visuel drag & drop' },
-      { type: 'new', text: 'Publication instantanée sur domaine personnalisé' },
       { type: 'new', text: 'Plans Starter, Pro, Agency, Enterprise' },
     ],
   },

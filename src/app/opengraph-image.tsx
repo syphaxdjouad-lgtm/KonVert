@@ -110,7 +110,7 @@ export default function Image() {
             lineHeight: 1.5,
           }}
         >
-          Génère ta landing page optimisée en 30 secondes.
+          Génère ta landing page optimisée en moins d’une minute.
           <br />
           SEO · Mobile · Shopify — prêt à vendre.
         </div>
@@ -120,7 +120,7 @@ export default function Image() {
           {[
             { label: 'Shopify', sub: 'export direct' },
             { label: 'WooCommerce', sub: 'export direct' },
-            { label: '30s', sub: 'pour créer ta page' },
+            { label: '< 1 min', sub: 'pour créer ta page' },
           ].map((stat) => (
             <div
               key={stat.label}

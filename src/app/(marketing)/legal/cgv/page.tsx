@@ -133,7 +133,7 @@ export default function CGVPage() {
 
           <h2 className="text-xl font-bold text-gray-900 mb-4">9. Support client</h2>
           <p className="text-gray-600 leading-relaxed mb-6">
-            Le support est disponible par email à <a href="mailto:support@konvertpilot.com" className="text-[#5B47F5] font-semibold hover:underline">support@konvertpilot.com</a>.
+            Le support est disponible par email à <a href="mailto:contact@konvertpilot.com" className="text-[#5B47F5] font-semibold hover:underline">contact@konvertpilot.com</a>.
             Les délais de réponse varient selon la formule : sous 48h pour Starter, sous 24h pour Pro, et sous 4h pour Agency et Enterprise.
           </p>
 

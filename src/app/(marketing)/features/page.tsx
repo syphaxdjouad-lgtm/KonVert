@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  Robot, Palette, ChartBar, LinkSimple, Flask, Globe,
+  Robot, Palette, ChartBar, LinkSimple, Globe,
   Lightning, ShieldCheck, Clock, Check, Sparkle, TrendUp, ArrowRight
 } from '@phosphor-icons/react/ssr'
 import Tooltip from '@/components/ui/Tooltip'
 import { TEMPLATE_COUNT } from '@/lib/templates'
-import { ALLOWED_LANGS } from '@/lib/i18n/languages'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 import RevealController from '@/components/marketing/shared/RevealController'
 import DeepDiveTabs from '@/components/marketing/features/DeepDiveTabs'
 
@@ -16,8 +16,8 @@ const FEATURES_MAIN = [
     icon: Robot,
     badge: 'IA Native',
     title: 'Génération IA Native',
-    subtitle: 'Le copy parfait. En 30 secondes.',
-    desc: "KONVERT utilise un moteur IA de dernière génération spécialisé pour le copywriting e-commerce. Accroche percutante, proposition de valeur unique, liste de bénéfices, FAQ personnalisée, CTA optimisés. Tout en 30 secondes.",
+    subtitle: 'Le copy parfait. En moins d’une minute.',
+    desc: "KONVERT utilise un moteur IA de dernière génération spécialisé pour le copywriting e-commerce. Accroche percutante, proposition de valeur unique, liste de bénéfices, FAQ personnalisée, CTA optimisés. Tout en moins d’une minute.",
     details: [
       'Copy entièrement personnalisé par produit',
       'Adapté à ta niche et audience cible',
@@ -25,8 +25,8 @@ const FEATURES_MAIN = [
       'Rééditable manuellement dans le builder',
     ],
     stats: [
-      { value: '30s', label: 'Génération' },
-      { value: String(ALLOWED_LANGS.size), label: 'Langues' },
+      { value: '< 1 min', label: 'Génération' },
+      { value: String(UI_LANG_COUNT), label: 'Langues' },
       { value: '30 j', label: 'Satisfait ou remboursé' },
     ],
     visual: 'ai',
@@ -64,19 +64,18 @@ const FEATURES_MAIN = [
     id: 'analytics',
     icon: ChartBar,
     badge: 'Analytics',
-    title: 'Analytics Temps Réel',
+    title: 'Statistiques par page',
     subtitle: 'Tes données. Tes décisions.',
-    desc: "Suis chaque interaction sur tes pages : scroll depth, clics CTA, temps passé, taux de rebond, conversions, ROAS. Un tableau de bord en temps réel pour prendre des décisions basées sur les données — pas sur des intuitions.",
+    desc: "Chaque page publiée sur ta boutique depuis KONVERT remonte ses vues, ses clics sur les boutons d'achat et jusqu'où les visiteurs la font défiler (25, 50, 75, 100 %). Tu vois quelle page retient l'attention et à quel endroit les visiteurs s'arrêtent.",
     details: [
-      'Scroll depth & heatmap par section',
-      'Tracking conversions Shopify/WooCommerce',
-      'Comparaison entre pages A/B',
-      'Export CSV et rapports PDF automatiques',
+      'Vues, clics sur les boutons d’achat et taux de clic par page',
+      'Défilement mesuré à 25, 50, 75 et 100 % de la page',
+      'Évolution jour par jour sur 30 jours',
     ],
     stats: [
-      { value: '100%', label: 'Temps réel' },
-      { value: '12+', label: 'Métriques' },
-      { value: 'PDF', label: 'Auto-rapports' },
+      { value: '30 j', label: 'Historique' },
+      { value: '4', label: 'Mesures par page' },
+      { value: 'PDF', label: 'Rapport à télécharger' },
     ],
     visual: 'analytics',
     accent: '#10b981',
@@ -91,17 +90,16 @@ const FEATURES_MAIN = [
     badge: 'Intégrations',
     title: 'Shopify & WooCommerce Natifs',
     subtitle: 'Publiez en 1 clic.',
-    desc: "Connexion OAuth sécurisée avec Shopify et WooCommerce. Une fois connecté, publie n'importe quelle page directement sur ta boutique sans copier-coller de code. Synchronisation automatique des prix et stocks.",
+    desc: "Connecte ta boutique Shopify (OAuth) ou WooCommerce (clés API REST). Une fois connecté, publie n'importe quelle page directement sur ta boutique sans copier-coller de code.",
     details: [
-      'OAuth sécurisé — pas de mot de passe stocké',
+      'Shopify via OAuth — pas de mot de passe stocké',
       'Publication directe sans copier-coller',
-      'Sync automatique prix et disponibilité',
-      'Compatible toutes les versions de thèmes',
+      'Statistiques de la page activées automatiquement',
     ],
     stats: [
       { value: '1 clic', label: 'Publication' },
       { value: 'OAuth', label: 'Sécurité' },
-      { value: '100%', label: 'Compatibilité' },
+      { value: '2', label: 'Plateformes' },
     ],
     visual: 'integrations',
     accent: '#f97316',
@@ -111,34 +109,9 @@ const FEATURES_MAIN = [
     reversed: true,
   },
   {
-    id: 'abtesting',
-    icon: Flask,
-    badge: 'A/B Testing',
-    title: 'A/B Testing Intégré',
-    subtitle: 'Testez. Apprenez. Optimisez.',
-    desc: "Crée des variantes de tes pages en quelques clics et teste-les en parallèle. KONVERT distribue le trafic automatiquement et identifie la version gagnante avec une significativité statistique. Garde ce qui performe.",
-    details: [
-      'Variantes illimitées par page',
-      'Distribution trafic automatique 50/50',
-      'Significativité statistique (95%)',
-      'Auto-winner après 1 000 visiteurs',
-    ],
-    stats: [
-      { value: '∞', label: 'Variantes' },
-      { value: '95%', label: 'Confiance stat.' },
-      { value: '1k', label: 'Visiteurs seuil' },
-    ],
-    visual: 'abtesting',
-    accent: '#3b82f6',
-    accentBg: 'bg-blue-50',
-    accentText: 'text-blue-500',
-    gradient: 'from-blue-500/15 to-blue-500/5',
-    reversed: false,
-  },
-  {
     id: 'langues',
     icon: Globe,
-    badge: `${ALLOWED_LANGS.size} Langues`,
+    badge: `${UI_LANG_COUNT} Langues`,
     title: 'Génération Multi-langues',
     subtitle: 'Vendez partout dans le monde.',
     desc: "Génère tes pages en français, anglais, espagnol, allemand, italien, portugais, néerlandais, arabe et chinois. Chaque copy est natif — pas une traduction mécanique. Atteins des marchés internationaux sans agence de traduction.",
@@ -149,7 +122,7 @@ const FEATURES_MAIN = [
       'Sélection de la langue en 1 clic',
     ],
     stats: [
-      { value: String(ALLOWED_LANGS.size), label: 'Langues' },
+      { value: String(UI_LANG_COUNT), label: 'Langues' },
       { value: 'Natif', label: 'Qualité copy' },
       { value: '1 clic', label: 'Changement' },
     ],
@@ -165,19 +138,18 @@ const FEATURES_MAIN = [
 const OTHER_FEATURES = [
   { icon: Lightning,   title: 'Builder drag & drop',       desc: 'Éditez chaque section visuellement après la génération.',  tooltip: 'Glissez-déposez chaque bloc sans coder' },
   { icon: ShieldCheck, title: 'Sécurité enterprise',        desc: 'OAuth, chiffrement AES-256, conformité RGPD.',             tooltip: 'Données chiffrées AES-256, conformité RGPD' },
-  { icon: Clock,       title: 'Génération en 30 secondes',  desc: "Le record absolu vs n'importe quel outil concurrent.",     tooltip: 'De l\'URL au copy complet en 30 secondes' },
-  { icon: TrendUp,     title: 'Optimisé Core Web Vitals',   desc: 'LCP < 2s, CLS = 0, INP optimal. Score SEO maximal.',      tooltip: 'LCP < 2s · CLS 0 · Score SEO optimal' },
+  { icon: Clock,       title: 'Génération en moins d’une minute',  desc: "De l'URL à la page complète, sans rien rédiger.",     tooltip: 'De l\'URL au copy complet en moins d’une minute' },
+  { icon: TrendUp,     title: 'Optimisé Core Web Vitals',   desc: 'Pages légères, pensées mobile-first.',      tooltip: 'Templates conçus pour le mobile' },
   { icon: Sparkle,     title: 'Scraper multi-sources',      desc: 'AliExpress, Amazon, Alibaba, Temu, Shein et plus.',        tooltip: 'Scrape AliExpress, Amazon, Alibaba et plus' },
-  { icon: ChartBar,    title: 'Rapports PDF auto',          desc: 'Générés et envoyés automatiquement à tes clients.',        tooltip: 'PDF brandés envoyés automatiquement aux clients' },
+  { icon: ChartBar,    title: 'Rapport PDF client',         desc: 'Un rapport PDF par client, à télécharger depuis ton espace agence.', tooltip: 'Rapport PDF à télécharger, à la demande' },
 ]
 
 const COMPARE_ROWS = [
-  { label: 'Temps pour créer une page', konvert: '30 secondes', diy: '4–6 heures', freelance: '2–5 jours' },
+  { label: 'Temps pour créer une page', konvert: 'moins d’une minute', diy: '4–6 heures', freelance: '2–5 jours' },
   { label: 'Coût', konvert: 'Dès 39€/mois', diy: '0€ (mais ton temps)', freelance: '300–1500€/page' },
   { label: 'Qualité copy', konvert: 'IA spécialisée e-com', diy: 'Variable, souvent faible', freelance: 'Dépend du freelance' },
   { label: 'Intégration Shopify', konvert: 'Native, 1 clic', diy: 'Manuelle, copier-coller', freelance: 'Parfois incluse' },
-  { label: 'A/B Testing', konvert: 'Intégré & automatisé', diy: 'Impossible sans dev', freelance: 'En option payante' },
-  { label: 'Support', konvert: '24h, en français', diy: 'Forum, articles, YouTube', freelance: 'Selon dispo' },
+  { label: 'Support', konvert: 'Par email, en français', diy: 'Forum, articles, YouTube', freelance: 'Selon dispo' },
 ]
 
 function FeatureVisualContent({ id }: { id: string }) {
@@ -277,20 +249,20 @@ function FeatureVisualContent({ id }: { id: string }) {
       <div style={{ padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {/* Header */}
         <div style={{ background: '#1e1e2e', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>Analytics · Boutique Alpha</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.15)', borderRadius: 20, padding: '2px 8px' }}>● Live</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>Analytics · Exemple</span>
+          <span style={{ fontSize: 10, fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.15)', borderRadius: 20, padding: '2px 8px' }}>Exemple</span>
         </div>
         {/* KPIs */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
           <div style={{ background: 'rgba(16,185,129,0.1)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(16,185,129,0.2)' }}>
             <p style={{ fontSize: 14, fontWeight: 900, color: '#10b981', margin: 0 }}>4.8%</p>
-            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>CVR</p>
+            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>Taux de clic</p>
             <p style={{ fontSize: 9, fontWeight: 700, color: '#10b981', margin: 0 }}>+1.4pts</p>
           </div>
           <div style={{ background: 'rgba(91,71,245,0.1)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(91,71,245,0.2)' }}>
-            <p style={{ fontSize: 14, fontWeight: 900, color: '#5B47F5', margin: 0 }}>x4.2</p>
-            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>ROAS</p>
-            <p style={{ fontSize: 9, fontWeight: 700, color: '#5B47F5', margin: 0 }}>+0.9</p>
+            <p style={{ fontSize: 14, fontWeight: 900, color: '#5B47F5', margin: 0 }}>1.3K</p>
+            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>Clics CTA</p>
+            <p style={{ fontSize: 9, fontWeight: 700, color: '#5B47F5', margin: 0 }}>+18%</p>
           </div>
           <div style={{ background: 'rgba(249,115,22,0.1)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(249,115,22,0.2)' }}>
             <p style={{ fontSize: 14, fontWeight: 900, color: '#f97316', margin: 0 }}>28K</p>
@@ -308,10 +280,10 @@ function FeatureVisualContent({ id }: { id: string }) {
               </div>
             ))}
           </div>
-          {/* Scroll depth */}
+          {/* Scroll reach */}
           <div style={{ background: '#f8f7ff', borderRadius: 8, padding: '8px 10px', marginTop: 2 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{ fontSize: 10, color: '#6b7280' }}>Scroll depth moyen</span>
+              <span style={{ fontSize: 10, color: '#6b7280' }}>Visiteurs à 75 % de la page</span>
               <span style={{ fontSize: 10, fontWeight: 700, color: '#5B47F5' }}>72%</span>
             </div>
             <div style={{ background: '#e9d5ff', borderRadius: 4, height: 5, overflow: 'hidden' }}>
@@ -375,7 +347,7 @@ function FeatureVisualContent({ id }: { id: string }) {
           {[
             'Boutique Sneakers connectée',
             '3 pages publiées aujourd\'hui',
-            'Prix synchronisés en temps réel',
+            'Statistiques activées sur chaque page',
           ].map((txt) => (
             <div key={txt} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ width: 16, height: 16, borderRadius: '50%', background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, color: '#10b981', fontWeight: 900, flexShrink: 0 }}>✓</span>
@@ -386,53 +358,6 @@ function FeatureVisualContent({ id }: { id: string }) {
             <span style={{ fontSize: 12 }}>🔒</span>
             <span style={{ fontSize: 10, fontWeight: 700, color: '#f97316' }}>OAuth Sécurisé</span>
           </div>
-        </div>
-      </div>
-    )
-  }
-
-  // ── A/B TESTING ─────────────────────────────────────────────────────────────
-  if (id === 'abtesting') {
-    return (
-      <div style={{ padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {/* Header */}
-        <div style={{ background: '#1e1e2e', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>Test en cours</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#a78bfa', background: 'rgba(167,139,250,0.15)', borderRadius: 20, padding: '2px 8px' }}>847 visiteurs</span>
-        </div>
-        {/* 2 cartes */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, flex: 1 }}>
-          {/* Variante A */}
-          <div style={{ background: '#f9fafb', borderRadius: 12, border: '1px solid #e5e7eb', padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: '#6b7280', background: '#e5e7eb', borderRadius: 6, padding: '2px 7px' }}>Variante A</span>
-            </div>
-            <p style={{ fontSize: 12, fontWeight: 700, color: '#374151', margin: 0 }}>Acheter</p>
-            <p style={{ fontSize: 15, fontWeight: 900, color: '#6b7280', margin: 0 }}>3.2%</p>
-            <p style={{ fontSize: 9, color: '#9ca3af', margin: 0 }}>CVR actuel</p>
-            <div style={{ background: '#e5e7eb', borderRadius: 4, height: 6, overflow: 'hidden', marginTop: 'auto' }}>
-              <div style={{ width: '32%', height: '100%', background: '#9ca3af', borderRadius: 4 }} />
-            </div>
-          </div>
-          {/* Variante B — gagnant */}
-          <div style={{ background: 'rgba(91,71,245,0.06)', borderRadius: 12, border: '2px solid rgba(91,71,245,0.4)', padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: '#5B47F5', background: 'rgba(91,71,245,0.12)', borderRadius: 6, padding: '2px 7px' }}>Variante B</span>
-              <span style={{ fontSize: 9 }}>🏆</span>
-            </div>
-            <p style={{ fontSize: 12, fontWeight: 700, color: '#5B47F5', margin: 0 }}>Commander maintenant</p>
-            <p style={{ fontSize: 15, fontWeight: 900, color: '#5B47F5', margin: 0 }}>5.8%</p>
-            <p style={{ fontSize: 9, color: '#7c6af7', margin: 0 }}>CVR actuel</p>
-            <div style={{ background: 'rgba(91,71,245,0.15)', borderRadius: 4, height: 6, overflow: 'hidden', marginTop: 'auto' }}>
-              <div style={{ width: '58%', height: '100%', background: 'linear-gradient(90deg, #5B47F5, #7c6af7)', borderRadius: 4 }} />
-            </div>
-          </div>
-        </div>
-        {/* Footer */}
-        <div style={{ background: 'rgba(91,71,245,0.06)', borderRadius: 10, padding: '8px 12px', border: '1px solid rgba(91,71,245,0.15)' }}>
-          <p style={{ fontSize: 10, color: '#5B47F5', fontWeight: 600, margin: 0, textAlign: 'center' }}>
-            Significativité statistique : <strong>97%</strong> — Winner déclaré automatiquement
-          </p>
         </div>
       </div>
     )
@@ -518,7 +443,7 @@ export default function FeaturesPage() {
             <span style={{ color: '#5B47F5' }}>vendre plus. Dès aujourd&apos;hui.</span>
           </h1>
           <p className="reveal delay-2 text-lg max-w-2xl mx-auto leading-relaxed mb-8 text-slate-600">
-            KONVERT combine IA générative, templates optimisés, analytics temps réel et intégrations natives pour te donner un avantage concurrentiel immédiat.
+            KONVERT combine IA générative, templates optimisés, statistiques par page et intégrations natives pour te donner un avantage concurrentiel immédiat.
           </p>
           <div className="reveal delay-3">
             <Link
@@ -585,7 +510,7 @@ export default function FeaturesPage() {
           <div className="text-center mb-12">
             <p className="reveal text-xs font-bold uppercase tracking-widest text-[#5B47F5] mb-3">Comparatif</p>
             <h2 className="reveal delay-1 text-3xl font-black text-gray-900">KONVERT vs les alternatives</h2>
-            <p className="reveal delay-2 text-sm text-gray-500 mt-3 max-w-xl mx-auto">Pourquoi passer des heures à bricoler ou payer une fortune en freelances, quand KONVERT fait tout en 30 secondes ?</p>
+            <p className="reveal delay-2 text-sm text-gray-500 mt-3 max-w-xl mx-auto">Pourquoi passer des heures à bricoler ou payer une fortune en freelances, quand KONVERT fait tout en moins d’une minute ?</p>
           </div>
 
           {/* Header colonnes */}
@@ -670,7 +595,7 @@ export default function FeaturesPage() {
             Prêt à tester toutes ces fonctionnalités ?
           </h2>
           <p className="reveal delay-1 text-sm mb-8 text-slate-600">
-            1 page gratuite. Sans carte de crédit. Résultat en 30 secondes.
+            1 page gratuite. Sans carte de crédit. Résultat en moins d’une minute.
           </p>
           <div className="reveal delay-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link

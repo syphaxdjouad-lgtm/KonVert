@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             Le responsable du traitement des données personnelles est <strong>Luna Corporation LTD</strong>,
             société de droit anglais immatriculée sous le numéro 16526908, dont le siège social est situé
             71-75 Shelton Street, Covent Garden, London WC2H 9JQ, United Kingdom. Pour toute question relative
-            à tes données personnelles : <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>.
+            à tes données personnelles : <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>.
           </P>
 
           <H2>2. Données collectées</H2>
@@ -129,7 +129,7 @@ export default function PrivacyPage() {
               <li><strong>Finalité :</strong> Génération automatique de textes pour tes pages produit (copy, descriptions, accroches). DeepSeek est l&apos;un des modèles de langage IA que KONVERT utilise pour produire du contenu à ta place.</li>
               <li><strong>Données traitées :</strong> Prompts techniques contenant l&apos;URL de la page produit à analyser, le nom du produit, la catégorie et les paramètres de génération choisis. Par défaut, aucune donnée permettant de t&apos;identifier directement (email, nom, identifiant de compte) n&apos;est incluse dans les prompts envoyés à DeepSeek. Nous appliquons une politique de minimisation des données : seul le strict nécessaire à la génération est transmis.</li>
               <li><strong>Localisation :</strong> République populaire de Chine (serveurs en Chine) — avec capacité de traitement aux États-Unis selon leur infrastructure.</li>
-              <li><strong>Base légale du transfert (hors EU) :</strong> La Chine ne bénéficie pas d&apos;une décision d&apos;adéquation de la Commission européenne (RGPD Art. 44). En l&apos;absence de SCC formellement signées avec DeepSeek à ce jour, le transfert repose sur la minimisation et l&apos;anonymisation des données transmises. Une évaluation régulière du risque est effectuée. Si tu souhaites que tes pages soient générées sans recourir à DeepSeek, contacte-nous à <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>.</li>
+              <li><strong>Base légale du transfert (hors EU) :</strong> La Chine ne bénéficie pas d&apos;une décision d&apos;adéquation de la Commission européenne (RGPD Art. 44). En l&apos;absence de SCC formellement signées avec DeepSeek à ce jour, le transfert repose sur la minimisation et l&apos;anonymisation des données transmises. Une évaluation régulière du risque est effectuée. Si tu souhaites que tes pages soient générées sans recourir à DeepSeek, contacte-nous à <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>.</li>
               <li><strong>Durée de conservation :</strong> Les données transmises ne sont pas stockées de manière persistante par DeepSeek au-delà du temps de traitement nécessaire à la génération (durée de la requête API), selon leur politique de confidentialité.</li>
               <li><strong>Politique DeepSeek :</strong> <A href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html">deepseek-privacy-policy.html</A></li>
             </ul>
@@ -181,22 +181,22 @@ export default function PrivacyPage() {
           <div className="mb-6 p-5 rounded-xl border border-gray-100 bg-gray-50">
             <h4 className="font-bold text-gray-900 mb-2">Crisp (Crisp IM SAS)</h4>
             <ul className="text-sm text-gray-600 space-y-2">
-              <li><strong>Finalité :</strong> Support client et chat en direct. Crisp est l&apos;outil que tu utilises pour nous contacter directement via la bulle de chat en bas à droite de konvertpilot.com.</li>
+              <li><strong>Finalité :</strong> Support client par messagerie. Lorsque la bulle de chat est affichée en bas à droite de konvertpilot.com, c&apos;est Crisp qui transmet tes messages.</li>
               <li><strong>Données traitées :</strong> Contenu des messages échangés avec le support, adresse email si tu la fournis dans le chat, adresse IP, informations de session (navigateur, page en cours au moment du contact).</li>
               <li><strong>Localisation :</strong> France — Crisp IM SAS est une société française basée à Nantes. Les données sont hébergées en Europe.</li>
               <li><strong>Base légale du transfert :</strong> Aucun transfert hors EU — Crisp est une société française, données hébergées en Europe.</li>
-              <li><strong>Durée de conservation :</strong> Conversations conservées pendant la durée du compte + 6 mois après résiliation. Tu peux demander la suppression de tes conversations via <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>.</li>
+              <li><strong>Durée de conservation :</strong> Conversations conservées pendant la durée du compte + 6 mois après résiliation. Tu peux demander la suppression de tes conversations via <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>.</li>
               <li><strong>Lien DPA / Politique :</strong> <A href="https://crisp.chat/fr/privacy/">crisp.chat/fr/privacy/</A></li>
             </ul>
           </div>
 
           <P>
-            Cette liste est mise à jour à chaque ajout ou changement de sous-traitant. Si tu veux savoir avec précision quelles données ont été transmises à quel sous-traitant en ton nom, tu peux exercer ton droit d&apos;accès via <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>.
+            Cette liste est mise à jour à chaque ajout ou changement de sous-traitant. Si tu veux savoir avec précision quelles données ont été transmises à quel sous-traitant en ton nom, tu peux exercer ton droit d&apos;accès via <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>.
           </P>
 
           <H2>5. Tes droits sur tes données (RGPD Art. 15 à 22)</H2>
           <P>
-            Le RGPD te donne un ensemble de droits sur tes données personnelles. Tu peux les exercer à tout moment en nous écrivant à <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>. On te répondra dans un délai maximum de 30 jours (délai légal, article 12 du RGPD). Si ta demande est complexe, ce délai peut être prolongé de 2 mois — on te prévient dans ce cas dans les 30 premiers jours.
+            Le RGPD te donne un ensemble de droits sur tes données personnelles. Tu peux les exercer à tout moment en nous écrivant à <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>. On te répondra dans un délai maximum de 30 jours (délai légal, article 12 du RGPD). Si ta demande est complexe, ce délai peut être prolongé de 2 mois — on te prévient dans ce cas dans les 30 premiers jours.
           </P>
           <ul className="text-sm text-gray-600 leading-relaxed mb-4 list-disc pl-5 space-y-2">
             <li><strong>Droit d&apos;accès (Art. 15) :</strong> tu peux demander une copie de toutes les données personnelles que KONVERT détient sur toi, dans un format lisible.</li>
@@ -208,10 +208,10 @@ export default function PrivacyPage() {
             <li><strong>Droit de retirer ton consentement (Art. 7) :</strong> pour tous les traitements basés sur ton consentement (cookies analytics, cookies marketing), tu peux retirer ton accord à tout moment via notre page <Link href="/legal/cookies" className="text-[#5B47F5] font-semibold hover:underline">/legal/cookies</Link>. Le retrait n&apos;affecte pas les traitements effectués avant.</li>
           </ul>
           <P>
-            <strong>Comment exercer tes droits :</strong> Envoie un email à <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A> en indiquant clairement le droit que tu souhaites exercer. Pour qu&apos;on puisse vérifier ton identité et éviter toute usurpation, on te demandera une confirmation via l&apos;adresse email associée à ton compte. Tu peux aussi passer par notre page <Link href="/contact" className="text-[#5B47F5] font-semibold hover:underline">/contact</Link>.
+            <strong>Comment exercer tes droits :</strong> Envoie un email à <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A> en indiquant clairement le droit que tu souhaites exercer. Pour qu&apos;on puisse vérifier ton identité et éviter toute usurpation, on te demandera une confirmation via l&apos;adresse email associée à ton compte. Tu peux aussi passer par notre page <Link href="/contact" className="text-[#5B47F5] font-semibold hover:underline">/contact</Link>.
           </P>
           <P>
-            <strong>Mise en oeuvre technique en cours :</strong> Les routes d&apos;export automatique de données (Art. 15 et 20) et de suppression de compte automatique (Art. 17) sont en cours de déploiement. En attendant, toutes les demandes sont traitées manuellement via <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A> dans le délai de 30 jours garanti.
+            <strong>Mise en oeuvre technique en cours :</strong> Les routes d&apos;export automatique de données (Art. 15 et 20) et de suppression de compte automatique (Art. 17) sont en cours de déploiement. En attendant, toutes les demandes sont traitées manuellement via <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A> dans le délai de 30 jours garanti.
           </P>
           <P>Si tu estimes que le traitement de tes données ne respecte pas le RGPD, tu as le droit de déposer une plainte auprès d&apos;une autorité de protection des données :</P>
           <ul className="text-sm text-gray-600 leading-relaxed mb-4 list-disc pl-5 space-y-1">

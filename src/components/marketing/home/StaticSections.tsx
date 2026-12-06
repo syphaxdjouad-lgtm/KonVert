@@ -10,7 +10,6 @@ import {
   Palette,
   ChartBar,
   LinkSimple,
-  Flask,
   Globe,
   ArrowRight,
   Star,
@@ -32,10 +31,7 @@ const TRUST_BRANDS = [
   { name: 'WooCommerce',  style: { fontWeight: 700, fontSize: '16px' } },
   { name: 'Stripe',       style: { fontWeight: 700, fontSize: '20px', letterSpacing: '-0.5px' } },
   { name: 'AliExpress',   style: { fontWeight: 700, fontSize: '16px' } },
-  { name: 'Klaviyo',      style: { fontWeight: 700, fontSize: '18px' } },
-  { name: 'Zapier',       style: { fontWeight: 700, fontSize: '18px' } },
   { name: 'YouCan',       style: { fontWeight: 700, fontSize: '18px' } },
-  { name: 'DeepSeek',     style: { fontWeight: 700, fontSize: '18px' } },
 ]
 
 export function TrustBar() {
@@ -44,7 +40,7 @@ export function TrustBar() {
     <section style={{ background: '#f0eeff', borderTop: '1px solid #e4daff', borderBottom: '1px solid #e4daff' }}>
       <div className="py-3">
         <p className="text-center text-xs font-semibold uppercase tracking-widest mb-5" style={{ color: '#b8aee8' }}>
-          Intégrations natives disponibles dès J0
+          Fonctionne avec
         </p>
         <div className="marquee-wrap">
           <div className="marquee-track">
@@ -68,7 +64,7 @@ export function TrustBar() {
    PROOF SECTION
 ═══════════════════════════════════════════════════════════════════════════ */
 const PROOF_STATS = [
-  { value: '< 30s',              label: 'pour générer une page complète' },
+  { value: '< 1 min',              label: 'pour générer une page complète' },
   { value: `${TEMPLATE_COUNT}`, label: 'templates optimisés conversion' },
   { value: '3',                  label: 'plateformes : Shopify, WooCommerce, YouCan' },
 ]
@@ -90,7 +86,7 @@ export function ProofSection() {
               </span>
             </h2>
             <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed max-w-lg">
-              KONVERT génère des pages produit optimisées conversion en quelques secondes — scraping, copy IA, mise en forme. Tu publies directement sur ta boutique sans toucher au code.
+              KONVERT génère des pages produit optimisées conversion en moins d’une minute — scraping, copy IA, mise en forme. Tu publies directement sur ta boutique sans toucher au code.
             </p>
           </div>
 
@@ -129,7 +125,7 @@ const FEATURES = [
     Icon: Robot,
     color: '#5B47F5',
     bg: 'rgba(91,71,245,0.08)',
-    title: 'Page générée en 30 secondes',
+    title: 'Page générée en moins d’une minute',
     desc: 'Colle l\'URL du produit. L\'IA analyse, rédige le titre, les bénéfices, la FAQ et le CTA. Ta page est prête avant ton café.',
     tooltip: 'L\'IA génère titre, bénéfices, FAQ et CTA',
   },
@@ -146,8 +142,8 @@ const FEATURES = [
     color: '#10b981',
     bg: 'rgba(16,185,129,0.08)',
     title: 'Sais-tu ce qui bloque tes ventes ?',
-    desc: 'Scroll depth, CVR, ROAS en temps réel. Tu vois exactement où tes clients décrochent — et tu corriges.',
-    tooltip: 'Scroll depth, CVR et ROAS en temps réel',
+    desc: 'Vues, clics sur les boutons d’achat et défilement de chaque page. Tu vois à quel endroit tes visiteurs s’arrêtent — et tu corriges.',
+    tooltip: 'Vues, clics et défilement par page',
   },
   {
     Icon: LinkSimple,
@@ -158,20 +154,12 @@ const FEATURES = [
     tooltip: 'Connexion OAuth Shopify & WooCommerce directe',
   },
   {
-    Icon: Flask,
-    color: '#8b5cf6',
-    bg: 'rgba(139,92,246,0.08)',
-    title: 'A/B Testing automatique',
-    desc: 'Lance 2 variantes de ta page. L\'algorithme identifie la gagnante et bascule le trafic dessus. Tu te concentres sur le reste.',
-    tooltip: 'Gagnant détecté automatiquement à 95% de signif.',
-  },
-  {
     Icon: Globe,
     color: '#f59e0b',
     bg: 'rgba(245,158,11,0.08)',
-    title: 'Vends dans 9 langues',
-    desc: 'Français, anglais, espagnol, allemand, portugais et plus. Chaque marché, une page optimisée dans sa langue.',
-    tooltip: 'FR, EN, ES, DE, IT, PT, NL, AR, ZH — copy natif',
+    title: 'Vends dans 8 langues',
+    desc: 'Français, anglais, espagnol, allemand, italien, portugais, arabe et chinois. Le texte de la page est rédigé directement dans la langue choisie.',
+    tooltip: 'FR, EN, ES, DE, IT, PT, AR, ZH',
   },
 ]
 
@@ -191,7 +179,7 @@ export function FeaturesSection() {
             Arrête de perdre de l&apos;argent<br />sur tes pages.
           </h2>
           <p className="reveal delay-2 text-lg text-gray-500 max-w-xl mx-auto">
-            KONVERT donne à chaque e-commerçant les outils pro qui coûtaient 5 000€/mois à une agence. Résultats immédiats, sans intermédiaire.
+            Génération, templates, publication et suivi des conversions réunis dans un seul outil, sans passer par une agence.
           </p>
         </div>
 
@@ -224,184 +212,6 @@ export function FeaturesSection() {
     </section>
   )
 }
-export function ABTestingSection() {
-  return (
-    <section style={{ background: '#ffffff' }}>
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-24">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-24 items-center">
-
-          {/* Left */}
-          <div>
-            <h2 className="reveal text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight mb-6 leading-tight">
-              Ta meilleure page, trouvée par les données.
-            </h2>
-            <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed mb-10">
-              Lance deux versions de ta page. KONVERT mesure les clics, les scrolls, les conversions — et te dit laquelle gagne. Plus de suppositions, que des résultats.
-            </p>
-            <Link href="/features" className="reveal delay-2 inline-flex items-center gap-4 group">
-              <span className="font-bold text-gray-900 text-sm">Optimiser les performances</span>
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"
-                style={{ background: '#b5f23d' }}
-              >
-                <ArrowRight className="w-5 h-5 text-gray-900" />
-              </div>
-            </Link>
-          </div>
-
-          {/* Right — mockup A/B */}
-          <div className="hidden lg:flex items-center justify-center relative" style={{ minHeight: '360px' }}>
-
-            {/* Page variant B (arrière) */}
-            <div
-              className="absolute rounded-2xl overflow-hidden shadow-xl"
-              style={{
-                width: '300px',
-                top: '10px',
-                right: '10px',
-                background: '#1a2535',
-                border: '1px solid rgba(255,255,255,0.08)',
-                transform: 'rotate(3deg)',
-                zIndex: 1,
-              }}
-            >
-              <div className="flex items-center gap-2 px-3 py-2" style={{ background: '#111827', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 rounded-full bg-red-500" />
-                  <div className="w-2 h-2 rounded-full bg-yellow-500" />
-                  <div className="w-2 h-2 rounded-full bg-green-500" />
-                </div>
-                <div className="flex-1 rounded px-2 py-0.5 text-xs text-white/30 font-mono" style={{ background: 'rgba(255,255,255,0.05)' }}>konvertpilot.com/p/variant-b</div>
-              </div>
-              <div className="p-4" style={{ background: '#1a2535' }}>
-                <div className="h-20 rounded-lg mb-3" style={{ background: 'linear-gradient(135deg,#0d9488,#2dd4bf)' }} />
-                <div className="h-2 rounded w-3/4 mb-2" style={{ background: 'rgba(255,255,255,0.12)' }} />
-                <div className="h-2 rounded w-full mb-1" style={{ background: 'rgba(255,255,255,0.06)' }} />
-                <div className="h-2 rounded w-5/6" style={{ background: 'rgba(255,255,255,0.06)' }} />
-              </div>
-            </div>
-
-            {/* Page variant A (avant) — page produit KONVERT */}
-            <div
-              className="float-anim absolute rounded-2xl overflow-hidden shadow-2xl"
-              style={{
-                width: '320px',
-                top: '20px',
-                left: '0px',
-                background: '#fff',
-                border: '1.5px solid #e5e7eb',
-                zIndex: 2,
-              }}
-            >
-              {/* Chrome navigateur */}
-              <div className="flex items-center gap-2 px-3 py-2" style={{ background: '#f9fafb', borderBottom: '1px solid #e5e7eb' }}>
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 rounded-full bg-red-400" />
-                  <div className="w-2 h-2 rounded-full bg-yellow-400" />
-                  <div className="w-2 h-2 rounded-full bg-green-400" />
-                </div>
-                <div className="flex-1 rounded px-2 py-0.5 text-xs text-gray-400 font-mono bg-white border border-gray-200">konvertpilot.com/p/air-max-pro</div>
-              </div>
-              {/* Hero produit — image sneaker */}
-              <div style={{ background: 'linear-gradient(135deg,#5B47F5 0%,#7c6af7 100%)', padding: '12px 16px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6, position: 'relative', zIndex: 2 }}>
-                  <span style={{ background: 'rgba(255,255,255,0.2)', color: '#fff', fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 99 }}>NOUVEAUTÉ</span>
-                  <div style={{ display: 'flex', gap: 2 }}>
-                    {[1,2,3,4,5].map(i => <svg key={i} width="9" height="9" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" fill="#fbbf24"/></svg>)}
-                  </div>
-                </div>
-                {/* Image produit */}
-                <div style={{ display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
-                  <Image
-                    src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80"
-                    alt="Air Max Pro sneaker"
-                    width={140}
-                    height={80}
-                    style={{ width: 140, height: 80, objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.3))' }}
-                  />
-                </div>
-                {/* Halo lumineux derrière le produit */}
-                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', filter: 'blur(20px)' }} />
-              </div>
-              {/* Info produit */}
-              <div className="p-4 bg-white">
-                <p className="font-black text-gray-900 text-sm mb-1">Air Max Pro — Édition limitée</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                  <span style={{ fontWeight: 900, fontSize: 16, color: '#5B47F5' }}>89€</span>
-                  <span style={{ fontSize: 12, textDecoration: 'line-through', color: '#94a3b8' }}>139€</span>
-                  <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: '#fee2e2', color: '#ef4444' }}>-36%</span>
-                </div>
-                <div style={{ height: 6, borderRadius: 4, background: '#f1f5f9', marginBottom: 6, width: '100%' }} />
-                <div style={{ height: 6, borderRadius: 4, background: '#f1f5f9', marginBottom: 12, width: '75%' }} />
-                <div style={{ background: 'linear-gradient(135deg,#5B47F5,#7c6af7)', borderRadius: 10, padding: '8px 0', textAlign: 'center', fontSize: 12, fontWeight: 800, color: '#fff' }}>
-                  Ajouter au panier →
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 8 }}>
-                  {['🔒 Paiement sécurisé', '🚚 Livraison offerte'].map(t => (
-                    <span key={t} style={{ fontSize: 9, color: '#94a3b8', fontWeight: 600 }}>{t}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Barre "Add Variant" */}
-            <div
-              className="absolute flex items-center justify-center gap-2 text-sm font-bold text-white rounded-xl px-6 py-3 z-10"
-              style={{
-                bottom: '30px',
-                left: '0',
-                right: '80px',
-                background: '#1f2937',
-              }}
-            >
-              <span className="text-lg">+</span> Add Variant
-            </div>
-
-            {/* Floating stats card — le carré qui bouge */}
-            <div
-              className="float-card absolute rounded-2xl p-4 shadow-2xl z-20"
-              style={{
-                bottom: '80px',
-                right: '-10px',
-                background: 'rgba(20,22,38,0.95)',
-                backdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                width: '155px',
-              }}
-            >
-              <p className="text-white/50 text-xs font-bold tracking-widest mb-1">A/B TEST · EXEMPLE</p>
-              <p className="text-white font-black text-4xl mb-3">+45%</p>
-              <svg viewBox="0 0 120 44" className="w-full">
-                <defs>
-                  <linearGradient id="abGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#7c6af7" />
-                    <stop offset="100%" stopColor="#22d3ee" />
-                  </linearGradient>
-                  <linearGradient id="abFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7c6af7" stopOpacity="0.4" />
-                    <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.05" />
-                  </linearGradient>
-                </defs>
-                <polygon
-                  points="0,44 0,38 15,32 30,34 45,22 60,24 75,14 90,16 105,7 120,4 120,44"
-                  fill="url(#abFill)"
-                />
-                <polyline
-                  points="0,38 15,32 30,34 45,22 60,24 75,14 90,16 105,7 120,4"
-                  fill="none"
-                  stroke="url(#abGrad)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
 /* ═══════════════════════════════════════════════════════════════════════════
    HOW IT WORKS — header + steps statiques, vidéo interactive déléguée
 ═══════════════════════════════════════════════════════════════════════════ */
@@ -415,7 +225,7 @@ const STEPS = [
   {
     num: '02',
     Icon: Sparkle,
-    title: 'L\'IA rédige en 30 secondes',
+    title: 'L\'IA rédige en moins d’une minute',
     desc: 'Titre accrocheur, bénéfices, FAQ, CTA — tout généré et optimisé pour convertir.',
   },
   {
@@ -441,7 +251,7 @@ export function HowItWorks() {
             Une URL produit. Une page qui vend.
           </h2>
           <p className="reveal delay-2 text-lg text-white/60 max-w-xl mx-auto">
-            Personne d&apos;autre ne fait ça. Tu colles un lien — l&apos;IA scrape, rédige, structure. Ta page est prête en 30 secondes.
+            Tu colles un lien — l&apos;IA scrape, rédige, structure. Ta page est prête en moins d’une minute.
           </p>
         </div>
 
@@ -488,15 +298,14 @@ export function HowItWorks() {
 /* ═══════════════════════════════════════════════════════════════════════════
    INTEGRATIONS
 ═══════════════════════════════════════════════════════════════════════════ */
+// Aligné sur /integrations : seules les intégrations réellement disponibles,
+// plus celles annoncées « Bientôt » sur cette page (marquées comme telles).
 const INTEGRATION_APPS = [
-  { name: 'Shopify',      color: '#96BF48' },
-  { name: 'Zapier',       color: '#FF4A00' },
-  { name: 'HubSpot',      color: '#FF7A59' },
-  { name: 'Klaviyo',      color: '#006BFF' },
-  { name: 'Stripe',       color: '#635BFF' },
-  { name: 'Meta Ads',     color: '#1877F2' },
-  { name: 'WooCommerce',  color: '#7F54B3' },
-  { name: 'Mailchimp',    color: '#FFE01B' },
+  { name: 'Shopify',      color: '#96BF48', soon: false },
+  { name: 'WooCommerce',  color: '#7F54B3', soon: false },
+  { name: 'YouCan',       color: '#E4405F', soon: false },
+  { name: 'Stripe',       color: '#635BFF', soon: false },
+  { name: 'Zapier',       color: '#FF4A00', soon: true  },
 ]
 
 export function IntegrationsSection() {
@@ -542,7 +351,7 @@ export function IntegrationsSection() {
           Connecte KONVERT à ce que<br />tu utilises déjà
         </h2>
         <p className="reveal delay-1 text-lg text-white/55 max-w-2xl mx-auto mb-10">
-          Shopify, Klaviyo, Meta Ads, Stripe — tes outils restent en place. KONVERT s&apos;y branche en quelques secondes et commence à travailler pour toi.
+          Publie sur Shopify, WooCommerce ou YouCan, ou exporte ta page en HTML. Zapier et Make arrivent bientôt.
         </p>
         <Link href="/integrations" className="reveal delay-2 inline-flex items-center gap-4 mb-20 group">
           <span className="text-white font-bold text-sm">Intégrations</span>
@@ -556,7 +365,7 @@ export function IntegrationsSection() {
 
         {/* App icons — grille isométrique */}
         <div className="flex justify-center pb-0">
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-5">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-5">
             {INTEGRATION_APPS.map((app, i) => (
               <div
                 key={app.name}
@@ -575,7 +384,9 @@ export function IntegrationsSection() {
                     <BrandLogo name={app.name} color={app.color} />
                   </div>
                 </div>
-                <span className="text-white/40 text-[10px] sm:text-xs font-semibold">{app.name}</span>
+                <span className="text-white/40 text-[10px] sm:text-xs font-semibold">
+                  {app.name}{app.soon ? ' · Bientôt' : ''}
+                </span>
               </div>
             ))}
           </div>
@@ -633,12 +444,12 @@ export function AIBuilderDemoSection() {
             ✦ Propulsé par l&apos;IA
           </div>
           <h2 className="reveal text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-4 leading-tight">
-            Génère. Modifie. Teste.<br />
+            Génère. Ajuste. Publie.<br />
             <span style={{ color: '#b5f23d' }}>Tout depuis un seul outil.</span>
           </h2>
           <p className="reveal delay-1 text-base max-w-xl mx-auto leading-relaxed" style={{ color: 'rgba(255,255,255,0.4)' }}>
-            Dis à l&apos;IA ce que tu veux changer. Elle le fait en secondes.
-            Le A/B test tourne en fond et te dit quelle version gagne.
+            Ta page arrive dans un vrai template. Tu modifies chaque section
+            dans l&apos;éditeur visuel, puis tu publies.
           </p>
         </div>
 
@@ -676,7 +487,7 @@ export function AIBuilderDemoSection() {
                   className="text-xs font-bold px-3 py-1.5 rounded-full flex-shrink-0"
                   style={{ background: 'rgba(91,71,245,0.85)', color: '#fff' }}
                 >
-                  ✦ Éditer avec l&apos;IA
+                  Exemple de template
                 </span>
               </div>
 
@@ -714,204 +525,8 @@ export function AIBuilderDemoSection() {
               </div>
             </div>
 
-            {/* ── AI Chat overlay ── */}
-            <div
-              className="absolute z-20 rounded-2xl overflow-hidden"
-              style={{
-                bottom: '28px',
-                right: '24px',
-                width: '300px',
-                background: '#ffffff',
-                border: '1px solid rgba(0,0,0,0.08)',
-                boxShadow: '0 24px 56px rgba(0,0,0,0.5)',
-              }}
-            >
-              {/* Chat header */}
-              <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid #f0f0f0' }}>
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-6 h-6 rounded-lg flex items-center justify-center font-black text-white text-xs"
-                    style={{ background: 'linear-gradient(135deg, #5B47F5, #7c6af7)' }}
-                  >K</div>
-                  <span className="font-black text-sm text-gray-900">KONVERT IA</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={{ background: '#f3f4f6', color: '#6b7280' }}>⚡ 2.1k</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-gray-300 text-xs">
-                  <span className="cursor-pointer">↺</span>
-                  <span className="cursor-pointer">✕</span>
-                </div>
-              </div>
-
-              {/* Messages */}
-              <div className="p-3 flex flex-col gap-2.5">
-                <div
-                  className="self-end px-3.5 py-2 rounded-2xl text-white text-xs leading-relaxed"
-                  style={{ background: '#5B47F5', maxWidth: '90%' }}
-                >
-                  Rends le fond plus sombre et le CTA plus lumineux
-                </div>
-                <p className="text-xs text-gray-500 leading-relaxed px-1">
-                  Fond passé en noir profond #08080f. CTA changé en violet électrique avec halo lumineux.
-                </p>
-                <div
-                  className="self-end px-3.5 py-2 rounded-2xl text-white text-xs leading-relaxed"
-                  style={{ background: '#5B47F5', maxWidth: '90%' }}
-                >
-                  Ajoute un badge &quot;Édition Limitée&quot; en rouge
-                </div>
-                {/* Typing dots */}
-                <div className="flex items-center gap-1.5 px-1 py-1">
-                  {[0,1,2].map(i => (
-                    <div
-                      key={i}
-                      className="w-2 h-2 rounded-full"
-                      style={{ background: '#d1d5db', animation: `wave-move ${0.5 + i * 0.15}s ease-in-out infinite` }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Input */}
-              <div className="px-3 pb-3">
-                <div
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-gray-400"
-                  style={{ background: '#f9fafb', border: '1.5px solid #e5e7eb' }}
-                >
-                  Demande à l&apos;IA de modifier la page...
-                </div>
-              </div>
-            </div>
           </div>
 
-          {/* ── RIGHT : A/B Test panel ── */}
-          <div
-            className="lg:w-72 xl:w-80 flex-shrink-0 rounded-2xl flex flex-col"
-            style={{
-              background: '#0f1020',
-              border: '1.5px solid rgba(255,255,255,0.07)',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.4)',
-            }}
-          >
-            {/* Panel header */}
-            <div
-              className="flex items-center justify-between px-5 py-4"
-              style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
-            >
-              <span className="font-black text-white text-sm">A/B Test</span>
-              <span
-                className="text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5"
-                style={{ background: 'rgba(16,185,129,0.15)', color: '#10b981' }}
-              >
-                <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#10b981' }} />
-                En cours
-              </span>
-            </div>
-
-            {/* Test label */}
-            <div
-              className="px-5 py-3 text-xs"
-              style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', color: 'rgba(255,255,255,0.3)' }}
-            >
-              CTA lumineux vs CTA original
-            </div>
-
-            {/* Stats */}
-            <div className="px-5 py-5 flex flex-col gap-5">
-              <p className="text-xs font-bold tracking-widest" style={{ color: 'rgba(255,255,255,0.22)' }}>
-                TAUX DE CONVERSION
-              </p>
-
-              {/* Variant A */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: '#5B47F5' }} />
-                    <span className="text-xs font-semibold" style={{ color: 'rgba(255,255,255,0.45)' }}>Variante A — original</span>
-                  </div>
-                  <span className="text-xs font-bold text-white/50">2.1%</span>
-                </div>
-                <div className="h-2 rounded-full w-full" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                  <div className="h-full rounded-full" style={{ width: '35%', background: '#5B47F5' }} />
-                </div>
-                <p className="text-xs mt-1.5" style={{ color: 'rgba(255,255,255,0.2)' }}>32 / 1 505 visites</p>
-              </div>
-
-              {/* Variant B */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: '#b5f23d' }} />
-                    <span className="text-xs font-semibold" style={{ color: '#b5f23d' }}>Variante B — CTA lumineux</span>
-                  </div>
-                  <span className="text-xs font-bold" style={{ color: '#b5f23d' }}>4.7%</span>
-                </div>
-                <div className="h-2 rounded-full w-full" style={{ background: 'rgba(181,242,61,0.1)' }}>
-                  <div className="h-full rounded-full" style={{ width: '78%', background: '#b5f23d' }} />
-                </div>
-                <p className="text-xs mt-1.5" style={{ color: 'rgba(181,242,61,0.4)' }}>71 / 1 505 visites</p>
-              </div>
-
-              {/* Winner card */}
-              <div
-                className="px-4 py-3 rounded-xl"
-                style={{ background: 'rgba(181,242,61,0.07)', border: '1px solid rgba(181,242,61,0.18)' }}
-              >
-                <p className="text-xs font-bold mb-1" style={{ color: '#b5f23d' }}>
-                  ✓ Variante B — 91% confiance
-                </p>
-                <p className="text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.3)' }}>
-                  Smart Traffic redirige automatiquement vers la variante gagnante
-                </p>
-              </div>
-
-              {/* Smart Traffic */}
-              <div
-                className="flex items-center justify-between px-3.5 py-3 rounded-xl"
-                style={{ background: 'rgba(91,71,245,0.1)', border: '1px solid rgba(91,71,245,0.2)' }}
-              >
-                <div className="flex items-center gap-2">
-                  <span style={{ color: '#a78bfa', fontSize: '13px' }}>⚡</span>
-                  <span className="text-xs font-bold" style={{ color: '#a78bfa' }}>Smart Traffic</span>
-                </div>
-                <span className="text-xs font-bold" style={{ color: '#10b981' }}>Actif</span>
-              </div>
-
-              {/* Heatmap preview */}
-              <div
-                className="px-4 py-3 rounded-xl"
-                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
-              >
-                <p className="text-xs font-bold mb-2.5" style={{ color: 'rgba(255,255,255,0.35)' }}>Heatmap clics</p>
-                <div className="flex gap-1 items-end h-10">
-                  {[30,55,40,80,95,70,85,60,90,75].map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex-1 rounded-sm"
-                      style={{
-                        height: `${h}%`,
-                        background: h > 80
-                          ? 'rgba(239,68,68,0.7)'
-                          : h > 60
-                          ? 'rgba(251,146,60,0.5)'
-                          : 'rgba(91,71,245,0.35)',
-                      }}
-                    />
-                  ))}
-                </div>
-                <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.2)' }}>Zone CTA — haute densité</p>
-              </div>
-            </div>
-
-            {/* CTA */}
-            <div className="px-5 pb-5 mt-auto">
-              <button
-                className="w-full py-2.5 rounded-xl text-xs font-bold"
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.3)' }}
-              >
-                Voir les Insights →
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1074,17 +689,6 @@ export function BuilderSection() {
                       </div>
                     </div>
 
-                    {/* Add Variant floating pill */}
-                    <div
-                      className="float-anim absolute bottom-5 right-4 flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-white shadow-2xl"
-                      style={{
-                        background: 'rgba(15,17,32,0.92)',
-                        backdropFilter: 'blur(12px)',
-                        border: '1px solid rgba(255,255,255,0.12)',
-                      }}
-                    >
-                      <span className="text-base">+</span> Add Variant
-                    </div>
                   </div>
                 </div>
               </div>
@@ -1106,8 +710,8 @@ export function BuilderSection() {
 ═══════════════════════════════════════════════════════════════════════════ */
 const ANALYTICS_BARS = [55, 72, 48, 88, 64, 95, 79]
 const ANALYTICS_METRICS = [
-  { label: 'Taux de conversion', value: '4.8%', delta: '+1.4pts', color: '#10b981' },
-  { label: 'ROAS moyen',         value: 'x4.2',  delta: '+0.9',   color: '#7c6af7' },
+  { label: 'Taux de clic',       value: '4.8%', delta: '+1.4pts', color: '#10b981' },
+  { label: 'Clics CTA',          value: '1.3K', delta: '+18%',    color: '#7c6af7' },
   { label: 'Vues ce mois',       value: '28K',   delta: '+31%',   color: '#f59e0b' },
 ]
 
@@ -1197,7 +801,7 @@ export function AnalyticsShowcase() {
                 className="mx-5 mb-5 rounded-2xl px-4 py-3 flex items-center justify-between"
                 style={{ background: '#f5f3ff', border: '1px solid #e8e2ff' }}
               >
-                <span className="text-gray-400 text-xs">Scroll depth moyen</span>
+                <span className="text-gray-400 text-xs">Visiteurs à 75 % de la page</span>
                 <div className="flex items-center gap-2">
                   <div className="flex gap-0.5">
                     {[100, 85, 70, 52, 38, 24].map((w, i) => (
@@ -1227,7 +831,7 @@ export function AnalyticsShowcase() {
               <TrendUp className="w-5 h-5 text-white" />
               <div>
                 <p className="text-white font-black text-lg leading-none">+5.2%</p>
-                <p className="text-white/70 text-xs">CVR vs mois dernier</p>
+                <p className="text-white/70 text-xs">Exemple · taux de clic vs mois dernier</p>
               </div>
             </div>
           </div>
@@ -1238,7 +842,7 @@ export function AnalyticsShowcase() {
               Tu sais exactement où tu perds de l&apos;argent.
             </h2>
             <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed mb-10">
-              Scroll depth, CVR, ROAS par page — tout en temps réel. Tu vois où tes visiteurs décrochent, tu corriges en quelques secondes. Fini de dépenser en aveugle.
+              Vues, clics sur les boutons d’achat et défilement, page par page. Tu vois à quel endroit tes visiteurs s’arrêtent, tu corriges la section en cause.
             </p>
             <Link href="/features" className="reveal delay-2 inline-flex items-center gap-4 group">
               <span className="font-bold text-gray-900 text-sm">Voir les analytics</span>
@@ -1447,7 +1051,7 @@ export function PublishSection() {
    dans page.tsx — seul le contenu change.
 
    TODO OBITO : ce bloc n'a qu'un titre + CTA texte, pas de visuel — contraste
-   faible avec les sections voisines (LeadEnrichmentDemo, AIBuilderDemoSection)
+   faible avec les sections voisines (AIBuilderDemoSection, BuilderSection)
    qui ont des mockups riches. Prévoir un visuel démo réel (screen recording
    ou mockup interactif "URL → page générée") pour éviter le trou visuel une
    fois le placeholder produit (Bloc 1 ZARA, cf. BeforeAfter.tsx TODO) réglé.
@@ -1468,7 +1072,7 @@ export function Testimonials() {
             Vois le résultat avant de croire la promesse.
           </h2>
           <p className="reveal delay-2 text-lg text-white/60 max-w-xl mx-auto">
-            Colle l&apos;URL d&apos;un produit. KONVERT génère la page en 30 secondes, sous tes yeux. Aucune inscription requise.
+            Colle l&apos;URL d&apos;un produit. KONVERT génère la page en moins d’une minute, sous tes yeux. Aucune inscription requise.
           </p>
         </div>
 

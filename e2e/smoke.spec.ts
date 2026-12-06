@@ -68,7 +68,10 @@ test('/api/email/unsubscribe refuse les requêtes sans token', async ({ request 
 })
 
 test('/api/woocommerce/connect refuse les IPs privées (SSRF)', async ({ request }) => {
-  // 4 vecteurs SSRF qui doivent tous renvoyer 400 (audit Madara P1-01)
+  // 4 vecteurs SSRF refusés (audit Madara P1-01). Depuis l'audit sécu de
+  // décembre, la session est vérifiée AVANT l'URL : sans session → 401.
+  // Le refus 400 des IP privées pour un utilisateur connecté est couvert
+  // par src/app/api/woocommerce/connect/route.test.ts.
   for (const url of [
     'http://localhost',
     'http://[::1]',
@@ -78,7 +81,7 @@ test('/api/woocommerce/connect refuse les IPs privées (SSRF)', async ({ request
     const res = await request.post('/api/woocommerce/connect', {
       data: { store_url: url, consumer_key: 'x', consumer_secret: 'x' },
     })
-    expect(res.status(), `URL bloquée attendue : ${url}`).toBe(400)
+    expect([400, 401], `URL bloquée attendue : ${url}`).toContain(res.status())
   }
 })
 

@@ -23,9 +23,9 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Pourquoi le copywriting est votre meilleur investissement</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Changer une image prend 5 minutes. Changer un prix prend 5 secondes. Mais <strong>réécrire votre copy peut doubler vos ventes</strong> sans changer quoi que ce soit d'autre. C'est le levier avec le meilleur ROI en e-commerce.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Changer une image prend 5 minutes. Changer un prix prend 5 secondes. Mais <strong>réécrire votre copy peut faire bouger vos ventes</strong> sans toucher au reste. C'est l'un des leviers les moins chers à actionner en e-commerce.</p>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Une étude de Nielsen Norman Group montre que <strong>79% des visiteurs scannent les pages</strong> plutôt que de les lire. Votre copy doit donc être scannable, percutant, et orienté bénéfice.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Dans une étude de <a href="https://www.nngroup.com/articles/how-users-read-on-the-web/" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Jakob Nielsen (Nielsen Norman Group, 1997)</a>, <strong>79 % des utilisateurs testés parcouraient les pages en diagonale</strong> au lieu de les lire mot à mot. Votre copy doit donc être scannable, percutant, et orienté bénéfice.</p>
 
 <div class="my-8 p-6 rounded-2xl border-l-4" style="background:#f3f0ff;border-color:#5B47F5"><p class="font-bold text-gray-900 mb-1">A retenir</p><p class="text-sm text-gray-700">Les descriptions copiées du fournisseur (AliExpress, Amazon) nuisent doublement : elles ne convertissent pas ET elles pénalisent votre SEO par contenu dupliqué. <a href="/features" class="text-[#5B47F5] font-semibold hover:underline">KONVERT génère du contenu unique</a> pour chaque produit.</p></div>
 
@@ -34,7 +34,7 @@ export const articlesPart2: BlogArticle[] = [
 <p class="text-lg text-gray-600 leading-relaxed mb-4">AIDA est le framework le plus utilisé en copywriting. Chaque lettre correspond à une étape du parcours mental de votre visiteur :</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">A — Attention : accrochez en 3 secondes</h3>
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Votre titre doit stopper le scroll. Pas "Écouteurs Bluetooth" mais <strong>"40h de musique sans fil — les écouteurs que 12 000 voyageurs ne quittent plus"</strong>. Posez une question, utilisez un chiffre, ou adressez directement la douleur du client.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Votre titre doit stopper le scroll. Pas "Écouteurs Bluetooth" mais <strong>"40h de musique sans fil — les écouteurs que 12 000 voyageurs ne quittent plus"</strong> (exemple fictif : n'écrivez un nombre de clients que s'il est vrai). Posez une question, utilisez un chiffre, ou adressez directement la douleur du client.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">I — Intérêt : montrez que vous comprenez le problème</h3>
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Décrivez la situation actuelle de votre client. "Marre de recharger vos écouteurs tous les jours ? De perdre la connexion en plein podcast ?" Quand le client se dit "c'est exactement moi", vous avez gagné son attention.</p>
@@ -43,7 +43,7 @@ export const articlesPart2: BlogArticle[] = [
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Ne décrivez pas le produit — décrivez la <em>vie avec le produit</em>. "Imaginez : un vol Paris-Tokyo sans jamais recharger. Un son cristallin qui transforme votre trajet en concert privé." Faites visualiser le bénéfice.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">A — Action : dites exactement quoi faire</h3>
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Votre CTA doit être clair, urgent et orienté bénéfice. Pas "Ajouter au panier" mais <strong>"Je veux 40h de musique — Commander maintenant"</strong>. Ajoutez un élément d'urgence si pertinent ("Stock limité", "Offre -30% ce week-end").</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Votre CTA doit être clair, urgent et orienté bénéfice. Pas "Ajouter au panier" mais <strong>"Je veux 40h de musique — Commander maintenant"</strong>. Ajoutez un élément d'urgence si pertinent ("Stock limité" si c'est vrai, "Offre valable jusqu'à dimanche" si elle s'arrête vraiment dimanche).</p>
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Le framework PAS : problème, agitation, solution</h2>
 
@@ -146,7 +146,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Pourquoi le SEO est crucial pour le dropshipping</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">En dropshipping, vos marges sont serrées. Si vous dépendez à 100% des ads Facebook ou Google, une hausse du CPM peut tuer votre rentabilité du jour au lendemain. Le SEO c'est l'assurance vie de votre business :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">En dropshipping, vos marges sont serrées. Si vous dépendez entièrement des ads Facebook ou Google, une hausse du CPM peut tuer votre rentabilité du jour au lendemain. Le SEO c'est l'assurance vie de votre business :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>Trafic gratuit et récurrent</strong> — une page bien positionnée génère du trafic pendant des mois</li>
@@ -163,13 +163,13 @@ export const articlesPart2: BlogArticle[] = [
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Google utilise les Core Web Vitals comme facteur de ranking. Visez un LCP (Largest Contentful Paint) sous 2.5 secondes. Compressez vos images, utilisez le lazy loading, et choisissez un hébergement rapide. Shopify est généralement bon sur ce point, WooCommerce nécessite plus d'attention.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">Mobile-first</h3>
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Google indexe en mobile-first depuis 2021. Plus de 70% du trafic e-commerce vient du mobile. Votre site DOIT être parfait sur smartphone : boutons cliquables, texte lisible sans zoom, formulaires simples.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Google indexe en mobile-first depuis 2021. En 2024, 57 % des dépenses e-commerce mondiales sont passées par un smartphone (<a href="https://www.worldpay.com/en/press-releases/10-years-cash-cards-and-crypto-worldpays-global-payments-report" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Worldpay, Global Payments Report 2025</a>). Votre site DOIT être parfait sur smartphone : boutons cliquables, texte lisible sans zoom, formulaires simples.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">Structure des URL</h3>
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Des URL propres et descriptives : <code>votre-site.com/products/ecouteurs-bluetooth-sans-fil</code> plutôt que <code>votre-site.com/products/12345</code>. Incluez votre mot-clé principal dans l'URL.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">Schema markup (données structurées)</h3>
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Ajoutez le schema Product avec prix, disponibilité, avis. Cela permet d'afficher les rich snippets dans Google (étoiles, prix) qui augmentent le CTR de 20-30%.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Ajoutez le schema Product avec prix, disponibilité, avis. Cela permet d'afficher les rich snippets dans Google (étoiles, prix) qui rendent votre résultat plus visible dans la page de recherche.</p>
 
 <div class="my-8 p-6 rounded-2xl border-l-4" style="background:#f3f0ff;border-color:#5B47F5"><p class="font-bold text-gray-900 mb-1">A retenir</p><p class="text-sm text-gray-700">Les landing pages générées par <a href="/features" class="text-[#5B47F5] font-semibold hover:underline">KONVERT</a> sont optimisées pour les Core Web Vitals, le mobile-first et incluent automatiquement les données structurées Product.</p></div>
 
@@ -194,10 +194,10 @@ export const articlesPart2: BlogArticle[] = [
 <p class="text-lg text-gray-600 leading-relaxed mb-4">C'est LE défi SEO du dropshipping. Des milliers de boutiques utilisent les mêmes descriptions fournisseur. Google détecte ce contenu dupliqué et ne le positionne pas. La solution :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
-<li><strong>Réécrivez 100% de vos descriptions</strong> — avec un angle unique (bénéfices, storytelling, usage)</li>
+<li><strong>Réécrivez toutes vos descriptions</strong> — avec un angle unique (bénéfices, storytelling, usage)</li>
 <li><strong>Ajoutez du contenu exclusif</strong> — FAQ, guides d'utilisation, comparatifs</li>
 <li><strong>Créez des landing pages dédiées</strong> — avec du contenu riche au-delà de la simple fiche</li>
-<li><strong>Utilisez l'IA pour générer du contenu unique</strong> — <a href="/essai" class="text-[#5B47F5] font-semibold hover:underline">KONVERT génère des textes 100% originaux</a> optimisés pour votre niche</li>
+<li><strong>Utilisez l'IA pour générer du contenu unique</strong> — <a href="/essai" class="text-[#5B47F5] font-semibold hover:underline">KONVERT génère des textes originaux</a> optimisés pour votre niche</li>
 </ul>
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Stratégie de contenu blog pour le SEO</h2>
@@ -232,7 +232,7 @@ export const articlesPart2: BlogArticle[] = [
 <li>Meta description engageante (moins de 155 caractères)</li>
 <li>URL propre avec mot-clé</li>
 <li>H1 unique contenant le mot-clé principal</li>
-<li>Description 100% originale (minimum 300 mots)</li>
+<li>Description entièrement originale (minimum 300 mots)</li>
 <li>Images optimisées (WebP, alt text, noms de fichiers)</li>
 <li>Données structurées Product (prix, dispo, avis)</li>
 <li>Liens internes vers catégories et articles liés</li>
@@ -248,7 +248,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Shopify ou WooCommerce pour le SEO ?</summary><p class="mt-2 text-gray-600 text-sm">Les deux peuvent très bien ranker. WooCommerce offre plus de contrôle technique (structure URL, serveur). Shopify est plus simple et performant par défaut. Pour un comparatif détaillé, lisez notre <a href="/blog/shopify-vs-woocommerce-comparatif-complet" class="text-[#5B47F5] font-semibold hover:underline">article Shopify vs WooCommerce</a>.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Faut-il un blog pour faire du SEO en dropshipping ?</summary><p class="mt-2 text-gray-600 text-sm">Fortement recommandé. Vos pages produit ciblent des mots-clés transactionnels, mais le blog capture le trafic informationnel qui représente 80% des recherches. Un blog bien structuré renforce aussi l'autorité globale de votre domaine.</p></details>
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Faut-il un blog pour faire du SEO en dropshipping ?</summary><p class="mt-2 text-gray-600 text-sm">Fortement recommandé. Vos pages produit ciblent des mots-clés transactionnels, mais le blog capte les recherches informationnelles (comparatifs, guides, questions), nombreuses dans la plupart des niches. Un blog bien structuré renforce aussi l'autorité globale de votre domaine.</p></details>
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Comment éviter le contenu dupliqué avec mes fournisseurs ?</summary><p class="mt-2 text-gray-600 text-sm">Ne copiez jamais les descriptions AliExpress ou Amazon. Réécrivez entièrement chaque fiche avec votre propre angle. Utilisez des outils comme KONVERT qui génèrent automatiquement du contenu unique et optimisé SEO à partir de l'URL du produit source.</p></details>`
   },
@@ -275,7 +275,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Qu'est-ce que l'A/B testing ?</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Le principe est simple : vous créez deux versions d'une page (A et B), vous envoyez 50% du trafic sur chaque version, et vous mesurez laquelle convertit mieux. C'est la méthode scientifique appliquée au business.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Le principe est simple : vous créez deux versions d'une page (A et B), vous envoyez la moitié du trafic sur chaque version, et vous mesurez laquelle convertit mieux. C'est la méthode scientifique appliquée au business.</p>
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4"><strong>Règle d'or : ne changez qu'un seul élément à la fois.</strong> Si vous changez le titre ET le bouton ET l'image, vous ne saurez jamais lequel a fait la différence.</p>
 
@@ -284,7 +284,7 @@ export const articlesPart2: BlogArticle[] = [
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Tous les éléments n'ont pas le même impact. Voici l'ordre dans lequel tester pour maximiser vos gains :</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">1. Le titre / headline (impact : très élevé)</h3>
-<p class="text-lg text-gray-600 leading-relaxed mb-4">C'est la première chose que voit le visiteur. Un bon titre peut augmenter les conversions de 20-50%. Testez : bénéfice vs caractéristique, avec chiffre vs sans, question vs affirmation, court vs long.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">C'est la première chose que voit le visiteur. C'est donc l'un des premiers éléments à tester. Testez : bénéfice vs caractéristique, avec chiffre vs sans, question vs affirmation, court vs long.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">2. Le CTA — bouton d'action (impact : élevé)</h3>
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Le texte, la couleur, la taille et la position du bouton CTA ont un impact direct. Testez "Ajouter au panier" vs "Je commande maintenant" vs "Profiter de l'offre". Testez les couleurs contrastées. Testez la position (au-dessus vs en-dessous du fold).</p>
@@ -314,12 +314,12 @@ export const articlesPart2: BlogArticle[] = [
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">C'est LA question que tout le monde se pose. La réponse dépend de deux facteurs : votre taux de conversion actuel et la taille de l'amélioration que vous espérez détecter.</p>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">En règle générale :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Exemple avec un taux de conversion de départ de 3 %, un seuil de 95 % de confiance et une puissance de 80 %, les réglages par défaut des calculateurs de taille d'échantillon comme <a href="https://www.evanmiller.org/ab-testing/sample-size.html" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">celui d’Evan Miller</a> :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
-<li>Pour détecter une amélioration de <strong>20%+</strong> : environ 1 000 visiteurs par variante</li>
-<li>Pour détecter une amélioration de <strong>10%</strong> : environ 3 000 visiteurs par variante</li>
-<li>Pour détecter une amélioration de <strong>5%</strong> : environ 10 000 visiteurs par variante</li>
+<li>Pour détecter une hausse relative de <strong>20 %</strong> (de 3 % à 3,6 %) : environ 14 000 visiteurs par variante</li>
+<li>Pour détecter une hausse relative de <strong>10 %</strong> (de 3 % à 3,3 %) : environ 53 000 visiteurs par variante</li>
+<li>Pour détecter une hausse relative de <strong>5 %</strong> (de 3 % à 3,15 %) : environ 208 000 visiteurs par variante</li>
 </ul>
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Si vous avez peu de trafic (moins de 1 000 visiteurs/semaine), concentrez-vous sur des changements majeurs (titre, CTA, layout) qui produisent des différences importantes et donc détectables plus vite.</p>
@@ -329,28 +329,20 @@ export const articlesPart2: BlogArticle[] = [
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Les erreurs classiques à éviter</h2>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
-<li><strong>Arrêter le test trop tôt</strong> — attendez au moins 2 semaines ou 95% de significativité statistique</li>
+<li><strong>Arrêter le test trop tôt</strong> — attendez au moins 2 semaines et 95 % de confiance statistique</li>
 <li><strong>Tester trop d'éléments à la fois</strong> — un seul changement par test</li>
 <li><strong>Ignorer les segments</strong> — un test peut être positif sur mobile mais négatif sur desktop</li>
 <li><strong>Ne pas documenter</strong> — notez chaque test, hypothèse, résultat. Ça évite de refaire les mêmes erreurs</li>
 <li><strong>Tester des micro-détails</strong> — "bleu vs bleu foncé" n'aura pas d'impact mesurable. Testez des changements significatifs</li>
 </ul>
 
-<h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Cas pratique : +35% de conversion en 3 tests</h2>
+<h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Cas pratique : trois tests enchaînés (exemple illustratif)</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Voici un exemple réel d'une boutique dropshipping de gadgets tech :</p>
-
-<ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
-<li><strong>Test 1</strong> — Titre "Écouteurs Bluetooth X200" → "40h de musique sans fil — Vos oreilles vont adorer" → <strong>+18% de conversion</strong></li>
-<li><strong>Test 2</strong> — Ajout de 3 avis clients avec photos juste avant le CTA → <strong>+12% de conversion</strong></li>
-<li><strong>Test 3</strong> — CTA "Ajouter au panier" → "Je veux mes écouteurs — Livraison gratuite" → <strong>+8% de conversion</strong></li>
-</ul>
-
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Résultat cumulé : <strong>+35% de taux de conversion</strong>. Sur 10 000 visiteurs/mois avec un panier moyen de 45€, ça représente environ 4 700€ de CA supplémentaire chaque mois.</p>
+<div data-exemple="illustratif" class="my-6 p-6 rounded-2xl border border-gray-200 bg-gray-50"><p class="text-sm font-bold text-gray-900 mb-2">Exemple illustratif (boutique et chiffres inventés pour montrer le calcul)</p><p class="text-gray-600 mb-3">Une boutique de gadgets tech reçoit 10 000 visiteurs par mois, convertit à 2 % (200 commandes) avec un panier moyen de 45 €. Elle enchaîne trois tests :</p><ul class="list-disc pl-6 space-y-2 text-gray-600 mb-3"><li><strong>Test 1</strong> : titre "Écouteurs Bluetooth X200" remplacé par "40h de musique sans fil, vos oreilles vont adorer", <strong>+18 % de conversion</strong></li><li><strong>Test 2</strong> : 3 avis clients avec photos juste avant le bouton d'achat, <strong>+12 %</strong></li><li><strong>Test 3</strong> : bouton "Ajouter au panier" remplacé par "Je veux mes écouteurs, livraison gratuite", <strong>+8 %</strong></li></ul><p class="text-gray-600">Si les trois gains se cumulent, le taux passe de 2 % à environ 2,85 % (×1,18 ×1,12 ×1,08, soit +43 %) : environ 85 commandes et 3 800 € de chiffre d'affaires en plus par mois. Dans la réalité, beaucoup de tests ne donnent rien ou font baisser la conversion : c'est pour ça qu'on teste.</p></div>
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Questions fréquentes</h2>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Combien de temps doit durer un A/B test ?</summary><p class="mt-2 text-gray-600 text-sm">Minimum 2 semaines pour couvrir les variations de trafic (jours de semaine vs week-end). Idéalement, attendez d'atteindre 95% de significativité statistique. Ne stoppez jamais un test juste parce que les premiers résultats sont positifs — ça pourrait être du bruit statistique.</p></details>
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Combien de temps doit durer un A/B test ?</summary><p class="mt-2 text-gray-600 text-sm">Minimum 2 semaines pour couvrir les variations de trafic (jours de semaine vs week-end). Idéalement, attendez d'atteindre 95 % de confiance statistique. Ne stoppez jamais un test juste parce que les premiers résultats sont positifs — ça pourrait être du bruit statistique.</p></details>
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Peut-on faire de l'A/B testing avec peu de trafic ?</summary><p class="mt-2 text-gray-600 text-sm">Oui, mais concentrez-vous sur des changements majeurs qui produisent des différences importantes. Testez le layout entier de la page plutôt qu'un micro-détail. Avec moins de 500 visiteurs/semaine, l'A/B testing classique est difficile — privilégiez les tests qualitatifs (tests utilisateurs, heatmaps).</p></details>
 
@@ -396,7 +388,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">2. Personnalisation : chaque visiteur voit une expérience unique</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Amazon génère 35% de son chiffre d'affaires grâce aux recommandations personnalisées. L'IA analyse le comportement de chaque visiteur (pages vues, historique d'achat, localisation) et adapte :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Amazon a fait des recommandations personnalisées un pilier de sa boutique. L'IA analyse le comportement de chaque visiteur (pages vues, historique d'achat, localisation) et adapte :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>Les produits recommandés</strong> — "Les clients qui ont acheté X achètent aussi Y"</li>
@@ -413,7 +405,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>Support 24/7</strong> — réponses instantanées même à 3h du matin</li>
-<li><strong>Réduction des tickets</strong> — 60-80% des questions récurrentes traitées automatiquement</li>
+<li><strong>Réduction des tickets</strong> — les questions récurrentes (suivi de colis, retours, tailles) traitées automatiquement</li>
 <li><strong>Upsell intelligent</strong> — le chatbot recommande des produits complémentaires dans la conversation</li>
 <li><strong>Multi-canal</strong> — même bot sur le site, WhatsApp, Instagram DM, email</li>
 </ul>
@@ -517,7 +509,7 @@ export const articlesPart2: BlogArticle[] = [
 <li><strong>Infographie</strong> — image avec les caractéristiques clés annotées</li>
 </ul>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Minimum 5 images. Les boutiques avec 5+ images par produit convertissent en moyenne 58% mieux que celles avec 1-2 images.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Visez au moins 5 images : chacune répond à une question que le client se pose (taille réelle, matière, usage, contenu du colis).</p>
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">3. Le prix et l'offre</h2>
 
@@ -540,7 +532,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">5. Les bullets points bénéfices</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">79% des visiteurs scannent au lieu de lire. Les bullets points sont donc essentiels. Chaque point doit suivre le format : <strong>[Caractéristique] → [Bénéfice]</strong>.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Dans l'étude de <a href="https://www.nngroup.com/articles/how-users-read-on-the-web/" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Nielsen Norman Group (1997)</a>, 79 % des utilisateurs testés parcouraient les pages en diagonale au lieu de les lire. Les bullets points sont donc essentiels. Chaque point doit suivre le format : <strong>[Caractéristique] → [Bénéfice]</strong>.</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>"Batterie 5000mAh → 2 jours complets d'utilisation sans recharger"</li>
@@ -564,7 +556,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">7. Les avis clients</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4"><strong>92% des consommateurs lisent les avis avant d'acheter.</strong> Les avis sont le facteur de confiance le plus puissant :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4"><strong>Les avis font vendre.</strong> D'après le <a href="https://spiegel.medill.northwestern.edu/How-Online-Reviews-Influence-Sales" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Spiegel Research Center (Northwestern University, 2017)</a>, un produit qui affiche cinq avis a une probabilité d'achat supérieure de 270 % à celle d'un produit sans avis :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>Affichez la note moyenne et le nombre d'avis en haut de la page</li>
@@ -606,7 +598,7 @@ export const articlesPart2: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">11. Le cross-sell et l'upsell</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Amazon génère 35% de son CA via les recommandations. Sur votre fiche produit, incluez :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Les grands marchands comme Amazon placent des recommandations sur chaque fiche produit. Sur votre fiche produit, incluez :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>"Souvent achetés ensemble"</strong> — bundle de produits complémentaires</li>
@@ -654,6 +646,6 @@ export const articlesPart2: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Landing page ou fiche produit classique ?</summary><p class="mt-2 text-gray-600 text-sm">Les deux ont leur place. La fiche produit classique fonctionne pour le trafic organique et les catalogues. La landing page dédiée (comme celles générées par <a href="/features" class="text-[#5B47F5] font-semibold hover:underline">KONVERT</a>) est idéale pour le trafic publicitaire car elle élimine les distractions et guide vers un seul CTA.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Comment mesurer la performance de ma fiche produit ?</summary><p class="mt-2 text-gray-600 text-sm">Suivez ces métriques : taux de conversion (objectif : 3-5%), taux d'ajout au panier (objectif : 8-12%), temps passé sur la page (plus c'est long, mieux c'est), taux de rebond (moins de 40% est bon). Utilisez Google Analytics 4 et faites de l'<a href="/blog/ab-testing-ecommerce-guide-pratique" class="text-[#5B47F5] font-semibold hover:underline">A/B testing</a> pour améliorer continuellement.</p></details>`
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Comment mesurer la performance de ma fiche produit ?</summary><p class="mt-2 text-gray-600 text-sm">Suivez ces métriques : taux de conversion, taux d'ajout au panier, temps passé sur la page et taux de rebond. Comparez-les à votre propre historique plutôt qu'à des moyennes génériques. Utilisez Google Analytics 4 et faites de l'<a href="/blog/ab-testing-ecommerce-guide-pratique" class="text-[#5B47F5] font-semibold hover:underline">A/B testing</a> pour améliorer continuellement.</p></details>`
   }
 ]

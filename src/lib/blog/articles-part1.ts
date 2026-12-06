@@ -15,7 +15,7 @@ export const articlesPart1: BlogArticle[] = [
     keywords: ['créer landing page e-commerce', 'landing page e-commerce', 'page de vente e-commerce', 'landing page qui convertit', 'page de vente dropshipping'],
     image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&q=80',
     imageAlt: 'Écran d\'ordinateur affichant une landing page e-commerce performante',
-    content: `<p class="text-lg text-gray-600 leading-relaxed mb-4">En 2026, <strong>92 % des visiteurs</strong> qui arrivent sur une boutique en ligne ne sont pas prêts à acheter immédiatement. La différence entre un site qui stagne et un site qui explose ses ventes ? Une <strong>landing page e-commerce</strong> pensée pour la conversion. Pas une simple fiche produit. Une vraie page de vente, structurée, persuasive et optimisée.</p>
+    content: `<p class="text-lg text-gray-600 leading-relaxed mb-4">La plupart des visiteurs qui arrivent sur une boutique en ligne ne sont pas prêts à acheter tout de suite. La différence entre un site qui stagne et un site qui explose ses ventes ? Une <strong>landing page e-commerce</strong> pensée pour la conversion. Pas une simple fiche produit. Une vraie page de vente, structurée, persuasive et optimisée.</p>
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Si vous faites du e-commerce ou du dropshipping, vous avez probablement déjà investi dans la publicité Facebook, TikTok ou Google. Mais sans une page d'atterrissage performante, vous brûlez littéralement votre budget. Dans ce guide complet, on décortique tout ce qu'il faut savoir pour <strong>créer une landing page e-commerce</strong> qui transforme vos visiteurs en acheteurs.</p>
 
@@ -28,8 +28,8 @@ export const articlesPart1: BlogArticle[] = [
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Voici la différence fondamentale :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
-<li><strong>Fiche produit classique :</strong> informative, intégrée au catalogue, multiples liens sortants, taux de conversion moyen de 1,5 à 3 %</li>
-<li><strong>Landing page dédiée :</strong> persuasive, autonome, un seul CTA, taux de conversion moyen de 5 à 15 %</li>
+<li><strong>Fiche produit classique :</strong> informative, intégrée au catalogue, multiples liens sortants</li>
+<li><strong>Landing page dédiée :</strong> persuasive, autonome, un seul CTA</li>
 </ul>
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">La landing page est particulièrement efficace quand vous envoyez du trafic payant (Facebook Ads, Google Ads, TikTok Ads). Chaque euro dépensé en pub mérite une page à la hauteur.</p>
@@ -59,12 +59,12 @@ export const articlesPart1: BlogArticle[] = [
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">3. La preuve sociale qui rassure</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">En 2026, <strong>88 % des consommateurs</strong> consultent les avis avant d'acheter en ligne. Votre landing page doit intégrer :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Les avis pèsent lourd dans la décision : d'après le <a href="https://spiegel.medill.northwestern.edu/How-Online-Reviews-Influence-Sales" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Spiegel Research Center (Northwestern University, 2017)</a>, un produit qui affiche cinq avis a une probabilité d'achat supérieure de <strong>270 %</strong> à celle d'un produit sans avis. Votre landing page doit intégrer :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>Des <strong>avis clients</strong> authentiques (avec photo et prénom)</li>
 <li>Des <strong>notes et étoiles</strong> bien visibles</li>
-<li>Le <strong>nombre de clients</strong> satisfaits ("Déjà adopté par 12 000 clients")</li>
+<li>Le <strong>nombre de clients</strong> satisfaits, uniquement s'il est vrai (par exemple "Déjà adopté par 12 000 clients" : chiffre fictif, à remplacer par le vôtre)</li>
 <li>Des <strong>logos médias</strong> si vous avez été mentionné (presse, influenceurs)</li>
 <li>Des <strong>photos/vidéos UGC</strong> (contenu généré par les utilisateurs)</li>
 </ul>
@@ -75,7 +75,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">5. Une section FAQ qui lève les objections</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Chaque question sans réponse est une vente perdue. Anticipez les doutes : délais de livraison, politique de retour, garantie, compatibilité, résultats attendus. Une bonne FAQ peut augmenter votre taux de conversion de <strong>15 à 25 %</strong>.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Chaque question sans réponse est une vente perdue. Anticipez les doutes : délais de livraison, politique de retour, garantie, compatibilité, résultats attendus. Une FAQ qui répond à ces questions avant qu'on les pose retire autant de raisons de partir.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">6. L'urgence et la rareté (utilisées avec éthique)</h3>
 
@@ -83,7 +83,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">7. Une expérience mobile irréprochable</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Plus de <strong>73 % du trafic e-commerce</strong> provient du mobile. Si votre landing page n'est pas parfaitement responsive, vous perdez les trois quarts de vos visiteurs potentiels. Testez chaque élément sur mobile : vitesse de chargement, taille des boutons, lisibilité des textes.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">En 2024, <strong>57 % des dépenses e-commerce mondiales</strong> sont passées par un smartphone, selon le <a href="https://www.worldpay.com/en/press-releases/10-years-cash-cards-and-crypto-worldpays-global-payments-report" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Global Payments Report de Worldpay (2025)</a>. Si votre landing page n'est pas parfaitement responsive, vous perdez plus de la moitié de vos acheteurs potentiels. Testez chaque élément sur mobile : vitesse de chargement, taille des boutons, lisibilité des textes.</p>
 
 <figure class="my-8"><img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80" alt="Landing page e-commerce affichée sur un smartphone mobile" class="w-full rounded-2xl" /><figcaption class="text-sm text-gray-400 mt-2 text-center">L'optimisation mobile n'est plus une option — c'est une nécessité absolue</figcaption></figure>
 
@@ -93,7 +93,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>Trop de liens et de distractions :</strong> chaque lien sortant est une fuite de conversion. Supprimez le menu de navigation.</li>
-<li><strong>Temps de chargement supérieur à 3 secondes :</strong> 53 % des visiteurs mobile quittent une page qui met plus de 3s à charger.</li>
+<li><strong>Temps de chargement supérieur à 3 secondes :</strong> selon <a href="https://blog.google/products/admanager/the-need-for-mobile-speed/" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Google (2016)</a>, 53 % des visites sur mobile sont abandonnées quand la page met plus de 3 secondes à charger.</li>
 <li><strong>Copie générique et impersonnelle :</strong> "Produit de haute qualité" ne veut rien dire. Soyez spécifique.</li>
 <li><strong>Aucune preuve sociale :</strong> sans avis, votre page ressemble à une arnaque. Même 3 avis authentiques font la différence.</li>
 <li><strong>Un seul CTA tout en bas :</strong> beaucoup de visiteurs ne scrollent jamais jusqu'en bas. Placez des CTA à chaque section.</li>
@@ -121,7 +121,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quelle est la différence entre une landing page et une fiche produit ?</summary><p class="mt-2 text-gray-600 text-sm">Une fiche produit fait partie de votre catalogue et contient principalement des informations descriptives. Une landing page est une page autonome, sans distraction, conçue uniquement pour convertir le visiteur en acheteur. Elle utilise le copywriting persuasif, la preuve sociale et des CTA stratégiques pour maximiser les conversions.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quel taux de conversion viser pour une landing page e-commerce ?</summary><p class="mt-2 text-gray-600 text-sm">Le taux de conversion moyen d'une fiche produit e-commerce est de 1,5 à 3 %. Une bonne landing page dédiée peut atteindre 5 à 15 %, selon le produit, le trafic et l'optimisation. Visez au minimum 5 % pour considérer que votre page est performante.</p></details>
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quel taux de conversion viser pour une landing page e-commerce ?</summary><p class="mt-2 text-gray-600 text-sm">Il n'existe pas de bon chiffre universel : le taux dépend du prix, de la niche, de la source de trafic et de l'appareil. Mesurez votre point de départ sur 30 jours dans Shopify ou GA4, puis faites-le progresser test après test. C'est votre propre courbe qui dit si la page s'améliore.</p></details>
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Faut-il une landing page différente pour chaque produit ?</summary><p class="mt-2 text-gray-600 text-sm">Idéalement, oui. Chaque produit a ses propres bénéfices, sa cible et ses objections. Une landing page personnalisée sera toujours plus performante qu'une page générique. Avec des outils comme KONVERT, vous pouvez générer une landing page par produit en quelques minutes.</p></details>
 
@@ -166,7 +166,7 @@ export const articlesPart1: BlogArticle[] = [
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>Plus de <strong>500 commandes</strong> (preuve de demande)</li>
 <li>Note supérieure à <strong>4,5 étoiles</strong></li>
-<li>Fournisseur avec un taux de retour positif supérieur à <strong>95 %</strong></li>
+<li>Fournisseur avec au moins <strong>95 % d'avis positifs</strong></li>
 <li>Options d'expédition avec <strong>suivi</strong> (AliExpress Standard Shipping ou ePacket)</li>
 </ul>
 
@@ -278,7 +278,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>Passez une <strong>commande test</strong> vous-même pour vérifier le parcours d'achat</li>
-<li>Vérifiez l'affichage sur <strong>mobile</strong> (70 %+ du trafic)</li>
+<li>Vérifiez l'affichage sur <strong>mobile</strong> (57 % des achats en ligne dans le monde passent par un smartphone d'après <a href="https://www.worldpay.com/en/press-releases/10-years-cash-cards-and-crypto-worldpays-global-payments-report" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Worldpay, 2025</a>)</li>
 <li>Testez la <strong>vitesse de chargement</strong> avec Google PageSpeed Insights</li>
 <li>Vérifiez que le <strong>pixel Facebook/TikTok</strong> est bien installé</li>
 <li>Assurez-vous que les <strong>emails automatiques</strong> (confirmation, expédition) sont configurés</li>
@@ -298,7 +298,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Peut-on importer les avis AliExpress sur Shopify ?</summary><p class="mt-2 text-gray-600 text-sm">Oui, des applications comme Loox ou Judge.me permettent d'importer les avis AliExpress avec photos. C'est un excellent moyen de démarrer avec de la preuve sociale, même si vous n'avez pas encore de ventes sur votre boutique.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quelle marge viser en dropshipping avec AliExpress ?</summary><p class="mt-2 text-gray-600 text-sm">Visez un multiplicateur de 3 à 5 sur le prix d'achat. Si votre produit coûte 8 EUR sur AliExpress (livraison incluse), vendez-le entre 24 EUR et 40 EUR. Cela vous laisse une marge suffisante pour couvrir les frais publicitaires (généralement 30 à 40 % du prix de vente) et rester rentable.</p></details>`
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quelle marge viser en dropshipping avec AliExpress ?</summary><p class="mt-2 text-gray-600 text-sm">Visez un multiplicateur de 3 à 5 sur le prix d'achat. Si votre produit coûte 8 EUR sur AliExpress (livraison incluse), vendez-le entre 24 EUR et 40 EUR. Cela vous laisse une marge suffisante pour couvrir la publicité, souvent votre premier poste de dépense, et rester rentable.</p></details>`
   },
   {
     slug: 'meilleurs-templates-landing-page-dropshipping',
@@ -314,7 +314,7 @@ export const articlesPart1: BlogArticle[] = [
     keywords: ['template landing page dropshipping', 'templates e-commerce', 'modèle page de vente', 'template page produit', 'landing page dropshipping'],
     image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80',
     imageAlt: 'Collection de templates de landing page pour le dropshipping e-commerce',
-    content: `<p class="text-lg text-gray-600 leading-relaxed mb-4">Quand on fait du dropshipping, chaque seconde compte. Vos visiteurs arrivent depuis une pub, ils sont curieux mais pas encore convaincus. C'est votre <strong>template de landing page</strong> qui fait le travail de persuasion. Un bon modèle, c'est la différence entre un taux de conversion de 1 % et un taux de 8 %.</p>
+    content: `<p class="text-lg text-gray-600 leading-relaxed mb-4">Quand on fait du dropshipping, chaque seconde compte. Vos visiteurs arrivent depuis une pub, ils sont curieux mais pas encore convaincus. C'est votre <strong>template de landing page</strong> qui fait le travail de persuasion. Un bon modèle peut faire la différence entre une pub qui rembourse son coût et une pub qui le brûle.</p>
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Après avoir analysé des centaines de pages de vente dans le dropshipping, voici notre sélection des <strong>10 meilleurs templates de landing page</strong> pour 2026. Pour chacun, on vous explique dans quelle situation l'utiliser, pour quelle niche il est idéal, et quels éléments de conversion font sa force.</p>
 
@@ -343,7 +343,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits visuels, gadgets, accessoires mode</li>
 <li><strong>Niches :</strong> beauté, fitness, cuisine, tech</li>
 <li><strong>Point fort :</strong> le produit est la star — tout tourne autour de lui</li>
-<li><strong>Taux de conversion moyen :</strong> 4 à 7 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">2. Le template "Problème-Solution" — Le persuasif</h3>
@@ -354,7 +353,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits qui résolvent un problème concret</li>
 <li><strong>Niches :</strong> santé, bien-être, organisation, animaux</li>
 <li><strong>Point fort :</strong> crée une connexion émotionnelle forte avec le visiteur</li>
-<li><strong>Taux de conversion moyen :</strong> 5 à 9 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">3. Le template "Comparatif" — Le rationnel</h3>
@@ -365,7 +363,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits avec une concurrence connue (marques établies)</li>
 <li><strong>Niches :</strong> tech, électroménager, sport</li>
 <li><strong>Point fort :</strong> convainc les acheteurs analytiques qui comparent avant d'acheter</li>
-<li><strong>Taux de conversion moyen :</strong> 4 à 6 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">4. Le template "Story-Telling" — L'émotionnel</h3>
@@ -376,7 +373,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits avec une histoire forte ou un fondateur inspirant</li>
 <li><strong>Niches :</strong> cosmétique naturelle, artisanat, développement personnel</li>
 <li><strong>Point fort :</strong> construit la confiance et l'attachement à la marque</li>
-<li><strong>Taux de conversion moyen :</strong> 3 à 7 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">5. Le template "Offre Flash" — L'urgentiste</h3>
@@ -387,7 +383,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> promotions, lancements, liquidations de stock</li>
 <li><strong>Niches :</strong> toutes (fonctionne particulièrement bien en période de soldes)</li>
 <li><strong>Point fort :</strong> déclenche l'achat impulsif grâce à l'urgence</li>
-<li><strong>Taux de conversion moyen :</strong> 6 à 12 % (mais attention au taux de retour)</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">6. Le template "Social Proof" — Le rassurant</h3>
@@ -398,7 +393,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits avec beaucoup d'avis clients et de contenu UGC</li>
 <li><strong>Niches :</strong> beauté, skincare, fitness, perte de poids</li>
 <li><strong>Point fort :</strong> laisse les clients parler pour vous — ultra convaincant</li>
-<li><strong>Taux de conversion moyen :</strong> 5 à 10 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">7. Le template "Vidéo First" — Le démonstratif</h3>
@@ -409,7 +403,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits dont la valeur se comprend en voyant l'utilisation</li>
 <li><strong>Niches :</strong> gadgets, outils, jouets, fitness</li>
 <li><strong>Point fort :</strong> la vidéo capte l'attention et explique mieux que mille mots</li>
-<li><strong>Taux de conversion moyen :</strong> 5 à 8 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">8. Le template "Bundle/Kit" — Le maximiseur de panier</h3>
@@ -419,8 +412,7 @@ export const articlesPart1: BlogArticle[] = [
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>Idéal pour :</strong> produits consommables ou complémentaires</li>
 <li><strong>Niches :</strong> cosmétique, compléments alimentaires, accessoires</li>
-<li><strong>Point fort :</strong> augmente le panier moyen de 30 à 60 %</li>
-<li><strong>Taux de conversion moyen :</strong> 4 à 7 %</li>
+<li><strong>Point fort :</strong> fait monter le panier moyen</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">9. Le template "Listicle" — L'éducatif</h3>
@@ -431,7 +423,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> trafic SEO ou contenu sponsorisé</li>
 <li><strong>Niches :</strong> toutes, surtout quand le prospect est en phase de recherche</li>
 <li><strong>Point fort :</strong> ne ressemble pas à une page de vente, baisse les défenses</li>
-<li><strong>Taux de conversion moyen :</strong> 3 à 6 %</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">10. Le template "Premium/Luxe" — Le haut de gamme</h3>
@@ -442,7 +433,6 @@ export const articlesPart1: BlogArticle[] = [
 <li><strong>Idéal pour :</strong> produits à prix élevé qui nécessitent un positionnement premium</li>
 <li><strong>Niches :</strong> mode, bijoux, montres, déco haut de gamme</li>
 <li><strong>Point fort :</strong> justifie un prix élevé par l'expérience visuelle</li>
-<li><strong>Taux de conversion moyen :</strong> 2 à 5 % (mais panier moyen élevé)</li>
 </ul>
 
 <figure class="my-8"><img src="https://images.unsplash.com/photo-1542744094-3a31f272c490?w=1200&q=80" alt="Design moderne de template e-commerce sur écran d'ordinateur" class="w-full rounded-2xl" /><figcaption class="text-sm text-gray-400 mt-2 text-center">Chaque template répond à un besoin et une stratégie de vente spécifique</figcaption></figure>
@@ -489,7 +479,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Peut-on personnaliser entièrement un template ?</summary><p class="mt-2 text-gray-600 text-sm">Avec KONVERT, oui. Vous pouvez modifier les couleurs, les polices, réorganiser les sections, ajouter ou supprimer des blocs. L'objectif est de partir d'une base optimisée et de l'adapter à votre marque, pas de repartir de zéro.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Un template mobile-first est-il vraiment nécessaire ?</summary><p class="mt-2 text-gray-600 text-sm">Absolument. Plus de 70 % du trafic dropshipping vient du mobile, surtout depuis TikTok et Instagram. Si votre template n'est pas parfaitement optimisé pour le mobile, vous perdez la majorité de vos visiteurs avant même qu'ils voient votre produit.</p></details>`
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Un template mobile-first est-il vraiment nécessaire ?</summary><p class="mt-2 text-gray-600 text-sm">Absolument. En 2024, 57 % des achats en ligne dans le monde se sont faits sur smartphone (<a href="https://www.worldpay.com/en/press-releases/10-years-cash-cards-and-crypto-worldpays-global-payments-report" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Worldpay, 2025</a>), et les visiteurs qui arrivent de TikTok ou d'Instagram viennent le plus souvent de leur téléphone. Si votre template n'est pas parfaitement optimisé pour le mobile, vous perdez la majorité de vos visiteurs avant même qu'ils voient votre produit.</p></details>`
   },
   {
     slug: 'shopify-vs-woocommerce-comparatif-complet',
@@ -564,8 +554,8 @@ export const articlesPart1: BlogArticle[] = [
 </tr>
 <tr class="bg-gray-50">
 <td class="border border-gray-200 px-4 py-3 text-gray-600">Commissions sur ventes</td>
-<td class="border border-gray-200 px-4 py-3 text-gray-600">0,5-2 % (hors Shopify Payments)</td>
-<td class="border border-gray-200 px-4 py-3 text-gray-600">0 % (hors frais passerelle)</td>
+<td class="border border-gray-200 px-4 py-3 text-gray-600">0,6 à 2 % selon le forfait (hors Shopify Payments, <a href="https://www.shopify.com/fr/tarifs" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">tarifs Shopify</a>)</td>
+<td class="border border-gray-200 px-4 py-3 text-gray-600">Aucune (hors frais de la passerelle de paiement)</td>
 </tr>
 <tr>
 <td class="border border-gray-200 px-4 py-3 font-bold text-gray-900">Coût mensuel estimé</td>
@@ -701,7 +691,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Peut-on migrer de WooCommerce vers Shopify (ou l'inverse) ?</summary><p class="mt-2 text-gray-600 text-sm">Oui, la migration est possible dans les deux sens. Shopify propose un outil d'import natif pour les produits et clients. Des apps comme Cart2Cart automatisent le processus. Comptez quelques heures pour une petite boutique, quelques jours pour un gros catalogue.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Shopify prend-il une commission sur les ventes ?</summary><p class="mt-2 text-gray-600 text-sm">Si vous utilisez Shopify Payments (leur passerelle de paiement intégrée), il n'y a pas de commission supplémentaire au-delà des frais de carte bancaire (environ 1,4 % + 0,25 EUR). Si vous utilisez un autre processeur de paiement, Shopify ajoute 0,5 à 2 % selon votre plan.</p></details>
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Shopify prend-il une commission sur les ventes ?</summary><p class="mt-2 text-gray-600 text-sm">Si vous utilisez Shopify Payments (leur passerelle de paiement intégrée), il n'y a pas de commission supplémentaire au-delà des frais de carte bancaire, dont le taux dépend de votre forfait. Si vous utilisez un autre processeur de paiement, Shopify ajoute une commission de 2 % (Basic), 1 % (Grow) ou 0,6 % (Advanced), d'après la <a href="https://www.shopify.com/fr/tarifs" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">page tarifs de Shopify</a> (consultée en décembre 2026).</p></details>
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">WooCommerce est-il vraiment gratuit ?</summary><p class="mt-2 text-gray-600 text-sm">Le plugin WooCommerce est gratuit. Mais vous devez payer l'hébergement (10-50 EUR/mois), le domaine (10-15 EUR/an), et souvent des extensions payantes pour les fonctionnalités avancées. Le coût total peut varier de 20 EUR à plus de 150 EUR/mois selon vos besoins.</p></details>
 
@@ -725,64 +715,15 @@ export const articlesPart1: BlogArticle[] = [
     imageAlt: 'Dashboard analytique montrant l\'optimisation du taux de conversion e-commerce',
     content: `<p class="text-lg text-gray-600 leading-relaxed mb-4">Votre boutique en ligne reçoit du trafic, mais les ventes ne suivent pas ? Le problème n'est probablement pas votre produit ni votre pub. C'est votre <strong>taux de conversion</strong>. Chaque point de conversion gagné, c'est du chiffre d'affaires en plus sans dépenser un centime de plus en publicité.</p>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Le CRO (Conversion Rate Optimization) est la discipline qui consiste à <strong>optimiser chaque étape du parcours client</strong> pour transformer plus de visiteurs en acheteurs. Dans ce guide, on couvre tout : les benchmarks pour savoir où vous en êtes, les quick wins à implémenter aujourd'hui, et les techniques avancées pour aller encore plus loin.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Le CRO (Conversion Rate Optimization) est la discipline qui consiste à <strong>optimiser chaque étape du parcours client</strong> pour transformer plus de visiteurs en acheteurs. Dans ce guide, on couvre tout : comment mesurer où vous en êtes, les quick wins à implémenter aujourd'hui, et les techniques avancées pour aller encore plus loin.</p>
 
 <figure class="my-8"><img src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=1200&q=80" alt="Graphiques d'analyse de conversion e-commerce sur écran" class="w-full rounded-2xl" /><figcaption class="text-sm text-gray-400 mt-2 text-center">Le CRO transforme le même trafic en plus de revenus — c'est le levier le plus rentable</figcaption></figure>
 
-<h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Les benchmarks de conversion e-commerce en 2026</h2>
+<h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Avant d'optimiser : mesurez votre point de départ</h2>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Avant d'optimiser, il faut savoir où vous en êtes. Voici les <strong>taux de conversion moyens</strong> par industrie en 2026 :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Avant d'optimiser, il faut savoir où vous en êtes. Les moyennes par secteur qui circulent en ligne varient beaucoup d'une source à l'autre et mélangent des boutiques qui n'ont rien à voir avec la vôtre. Le repère le plus utile, c'est le vôtre : relevez dans Shopify ou GA4 votre taux de conversion des 30 derniers jours, par appareil et par source de trafic.</p>
 
-<div class="overflow-x-auto mb-6">
-<table class="w-full border-collapse text-sm">
-<thead>
-<tr class="bg-gray-100">
-<th class="border border-gray-200 px-4 py-3 text-left font-bold text-gray-900">Secteur</th>
-<th class="border border-gray-200 px-4 py-3 text-center font-bold text-gray-900">Taux moyen</th>
-<th class="border border-gray-200 px-4 py-3 text-center font-bold text-gray-900">Top performers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Mode et vêtements</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">1,5 - 2,5 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">4 - 6 %</td>
-</tr>
-<tr class="bg-gray-50">
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Beauté et cosmétique</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">2,5 - 3,5 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">5 - 8 %</td>
-</tr>
-<tr>
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Électronique et tech</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">1 - 2 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">3 - 5 %</td>
-</tr>
-<tr class="bg-gray-50">
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Maison et déco</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">1,5 - 2,5 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">3 - 5 %</td>
-</tr>
-<tr>
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Santé et bien-être</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">2 - 3 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">5 - 8 %</td>
-</tr>
-<tr class="bg-gray-50">
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Alimentation et boissons</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">2 - 4 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">6 - 10 %</td>
-</tr>
-<tr>
-<td class="border border-gray-200 px-4 py-3 text-gray-600">Dropshipping (général)</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">1 - 2 %</td>
-<td class="border border-gray-200 px-4 py-3 text-center text-gray-600">3 - 6 %</td>
-</tr>
-</tbody>
-</table>
-</div>
-
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Si votre taux est en dessous de la moyenne de votre secteur, il y a un gros potentiel d'amélioration. Si vous êtes dans la moyenne, les techniques avancées de ce guide peuvent vous propulser dans le top.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Ce chiffre de départ sert de base à chaque optimisation de ce guide : sans lui, impossible de savoir si une modification a vraiment aidé.</p>
 
 <div class="my-8 p-6 rounded-2xl border-l-4" style="background:#f3f0ff;border-color:#5B47F5"><p class="font-bold text-gray-900 mb-1">A retenir</p><p class="text-sm text-gray-700">Passer de 1 % à 2 % de taux de conversion, c'est doubler votre chiffre d'affaires avec le même budget pub. Le CRO est le levier de croissance le plus sous-estimé en e-commerce.</p></div>
 
@@ -792,7 +733,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">1. Accélérer la vitesse de chargement</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">C'est le quick win numéro un. Chaque seconde de chargement en plus fait chuter votre taux de conversion de <strong>7 %</strong>. Concrètement :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">C'est le quick win numéro un. Une page lente fait fuir avant même d'avoir montré le produit : selon <a href="https://blog.google/products/admanager/the-need-for-mobile-speed/" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Google (2016)</a>, <strong>53 % des visites sur mobile</strong> sont abandonnées au-delà de 3 secondes de chargement. Concrètement :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li><strong>Compressez vos images</strong> avec TinyPNG ou Squoosh (visez le format WebP)</li>
@@ -804,7 +745,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">2. Optimiser l'expérience mobile</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Plus de <strong>73 % du trafic e-commerce</strong> vient du mobile, mais le taux de conversion mobile est 2 fois inférieur à celui du desktop. Pour combler cet écart :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4"><strong>57 % des dépenses e-commerce mondiales</strong> passent par un smartphone (<a href="https://www.worldpay.com/en/press-releases/10-years-cash-cards-and-crypto-worldpays-global-payments-report" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Worldpay, Global Payments Report 2025</a>), et pourtant le mobile convertit en général moins bien que l'ordinateur : petit écran, saisie pénible, chargement plus lent. Pour combler cet écart :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>Boutons CTA de minimum <strong>48px de hauteur</strong> (faciles à taper au pouce)</li>
@@ -816,20 +757,21 @@ export const articlesPart1: BlogArticle[] = [
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">3. Simplifier le checkout</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Le taux moyen d'abandon de panier en e-commerce est de <strong>70 %</strong>. Les raisons principales :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Le taux moyen d'abandon de panier documenté par le <a href="https://baymard.com/lists/cart-abandonment-rate" target="_blank" rel="noopener noreferrer" class="text-[#5B47F5] underline">Baymard Institute</a> est de <strong>70,22 %</strong> (moyenne de 50 études, page mise à jour en 2026). Les raisons les plus citées par les acheteurs américains interrogés :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
-<li>Frais de livraison découverts au checkout (48 %)</li>
-<li>Obligation de créer un compte (24 %)</li>
-<li>Processus de commande trop long (18 %)</li>
-<li>Manque de confiance pour les données bancaires (17 %)</li>
+<li>Frais ajoutés trop élevés : livraison, taxes, frais divers (40 %)</li>
+<li>Livraison trop lente (20 %)</li>
+<li>Pas assez confiance pour donner sa carte bancaire (19 %)</li>
+<li>Obligation de créer un compte (18 %)</li>
+<li>Commande trop longue ou trop compliquée (17 %)</li>
 </ul>
 
 <p class="text-lg text-gray-600 leading-relaxed mb-4">Solutions : proposez le <strong>checkout en une page</strong>, autorisez l'<strong>achat sans compte</strong>, affichez les frais de livraison dès le début, ajoutez des <strong>badges de sécurité</strong> (SSL, paiement sécurisé).</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">4. Améliorer les CTA</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4">Un bon CTA peut augmenter les conversions de <strong>20 à 30 %</strong> à lui seul :</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Le bouton d'achat est le dernier pas avant la commande ; il mérite autant de soin que le titre :</p>
 
 <ul class="list-disc pl-6 space-y-2 text-gray-600 mb-6">
 <li>Utilisez un verbe d'action orienté bénéfice : "Recevoir le mien" plutôt que "Commander"</li>
@@ -846,12 +788,12 @@ export const articlesPart1: BlogArticle[] = [
 <li>Affichez les avis <strong>avec photos</strong> (les avis avec photos convertissent 2x plus)</li>
 <li>Montrez le <strong>nombre total d'avis</strong> à côté des étoiles</li>
 <li>Intégrez des <strong>notifications de vente en temps réel</strong> ("Marie de Lyon vient de commander")</li>
-<li>Ajoutez un <strong>compteur de clients</strong> dans le hero : "Rejoint par 12 000+ clients"</li>
+<li>Ajoutez un <strong>compteur de clients</strong> dans le hero : "Rejoint par 12 000+ clients" (exemple fictif : affichez uniquement votre vrai chiffre)</li>
 </ul>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">6. Proposer la livraison gratuite</h3>
 
-<p class="text-lg text-gray-600 leading-relaxed mb-4"><strong>79 % des consommateurs</strong> disent que la livraison gratuite les incite à acheter en ligne. Si vous ne pouvez pas offrir la livraison sur tout, proposez un <strong>seuil de livraison gratuite</strong> ("Livraison offerte dès 39 EUR d'achat") — ça augmente aussi le panier moyen.</p>
+<p class="text-lg text-gray-600 leading-relaxed mb-4">Les frais ajoutés sont la première cause d'abandon de panier dans l'étude Baymard citée plus haut. Si vous ne pouvez pas offrir la livraison sur tout, proposez un <strong>seuil de livraison gratuite</strong> ("Livraison offerte dès 39 EUR d'achat") — ça augmente aussi le panier moyen.</p>
 
 <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">7. Créer des landing pages dédiées</h3>
 
@@ -941,7 +883,7 @@ export const articlesPart1: BlogArticle[] = [
 
 <h2 class="text-2xl font-black text-gray-900 mt-10 mb-4">Questions fréquentes</h2>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quel est un bon taux de conversion pour une boutique e-commerce ?</summary><p class="mt-2 text-gray-600 text-sm">Le taux moyen se situe entre 1,5 et 3 % selon le secteur. Un bon taux de conversion est au-dessus de 3 %. Les top performers atteignent 5 à 10 %. Si vous êtes en dessous de 1 %, il y a des problèmes fondamentaux à résoudre (vitesse, confiance, expérience utilisateur).</p></details>
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quel est un bon taux de conversion pour une boutique e-commerce ?</summary><p class="mt-2 text-gray-600 text-sm">Il n'y a pas de seuil universel : le taux varie selon le secteur, le prix, la source de trafic et l'appareil, et les moyennes publiées en ligne divergent d'une étude à l'autre. Le bon repère, c'est votre propre historique : mesurez votre taux actuel, puis visez une progression régulière, test après test. Un taux qui reste très bas malgré du trafic qualifié signale souvent un problème de fond (vitesse, confiance, expérience mobile).</p></details>
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Combien de temps faut-il pour voir les résultats du CRO ?</summary><p class="mt-2 text-gray-600 text-sm">Les quick wins (vitesse, CTA, mobile) peuvent montrer des résultats en quelques jours. Pour l'A/B testing, comptez 2 à 4 semaines par test pour avoir des données significatives. Une stratégie CRO complète montre son plein potentiel en 3 à 6 mois.</p></details>
 
@@ -949,6 +891,6 @@ export const articlesPart1: BlogArticle[] = [
 
 <details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Le CRO fonctionne-t-il pour le dropshipping ?</summary><p class="mt-2 text-gray-600 text-sm">Absolument, et c'est même encore plus crucial. En dropshipping, vos marges sont plus faibles et vos coûts d'acquisition plus élevés. Chaque point de conversion gagné a un impact direct sur votre rentabilité. Les landing pages dédiées et l'optimisation mobile sont les deux leviers les plus efficaces pour le dropshipping.</p></details>
 
-<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quels sont les outils gratuits pour commencer le CRO ?</summary><p class="mt-2 text-gray-600 text-sm">Commencez avec Google Analytics 4 (suivi des conversions), Microsoft Clarity (heatmaps et enregistrements gratuits), Google PageSpeed Insights (audit de vitesse) et la Search Console (données SEO). Ces outils gratuits couvrent 80 % des besoins CRO d'un débutant.</p></details>`
+<details class="border border-gray-200 rounded-xl p-4 mb-3"><summary class="font-semibold text-gray-900 cursor-pointer">Quels sont les outils gratuits pour commencer le CRO ?</summary><p class="mt-2 text-gray-600 text-sm">Commencez avec Google Analytics 4 (suivi des conversions), Microsoft Clarity (heatmaps et enregistrements gratuits), Google PageSpeed Insights (audit de vitesse) et la Search Console (données SEO). Ces outils gratuits suffisent largement pour débuter.</p></details>`
   }
 ]

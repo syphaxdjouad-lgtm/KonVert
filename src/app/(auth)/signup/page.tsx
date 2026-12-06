@@ -12,6 +12,11 @@ import { pixels } from '@/lib/tracking/pixels'
 import { readJson } from '@/lib/http/read-json'
 import { translateAuthError } from '@/lib/supabase/auth-errors'
 
+// Aligné sur la règle Supabase Auth du projet et le message weak_password
+// de auth-errors.ts (8 caractères). À changer ensemble si la règle évolue.
+const MIN_PASSWORD_LENGTH = 8
+const PASSWORD_TOO_SHORT = `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`
+
 function SignupContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -56,7 +61,7 @@ function SignupContent() {
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault()
-    if (password.length < 8) { setError('Mot de passe minimum 8 caractères'); return }
+    if (password.length < MIN_PASSWORD_LENGTH) { setError(PASSWORD_TOO_SHORT); return }
     setLoading(true)
     setError(null)
 
@@ -535,14 +540,27 @@ function SignupContent() {
               <input
                 type="password"
                 required
+                minLength={MIN_PASSWORD_LENGTH}
+                autoComplete="new-password"
+                aria-describedby="signup-password-hint"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={e => { e.currentTarget.setCustomValidity(''); setPassword(e.target.value) }}
+                onInvalid={e => e.currentTarget.setCustomValidity(PASSWORD_TOO_SHORT)}
                 placeholder="8 caractères minimum"
                 className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
                 style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(139,92,246,0.2)', color: '#fff' }}
                 onFocus={e => (e.target.style.borderColor = '#7c3aed')}
                 onBlur={e => (e.target.style.borderColor = 'rgba(139,92,246,0.2)')}
               />
+              <p
+                id="signup-password-hint"
+                className="mt-1.5 text-[12px]"
+                style={{ color: password.length >= MIN_PASSWORD_LENGTH ? '#4ade80' : 'rgba(196,181,253,0.6)' }}
+              >
+                {password.length >= MIN_PASSWORD_LENGTH
+                  ? 'Longueur OK'
+                  : `Au moins ${MIN_PASSWORD_LENGTH} caractères (${password.length}/${MIN_PASSWORD_LENGTH})`}
+              </p>
             </div>
 
             {error && (

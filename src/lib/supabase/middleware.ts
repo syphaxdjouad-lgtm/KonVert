@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { loginRedirectPath, safeNextPath } from '@/lib/security/safe-next-path'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -32,9 +33,10 @@ export async function updateSession(request: NextRequest) {
     !user &&
     request.nextUrl.pathname.startsWith('/dashboard')
   ) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    return NextResponse.redirect(url)
+    // Garde la destination demandée : le login y renvoie après connexion
+    // (validée par safeNextPath des deux côtés, jamais d'open redirect).
+    const { pathname, search } = request.nextUrl
+    return NextResponse.redirect(new URL(loginRedirectPath(pathname + search), request.url))
   }
 
   // Rediriger les users connectés loin du login/signup
@@ -43,9 +45,8 @@ export async function updateSession(request: NextRequest) {
     (request.nextUrl.pathname === '/login' ||
       request.nextUrl.pathname === '/signup')
   ) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
-    return NextResponse.redirect(url)
+    const target = safeNextPath(request.nextUrl.searchParams.get('next'))
+    return NextResponse.redirect(new URL(target, request.url))
   }
 
   return supabaseResponse

@@ -42,15 +42,17 @@ const TOP_TABS = [
 export function DashboardShell({
   children,
   showStoreBuilder,
+  userInitial,
 }: {
   children: React.ReactNode
   showStoreBuilder: boolean
+  // Calculée côté serveur (nom du profil, sinon email) : cf. getUserInitial.
+  userInitial: string
 }) {
   const pathname = usePathname()
   const navItems = showStoreBuilder ? NAV_ITEMS : NAV_ITEMS.filter((item) => item.href !== STORE_BUILDER_HREF)
   const router   = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [userInitial, setUserInitial] = useState('K')
 
   // Fermer le menu mobile quand on change de page. Pattern "ajuster le state
   // pendant le render" (recommandé par React plutôt qu'un effect pour ce cas :
@@ -63,14 +65,11 @@ export function DashboardShell({
     setMobileMenuOpen(false)
   }
 
-  // Récupérer l'initiale, identifier l'utilisateur dans PostHog, et tracker la vue dashboard
+  // Identifier l'utilisateur dans PostHog et tracker la vue dashboard
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
-      const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email || ''
-      const initial = name.charAt(0).toUpperCase()
-      if (initial) setUserInitial(initial)
       identifyUser(user.id, {
         email: user.email,
         created_at: user.created_at,
@@ -135,8 +134,9 @@ export function DashboardShell({
               <Link
                 key={href}
                 href={href}
-                title={label}
-                className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
+                aria-label={label}
+                aria-current={active ? 'page' : undefined}
+                className="group relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
                 style={active ? {
                   background: 'linear-gradient(135deg, #7c3aed, #5b21b6)',
                   color: '#ffffff',
@@ -158,7 +158,8 @@ export function DashboardShell({
                   }
                 }}
               >
-                <Icon className="w-[19px] h-[19px]" strokeWidth={active ? 2.2 : 1.8} />
+                <Icon className="w-[19px] h-[19px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                <SidebarTooltip label={label} />
               </Link>
             )
           })}
@@ -171,8 +172,8 @@ export function DashboardShell({
         >
           <Link
             href="/dashboard/new"
-            title="Créer une page"
-            className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
+            aria-label="Créer une page"
+            className="group relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
             style={{ color: '#a0a0b8', background: 'transparent' }}
             onMouseEnter={e => {
               ;(e.currentTarget as HTMLElement).style.background = '#F0EDF8'
@@ -183,13 +184,14 @@ export function DashboardShell({
               ;(e.currentTarget as HTMLElement).style.color = '#a0a0b8'
             }}
           >
-            <Plus className="w-[19px] h-[19px]" strokeWidth={1.8} />
+            <Plus className="w-[19px] h-[19px]" strokeWidth={1.8} aria-hidden="true" />
+            <SidebarTooltip label="Créer une page" />
           </Link>
 
           <Link
             href="/pricing"
-            title="Upgrader mon plan"
-            className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
+            aria-label="Upgrader mon plan"
+            className="group relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
             style={{ background: '#f3f0ff', color: '#7c3aed' }}
             onMouseEnter={e => {
               ;(e.currentTarget as HTMLElement).style.background = '#ede9fe'
@@ -200,13 +202,15 @@ export function DashboardShell({
               ;(e.currentTarget as HTMLElement).style.boxShadow = 'none'
             }}
           >
-            <Zap className="w-[18px] h-[18px]" strokeWidth={2} />
+            <Zap className="w-[18px] h-[18px]" strokeWidth={2} aria-hidden="true" />
+            <SidebarTooltip label="Upgrader mon plan" />
           </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
-            title="Déconnexion"
-            className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
+            aria-label="Déconnexion"
+            className="group relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200"
             style={{ color: '#a0a0b8', background: 'transparent' }}
             onMouseEnter={e => {
               ;(e.currentTarget as HTMLElement).style.background = '#fff0f0'
@@ -217,7 +221,8 @@ export function DashboardShell({
               ;(e.currentTarget as HTMLElement).style.color = '#a0a0b8'
             }}
           >
-            <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} />
+            <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+            <SidebarTooltip label="Déconnexion" />
           </button>
         </div>
       </aside>
@@ -386,6 +391,7 @@ export function DashboardShell({
             <Link
               href="/dashboard/settings"
               title="Paramètres"
+              aria-label="Paramètres"
               className="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center transition-colors"
               style={{ color: '#6b6b84' }}
               onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = '#F5F4FA')}
@@ -396,6 +402,7 @@ export function DashboardShell({
             <div
               className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black"
               style={{ background: 'linear-gradient(135deg, #7c3aed, #5b21b6)' }}
+              aria-hidden="true"
             >
               {userInitial}
             </div>
@@ -457,5 +464,20 @@ export function DashboardShell({
         </button>
       </nav>
     </div>
+  )
+}
+
+// Infobulle visible au survol et au focus clavier des icônes de la barre
+// latérale desktop. Décorative pour les lecteurs d'écran : le nom accessible
+// vient de l'aria-label du lien.
+function SidebarTooltip({ label }: { label: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+      style={{ background: '#5b21b6' }}
+    >
+      {label}
+    </span>
   )
 }

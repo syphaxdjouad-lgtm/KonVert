@@ -51,9 +51,30 @@ const BANNED = [
   'support@konvertpilot.com',
   'press@konvertpilot.com',
   'privacy@konvertpilot.com',
+  'Rapports PDF automatiques',
+  'rapports PDF automatiques',
+  'Rapports PDF hebdomadaires',
+  'rapport PDF brandé est généré et envoyé',
+  'Envoi automatique mensuel',
+  'envoyés automatiquement à tes clients',
+  'ROAS par page',
+  'Scroll depth, CVR',
+  'CVR, ROAS',
+  'Analytics de conversion',
+  'analytics de conversion',
+  'Sync automatique prix',
+  'Synchronisation automatique des prix',
+  'Prix synchronisés en temps réel',
+  'sync automatique des produits',
+  'import produits + variations',
+  'Compatible toutes les versions de thèmes',
+  'twitter.com/konvertapp',
+  'Appel découverte 30 min offert',
+  'taux de rebond',
 ] as const
 
-// The A/B test screen exists inside the logged-in dashboard; only the public
+// The A/B test screen still exists inside the logged-in dashboard (its entry
+// link is hidden until published pages actually call /api/ab); only the public
 // marketing surface must stop advertising it.
 const ALLOWED_IN: Partial<Record<(typeof BANNED)[number], string[]>> = {
   'A/B Testing': ['src/app/(dashboard)/'],

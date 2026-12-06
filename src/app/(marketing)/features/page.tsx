@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  Robot, Palette, ChartBar, LinkSimple, Flask, Globe,
+  Robot, Palette, ChartBar, LinkSimple, Globe,
   Lightning, ShieldCheck, Clock, Check, Sparkle, TrendUp, ArrowRight
 } from '@phosphor-icons/react/ssr'
 import Tooltip from '@/components/ui/Tooltip'
@@ -68,10 +68,7 @@ const FEATURES_MAIN = [
     subtitle: 'Tes données. Tes décisions.',
     desc: "Suis chaque interaction sur tes pages : scroll depth, clics CTA, temps passé, taux de rebond, conversions, ROAS. Un tableau de bord en temps réel pour prendre des décisions basées sur les données — pas sur des intuitions.",
     details: [
-      'Scroll depth & heatmap par section',
       'Tracking conversions Shopify/WooCommerce',
-      'Comparaison entre pages A/B',
-      'Export CSV et rapports PDF automatiques',
     ],
     stats: [
       { value: '100%', label: 'Temps réel' },
@@ -111,31 +108,6 @@ const FEATURES_MAIN = [
     reversed: true,
   },
   {
-    id: 'abtesting',
-    icon: Flask,
-    badge: 'A/B Testing',
-    title: 'A/B Testing Intégré',
-    subtitle: 'Testez. Apprenez. Optimisez.',
-    desc: "Crée des variantes de tes pages en quelques clics et teste-les en parallèle. KONVERT distribue le trafic automatiquement et identifie la version gagnante avec une significativité statistique. Garde ce qui performe.",
-    details: [
-      'Variantes illimitées par page',
-      'Distribution trafic automatique 50/50',
-      'Significativité statistique (95%)',
-      'Auto-winner après 1 000 visiteurs',
-    ],
-    stats: [
-      { value: '∞', label: 'Variantes' },
-      { value: '95%', label: 'Confiance stat.' },
-      { value: '1k', label: 'Visiteurs seuil' },
-    ],
-    visual: 'abtesting',
-    accent: '#3b82f6',
-    accentBg: 'bg-blue-50',
-    accentText: 'text-blue-500',
-    gradient: 'from-blue-500/15 to-blue-500/5',
-    reversed: false,
-  },
-  {
     id: 'langues',
     icon: Globe,
     badge: `${UI_LANG_COUNT} Langues`,
@@ -165,8 +137,8 @@ const FEATURES_MAIN = [
 const OTHER_FEATURES = [
   { icon: Lightning,   title: 'Builder drag & drop',       desc: 'Éditez chaque section visuellement après la génération.',  tooltip: 'Glissez-déposez chaque bloc sans coder' },
   { icon: ShieldCheck, title: 'Sécurité enterprise',        desc: 'OAuth, chiffrement AES-256, conformité RGPD.',             tooltip: 'Données chiffrées AES-256, conformité RGPD' },
-  { icon: Clock,       title: 'Génération en moins d’une minute',  desc: "Le record absolu vs n'importe quel outil concurrent.",     tooltip: 'De l\'URL au copy complet en moins d’une minute' },
-  { icon: TrendUp,     title: 'Optimisé Core Web Vitals',   desc: 'LCP < 2s, CLS = 0, INP optimal. Score SEO maximal.',      tooltip: 'LCP < 2s · CLS 0 · Score SEO optimal' },
+  { icon: Clock,       title: 'Génération en moins d’une minute',  desc: "De l'URL à la page complète, sans rien rédiger.",     tooltip: 'De l\'URL au copy complet en moins d’une minute' },
+  { icon: TrendUp,     title: 'Optimisé Core Web Vitals',   desc: 'Pages légères, pensées mobile-first.',      tooltip: 'Templates conçus pour le mobile' },
   { icon: Sparkle,     title: 'Scraper multi-sources',      desc: 'AliExpress, Amazon, Alibaba, Temu, Shein et plus.',        tooltip: 'Scrape AliExpress, Amazon, Alibaba et plus' },
   { icon: ChartBar,    title: 'Rapports PDF auto',          desc: 'Générés et envoyés automatiquement à tes clients.',        tooltip: 'PDF brandés envoyés automatiquement aux clients' },
 ]
@@ -176,8 +148,7 @@ const COMPARE_ROWS = [
   { label: 'Coût', konvert: 'Dès 39€/mois', diy: '0€ (mais ton temps)', freelance: '300–1500€/page' },
   { label: 'Qualité copy', konvert: 'IA spécialisée e-com', diy: 'Variable, souvent faible', freelance: 'Dépend du freelance' },
   { label: 'Intégration Shopify', konvert: 'Native, 1 clic', diy: 'Manuelle, copier-coller', freelance: 'Parfois incluse' },
-  { label: 'A/B Testing', konvert: 'Intégré & automatisé', diy: 'Impossible sans dev', freelance: 'En option payante' },
-  { label: 'Support', konvert: '24h, en français', diy: 'Forum, articles, YouTube', freelance: 'Selon dispo' },
+  { label: 'Support', konvert: 'Par email, en français', diy: 'Forum, articles, YouTube', freelance: 'Selon dispo' },
 ]
 
 function FeatureVisualContent({ id }: { id: string }) {
@@ -277,8 +248,8 @@ function FeatureVisualContent({ id }: { id: string }) {
       <div style={{ padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {/* Header */}
         <div style={{ background: '#1e1e2e', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>Analytics · Boutique Alpha</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.15)', borderRadius: 20, padding: '2px 8px' }}>● Live</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>Analytics · Exemple</span>
+          <span style={{ fontSize: 10, fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.15)', borderRadius: 20, padding: '2px 8px' }}>Exemple</span>
         </div>
         {/* KPIs */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
@@ -386,53 +357,6 @@ function FeatureVisualContent({ id }: { id: string }) {
             <span style={{ fontSize: 12 }}>🔒</span>
             <span style={{ fontSize: 10, fontWeight: 700, color: '#f97316' }}>OAuth Sécurisé</span>
           </div>
-        </div>
-      </div>
-    )
-  }
-
-  // ── A/B TESTING ─────────────────────────────────────────────────────────────
-  if (id === 'abtesting') {
-    return (
-      <div style={{ padding: '20px', height: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {/* Header */}
-        <div style={{ background: '#1e1e2e', borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>Test en cours</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: '#a78bfa', background: 'rgba(167,139,250,0.15)', borderRadius: 20, padding: '2px 8px' }}>847 visiteurs</span>
-        </div>
-        {/* 2 cartes */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, flex: 1 }}>
-          {/* Variante A */}
-          <div style={{ background: '#f9fafb', borderRadius: 12, border: '1px solid #e5e7eb', padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: '#6b7280', background: '#e5e7eb', borderRadius: 6, padding: '2px 7px' }}>Variante A</span>
-            </div>
-            <p style={{ fontSize: 12, fontWeight: 700, color: '#374151', margin: 0 }}>Acheter</p>
-            <p style={{ fontSize: 15, fontWeight: 900, color: '#6b7280', margin: 0 }}>3.2%</p>
-            <p style={{ fontSize: 9, color: '#9ca3af', margin: 0 }}>CVR actuel</p>
-            <div style={{ background: '#e5e7eb', borderRadius: 4, height: 6, overflow: 'hidden', marginTop: 'auto' }}>
-              <div style={{ width: '32%', height: '100%', background: '#9ca3af', borderRadius: 4 }} />
-            </div>
-          </div>
-          {/* Variante B — gagnant */}
-          <div style={{ background: 'rgba(91,71,245,0.06)', borderRadius: 12, border: '2px solid rgba(91,71,245,0.4)', padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: '#5B47F5', background: 'rgba(91,71,245,0.12)', borderRadius: 6, padding: '2px 7px' }}>Variante B</span>
-              <span style={{ fontSize: 9 }}>🏆</span>
-            </div>
-            <p style={{ fontSize: 12, fontWeight: 700, color: '#5B47F5', margin: 0 }}>Commander maintenant</p>
-            <p style={{ fontSize: 15, fontWeight: 900, color: '#5B47F5', margin: 0 }}>5.8%</p>
-            <p style={{ fontSize: 9, color: '#7c6af7', margin: 0 }}>CVR actuel</p>
-            <div style={{ background: 'rgba(91,71,245,0.15)', borderRadius: 4, height: 6, overflow: 'hidden', marginTop: 'auto' }}>
-              <div style={{ width: '58%', height: '100%', background: 'linear-gradient(90deg, #5B47F5, #7c6af7)', borderRadius: 4 }} />
-            </div>
-          </div>
-        </div>
-        {/* Footer */}
-        <div style={{ background: 'rgba(91,71,245,0.06)', borderRadius: 10, padding: '8px 12px', border: '1px solid rgba(91,71,245,0.15)' }}>
-          <p style={{ fontSize: 10, color: '#5B47F5', fontWeight: 600, margin: 0, textAlign: 'center' }}>
-            Significativité statistique : <strong>97%</strong> — Winner déclaré automatiquement
-          </p>
         </div>
       </div>
     )

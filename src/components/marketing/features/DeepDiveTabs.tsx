@@ -32,23 +32,6 @@ const DEEP_DIVE_TABS: DeepDiveTab[] = [
     ],
   },
   {
-    id: 'abtesting',
-    label: 'A/B Testing',
-    icon: null,
-    title: 'Un A/B testing qui travaille pour vous',
-    desc: "L'A/B testing manuel est chronophage et statistiquement risqué. KONVERT automatise tout : distribution du trafic, calcul de la significativité, et déclaration du gagnant — sans intervention de ta part.",
-    steps: [
-      { num: '1', title: 'Créez une variante en 1 clic', detail: 'Dupliquez une page existante, modifiez le titre, le CTA ou le layout. Chaque changement est tracké séparément.' },
-      { num: '2', title: 'KONVERT distribue le trafic', detail: 'Le trafic est divisé 50/50 automatiquement. Aucun code à ajouter, aucun plugin externe.' },
-      { num: '3', title: 'Le gagnant est déclaré automatiquement', detail: 'Après 1 000 visiteurs ou 95% de confiance statistique, KONVERT déclare la version gagnante et redirige tout le trafic.' },
-    ],
-    metrics: [
-      { value: '95%', label: 'Seuil de confiance statistique' },
-      { value: '1000', label: 'Visiteurs pour déclaration auto' },
-      { value: '50/50', label: 'Répartition du trafic par défaut' },
-    ],
-  },
-  {
     id: 'analytics',
     label: 'Analytics',
     icon: null,

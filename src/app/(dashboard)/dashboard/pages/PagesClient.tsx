@@ -11,6 +11,9 @@ import { decodeHtmlEntities } from '@/lib/utils/html'
 import { formatPagesCount } from './pages-count'
 import { formatPageDate, formatCount } from './format'
 
+// Page-level A/B split is not wired into published pages yet (see below).
+const AB_TEST_ENABLED = false
+
 type SortKey = 'created_desc' | 'created_asc' | 'views_desc' | 'title_asc'
 type StatusFilter = 'all' | 'draft' | 'published' | 'archived'
 
@@ -409,7 +412,12 @@ function PageActions({ page, title, onDelete }: { page: Page; title: string; onD
           <Eye className="w-4 h-4" />
         </a>
       )}
-      {page.status === 'published' ? (
+      {/* A/B test entry point hidden on purpose: no published or exported page
+          calls /api/ab, so traffic is never split between variants and a test
+          created here would never collect data. The /dashboard/pages/[id]/ab-test
+          screen and the API stay in place; re-enable once the published page
+          script fetches its variant from /api/ab. */}
+      {AB_TEST_ENABLED && (page.status === 'published' ? (
         <Link
           href={`/dashboard/pages/${page.id}/ab-test`}
           className="p-2 rounded-lg transition-colors text-gray-400 hover:text-purple-600 hover:bg-purple-50"
@@ -425,7 +433,7 @@ function PageActions({ page, title, onDelete }: { page: Page; title: string; onD
         >
           <FlaskConical className="w-4 h-4" />
         </span>
-      )}
+      ))}
       <Link
         href={`/dashboard/new?page_id=${page.id}`}
         className="p-2 rounded-lg transition-colors"

@@ -68,6 +68,7 @@ export async function POST(req: NextRequest) {
     // continue le traitement pour ne pas bloquer le webhook.
     console.warn('[webhook] processed_stripe_events insert:', dupErr.message)
   }
+  const idempotencyRowInserted = !dupErr
 
   const ph = getPostHog()
 
@@ -162,15 +163,15 @@ export async function POST(req: NextRequest) {
 
         // Downgrade vers 'free' (1 page/mois) — pas 'starter' qui est PAYANT.
         // Reset quota pour éviter de garder un quota Pro/Agency consommé.
-        await supabaseAdmin
+        must(await supabaseAdmin
           .from('subscriptions')
           .update({ status: 'canceled', plan: 'free' })
-          .eq('user_id', userId)
+          .eq('user_id', userId), 'subscriptions cancel')
 
-        await supabaseAdmin
+        must(await supabaseAdmin
           .from('users')
           .update({ plan: 'free', pages_used_this_month: 0 })
-          .eq('id', userId)
+          .eq('id', userId), 'users downgrade')
 
         ph?.capture({
           distinctId: userId,
@@ -185,10 +186,10 @@ export async function POST(req: NextRequest) {
         const subId = extractSubscriptionId(invoice)
         if (!subId) break
 
-        await supabaseAdmin
+        must(await supabaseAdmin
           .from('subscriptions')
           .update({ status: 'past_due' })
-          .eq('stripe_subscription_id', subId)
+          .eq('stripe_subscription_id', subId), 'subscriptions past_due')
 
         // distinctId = UUID Supabase (cohérent avec les autres events) plutôt
         // que le stripe_customer_id, sinon PostHog crée un profil orphelin.
@@ -220,10 +221,10 @@ export async function POST(req: NextRequest) {
           .single()
 
         if (sub?.user_id) {
-          await supabaseAdmin
+          must(await supabaseAdmin
             .from('users')
             .update({ pages_used_this_month: 0, quota_reset_at: new Date().toISOString() })
-            .eq('id', sub.user_id)
+            .eq('id', sub.user_id), 'users quota reset')
 
           ph?.capture({
             distinctId: sub.user_id,
@@ -235,15 +236,45 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (ph) await ph.shutdown()
+    if (ph) await ph.shutdown().catch(() => {})
     return NextResponse.json({ received: true })
   } catch (err) {
     console.error('[webhook] Erreur traitement:', err)
-    const Sentry = await import('@sentry/nextjs').catch(() => null)
-    Sentry?.captureException(err, { tags: { route: 'api/stripe/webhook' } })
-    // On retourne 200 pour empêcher Stripe de rejouer indéfiniment ;
-    // l'erreur est tracée Sentry → on l'investiguera après coup.
-    return NextResponse.json({ received: true, error: 'logged' })
+    Sentry.captureException(err, { tags: { route: 'api/stripe/webhook' }, extra: { eventId: event.id } })
+    // Échec : on retire la marque d'idempotence et on répond 500 pour que
+    // Stripe relance l'event (retries avec backoff jusqu'à 3 jours).
+    if (idempotencyRowInserted) {
+      const { error: delErr } = await supabaseAdmin
+        .from('processed_stripe_events')
+        .delete()
+        .eq('event_id', event.id)
+      if (delErr) console.error('[webhook] processed_stripe_events delete:', delErr.message)
+    }
+    if (ph) await ph.shutdown().catch(() => {})
+    return NextResponse.json({ received: false }, { status: 500 })
+  }
+}
+
+// Toute écriture Supabase du webhook doit réussir : sinon on lève pour que
+// l'event soit rejoué par Stripe au lieu d'être perdu silencieusement.
+function must<T extends { error: { message: string } | null }>(result: T, label: string): T {
+  if (result.error) throw new Error(`[webhook] ${label}: ${result.error.message}`)
+  return result
+}
+
+// Statut Stripe → statut stocké (contrainte subscriptions.status :
+// active | canceled | past_due | trialing).
+function toStoredStatus(status: Stripe.Subscription.Status): 'active' | 'canceled' | 'past_due' | 'trialing' {
+  switch (status) {
+    case 'active':
+    case 'trialing':
+      return status
+    case 'canceled':
+    case 'incomplete_expired':
+      return 'canceled'
+    default:
+      // past_due, unpaid, incomplete, paused
+      return 'past_due'
   }
 }
 
@@ -256,41 +287,53 @@ async function activateSubscription(
   // Récupérer la sub Stripe pour avoir la date de fin
   const stripeSub = await stripe.subscriptions.retrieve(subscriptionId)
 
-  await supabaseAdmin.from('subscriptions').upsert({
+  must(await supabaseAdmin.from('subscriptions').upsert({
     user_id:                userId,
     stripe_customer_id:     customerId,
     stripe_subscription_id: subscriptionId,
     plan,
     status:                 'active',
     current_period_end:     new Date(extractPeriodEnd(stripeSub) * 1000).toISOString(),
-  }, { onConflict: 'user_id' })
+  }, { onConflict: 'user_id' }), 'subscriptions upsert')
 
-  await supabaseAdmin
+  must(await supabaseAdmin
     .from('users')
     .update({ plan })
-    .eq('id', userId)
+    .eq('id', userId), 'users plan')
 }
 
+// Accès au plan payant selon le statut Stripe :
+// - active / trialing : plan payé appliqué ;
+// - past_due : on garde le plan pendant les relances automatiques de Stripe
+//   (carte expirée, fonds insuffisants ponctuels) — l'abonnement bascule
+//   ensuite en unpaid ou canceled, traités ci-dessous ;
+// - unpaid, incomplete, incomplete_expired, paused, canceled : plus de
+//   paiement en cours → retour au plan gratuit, sans attendre la suppression.
 async function updateSubscription(
   userId: string,
   plan: PlanType,
-  status: string,
+  status: Stripe.Subscription.Status,
   periodEnd: number
 ) {
-  await supabaseAdmin
+  must(await supabaseAdmin
     .from('subscriptions')
     .update({
       plan,
-      status,
+      status: toStoredStatus(status),
       current_period_end: new Date(periodEnd * 1000).toISOString(),
     })
-    .eq('user_id', userId)
+    .eq('user_id', userId), 'subscriptions update')
 
-  if (status === 'active') {
-    await supabaseAdmin
+  if (status === 'active' || status === 'trialing') {
+    must(await supabaseAdmin
       .from('users')
       .update({ plan })
-      .eq('id', userId)
+      .eq('id', userId), 'users plan')
+  } else if (status !== 'past_due') {
+    must(await supabaseAdmin
+      .from('users')
+      .update({ plan: 'free' })
+      .eq('id', userId), 'users downgrade')
   }
 }
 

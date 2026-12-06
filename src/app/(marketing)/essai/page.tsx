@@ -300,11 +300,8 @@ function EssaiContent() {
       clearInterval(interval)
 
       if (!res.ok) {
-        if (res.status === 409 && data.preview_id) {
-          // Page déjà générée → rediriger vers l'existante
-          router.push(`/preview/${data.preview_id}`)
-          return
-        }
+        // 409 = page déjà générée pour cet email : le lien est dans l'email
+        // reçu, l'API ne le renvoie plus (pas d'accès à la preview d'autrui).
         track.generateFailed('public', data.error || `HTTP ${res.status}`)
         setStep('product')
         // Si le scraper a explicitement échoué, on bascule l'user vers la

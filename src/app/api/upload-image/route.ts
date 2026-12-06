@@ -19,9 +19,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Authentification requise' }, { status: 401 })
   }
 
-  // Rate limit: 20 uploads/min — same budget as /api/upload, separate key space.
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
-  const rl = await rateLimitAsync(`upload-image:${user.id}:${ip}`, 20, 60_000)
+  // Rate limit: 20 uploads/min per account (not per IP) — same budget as /api/upload.
+  const rl = await rateLimitAsync(`upload-image:${user.id}`, 20, 60_000)
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Trop d'uploads, réessaie dans une minute." },
@@ -48,9 +47,15 @@ export async function POST(req: NextRequest) {
     const result = await uploadProductImage(file, user.id)
     return NextResponse.json(result)
   } catch (e) {
-    const message = e instanceof Error ? e.message : 'Upload error'
-    // Surface bucket-not-found clearly so ops knows the migration is missing.
-    const status = message.toLowerCase().includes('bucket') ? 500 : 400
-    return NextResponse.json({ error: message }, { status })
+    // Only fixed messages go back to the client; details stay in server logs.
+    const message = e instanceof Error ? e.message : ''
+    if (message.startsWith('File too large')) {
+      return NextResponse.json({ error: 'Fichier trop volumineux (10 Mo max)' }, { status: 400 })
+    }
+    if (message.startsWith('Unsupported type')) {
+      return NextResponse.json({ error: 'Format non supporté (JPG, PNG, WEBP, GIF, AVIF)' }, { status: 400 })
+    }
+    console.error('[/api/upload-image]', e)
+    return NextResponse.json({ error: 'Upload impossible' }, { status: 500 })
   }
 }

@@ -94,9 +94,6 @@ export async function POST(req: NextRequest) {
     console.error('[youcan/push]', err)
     const Sentry = await import('@sentry/nextjs').catch(() => null)
     Sentry?.captureException(err, { tags: { route: 'api/youcan/push' } })
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Erreur YouCan' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Erreur YouCan — réessaie ou reconnecte la boutique' }, { status: 500 })
   }
 }

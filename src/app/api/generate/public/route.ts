@@ -15,6 +15,8 @@ import type { ScrapedProduct } from '@/types'
 // et bloque la prompt injection à 500 KB (cf audit Madara P1-02).
 const MAX_PRODUCT_INPUT_BYTES = 16 * 1024
 
+const PUBLIC_NAME_RE = /^[\p{L}\p{M} '\-]{1,50}$/u
+
 // Vercel Pro + Fluid Compute = 90s — Bright Data AliExpress 50-65s + DeepSeek 18-22s
 export const maxDuration = 90
 
@@ -39,10 +41,22 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}))
 
-    const { email, name, url, product: productInput, turnstileToken } = body
+    const { email, url, product: productInput, turnstileToken } = body
+    const rawName: unknown = body?.name
 
     if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Email invalide' }, { status: 400 })
+    }
+
+    // Prénom optionnel : lettres, espaces, apostrophe et tiret uniquement
+    // (il est réinjecté dans les emails de la séquence preview).
+    let name: string | undefined
+    if (rawName !== undefined && rawName !== null && rawName !== '') {
+      const trimmed = typeof rawName === 'string' ? rawName.trim() : ''
+      if (!PUBLIC_NAME_RE.test(trimmed)) {
+        return NextResponse.json({ error: 'Prénom invalide' }, { status: 400 })
+      }
+      name = trimmed
     }
 
     // Captcha — bloque les bots avant la facture LLM. Bypass automatique
@@ -82,7 +96,7 @@ export async function POST(req: NextRequest) {
 
     if (existing) {
       return NextResponse.json(
-        { error: 'Une page a déjà été générée pour cet email.', preview_id: existing.id },
+        { error: 'Une page a déjà été générée pour cet email. Vérifie ta boîte mail.' },
         { status: 409 }
       )
     }
@@ -188,14 +202,8 @@ export async function POST(req: NextRequest) {
     // L'index unique partiel `public_previews_email_active_uniq` (migration 20260425)
     // bloque la 2e au niveau DB → on convertit en 409 propre.
     if (dbError?.code === '23505') {
-      const { data: dup } = await supabaseAdmin
-        .from('public_previews')
-        .select('id')
-        .eq('email', email.toLowerCase())
-        .gte('expires_at', new Date().toISOString())
-        .maybeSingle()
       return NextResponse.json(
-        { error: 'Une page a déjà été générée pour cet email.', preview_id: dup?.id },
+        { error: 'Une page a déjà été générée pour cet email. Vérifie ta boîte mail.' },
         { status: 409 }
       )
     }

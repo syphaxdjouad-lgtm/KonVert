@@ -1,4 +1,4 @@
-import { decodeHtmlEntities } from '@/lib/security/sanitize'
+import { escapeDecoded, escapeHtml, plainText } from './escape'
 // ─── Séquence email "Preview page gratuite" ─────────────────────────────────
 // 5 emails sur 7 jours — objectif : convertir en plan payant
 // Déclencheur : génération d'une page gratuite sans compte
@@ -73,9 +73,13 @@ function badge(text: string) {
 
 // ─── EMAIL J+0 — Livraison immédiate ─────────────────────────────────────────
 export function emailPreviewDelivery(name: string, previewUrl: string, productTitle: string, email: string) {
+  name = escapeHtml(name)
+  previewUrl = escapeHtml(previewUrl)
+  const rawProductTitle = productTitle
+  productTitle = escapeDecoded(productTitle)
   return {
     // Sujet = texte brut (pas du HTML) : on décode l'échappement du scraper
-    subject: `Voici ta page produit — ${decodeHtmlEntities(productTitle)}`,
+    subject: `Voici ta page produit — ${plainText(rawProductTitle)}`,
     html: layout(`
       ${badge('Ta page est prête')}
       ${h1(`${name}, ta page est générée.`)}
@@ -100,6 +104,9 @@ export function emailPreviewDelivery(name: string, previewUrl: string, productTi
 
 // ─── EMAIL J+1 — Valeur pédagogique ──────────────────────────────────────────
 export function emailPreviewDay1(name: string, previewUrl: string, productTitle: string, email: string) {
+  name = escapeHtml(name)
+  previewUrl = escapeHtml(previewUrl)
+  productTitle = escapeDecoded(productTitle)
   return {
     subject: `Pourquoi cette page va mieux convertir que la tienne`,
     html: layout(`
@@ -131,8 +138,12 @@ export function emailPreviewDay1(name: string, previewUrl: string, productTitle:
 
 // ─── EMAIL J+3 — Social proof ─────────────────────────────────────────────────
 export function emailPreviewDay3(name: string, previewUrl: string, productTitle: string, email: string) {
+  const rawName = name
+  name = escapeHtml(name)
+  previewUrl = escapeHtml(previewUrl)
+  productTitle = escapeDecoded(productTitle)
   return {
-    subject: `${name}, il a fait pareil que toi — voilà ce qui s'est passé`,
+    subject: `${plainText(rawName)}, il a fait pareil que toi — voilà ce qui s'est passé`,
     html: layout(`
       ${h1(`Il a généré sa page gratuite. Puis il a upgradé.`)}
 
@@ -155,6 +166,8 @@ export function emailPreviewDay3(name: string, previewUrl: string, productTitle:
 
 // ─── EMAIL J+5 — Mathématiques de la douleur ─────────────────────────────────
 export function emailPreviewDay5(name: string, previewUrl: string, email: string) {
+  name = escapeHtml(name)
+  previewUrl = escapeHtml(previewUrl)
   return {
     subject: `39€ vs ce que tu perds chaque semaine`,
     html: layout(`
@@ -184,6 +197,9 @@ export function emailPreviewDay5(name: string, previewUrl: string, email: string
 
 // ─── EMAIL J+7 — Dernière chance ──────────────────────────────────────────────
 export function emailPreviewDay7(name: string, previewUrl: string, productTitle: string, email: string) {
+  name = escapeHtml(name)
+  previewUrl = escapeHtml(previewUrl)
+  productTitle = escapeDecoded(productTitle)
   return {
     subject: `On supprime ta page dans 24h`,
     html: layout(`

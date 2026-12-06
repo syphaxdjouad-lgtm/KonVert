@@ -16,9 +16,9 @@ const BUCKET = 'pages-images'
 // Rate limit upload : prévient l'abus storage Supabase (5 MB × n requêtes = $ vite).
 // 20 uploads/min/user couvre largement les cas légitimes (création de page avec
 // 5-10 images + retries). Au-delà = probable script.
-async function checkRateLimit(userId: string, req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  const rl = await rateLimitAsync(`upload:${userId}:${ip}`, 20, 60_000)
+// Clé = user.id seul : un compte ne multiplie pas son budget en changeant d'IP.
+async function checkRateLimit(userId: string) {
+  const rl = await rateLimitAsync(`upload:${userId}`, 20, 60_000)
   if (rl.allowed) return null
   return NextResponse.json(
     { error: 'Trop d\'uploads, réessaie dans une minute.' },
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Authentification requise' }, { status: 401 })
   }
 
-  const limited = await checkRateLimit(user.id, req)
+  const limited = await checkRateLimit(user.id)
   if (limited) return limited
 
   let formData: FormData

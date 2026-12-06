@@ -1,5 +1,6 @@
 import { formatCount } from '@/lib/plan-limits-copy'
 import { PLAN_LIMITS } from '@/types'
+import { escapeHtml, plainText } from './escape'
 
 // ─── Base layout ────────────────────────────────────────────────────────────
 
@@ -57,9 +58,11 @@ function p(text: string) {
 
 // ─── Templates (utilisateurs avec compte) ────────────────────────────────────
 
-export function emailWelcome(name: string) {
+export function emailWelcome(rawName: string) {
+  const name = escapeHtml(rawName)
+  const subjectName = plainText(rawName)
   return {
-    subject: `Bienvenue sur KONVERT, ${name} 🎉`,
+    subject: `Bienvenue sur KONVERT, ${subjectName} 🎉`,
     html: layout(`
       ${h1(`Bienvenue ${name}, t'es dans la place.`)}
       ${p(`Ton compte est actif. Voilà comment démarrer :`)}
@@ -83,9 +86,10 @@ export function emailWelcome(name: string) {
   }
 }
 
-export function emailDay1(name: string) {
+export function emailDay1(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, comment créer ta première page en 60 secondes`,
+    subject: `${subjectName}, comment créer ta première page en 60 secondes`,
     html: layout(`
       ${h1(`T'as pas encore créé ta première page.`)}
       ${p(`Pas de pression — voilà exactement comment faire en moins de 60 secondes :`)}
@@ -114,9 +118,10 @@ export function emailDay1(name: string) {
   }
 }
 
-export function emailDay3(name: string) {
+export function emailDay3(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, t'as essayé le scraper ? ⚡`,
+    subject: `${subjectName}, t'as essayé le scraper ? ⚡`,
     html: layout(`
       ${h1(`Le scraper, t'as testé ?`)}
       ${p(`La fonctionnalité que nos utilisateurs adorent le plus : <strong style="color:#a78bfa;">le scraper automatique</strong>.`)}
@@ -129,9 +134,10 @@ export function emailDay3(name: string) {
   }
 }
 
-export function emailDay7(name: string) {
+export function emailDay7(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, comment ça se passe avec KONVERT ?`,
+    subject: `${subjectName}, comment ça se passe avec KONVERT ?`,
     html: layout(`
       ${h1(`Ça fait une semaine. Ton retour ?`)}
       ${p(`Tu utilises KONVERT depuis 7 jours. On veut savoir ce qui marche et ce qui peut être amélioré pour toi.`)}
@@ -151,9 +157,10 @@ export function emailDay7(name: string) {
   }
 }
 
-export function emailDay10(name: string) {
+export function emailDay10(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, tu utilises tout le potentiel de KONVERT ?`,
+    subject: `${subjectName}, tu utilises tout le potentiel de KONVERT ?`,
     html: layout(`
       ${h1(`Tu profites de tout ?`)}
       ${p(`Beaucoup d'utilisateurs ne connaissent pas encore toutes les fonctionnalités. Voilà ce que tu peux faire :`)}
@@ -179,9 +186,10 @@ export function emailDay10(name: string) {
   }
 }
 
-export function emailDay12(name: string) {
+export function emailDay12(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, besoin d'aide avec KONVERT ?`,
+    subject: `${subjectName}, besoin d'aide avec KONVERT ?`,
     html: layout(`
       ${h1(`On peut t'aider.`)}
       ${p(`Si tu n'as pas encore trouvé ton rythme avec KONVERT, on est là. Voilà ce que tu gardes avec ton plan :`)}
@@ -201,9 +209,10 @@ export function emailDay12(name: string) {
   }
 }
 
-export function emailDay13(name: string) {
+export function emailDay13(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, une offre spéciale pour toi`,
+    subject: `${subjectName}, une offre spéciale pour toi`,
     html: layout(`
       ${h1(`On a quelque chose pour toi.`)}
       ${p(`Pour te remercier d'utiliser KONVERT, voilà une offre exclusive :`)}
@@ -221,9 +230,10 @@ export function emailDay13(name: string) {
   }
 }
 
-export function emailDay14(name: string) {
+export function emailDay14(rawName: string) {
+  const subjectName = plainText(rawName)
   return {
-    subject: `${name}, ton avis compte pour nous`,
+    subject: `${subjectName}, ton avis compte pour nous`,
     html: layout(`
       ${h1(`Comment s'est passée ton expérience ?`)}
       ${p(`Tu utilises KONVERT depuis deux semaines. On aimerait avoir ton retour pour continuer à améliorer le produit.`)}
@@ -262,7 +272,12 @@ export function emailStoreBuilderAudit(params: {
   /** Fourni uniquement au checkpoint J+30 — score du checkpoint J+7 précédent. */
   previousScore?: number
 }) {
-  const { name, shopDomain, checkpoint, score, band, topRecommendations, previousScore } = params
+  const { checkpoint, band, topRecommendations } = params
+  const name = escapeHtml(params.name)
+  const subjectName = plainText(params.name)
+  const shopDomain = escapeHtml(params.shopDomain)
+  const score = Number(params.score)
+  const previousScore = typeof params.previousScore === 'number' ? Number(params.previousScore) : undefined
   const checkpointLabel = checkpoint === 'j7' ? 'J+7' : 'J+30'
 
   const recosList = topRecommendations.length
@@ -271,7 +286,7 @@ export function emailStoreBuilderAudit(params: {
           (r) => `
         <tr>
           <td style="padding:10px 0;border-bottom:1px solid rgba(139,92,246,0.1);font-size:14px;color:rgba(196,181,253,0.9);">
-            <strong style="color:#fff;">${r.label}</strong><br/>${r.recommendation}
+            <strong style="color:#fff;">${escapeHtml(r.label)}</strong><br/>${escapeHtml(r.recommendation)}
           </td>
         </tr>`
         )
@@ -288,7 +303,7 @@ export function emailStoreBuilderAudit(params: {
       : ''
 
   return {
-    subject: `${name}, ton audit boutique — Score ${score}/100 [${checkpointLabel}]`,
+    subject: `${subjectName}, ton audit boutique — Score ${score}/100 [${checkpointLabel}]`,
     html: layout(`
       ${h1(`Bilan de ta boutique ${checkpointLabel} après l'installation`)}
       ${p(`Salut ${name}, voici où en est <strong style="color:#a78bfa;">${shopDomain}</strong> :`)}

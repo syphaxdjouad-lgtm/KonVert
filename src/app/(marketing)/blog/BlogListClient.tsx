@@ -95,8 +95,10 @@ export default function BlogListClient({ articles, categories }: Props) {
                   className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4"
                   style={{ color: '#9ca3af' }}
                 />
+                <label htmlFor="blog-search" className="sr-only">Rechercher un article</label>
                 <input
-                  type="text"
+                  id="blog-search"
+                  type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Rechercher un article..."
@@ -285,7 +287,9 @@ export default function BlogListClient({ articles, categories }: Props) {
             Une newsletter pensée pour les e-commerçants.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <label htmlFor="blog-newsletter-email" className="sr-only">Votre email</label>
             <input
+              id="blog-newsletter-email"
               type="email"
               placeholder="votre@email.com"
               className="flex-1 px-5 py-3.5 rounded-full text-sm outline-none text-white"

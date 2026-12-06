@@ -6,7 +6,8 @@ import { PLAN_LIMITS } from '@/types'
 
 export const metadata: Metadata = {
   title: 'Conditions Générales de Vente',
-  description: 'CGV du service Konvert — konvertpilot.com',
+  description:
+    "Conditions générales de vente de KONVERT : offres et tarifs, souscription et paiement, rétractation, résiliation, facturation, support et droit applicable.",
   alternates: { canonical: '/legal/cgv' },
 }
 
@@ -47,7 +48,7 @@ export default function CGVPage() {
                 <tr className="border-b border-gray-100">
                   <td className="py-3 pr-4 font-semibold">Starter</td>
                   <td className="py-3 pr-4">39 euros/mois</td>
-                  <td className="py-3">75 pages/mois, 2 boutiques, {TEMPLATE_COUNT}+ templates, export HTML</td>
+                  <td className="py-3">75 pages/mois, 2 boutiques, {TEMPLATE_COUNT} templates, export HTML</td>
                 </tr>
                 <tr className="border-b border-gray-100">
                   <td className="py-3 pr-4 font-semibold">Pro</td>

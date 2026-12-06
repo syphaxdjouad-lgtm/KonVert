@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Créer mon compte KONVERT — Landing pages e-commerce IA',
     description: 'Génère des pages produit qui convertissent en 30 secondes. Starter à 39€/mois, satisfait ou remboursé.',
+    // A segment-level openGraph replaces the root one, so the image must be repeated here.
+    images: [{ url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'}/opengraph-image`, width: 1200, height: 630, alt: 'KONVERT' }],
   },
   alternates: {
     canonical: `${process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'}/signup`,

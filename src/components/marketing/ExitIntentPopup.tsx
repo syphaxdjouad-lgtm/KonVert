@@ -1,5 +1,6 @@
 'use client'
 
+import { frValidation } from '@/components/marketing/fr-validation'
 import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { X, CheckCircle } from 'lucide-react'
@@ -160,7 +161,10 @@ export default function ExitIntentPopup() {
               </div>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+                <label htmlFor="exit-intent-email" className="sr-only">Ton email</label>
                 <input
+                  id="exit-intent-email"
+                  {...frValidation}
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { frValidation } from '@/components/marketing/fr-validation'
 import Link from 'next/link'
 import { Mail, MessageSquare, MapPin, ArrowRight, Check, Clock, Zap, Building2 } from 'lucide-react'
 
@@ -223,8 +224,11 @@ export default function ContactPage() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">Nom *</label>
+                    <label htmlFor="contact-name" className="block text-xs font-semibold text-gray-700 mb-1.5">Nom *</label>
                     <input
+                      id="contact-name"
+                      name="name"
+                      {...frValidation}
                       required
                       type="text"
                       value={form.name}
@@ -234,8 +238,11 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">Email *</label>
+                    <label htmlFor="contact-email" className="block text-xs font-semibold text-gray-700 mb-1.5">Email *</label>
                     <input
+                      id="contact-email"
+                      name="email"
+                      {...frValidation}
                       required
                       type="email"
                       value={form.email}
@@ -247,8 +254,11 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Sujet *</label>
+                  <label htmlFor="contact-subject" className="block text-xs font-semibold text-gray-700 mb-1.5">Sujet *</label>
                   <select
+                    id="contact-subject"
+                    name="subject"
+                    {...frValidation}
                     required
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
@@ -262,8 +272,11 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Message *</label>
+                  <label htmlFor="contact-message" className="block text-xs font-semibold text-gray-700 mb-1.5">Message *</label>
                   <textarea
+                    id="contact-message"
+                    name="message"
+                    {...frValidation}
                     required
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}

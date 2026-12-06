@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect, useRef, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import * as Sentry from '@sentry/nextjs'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ import { track } from '@/lib/analytics'
 import { pixels } from '@/lib/tracking/pixels'
 import { Check, Lock, CreditCard, ShieldCheck } from 'lucide-react'
 import TrustBadges from '@/components/marketing/TrustBadges'
-import { TEMPLATE_COUNT } from '@/lib/templates'
+import { TEMPLATE_COUNT } from '@/lib/templates/count'
 import { readJson } from '@/lib/http/read-json'
 import { pagesPerMonth, connectedStores } from '@/lib/plan-limits-copy'
 
@@ -41,7 +41,7 @@ const PLANS = [
     features: [
       pagesPerMonth('starter'),
       connectedStores('starter'),
-      `${TEMPLATE_COUNT}+ templates`,
+      `${TEMPLATE_COUNT} templates`,
       'Génération copy AI',
       'Export HTML',
       'Support email',
@@ -129,12 +129,22 @@ function withStoreBuilder(plans: typeof PLANS, lines: { pro: string; agency: str
   )
 }
 
+// Query string read on the client only. useSearchParams() inside a Suspense
+// boundary made the whole hero + plans bail out of static rendering (empty
+// fallback, then a full-height layout shift on hydration: CLS ~1.0). The
+// server snapshot is '' so the prerendered HTML already contains the plans.
+const noopSubscribe = () => () => {}
+function useClientSearchParams(): URLSearchParams {
+  const search = useSyncExternalStore(noopSubscribe, () => window.location.search, () => '')
+  return new URLSearchParams(search)
+}
+
 function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: string; agency: string } | null }) {
   const plans                   = withStoreBuilder(PLANS, storeBuilder)
   const [loading, setLoading]   = useState<string | null>(null)
   const [annual, setAnnual]     = useState(false)
   const router                  = useRouter()
-  const searchParams            = useSearchParams()
+  const searchParams            = useClientSearchParams()
   const canceled                = searchParams.get('canceled')
   // autocheckout : flag posé par le emailRedirectTo de signup. Quand l'user
   // confirme son email, Supabase le redirige ici avec ce param + une session
@@ -489,8 +499,6 @@ export default function PricingHeroAndPlans({
   storeBuilder?: { pro: string; agency: string } | null
 }) {
   return (
-    <Suspense fallback={null}>
-      <PricingHeroAndPlansContent storeBuilder={storeBuilder} />
-    </Suspense>
+    <PricingHeroAndPlansContent storeBuilder={storeBuilder} />
   )
 }

@@ -57,7 +57,7 @@ const PLANS = [
     popular:      true,
     enterprise:   false,
     tagline:      'Pour scaler au rythme de tes campagnes.',
-    desc:         'Publie autant de pages que tes campagnes l\'exigent, avec analytics et A/B test intégrés. Ton time-to-market arrête de dépendre du planning de quelqu\'un d\'autre.',
+    desc:         'Publie autant de pages que tes campagnes l\'exigent, avec les analytics de conversion intégrés. Ton time-to-market arrête de dépendre du planning de quelqu\'un d\'autre.',
     features: [
       pagesPerMonth('pro'),
       connectedStores('pro'),
@@ -199,7 +199,7 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
       // Maintenant : toast visible + Sentry pour qu'on soit alerté en prod.
       const message = err instanceof Error ? err.message : 'Erreur lors du paiement.'
       toast.error(message, {
-        description: 'Réessaie ou contacte support@konvertpilot.com si ça persiste.',
+        description: 'Réessaie ou contacte contact@konvertpilot.com si ça persiste.',
       })
       Sentry.captureException(err, { tags: { component: 'pricing/handleCheckout' }, extra: { plan, annual } })
       setLoading(null)

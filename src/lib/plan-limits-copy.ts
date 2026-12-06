@@ -15,3 +15,18 @@ export function connectedStores(plan: PlanType): string {
   const n = PLAN_LIMITS[plan].stores
   return `${formatCount(n)} store${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}`
 }
+
+type PaidPlan = Exclude<PlanType, 'free'>
+
+/** Prix mensuels publics (hors annuel). Vérifiés contre PLAN_NAMES (Stripe) par test. */
+export const PLAN_MONTHLY_PRICE_EUR: Record<PaidPlan, number> = {
+  starter: 39,
+  pro: 79,
+  agency: 199,
+}
+
+/** Coût d'une page à quota plein : prix mensuel / pages du mois, ex. "0,52 €". */
+export function costPerPage(plan: PaidPlan): string {
+  const value = PLAN_MONTHLY_PRICE_EUR[plan] / PLAN_LIMITS[plan].pages
+  return `${value.toFixed(2).replace('.', ',')} €`
+}

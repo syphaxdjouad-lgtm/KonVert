@@ -5,7 +5,7 @@ import { TEMPLATE_COUNT } from '@/lib/templates'
 import PricingHeroAndPlans from '@/components/marketing/pricing/PricingHeroAndPlans'
 import PricingFaqAccordion from '@/components/marketing/pricing/PricingFaqAccordion'
 import { getStoreBuilderPricingLines } from '@/lib/store-builder/pricing-copy'
-import { formatCount } from '@/lib/plan-limits-copy'
+import { formatCount, costPerPage } from '@/lib/plan-limits-copy'
 import { PLAN_LIMITS } from '@/types'
 
 /* ─── COMPARE ROWS — KONVERT vs DIY vs Freelance ────────────────────── */
@@ -13,15 +13,12 @@ import { PLAN_LIMITS } from '@/types'
 // Section 3.3 : c'est l'argument JTBD prioritaire pour Marie/Thomas, pas le
 // prix (qui vient en confirmation, en second).
 const COMPARE_ROWS = [
-  { label: 'Délai de mise en ligne',  konvert: '30 secondes',      diy: 'Dépend de ta charge (souvent plusieurs jours)', freelance: '3 à 10 jours en moyenne' },
-  { label: 'Temps par page produit',  konvert: '30 secondes',      diy: '2-4 heures',        freelance: '2-5 jours' },
-  { label: 'Coût par page',           konvert: '< 0,15€',          diy: 'Temps = argent',     freelance: '150-500€' },
+  { label: 'Délai de mise en ligne',  konvert: '30 secondes',      diy: 'Dépend de ta charge', freelance: 'Selon son planning' },
+  { label: 'Coût par page (quota plein)', konvert: `${costPerPage('starter')} (Starter) · ${costPerPage('pro')} (Pro) · ${costPerPage('agency')} (Agency)`, diy: 'Ton temps', freelance: 'Sur devis' },
   { label: 'Qualité copy',            konvert: 'IA e-commerce',    diy: 'Variable',            freelance: 'Variable selon profil' },
   { label: 'Intégration Shopify',     konvert: '1 clic natif',     diy: 'Manuel + code',      freelance: 'Dépend du freelance' },
-  { label: 'A/B testing',             konvert: 'Intégré',          diy: 'Outil externe payant', freelance: 'Non inclus' },
-  { label: 'Scalabilité',             konvert: 'Illimitée',        diy: 'Limitée par le temps', freelance: 'Coût x pages' },
   { label: 'Analytics intégrés',      konvert: 'Oui (Pro+)',       diy: 'Non',                freelance: 'Non inclus' },
-  { label: 'Support',                 konvert: 'Dédié inclus',     diy: 'Seul',               freelance: 'Hors contrat' },
+  { label: 'Support',                 konvert: 'Email inclus',     diy: 'Seul',               freelance: 'Selon contrat' },
 ]
 
 /* ─── FAQ CONTENT (réutilisé par UI + Schema FAQPage) ─────────────────────
@@ -120,14 +117,13 @@ export default function PricingPage() {
               { feature: 'White-label',      values: [false, false, true, true] },
               { feature: 'Multi-clients',    values: [false, false, true, true] },
               { feature: 'Rapports PDF',     values: [false, false, true, true] },
-              { feature: 'SLA garanti',      values: [false, false, false, true] },
               { feature: 'Account manager', values: [false, false, false, true] },
-              { feature: 'Support',          values: ['Email 48h', 'Prioritaire 24h', 'Dédié', 'Dédié + SLA'] },
-            ].map(({ feature, values }, rowIdx) => (
+              { feature: 'Support',          values: ['Email', 'Email prioritaire', 'Dédié', 'Dédié'] },
+            ].map(({ feature, values }, rowIdx, rows) => (
               <div
                 key={feature}
                 className="grid grid-cols-5 border-b border-gray-50 hover:bg-gray-50 transition-colors"
-                style={{ borderBottomColor: rowIdx === 12 ? 'transparent' : undefined }}
+                style={{ borderBottomColor: rowIdx === rows.length - 1 ? 'transparent' : undefined }}
               >
                 <div className="p-3.5 text-sm text-gray-600 font-medium">{feature}</div>
                 {values.map((val, i) => (
@@ -269,7 +265,7 @@ export default function PricingPage() {
           Stripe · Annulation à tout moment · Sans engagement
         </p>
         <p className="mt-2 text-sm font-semibold text-green-700">
-          <ShieldCheck className="inline w-3.5 h-3.5 mr-1" /> Satisfait ou remboursé 30 jours — Sans question
+          <ShieldCheck className="inline w-3.5 h-3.5 mr-1" /> Satisfait ou remboursé 30 jours : remboursement intégral sur simple demande
         </p>
       </div>
 
@@ -283,7 +279,7 @@ export default function PricingPage() {
             <Link href="/" className="hover:text-gray-700 transition-colors">Accueil</Link>
             <Link href="/legal/mentions" className="hover:text-gray-700 transition-colors">Mentions légales</Link>
             <Link href="/legal/privacy" className="hover:text-gray-700 transition-colors">Confidentialité</Link>
-            <a href="mailto:support@konvertpilot.com" className="hover:text-gray-700 transition-colors">Support</a>
+            <a href="mailto:contact@konvertpilot.com" className="hover:text-gray-700 transition-colors">Support</a>
           </div>
           <p className="text-xs text-gray-300">© 2026 KONVERT</p>
         </div>

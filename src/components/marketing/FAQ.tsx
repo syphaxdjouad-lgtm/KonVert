@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
 import { safeJsonLd } from '@/lib/security/json-ld'
+import { PLAN_MONTHLY_PRICE_EUR, costPerPage } from '@/lib/plan-limits-copy'
+import { PLAN_LIMITS } from '@/types'
 
 const FAQ_ITEMS = [
   {
@@ -23,7 +25,7 @@ const FAQ_ITEMS = [
   {
     question: 'Quelle est la différence avec un freelance ou Fiverr ?',
     answer:
-      "Un freelance prend 3 à 10 jours, facture entre 150€ et 800€ par page, et tu dois lui expliquer ton produit, valider les maquettes, faire des allers-retours. KONVERT génère une page optimisée en 30 secondes, pour quelques euros par page, disponible 24h/24. Et si tu veux modifier, tu regénères instantanément.",
+      `Avec un freelance, il faut lui expliquer ton produit, valider les maquettes et faire des allers-retours, et le délai comme le prix dépendent de son planning. KONVERT génère la page dès que tu colles l'URL, à toute heure. À quota plein, une page revient à environ ${costPerPage('starter')} en Starter (${PLAN_MONTHLY_PRICE_EUR.starter} € pour ${PLAN_LIMITS.starter.pages} pages) et ${costPerPage('pro')} en Pro (${PLAN_MONTHLY_PRICE_EUR.pro} € pour ${PLAN_LIMITS.pro.pages} pages). Et si tu veux modifier, tu regénères.`,
   },
   {
     question: 'Puis-je annuler à tout moment ?',

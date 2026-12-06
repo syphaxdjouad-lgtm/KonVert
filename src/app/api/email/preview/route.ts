@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       to: email,
       subject: emailContent.subject,
       html: emailContent.html,
-      from: 'KONVERT <hello@konvertpilot.com>',
+      from: 'KONVERT <contact@konvertpilot.com>',
     })
 
     return NextResponse.json({ sent: true })

@@ -22,14 +22,13 @@ export const organizationSchema = {
   contactPoint: [
     {
       '@type': 'ContactPoint',
-      email: 'support@konvertpilot.com',
+      email: 'contact@konvertpilot.com',
       contactType: 'customer support',
       availableLanguage: ['French', 'English', 'Arabic'],
     },
   ],
   sameAs: [
     'https://twitter.com/konvertapp',
-    'https://www.linkedin.com/company/lunanco',
   ],
 } as const
 
@@ -80,7 +79,7 @@ export function softwareApplicationSchema() {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'KONVERT',
-    description: 'Génère des fiches produit et landing pages e-commerce optimisées en 30 secondes — prêtes pour Shopify, WooCommerce, YouCan.',
+    description: 'Génère des fiches produit et landing pages e-commerce optimisées en moins d’une minute — prêtes pour Shopify, WooCommerce, YouCan.',
     url: APP_URL,
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'E-commerce conversion software',
@@ -92,9 +91,8 @@ export function softwareApplicationSchema() {
       'Scraping anti-bot AliExpress, Amazon, Alibaba',
       'Templates de landing pages e-commerce',
       'Connexion native Shopify, WooCommerce, YouCan',
-      'A/B testing intégré jusqu\'à 4 variantes',
       'Export HTML standalone',
-      'Multi-langue (9 langues)',
+      'Multi-langue (8 langues)',
       'Mode white-label pour agences',
     ],
   } as const

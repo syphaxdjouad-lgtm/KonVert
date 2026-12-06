@@ -37,7 +37,7 @@ export default function OnboardingChecklist({ pagesCount, storesCount, published
     {
       id: 'create_page',
       label: 'Créer ta première page de vente',
-      desc: 'Colle une URL produit AliExpress, Amazon ou Alibaba — la page se génère en 30 secondes.',
+      desc: 'Colle une URL produit AliExpress, Amazon ou Alibaba — la page se génère en moins d’une minute.',
       href: '/dashboard/new',
       cta: 'Créer une page →',
       done: pagesCount > 0,

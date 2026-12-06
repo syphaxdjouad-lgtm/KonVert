@@ -22,11 +22,11 @@ const DEEP_DIVE_TABS: DeepDiveTab[] = [
     desc: "KONVERT utilise un moteur IA spécialisé dans le copywriting e-commerce. En analysant ton URL produit, il extrait les informations clés et génère un copy optimisé pour la conversion.",
     steps: [
       { num: '1', title: 'Tu colles l\'URL produit', detail: 'KONVERT scrape automatiquement le titre, les images, le prix, la description et les avis.' },
-      { num: '2', title: 'L\'IA analyse et génère', detail: 'Le moteur IA identifie les arguments de vente clés, les objections possibles et rédige une page complète en 30 secondes.' },
+      { num: '2', title: 'L\'IA analyse et génère', detail: 'Le moteur IA identifie les arguments de vente clés, les objections possibles et rédige une page complète en moins d’une minute.' },
       { num: '3', title: 'Tu personnalises et publies', detail: 'Édite chaque bloc dans le builder, choisis un template et publie en 1 clic sur ta boutique.' },
     ],
     metrics: [
-      { value: '30s', label: 'Temps moyen de génération' },
+      { value: '< 1 min', label: 'Temps moyen de génération' },
       { value: '1 clic', label: 'Publication sur ta boutique' },
       { value: String(UI_LANG_COUNT), label: 'Langues supportées' },
     ],

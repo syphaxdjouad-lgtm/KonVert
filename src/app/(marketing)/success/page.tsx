@@ -150,7 +150,7 @@ export default async function SuccessPage({
           {
             icon:  <BookOpen className="w-5 h-5" />,
             title: "L'IA génère tout",
-            desc:  'Copy, titres, FAQ en 30s',
+            desc:  'Copy, titres, FAQ en moins d’une minute',
             color: '#2563eb',
             bg:    'rgba(37,99,235,0.08)',
           },

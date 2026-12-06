@@ -13,7 +13,7 @@ import { PLAN_LIMITS } from '@/types'
 // Section 3.3 : c'est l'argument JTBD prioritaire pour Marie/Thomas, pas le
 // prix (qui vient en confirmation, en second).
 const COMPARE_ROWS = [
-  { label: 'Délai de mise en ligne',  konvert: '30 secondes',      diy: 'Dépend de ta charge', freelance: 'Selon son planning' },
+  { label: 'Délai de mise en ligne',  konvert: 'moins d’une minute',      diy: 'Dépend de ta charge', freelance: 'Selon son planning' },
   { label: 'Coût par page (quota plein)', konvert: `${costPerPage('starter')} (Starter) · ${costPerPage('pro')} (Pro) · ${costPerPage('agency')} (Agency)`, diy: 'Ton temps', freelance: 'Sur devis' },
   { label: 'Qualité copy',            konvert: 'IA e-commerce',    diy: 'Variable',            freelance: 'Variable selon profil' },
   { label: 'Intégration Shopify',     konvert: '1 clic natif',     diy: 'Manuel + code',      freelance: 'Dépend du freelance' },
@@ -258,7 +258,7 @@ export default function PricingPage() {
           className="focus-konvert inline-flex items-center gap-2 font-bold px-10 py-4 rounded-lg text-white text-base transition-colors"
           style={{ background: 'linear-gradient(135deg, #5B47F5, #7c6af7)', boxShadow: '0 4px 20px rgba(91,71,245,0.35)' }}
         >
-          Génère ta première page (30s, sans compte)
+          Génère ta première page (moins d’une minute, sans compte)
           <ArrowRight className="w-4 h-4" />
         </Link>
         <p className="mt-3 text-sm text-slate-400">

@@ -28,12 +28,12 @@ export const metadata: Metadata = {
     default: 'KONVERT — Tes produits méritent des pages qui vendent',
   },
   description:
-    'Génère ta fiche produit et landing page optimisées en 30 secondes. SEO, mobile, conversion — prêt à copier-coller sur ta boutique Shopify.',
+    'Génère ta fiche produit et landing page optimisées en moins d’une minute. SEO, mobile, conversion — prêt à copier-coller sur ta boutique Shopify.',
   keywords: ['landing page', 'dropshipping', 'shopify', 'woocommerce', 'conversion', 'IA', 'aliexpress', 'amazon', 'fiche produit'],
   openGraph: {
     title: 'KONVERT — Tes produits méritent des pages qui vendent',
     description:
-      'Génère ta fiche produit et landing page optimisées en 30 secondes. SEO, mobile, conversion — prêt à copier-coller sur ta boutique Shopify.',
+      'Génère ta fiche produit et landing page optimisées en moins d’une minute. SEO, mobile, conversion — prêt à copier-coller sur ta boutique Shopify.',
     type: 'website',
     siteName: 'KONVERT',
     images: [{ url: `${APP_URL}/opengraph-image`, width: 1200, height: 630 }],
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'KONVERT — Tes produits méritent des pages qui vendent',
     description:
-      'Génère ta fiche produit et landing page optimisées en 30 secondes. SEO, mobile, conversion — prêt à copier-coller sur ta boutique Shopify.',
+      'Génère ta fiche produit et landing page optimisées en moins d’une minute. SEO, mobile, conversion — prêt à copier-coller sur ta boutique Shopify.',
     images: [`${APP_URL}/opengraph-image`],
   },
   icons: {

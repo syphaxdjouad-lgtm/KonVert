@@ -43,7 +43,7 @@ const DARK_CARDS = [
       </svg>
     ),
     title: 'Copy IA qui vend vraiment',
-    desc: 'Titre accrocheur, bénéfices, FAQ, CTA — l\'IA rédige un copy haute conversion en 30s, adapté à ton produit et à ton audience.',
+    desc: 'Titre accrocheur, bénéfices, FAQ, CTA — l\'IA rédige un copy haute conversion en moins d’une minute, adapté à ton produit et à ton audience.',
   },
   {
     icon: (

@@ -64,7 +64,7 @@ export function TrustBar() {
    PROOF SECTION
 ═══════════════════════════════════════════════════════════════════════════ */
 const PROOF_STATS = [
-  { value: '< 30s',              label: 'pour générer une page complète' },
+  { value: '< 1 min',              label: 'pour générer une page complète' },
   { value: `${TEMPLATE_COUNT}`, label: 'templates optimisés conversion' },
   { value: '3',                  label: 'plateformes : Shopify, WooCommerce, YouCan' },
 ]
@@ -86,7 +86,7 @@ export function ProofSection() {
               </span>
             </h2>
             <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed max-w-lg">
-              KONVERT génère des pages produit optimisées conversion en quelques secondes — scraping, copy IA, mise en forme. Tu publies directement sur ta boutique sans toucher au code.
+              KONVERT génère des pages produit optimisées conversion en moins d’une minute — scraping, copy IA, mise en forme. Tu publies directement sur ta boutique sans toucher au code.
             </p>
           </div>
 
@@ -125,7 +125,7 @@ const FEATURES = [
     Icon: Robot,
     color: '#5B47F5',
     bg: 'rgba(91,71,245,0.08)',
-    title: 'Page générée en 30 secondes',
+    title: 'Page générée en moins d’une minute',
     desc: 'Colle l\'URL du produit. L\'IA analyse, rédige le titre, les bénéfices, la FAQ et le CTA. Ta page est prête avant ton café.',
     tooltip: 'L\'IA génère titre, bénéfices, FAQ et CTA',
   },
@@ -225,7 +225,7 @@ const STEPS = [
   {
     num: '02',
     Icon: Sparkle,
-    title: 'L\'IA rédige en 30 secondes',
+    title: 'L\'IA rédige en moins d’une minute',
     desc: 'Titre accrocheur, bénéfices, FAQ, CTA — tout généré et optimisé pour convertir.',
   },
   {
@@ -251,7 +251,7 @@ export function HowItWorks() {
             Une URL produit. Une page qui vend.
           </h2>
           <p className="reveal delay-2 text-lg text-white/60 max-w-xl mx-auto">
-            Tu colles un lien — l&apos;IA scrape, rédige, structure. Ta page est prête en 30 secondes.
+            Tu colles un lien — l&apos;IA scrape, rédige, structure. Ta page est prête en moins d’une minute.
           </p>
         </div>
 
@@ -1072,7 +1072,7 @@ export function Testimonials() {
             Vois le résultat avant de croire la promesse.
           </h2>
           <p className="reveal delay-2 text-lg text-white/60 max-w-xl mx-auto">
-            Colle l&apos;URL d&apos;un produit. KONVERT génère la page en 30 secondes, sous tes yeux. Aucune inscription requise.
+            Colle l&apos;URL d&apos;un produit. KONVERT génère la page en moins d’une minute, sous tes yeux. Aucune inscription requise.
           </p>
         </div>
 

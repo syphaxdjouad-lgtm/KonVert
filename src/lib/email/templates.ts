@@ -68,7 +68,7 @@ export function emailWelcome(rawName: string) {
       ${p(`Ton compte est actif. Voilà comment démarrer :`)}
 
       <table style="width:100%;margin:24px 0;">
-        ${['Colle un lien AliExpress/Amazon → KONVERT scrape le produit', 'L\'IA génère le copy de ta landing page en 30 secondes', 'Connecte ton Shopify et publie en 1 clic'].map((step, i) => `
+        ${['Colle un lien AliExpress/Amazon → KONVERT scrape le produit', 'L\'IA génère le copy de ta landing page en moins d’une minute', 'Connecte ton Shopify et publie en 1 clic'].map((step, i) => `
         <tr>
           <td style="padding:10px 0;border-bottom:1px solid rgba(139,92,246,0.1);">
             <span style="display:inline-flex;align-items:center;gap:12px;">

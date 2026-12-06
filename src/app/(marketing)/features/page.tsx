@@ -16,8 +16,8 @@ const FEATURES_MAIN = [
     icon: Robot,
     badge: 'IA Native',
     title: 'Génération IA Native',
-    subtitle: 'Le copy parfait. En 30 secondes.',
-    desc: "KONVERT utilise un moteur IA de dernière génération spécialisé pour le copywriting e-commerce. Accroche percutante, proposition de valeur unique, liste de bénéfices, FAQ personnalisée, CTA optimisés. Tout en 30 secondes.",
+    subtitle: 'Le copy parfait. En moins d’une minute.',
+    desc: "KONVERT utilise un moteur IA de dernière génération spécialisé pour le copywriting e-commerce. Accroche percutante, proposition de valeur unique, liste de bénéfices, FAQ personnalisée, CTA optimisés. Tout en moins d’une minute.",
     details: [
       'Copy entièrement personnalisé par produit',
       'Adapté à ta niche et audience cible',
@@ -25,7 +25,7 @@ const FEATURES_MAIN = [
       'Rééditable manuellement dans le builder',
     ],
     stats: [
-      { value: '30s', label: 'Génération' },
+      { value: '< 1 min', label: 'Génération' },
       { value: String(UI_LANG_COUNT), label: 'Langues' },
       { value: '30 j', label: 'Satisfait ou remboursé' },
     ],
@@ -165,14 +165,14 @@ const FEATURES_MAIN = [
 const OTHER_FEATURES = [
   { icon: Lightning,   title: 'Builder drag & drop',       desc: 'Éditez chaque section visuellement après la génération.',  tooltip: 'Glissez-déposez chaque bloc sans coder' },
   { icon: ShieldCheck, title: 'Sécurité enterprise',        desc: 'OAuth, chiffrement AES-256, conformité RGPD.',             tooltip: 'Données chiffrées AES-256, conformité RGPD' },
-  { icon: Clock,       title: 'Génération en 30 secondes',  desc: "Le record absolu vs n'importe quel outil concurrent.",     tooltip: 'De l\'URL au copy complet en 30 secondes' },
+  { icon: Clock,       title: 'Génération en moins d’une minute',  desc: "Le record absolu vs n'importe quel outil concurrent.",     tooltip: 'De l\'URL au copy complet en moins d’une minute' },
   { icon: TrendUp,     title: 'Optimisé Core Web Vitals',   desc: 'LCP < 2s, CLS = 0, INP optimal. Score SEO maximal.',      tooltip: 'LCP < 2s · CLS 0 · Score SEO optimal' },
   { icon: Sparkle,     title: 'Scraper multi-sources',      desc: 'AliExpress, Amazon, Alibaba, Temu, Shein et plus.',        tooltip: 'Scrape AliExpress, Amazon, Alibaba et plus' },
   { icon: ChartBar,    title: 'Rapports PDF auto',          desc: 'Générés et envoyés automatiquement à tes clients.',        tooltip: 'PDF brandés envoyés automatiquement aux clients' },
 ]
 
 const COMPARE_ROWS = [
-  { label: 'Temps pour créer une page', konvert: '30 secondes', diy: '4–6 heures', freelance: '2–5 jours' },
+  { label: 'Temps pour créer une page', konvert: 'moins d’une minute', diy: '4–6 heures', freelance: '2–5 jours' },
   { label: 'Coût', konvert: 'Dès 39€/mois', diy: '0€ (mais ton temps)', freelance: '300–1500€/page' },
   { label: 'Qualité copy', konvert: 'IA spécialisée e-com', diy: 'Variable, souvent faible', freelance: 'Dépend du freelance' },
   { label: 'Intégration Shopify', konvert: 'Native, 1 clic', diy: 'Manuelle, copier-coller', freelance: 'Parfois incluse' },
@@ -585,7 +585,7 @@ export default function FeaturesPage() {
           <div className="text-center mb-12">
             <p className="reveal text-xs font-bold uppercase tracking-widest text-[#5B47F5] mb-3">Comparatif</p>
             <h2 className="reveal delay-1 text-3xl font-black text-gray-900">KONVERT vs les alternatives</h2>
-            <p className="reveal delay-2 text-sm text-gray-500 mt-3 max-w-xl mx-auto">Pourquoi passer des heures à bricoler ou payer une fortune en freelances, quand KONVERT fait tout en 30 secondes ?</p>
+            <p className="reveal delay-2 text-sm text-gray-500 mt-3 max-w-xl mx-auto">Pourquoi passer des heures à bricoler ou payer une fortune en freelances, quand KONVERT fait tout en moins d’une minute ?</p>
           </div>
 
           {/* Header colonnes */}
@@ -670,7 +670,7 @@ export default function FeaturesPage() {
             Prêt à tester toutes ces fonctionnalités ?
           </h2>
           <p className="reveal delay-1 text-sm mb-8 text-slate-600">
-            1 page gratuite. Sans carte de crédit. Résultat en 30 secondes.
+            1 page gratuite. Sans carte de crédit. Résultat en moins d’une minute.
           </p>
           <div className="reveal delay-2 flex flex-col sm:flex-row gap-3 justify-center">
             <Link

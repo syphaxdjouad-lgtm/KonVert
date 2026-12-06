@@ -339,7 +339,7 @@ export default function TemplateDetailClient({ id }: { id: string }) {
                 </button>
 
                 <p className="text-[11px] text-center mt-3" style={{ color: '#94a3b8' }}>
-                  Personnalisé en 30 secondes avec l&apos;IA
+                  Personnalisé en moins d’une minute avec l&apos;IA
                 </p>
               </div>
             </div>

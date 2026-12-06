@@ -324,7 +324,7 @@ export default function BeforeAfter() {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 sm:gap-8 max-w-2xl mx-auto mt-6 sm:mt-12">
           {[
-            { value: '30 sec', label: 'Temps de création' },
+            { value: '< 1 min', label: 'Temps de création' },
             { value: String(UI_LANG_COUNT), label: 'Langues supportées' },
             { value: '1 clic', label: 'Publication Shopify / WooCommerce' },
           ].map((s) => (

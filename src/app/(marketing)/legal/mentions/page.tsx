@@ -35,8 +35,8 @@ export default function MentionsLegalesPage() {
           <H2>2. Hébergement</H2>
           <P>
             Le site est hébergé par <strong>Vercel Inc.</strong>, 340 S Lemon Ave #4133, Walnut, CA 91789, USA.
-            Les données sont stockées sur des serveurs situés dans la région <strong>cdg1 (Paris, France)</strong> conformément
-            à notre engagement de souveraineté des données européennes.
+            Les fonctions serveur du site s&apos;exécutent dans la région Vercel <strong>cdg1 (Paris)</strong>. Les sous-traitants
+            qui stockent des données et leur localisation sont listés dans la <A href="/legal/privacy">politique de confidentialité</A>.
           </P>
 
           <H2>3. Propriété intellectuelle</H2>
@@ -55,7 +55,7 @@ export default function MentionsLegalesPage() {
             vous disposez d&apos;un droit d&apos;accès, de rectification, de suppression et de portabilité de vos données personnelles.
           </P>
           <P>
-            Pour exercer ces droits, contactez-nous à <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>.
+            Pour exercer ces droits, contactez-nous à <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>.
             Pour plus de détails, consultez notre <Link href="/legal/privacy" className="text-[#5B47F5] font-semibold hover:underline">politique de confidentialité</Link>.
           </P>
 

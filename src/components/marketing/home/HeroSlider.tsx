@@ -79,7 +79,7 @@ function Slide1() {
             className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0"
             style={{ animation: 'slideUp .7s .1s cubic-bezier(.16,1,.3,1) both' }}
           >
-            KONVERT publie une page produit optimisée conversion en 30 secondes, à partir d&apos;une simple URL. Pas de ticket design. Pas d&apos;attente agence.
+            KONVERT publie une page produit optimisée conversion en moins d’une minute, à partir d&apos;une simple URL. Pas de ticket design. Pas d&apos;attente agence.
           </p>
           <div
             className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"
@@ -90,7 +90,7 @@ function Slide1() {
               className="btn-shimmer btn-ripple inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-white font-bold text-sm shadow-lg"
               onClick={addRipple}
             >
-              Génère ta première page (30s, sans compte) <ArrowRight className="w-4 h-4" />
+              Génère ta première page (moins d’une minute, sans compte) <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/essai"

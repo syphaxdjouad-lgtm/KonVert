@@ -72,7 +72,7 @@ export default function Footer() {
               Tes produits méritent des pages qui vendent.
             </p>
             <p className="text-sm leading-relaxed mb-6" style={{ color: '#6b6b8a' }}>
-              Génère ta fiche produit et ta landing page optimisées en 30 secondes — prêtes à coller sur Shopify ou WooCommerce.
+              Génère ta fiche produit et ta landing page optimisées en moins d’une minute — prêtes à coller sur Shopify ou WooCommerce.
             </p>
             <div className="flex items-center gap-3">
               {SOCIALS.map(({ icon: Icon, href, label }) => (
@@ -135,8 +135,6 @@ export default function Footer() {
           <p className="text-xs" style={{ color: '#4a4a66' }}>
             Propulsé par{' '}
             <span style={{ color: '#8b77ff' }}>l&apos;IA</span>
-            {' '}·{' '}
-            Hébergé en France 🇫🇷
           </p>
         </div>
       </div>

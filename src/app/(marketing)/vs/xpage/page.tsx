@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Konvert vs xPage — Full Comparison',
     description:
-      'xPage: Trustpilot 2.7/5, basic template mapping. Konvert: unique AI copy, WooCommerce, French-speaking market. Free trial — results in 30 seconds.',
+      'xPage: Trustpilot 2.7/5, basic template mapping. Konvert: unique AI copy, WooCommerce, French-speaking market. Free trial — results in under a minute.',
     url: 'https://konvertpilot.com/vs/xpage',
     siteName: 'Konvert',
     locale: 'en_US',
@@ -163,7 +163,7 @@ export default function VsXPagePage() {
             <p className="text-lg sm:text-xl text-gray-500 leading-relaxed max-w-2xl mx-auto mb-10">
               xPage inserts your product data into a fixed template.{' '}
               <strong className="text-gray-700">Konvert generates unique copy</strong>{' '}
-              with DeepSeek and proven conversion frameworks — in 30 seconds.
+              with DeepSeek and proven conversion frameworks — in under a minute.
             </p>
 
             <div className="inline-flex items-center gap-3 bg-red-50 border border-red-100 rounded-xl px-5 py-3 mb-10">
@@ -195,7 +195,7 @@ export default function VsXPagePage() {
             </div>
 
             <p className="text-xs text-gray-400 mt-5">
-              1 free page · No account · No credit card · Results in 30 seconds
+              1 free page · No account · No credit card · Results in under a minute
             </p>
           </div>
         </section>
@@ -329,7 +329,7 @@ export default function VsXPagePage() {
               <h2 className="text-3xl sm:text-5xl font-black text-white leading-tight mb-5">
                 Generate your first page
                 <br />
-                in 30 seconds.
+                in under a minute.
               </h2>
               <p className="text-white/70 text-base sm:text-lg mb-8 max-w-xl mx-auto leading-relaxed">
                 Paste an AliExpress URL. Konvert generates the headline, description, selling points,

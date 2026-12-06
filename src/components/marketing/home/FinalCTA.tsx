@@ -37,7 +37,7 @@ export default function FinalCTA() {
         <h2
           className="reveal delay-1 text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-5"
         >
-          Colle un lien. Vois ta page en 30 secondes.
+          Colle un lien. Vois ta page en moins d’une minute.
         </h2>
 
         <p

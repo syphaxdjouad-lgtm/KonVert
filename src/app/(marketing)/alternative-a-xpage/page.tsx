@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Konvert vs xPage — Comparaison complète',
     description:
-      'xPage : Trustpilot 2.7/5, template mapping basique. Konvert : copy unique IA, WooCommerce, francophone. Essai gratuit — résultat en 30 secondes.',
+      'xPage : Trustpilot 2.7/5, template mapping basique. Konvert : copy unique IA, WooCommerce, francophone. Essai gratuit — résultat en moins d’une minute.',
     url: 'https://konvertpilot.com/alternative-a-xpage',
     siteName: 'Konvert',
     locale: 'fr_FR',
@@ -172,7 +172,7 @@ export default function AlternativeXPagePage() {
             <p className="text-lg sm:text-xl text-gray-500 leading-relaxed max-w-2xl mx-auto mb-10">
               xPage insère tes données produit dans un template fixe.{' '}
               <strong className="text-gray-700">Konvert génère du copy unique</strong>{' '}
-              avec DeepSeek et des frameworks de conversion éprouvés — en 30 secondes.
+              avec DeepSeek et des frameworks de conversion éprouvés — en moins d’une minute.
             </p>
 
             <div className="inline-flex items-center gap-3 bg-red-50 border border-red-100 rounded-xl px-5 py-3 mb-10">
@@ -204,7 +204,7 @@ export default function AlternativeXPagePage() {
             </div>
 
             <p className="text-xs text-gray-400 mt-5">
-              1 page gratuite · Sans compte · Sans carte bancaire · Résultat en 30 secondes
+              1 page gratuite · Sans compte · Sans carte bancaire · Résultat en moins d’une minute
             </p>
           </div>
         </section>
@@ -338,7 +338,7 @@ export default function AlternativeXPagePage() {
               <h2 className="text-3xl sm:text-5xl font-black text-white leading-tight mb-5">
                 Génère ta première page
                 <br />
-                en 30 secondes.
+                en moins d’une minute.
               </h2>
               <p className="text-white/70 text-base sm:text-lg mb-8 max-w-xl mx-auto leading-relaxed">
                 Colle une URL AliExpress. Konvert génère le titre, la description, les arguments de vente,

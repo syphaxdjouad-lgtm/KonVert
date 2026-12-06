@@ -15,7 +15,7 @@ const FAQ_ITEMS = [
   {
     question: 'Combien de temps pour créer ma première page ?',
     answer:
-      "Moins de 30 secondes. Tu colles l'URL de ton produit — Shopify, Amazon, ton fournisseur — l'IA génère le titre accrocheur, la description optimisée, les arguments de vente et le design. Ta page est prête avant la fin de ton café.",
+      "Moins d’une minute. Tu colles l'URL de ton produit — Shopify, Amazon, ton fournisseur — l'IA génère le titre accrocheur, la description optimisée, les arguments de vente et le design. Ta page est prête avant la fin de ton café.",
   },
   {
     question: 'Est-ce que je peux essayer avant de payer ?',
@@ -139,7 +139,7 @@ export default function FAQ() {
         {/* CTA bas */}
         <p className="text-center text-sm text-gray-400 mt-8">
           Tu as une autre question ?{' '}
-          <a href="mailto:hello@konvertpilot.com" className="text-[#5B47F5] font-semibold hover:underline">
+          <a href="mailto:contact@konvertpilot.com" className="text-[#5B47F5] font-semibold hover:underline">
             Écris-nous
           </a>
         </p>

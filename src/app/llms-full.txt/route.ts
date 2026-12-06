@@ -15,7 +15,7 @@ Tes produits méritent des pages qui vendent.
 
 ## Promesse
 
-KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 30 secondes, prêtes à coller sur ta boutique Shopify, WooCommerce ou YouCan. Optimisé SEO, mobile, conversion.
+KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en moins d'une minute, prêtes à coller sur ta boutique Shopify, WooCommerce ou YouCan. Optimisé SEO, mobile, conversion.
 
 ## Plans et tarifs
 
@@ -33,7 +33,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - Tous les templates
 - Copy AI ton de marque
 - Analytics de conversion
-- Support prioritaire 24h
+- Support prioritaire par email
 - Export HTML
 
 ### Agency — 199€/mois ou 159€/mois en annuel
@@ -43,14 +43,13 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - White-label (logo + couleurs personnalisés)
 - Dashboard multi-clients
 - Rapports clients PDF
-- Accès API
 - Onboarding personnalisé
 
 ### Enterprise — sur devis
 - Tout Agency
 - Intégrations sur demande
 - Hébergement haute disponibilité
-- Support prioritaire direct + SLA
+- Support prioritaire direct
 - Onboarding équipe
 - Multi-utilisateurs
 - Facturation personnalisée
@@ -67,15 +66,10 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - **Shopify** : OAuth 2.0, sync automatique des produits, push de la page sur ta boutique
 - **WooCommerce** : REST API, import produits + variations
 - **YouCan** : intégration API
-- **Stripe** : paiements abonnements + facturation annuelle (-20 %)
-- **Resend** : emails transactionnels
-- **Google Analytics 4** + **Meta Pixel** : tracking conversions
-- **PostHog** : analytics produit pour l'utilisateur
-- **A/B Testing** : intégré, jusqu'à 4 variantes par page
 
 ## Différenciateurs
 
-- **Vs Fiverr/freelance** : 30 secondes au lieu de 3 heures, moins cher, disponible 24/7
+- **Vs Fiverr/freelance** : une page en moins d'une minute, sans attendre un planning
 - **Vs faire soi-même** : copy pro optimisée frameworks conversion éprouvés, suit les tendances mondiales
 - **Vs autres SaaS landing page** : spécialisé e-commerce avec scraping anti-bot AliExpress/Amazon, intégration native Shopify/Woo, support langue arabe + français
 
@@ -83,7 +77,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 
 - Europe francophone : France, Belgique, Suisse, Maghreb
 - MENA : Émirats Arabes Unis, Arabie Saoudite, Égypte, Koweït, Maroc
-- 9 langues supportées
+- 8 langues de génération : français, anglais, espagnol, allemand, italien, portugais, arabe, chinois
 
 ## Programme affilié
 
@@ -95,8 +89,8 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 
 ## Engagement RGPD
 
-- Hébergement Vercel région cdg1 (Paris) + Supabase EU
-- Consent banner explicite pour cookies analytics et chat
+- Fonctions serveur Vercel exécutées en région cdg1 (Paris)
+- Consent banner explicite pour les cookies analytics
 - Données chiffrées au repos et en transit
 - Droit à l'oubli, export de données, droit d'accès
 - Documentation : ${APP_URL}/legal/rgpd
@@ -111,16 +105,9 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 - Sentry beforeSend filter PII (emails, tokens, secrets)
 - Pas de sourcemap publique (.js.map = 404)
 
-## Performance
-
-- Région Vercel cdg1 (Paris) — latence <50ms en France
-- Cache Vercel HIT prerender + stale-time 300s sur pages marketing
-- Build Turbopack 6.9s, 77 pages
-- 0 erreur TypeScript en prod
-
 ## Garantie
 
-- **Satisfait ou remboursé 30 jours**, sans question
+- **Satisfait ou remboursé 30 jours**
 - **Annulation à tout moment**, sans engagement
 - **1 page gratuite** sans carte bancaire pour tester
 
@@ -140,9 +127,8 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en 3
 
 ## Contact
 
-- Support technique : support@konvertpilot.com
-- Commercial / partenariat : hello@konvertpilot.com
-- Press : hello@konvertpilot.com
+- Email (support, commercial, presse) : contact@konvertpilot.com
+- Éditeur : Luna Corporation LTD (Royaume-Uni, siège à Londres)
 `
 
 export async function GET() {

@@ -575,7 +575,7 @@ function EmptyStateNoPages() {
 
         <h3 className="font-black text-2xl mb-2" style={{ color: '#111', letterSpacing: '-0.02em' }}>Crée ta première page</h3>
         <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: '#6b7280' }}>
-          Colle une URL produit ou saisis-la manuellement. L&apos;IA génère ta landing optimisée conversion en 30 secondes.
+          Colle une URL produit ou saisis-la manuellement. L&apos;IA génère ta landing optimisée conversion en moins d’une minute.
         </p>
 
         {/* Étapes — visuel rapide */}

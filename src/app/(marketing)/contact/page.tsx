@@ -51,9 +51,9 @@ const CONTACT_CARDS = [
   {
     icon: Building2,
     title: 'Pour les agences',
-    desc: 'Appel découverte 30 min offert.',
+    desc: 'Plusieurs clients, une seule interface.',
     detail: 'Plan Agence & White-label',
-    action: 'Réserver un appel',
+    action: 'Voir l’offre agence',
     href: '/agence',
     color: 'text-orange-500',
     bg: 'bg-orange-50',

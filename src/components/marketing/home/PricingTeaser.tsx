@@ -19,7 +19,7 @@ const PLANS = [
     name: 'Pro',
     monthly: 79,
     desc: 'Pour scaler votre e-commerce',
-    features: [pagesPerMonth('pro'), connectedStores('pro'), 'Tous les templates', 'Analytics de conversion', 'Support email prioritaire'],
+    features: [pagesPerMonth('pro'), connectedStores('pro'), 'Tous les templates', 'Statistiques par page (vues, clics, défilement)', 'Support email prioritaire'],
     cta: 'Choisir Pro',
     highlighted: true,
   },

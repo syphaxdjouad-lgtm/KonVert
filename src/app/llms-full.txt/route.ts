@@ -32,7 +32,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en m
 - 7 stores connectés
 - Tous les templates
 - Copy AI ton de marque
-- Analytics de conversion
+- Statistiques par page (vues, clics, défilement)
 - Support prioritaire par email
 - Export HTML
 
@@ -42,7 +42,7 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en m
 - Tous les templates
 - White-label (logo + couleurs personnalisés)
 - Dashboard multi-clients
-- Rapports clients PDF
+- Rapport PDF par client, à télécharger à la demande
 - Onboarding personnalisé
 
 ### Enterprise — sur devis
@@ -56,15 +56,15 @@ KONVERT génère ta fiche produit et ta landing page e-commerce optimisées en m
 
 ## Comment ça marche en 4 étapes
 
-1. **Connecte ta boutique** Shopify, WooCommerce ou YouCan en OAuth (1 clic)
+1. **Connecte ta boutique** Shopify (OAuth), WooCommerce (clés API REST) ou YouCan
 2. **Colle ton URL produit** (AliExpress, Amazon, ta page existante) ou saisis le produit manuellement
 3. **L'IA génère** titre, sous-titre, bénéfices, FAQ, témoignages, comparatif, CTA — basés sur les frameworks PAS, AIDA, Cialdini, StoryBrand
 4. **Personnalise dans l'éditeur visuel**, choisis un template parmi ${TEMPLATE_COUNT} et publie sur ta boutique en 1 clic
 
 ## Intégrations natives
 
-- **Shopify** : OAuth 2.0, sync automatique des produits, push de la page sur ta boutique
-- **WooCommerce** : REST API, import produits + variations
+- **Shopify** : OAuth 2.0, publication de la page sur ta boutique
+- **WooCommerce** : REST API, publication de la page sur ta boutique
 - **YouCan** : intégration API
 
 ## Différenciateurs

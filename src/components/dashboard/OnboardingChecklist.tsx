@@ -61,7 +61,7 @@ export default function OnboardingChecklist({ pagesCount, storesCount, published
     {
       id: 'check_analytics',
       label: 'Analyser tes performances',
-      desc: 'Suis les vues, clics et taux de conversion de chaque page en temps réel.',
+      desc: 'Suis les vues, les clics et le défilement de chaque page.',
       href: '/dashboard/analytics',
       cta: 'Voir les analytics →',
       done: hasAnalytics,

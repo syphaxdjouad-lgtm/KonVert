@@ -142,8 +142,8 @@ const FEATURES = [
     color: '#10b981',
     bg: 'rgba(16,185,129,0.08)',
     title: 'Sais-tu ce qui bloque tes ventes ?',
-    desc: 'Scroll depth, CVR, ROAS en temps réel. Tu vois exactement où tes clients décrochent — et tu corriges.',
-    tooltip: 'Scroll depth, CVR et ROAS en temps réel',
+    desc: 'Vues, clics sur les boutons d’achat et défilement de chaque page. Tu vois à quel endroit tes visiteurs s’arrêtent — et tu corriges.',
+    tooltip: 'Vues, clics et défilement par page',
   },
   {
     Icon: LinkSimple,
@@ -710,8 +710,8 @@ export function BuilderSection() {
 ═══════════════════════════════════════════════════════════════════════════ */
 const ANALYTICS_BARS = [55, 72, 48, 88, 64, 95, 79]
 const ANALYTICS_METRICS = [
-  { label: 'Taux de conversion', value: '4.8%', delta: '+1.4pts', color: '#10b981' },
-  { label: 'ROAS moyen',         value: 'x4.2',  delta: '+0.9',   color: '#7c6af7' },
+  { label: 'Taux de clic',       value: '4.8%', delta: '+1.4pts', color: '#10b981' },
+  { label: 'Clics CTA',          value: '1.3K', delta: '+18%',    color: '#7c6af7' },
   { label: 'Vues ce mois',       value: '28K',   delta: '+31%',   color: '#f59e0b' },
 ]
 
@@ -801,7 +801,7 @@ export function AnalyticsShowcase() {
                 className="mx-5 mb-5 rounded-2xl px-4 py-3 flex items-center justify-between"
                 style={{ background: '#f5f3ff', border: '1px solid #e8e2ff' }}
               >
-                <span className="text-gray-400 text-xs">Scroll depth moyen</span>
+                <span className="text-gray-400 text-xs">Visiteurs à 75 % de la page</span>
                 <div className="flex items-center gap-2">
                   <div className="flex gap-0.5">
                     {[100, 85, 70, 52, 38, 24].map((w, i) => (
@@ -831,7 +831,7 @@ export function AnalyticsShowcase() {
               <TrendUp className="w-5 h-5 text-white" />
               <div>
                 <p className="text-white font-black text-lg leading-none">+5.2%</p>
-                <p className="text-white/70 text-xs">Exemple · CVR vs mois dernier</p>
+                <p className="text-white/70 text-xs">Exemple · taux de clic vs mois dernier</p>
               </div>
             </div>
           </div>
@@ -842,7 +842,7 @@ export function AnalyticsShowcase() {
               Tu sais exactement où tu perds de l&apos;argent.
             </h2>
             <p className="reveal delay-1 text-lg text-gray-500 leading-relaxed mb-10">
-              Scroll depth, CVR, ROAS par page — tout en temps réel. Tu vois où tes visiteurs décrochent, tu corriges en quelques secondes. Fini de dépenser en aveugle.
+              Vues, clics sur les boutons d’achat et défilement, page par page. Tu vois à quel endroit tes visiteurs s’arrêtent, tu corriges la section en cause.
             </p>
             <Link href="/features" className="reveal delay-2 inline-flex items-center gap-4 group">
               <span className="font-bold text-gray-900 text-sm">Voir les analytics</span>

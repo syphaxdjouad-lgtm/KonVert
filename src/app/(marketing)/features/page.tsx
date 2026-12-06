@@ -64,16 +64,18 @@ const FEATURES_MAIN = [
     id: 'analytics',
     icon: ChartBar,
     badge: 'Analytics',
-    title: 'Analytics Temps Réel',
+    title: 'Statistiques par page',
     subtitle: 'Tes données. Tes décisions.',
-    desc: "Suis chaque interaction sur tes pages : scroll depth, clics CTA, temps passé, taux de rebond, conversions, ROAS. Un tableau de bord en temps réel pour prendre des décisions basées sur les données — pas sur des intuitions.",
+    desc: "Chaque page publiée sur ta boutique depuis KONVERT remonte ses vues, ses clics sur les boutons d'achat et jusqu'où les visiteurs la font défiler (25, 50, 75, 100 %). Tu vois quelle page retient l'attention et à quel endroit les visiteurs s'arrêtent.",
     details: [
-      'Tracking conversions Shopify/WooCommerce',
+      'Vues, clics sur les boutons d’achat et taux de clic par page',
+      'Défilement mesuré à 25, 50, 75 et 100 % de la page',
+      'Évolution jour par jour sur 30 jours',
     ],
     stats: [
-      { value: '100%', label: 'Temps réel' },
-      { value: '12+', label: 'Métriques' },
-      { value: 'PDF', label: 'Auto-rapports' },
+      { value: '30 j', label: 'Historique' },
+      { value: '4', label: 'Mesures par page' },
+      { value: 'PDF', label: 'Rapport à télécharger' },
     ],
     visual: 'analytics',
     accent: '#10b981',
@@ -88,17 +90,16 @@ const FEATURES_MAIN = [
     badge: 'Intégrations',
     title: 'Shopify & WooCommerce Natifs',
     subtitle: 'Publiez en 1 clic.',
-    desc: "Connexion OAuth sécurisée avec Shopify et WooCommerce. Une fois connecté, publie n'importe quelle page directement sur ta boutique sans copier-coller de code. Synchronisation automatique des prix et stocks.",
+    desc: "Connecte ta boutique Shopify (OAuth) ou WooCommerce (clés API REST). Une fois connecté, publie n'importe quelle page directement sur ta boutique sans copier-coller de code.",
     details: [
-      'OAuth sécurisé — pas de mot de passe stocké',
+      'Shopify via OAuth — pas de mot de passe stocké',
       'Publication directe sans copier-coller',
-      'Sync automatique prix et disponibilité',
-      'Compatible toutes les versions de thèmes',
+      'Statistiques de la page activées automatiquement',
     ],
     stats: [
       { value: '1 clic', label: 'Publication' },
       { value: 'OAuth', label: 'Sécurité' },
-      { value: '100%', label: 'Compatibilité' },
+      { value: '2', label: 'Plateformes' },
     ],
     visual: 'integrations',
     accent: '#f97316',
@@ -140,7 +141,7 @@ const OTHER_FEATURES = [
   { icon: Clock,       title: 'Génération en moins d’une minute',  desc: "De l'URL à la page complète, sans rien rédiger.",     tooltip: 'De l\'URL au copy complet en moins d’une minute' },
   { icon: TrendUp,     title: 'Optimisé Core Web Vitals',   desc: 'Pages légères, pensées mobile-first.',      tooltip: 'Templates conçus pour le mobile' },
   { icon: Sparkle,     title: 'Scraper multi-sources',      desc: 'AliExpress, Amazon, Alibaba, Temu, Shein et plus.',        tooltip: 'Scrape AliExpress, Amazon, Alibaba et plus' },
-  { icon: ChartBar,    title: 'Rapports PDF auto',          desc: 'Générés et envoyés automatiquement à tes clients.',        tooltip: 'PDF brandés envoyés automatiquement aux clients' },
+  { icon: ChartBar,    title: 'Rapport PDF client',         desc: 'Un rapport PDF par client, à télécharger depuis ton espace agence.', tooltip: 'Rapport PDF à télécharger, à la demande' },
 ]
 
 const COMPARE_ROWS = [
@@ -255,13 +256,13 @@ function FeatureVisualContent({ id }: { id: string }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
           <div style={{ background: 'rgba(16,185,129,0.1)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(16,185,129,0.2)' }}>
             <p style={{ fontSize: 14, fontWeight: 900, color: '#10b981', margin: 0 }}>4.8%</p>
-            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>CVR</p>
+            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>Taux de clic</p>
             <p style={{ fontSize: 9, fontWeight: 700, color: '#10b981', margin: 0 }}>+1.4pts</p>
           </div>
           <div style={{ background: 'rgba(91,71,245,0.1)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(91,71,245,0.2)' }}>
-            <p style={{ fontSize: 14, fontWeight: 900, color: '#5B47F5', margin: 0 }}>x4.2</p>
-            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>ROAS</p>
-            <p style={{ fontSize: 9, fontWeight: 700, color: '#5B47F5', margin: 0 }}>+0.9</p>
+            <p style={{ fontSize: 14, fontWeight: 900, color: '#5B47F5', margin: 0 }}>1.3K</p>
+            <p style={{ fontSize: 9, color: '#6b7280', margin: '2px 0 0' }}>Clics CTA</p>
+            <p style={{ fontSize: 9, fontWeight: 700, color: '#5B47F5', margin: 0 }}>+18%</p>
           </div>
           <div style={{ background: 'rgba(249,115,22,0.1)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(249,115,22,0.2)' }}>
             <p style={{ fontSize: 14, fontWeight: 900, color: '#f97316', margin: 0 }}>28K</p>
@@ -279,10 +280,10 @@ function FeatureVisualContent({ id }: { id: string }) {
               </div>
             ))}
           </div>
-          {/* Scroll depth */}
+          {/* Scroll reach */}
           <div style={{ background: '#f8f7ff', borderRadius: 8, padding: '8px 10px', marginTop: 2 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{ fontSize: 10, color: '#6b7280' }}>Scroll depth moyen</span>
+              <span style={{ fontSize: 10, color: '#6b7280' }}>Visiteurs à 75 % de la page</span>
               <span style={{ fontSize: 10, fontWeight: 700, color: '#5B47F5' }}>72%</span>
             </div>
             <div style={{ background: '#e9d5ff', borderRadius: 4, height: 5, overflow: 'hidden' }}>
@@ -346,7 +347,7 @@ function FeatureVisualContent({ id }: { id: string }) {
           {[
             'Boutique Sneakers connectée',
             '3 pages publiées aujourd\'hui',
-            'Prix synchronisés en temps réel',
+            'Statistiques activées sur chaque page',
           ].map((txt) => (
             <div key={txt} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ width: 16, height: 16, borderRadius: '50%', background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, color: '#10b981', fontWeight: 900, flexShrink: 0 }}>✓</span>
@@ -442,7 +443,7 @@ export default function FeaturesPage() {
             <span style={{ color: '#5B47F5' }}>vendre plus. Dès aujourd&apos;hui.</span>
           </h1>
           <p className="reveal delay-2 text-lg max-w-2xl mx-auto leading-relaxed mb-8 text-slate-600">
-            KONVERT combine IA générative, templates optimisés, analytics temps réel et intégrations natives pour te donner un avantage concurrentiel immédiat.
+            KONVERT combine IA générative, templates optimisés, statistiques par page et intégrations natives pour te donner un avantage concurrentiel immédiat.
           </p>
           <div className="reveal delay-3">
             <Link

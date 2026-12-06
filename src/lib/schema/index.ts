@@ -27,9 +27,6 @@ export const organizationSchema = {
       availableLanguage: ['French', 'English', 'Arabic'],
     },
   ],
-  sameAs: [
-    'https://twitter.com/konvertapp',
-  ],
 } as const
 
 // SoftwareApplication + offers (1 par plan × intervalle = 6 offres + Enterprise)

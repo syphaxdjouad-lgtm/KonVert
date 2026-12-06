@@ -207,7 +207,7 @@ function Slide1() {
               }}
             >
               <TrendUp className="w-3.5 h-3.5" />
-              Exemple · +5.2% CVR
+              Exemple · +5.2% de clics
             </div>
 
             {/* Stat 2 — Ventes gauche haut */}
@@ -528,7 +528,7 @@ function Slide3() {
             style={{ background: 'rgba(91,71,245,0.18)', color: '#a78bfa', border: '1px solid rgba(91,71,245,0.3)' }}
           >
             <ChartBar className="w-3.5 h-3.5" />
-            Analytics temps réel
+            Statistiques par page
           </div>
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white mb-5">
             Sais-tu pourquoi tes clients{' '}
@@ -537,7 +537,7 @@ function Slide3() {
             </span>
           </h2>
           <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0">
-            CVR, ROAS, scroll depth en temps réel. Arrête de deviner — commence à optimiser avec des données qui parlent d&apos;elles-mêmes.
+            Vues, clics sur les boutons d&apos;achat et défilement, page par page. Tu vois à quel endroit tes visiteurs s&apos;arrêtent.
           </p>
           <Link
             href="/dashboard/analytics"
@@ -580,8 +580,8 @@ function Slide3() {
             {/* Métriques top — 3 cards */}
             <div className="grid grid-cols-3 gap-px p-3 gap-3">
               {[
-                { label: 'CVR', value: '4.8%', delta: '+1.2pts', color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
-                { label: 'ROAS', value: 'x4.2', delta: '+0.8', color: '#a78bfa', bg: 'rgba(124,106,247,0.12)' },
+                { label: 'CTR', value: '4.8%', delta: '+1.2pts', color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
+                { label: 'Clics', value: '576', delta: '+18%', color: '#a78bfa', bg: 'rgba(124,106,247,0.12)' },
                 { label: 'Views', value: '12K', delta: '+23%', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
               ].map((m) => (
                 <div
@@ -632,7 +632,7 @@ function Slide3() {
             style={{ background: 'rgba(16,185,129,0.92)', backdropFilter: 'blur(8px)' }}
           >
             <TrendUp className="w-3.5 h-3.5" />
-            Exemple · +1.2pts CVR cette semaine
+            Exemple · +1.2 pt de taux de clic cette semaine
           </div>
         </div>
       </div>
@@ -728,7 +728,7 @@ function Slide5() {
             </span>
           </h2>
           <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0">
-            Dashboard agence, white-label, rapports PDF automatiques. Scale ta livraison client sans ajouter une seule personne à ton équipe.
+            Dashboard agence, white-label, rapport PDF par client. Scale ta livraison client sans ajouter une seule personne à ton équipe.
           </p>
           <Link
             href="/agence"

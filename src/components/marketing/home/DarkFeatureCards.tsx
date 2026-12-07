@@ -30,7 +30,7 @@ const DARK_CARDS = [
       </svg>
     ),
     title: 'Mobile-first par défaut',
-    desc: '73% des achats e-commerce se font sur mobile. Tes pages KONVERT sont pensées mobile dès le départ — pas adaptées après.',
+    desc: '57 % des dépenses e-commerce mondiales passent par un smartphone (Worldpay, Global Payments Report 2025). Tes pages KONVERT sont pensées mobile dès le départ, pas adaptées après.',
   },
   {
     icon: (

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ALLOWED_LANGS } from '@/lib/i18n/languages'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
 type DeepDiveTab = {
   id: string
@@ -22,47 +22,30 @@ const DEEP_DIVE_TABS: DeepDiveTab[] = [
     desc: "KONVERT utilise un moteur IA spécialisé dans le copywriting e-commerce. En analysant ton URL produit, il extrait les informations clés et génère un copy optimisé pour la conversion.",
     steps: [
       { num: '1', title: 'Tu colles l\'URL produit', detail: 'KONVERT scrape automatiquement le titre, les images, le prix, la description et les avis.' },
-      { num: '2', title: 'L\'IA analyse et génère', detail: 'Le moteur IA identifie les arguments de vente clés, les objections possibles et rédige une page complète en 30 secondes.' },
+      { num: '2', title: 'L\'IA analyse et génère', detail: 'Le moteur IA identifie les arguments de vente clés, les objections possibles et rédige une page complète en moins d’une minute.' },
       { num: '3', title: 'Tu personnalises et publies', detail: 'Édite chaque bloc dans le builder, choisis un template et publie en 1 clic sur ta boutique.' },
     ],
     metrics: [
-      { value: '30s', label: 'Temps moyen de génération' },
+      { value: '< 1 min', label: 'Temps moyen de génération' },
       { value: '1 clic', label: 'Publication sur ta boutique' },
-      { value: String(ALLOWED_LANGS.size), label: 'Langues supportées' },
-    ],
-  },
-  {
-    id: 'abtesting',
-    label: 'A/B Testing',
-    icon: null,
-    title: 'Un A/B testing qui travaille pour vous',
-    desc: "L'A/B testing manuel est chronophage et statistiquement risqué. KONVERT automatise tout : distribution du trafic, calcul de la significativité, et déclaration du gagnant — sans intervention de ta part.",
-    steps: [
-      { num: '1', title: 'Créez une variante en 1 clic', detail: 'Dupliquez une page existante, modifiez le titre, le CTA ou le layout. Chaque changement est tracké séparément.' },
-      { num: '2', title: 'KONVERT distribue le trafic', detail: 'Le trafic est divisé 50/50 automatiquement. Aucun code à ajouter, aucun plugin externe.' },
-      { num: '3', title: 'Le gagnant est déclaré automatiquement', detail: 'Après 1 000 visiteurs ou 95% de confiance statistique, KONVERT déclare la version gagnante et redirige tout le trafic.' },
-    ],
-    metrics: [
-      { value: '95%', label: 'Seuil de confiance statistique' },
-      { value: '1000', label: 'Visiteurs pour déclaration auto' },
-      { value: '50/50', label: 'Répartition du trafic par défaut' },
+      { value: String(UI_LANG_COUNT), label: 'Langues supportées' },
     ],
   },
   {
     id: 'analytics',
     label: 'Analytics',
     icon: null,
-    title: 'Des analytics qui révèlent ce qui convertit',
-    desc: "Les analytics KONVERT vont au-delà des simples pages vues. Chaque section de ta page est tracée : où les visiteurs décrochent, quels CTA fonctionnent, et quel segment d'audience convertit le mieux.",
+    title: 'Des statistiques simples sur chaque page',
+    desc: "Chaque page publiée sur ta boutique depuis KONVERT mesure ses vues, ses clics sur les boutons d'achat et jusqu'où les visiteurs la font défiler. Tu vois quelle page retient l'attention et à quel endroit les visiteurs s'arrêtent.",
     steps: [
       { num: '1', title: 'Tracking automatique à l\'installation', detail: 'Dès que ta page est publiée, KONVERT commence à collecter les données. Aucun tag Google Analytics à configurer.' },
-      { num: '2', title: 'Tableau de bord en temps réel', detail: 'Scroll depth par section, taux de clic CTA, temps passé, taux de rebond et conversions — tout en live.' },
-      { num: '3', title: 'Rapports PDF automatiques', detail: 'Chaque semaine, un rapport PDF brandé est généré et envoyé par email. Parfait pour les agences qui gèrent plusieurs clients.' },
+      { num: '2', title: 'Tableau de bord par page', detail: 'Vues, clics sur les boutons d’achat, taux de clic et défilement à 25, 50, 75 et 100 %, avec l’évolution jour par jour sur 30 jours.' },
+      { num: '3', title: 'Rapport PDF à télécharger', detail: 'Depuis l’espace agence, tu télécharges un rapport PDF par client quand tu en as besoin.' },
     ],
     metrics: [
-      { value: '12+', label: 'Métriques trackées par page' },
-      { value: 'Live', label: 'Tableau de bord en temps réel' },
-      { value: 'Auto', label: 'Rapports PDF hebdomadaires' },
+      { value: '4', label: 'Mesures par page' },
+      { value: '30 j', label: 'Historique jour par jour' },
+      { value: 'PDF', label: 'Rapport à télécharger' },
     ],
   },
 ]

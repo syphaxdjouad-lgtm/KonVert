@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { frValidation } from '@/components/marketing/fr-validation'
 import Link from 'next/link'
-import { Mail, MessageSquare, MapPin, ArrowRight, Check, Clock, Zap, Building2 } from 'lucide-react'
+import { Mail, MessageSquare, MapPin, ArrowRight, Check, Zap, Building2 } from 'lucide-react'
 
 const GLOBAL_CSS = `
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); }
@@ -31,29 +31,29 @@ const CONTACT_CARDS = [
   {
     icon: MessageSquare,
     title: 'Support direct',
-    desc: 'Réponse en moins de 24h.',
-    detail: 'Lun–Ven, 9h–19h',
+    desc: 'Une question sur ton compte ou une page ?',
+    detail: 'Support en français',
     action: 'Écrire au support',
-    href: 'mailto:hello@konvertpilot.com',
+    href: 'mailto:contact@konvertpilot.com',
     color: 'text-[#5B47F5]',
     bg: 'bg-[#5B47F5]/10',
   },
   {
     icon: Mail,
     title: 'Email',
-    desc: 'Réponse garantie sous 24h.',
-    detail: 'hello@konvertpilot.com',
+    desc: 'Une seule adresse pour tout.',
+    detail: 'contact@konvertpilot.com',
     action: 'Envoyer un email',
-    href: 'mailto:hello@konvertpilot.com',
+    href: 'mailto:contact@konvertpilot.com',
     color: 'text-emerald-500',
     bg: 'bg-emerald-50',
   },
   {
     icon: Building2,
     title: 'Pour les agences',
-    desc: 'Appel découverte 30 min offert.',
+    desc: 'Plusieurs clients, une seule interface.',
     detail: 'Plan Agence & White-label',
-    action: 'Réserver un appel',
+    action: 'Voir l’offre agence',
     href: '/agence',
     color: 'text-orange-500',
     bg: 'bg-orange-50',
@@ -63,11 +63,11 @@ const CONTACT_CARDS = [
 const FAQ_ITEMS = [
   {
     question: 'Combien de temps pour une réponse ?',
-    answer: 'Sous 24h en semaine, parfois le week-end pour les urgences.',
+    answer: 'Nous répondons par email dès que possible, en semaine en priorité. Aucun délai n\'est garanti.',
   },
   {
     question: "Proposez-vous de l'aide à l'onboarding ?",
-    answer: 'Oui, un appel de 30 min offert pour tous les nouveaux comptes.',
+    answer: 'Oui. Écris-nous à contact@konvertpilot.com et on t\'aide à prendre en main ton compte.',
   },
   {
     question: 'Comment annuler mon abonnement ?',
@@ -174,13 +174,11 @@ export default function ContactPage() {
               Écrivez-nous directement.
             </h2>
             <p className="text-gray-500 leading-relaxed mb-8">
-              Décrivez votre besoin et nous vous répondons sous 24h. Pour les urgences techniques,
-              utilisez le chat en direct.
+              Décrivez votre besoin et nous vous répondons par email, à l&apos;adresse que vous indiquez.
             </p>
 
             <div className="space-y-4">
               {[
-                { icon: Clock, text: 'Réponse sous 24h garantie' },
                 { icon: Check, text: 'Support en français' },
                 { icon: Zap, text: "Accompagnement à l'onboarding inclus" },
               ].map(({ icon: Icon, text }) => (
@@ -197,7 +195,7 @@ export default function ContactPage() {
               <p className="text-xs text-gray-400 mb-1">Adresse</p>
               <p className="text-sm text-gray-700 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-gray-400" />
-                Paris, France 🇫🇷
+                Luna Corporation LTD, Londres, Royaume-Uni
               </p>
             </div>
           </div>
@@ -211,7 +209,7 @@ export default function ContactPage() {
                 </div>
                 <h3 className="text-xl font-black text-gray-900 mb-2">Message envoyé !</h3>
                 <p className="text-sm text-gray-500 mb-6 max-w-xs">
-                  On vous répond sous 24h. Consultez vos spams si vous ne voyez rien.
+                  On vous répond par email. Consultez vos spams si vous ne voyez rien.
                 </p>
                 <button
                   onClick={() => { setSent(false); setForm({ name: '', email: '', subject: '', message: '' }) }}

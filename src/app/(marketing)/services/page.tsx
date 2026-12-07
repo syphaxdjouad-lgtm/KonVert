@@ -12,9 +12,9 @@ const SERVICES = [
     subtitle: 'On identifie exactement pourquoi — et comment l\'arrêter.',
     desc: 'La plupart des boutiques Shopify et WooCommerce ont des problèmes SEO invisibles à l\'oeil nu. Vitesse dégradée, balises en double, pages orphelines, structured data manquantes. Chaque problème non réglé, c\'est du trafic qui part chez le concurrent.',
     price: '299€',
-    priceSub: 'Paiement unique · Livré en 5 jours',
+    priceSub: 'Paiement unique · Délai annoncé avant de commencer',
     features: [
-      'Audit 100+ points techniques — zéro approximation',
+      'Audit technique complet : vitesse, balises, indexation, données structurées',
       'Core Web Vitals : score exact + corrections identifiées',
       'Fiches produit analysées : title, meta, contenu, maillage',
       'Backlinks & autorité domaine : où vous en êtes réellement',
@@ -71,13 +71,13 @@ const SERVICES = [
 
 const PROCESS = [
   { num: '01', title: 'Appel de 20 minutes', desc: 'Pas un entretien de vente. On comprend votre situation réelle — chiffres, problèmes, ce que vous avez déjà essayé.' },
-  { num: '02', title: 'Proposition claire', desc: 'Périmètre exact, prix fixe, délai garanti. Pas de surprise, pas de devis qui gonfle en cours de route.' },
-  { num: '03', title: 'Exécution sans friction', desc: 'On démarre dans les 48h. Accès direct à votre expert — pas un ticket support, une conversation.' },
+  { num: '02', title: 'Proposition claire', desc: 'Périmètre exact, prix fixe, délai annoncé par écrit. Pas de surprise, pas de devis qui gonfle en cours de route.' },
+  { num: '03', title: 'Exécution sans friction', desc: 'On démarre à la date convenue ensemble. Accès direct à votre expert — pas un ticket support, une conversation.' },
   { num: '04', title: 'Résultats mesurés', desc: 'Chaque livrable s\'accompagne de métriques de référence. Dans 30 jours, vous mesurez l\'impact réel.' },
 ]
 
 const HERO_STATS = [
-  { value: '<48h', label: 'Démarrage' },
+  { value: 'Prix fixe', label: 'Annoncé avant de commencer' },
   { value: '1 à 1', label: 'Accès direct à votre expert' },
 ]
 
@@ -97,6 +97,7 @@ function SeoVisual() {
       <circle cx="90" cy="130" r="40" stroke="#5B47F5" strokeWidth="6" strokeDasharray="201" strokeDashoffset="40" strokeLinecap="round" transform="rotate(-90 90 130)" />
       <text x="90" y="126" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="900">84</text>
       <text x="90" y="142" textAnchor="middle" fill="rgba(167,139,250,0.6)" fontSize="9" fontWeight="600">/100</text>
+      <text x="160" y="234" textAnchor="middle" fill="#6b7280" fontSize="8" fontWeight="700">Exemple — valeurs fictives, non contractuelles</text>
       {/* Audit bars */}
       {[
         { y: 80, w: 120, color: '#5B47F5', label: 'Performance' },
@@ -152,6 +153,7 @@ function ReportingVisual() {
       <text x="32" y="216" fill="rgba(167,139,250,0.4)" fontSize="7">Jan</text>
       <text x="164" y="216" fill="rgba(167,139,250,0.4)" fontSize="7">Jul</text>
       <text x="278" y="216" fill="rgba(167,139,250,0.4)" fontSize="7">Dec</text>
+      <text x="160" y="234" textAnchor="middle" fill="#6b7280" fontSize="8" fontWeight="700">Exemple — valeurs fictives, non contractuelles</text>
     </svg>
   )
 }
@@ -164,7 +166,7 @@ function CoachingVisual() {
       {/* Before / After */}
       <text x="40" y="44" fill="rgba(249,115,22,0.7)" fontSize="9" fontWeight="700" letterSpacing="0.1em">AVANT</text>
       <text x="180" y="44" fill="rgba(74,222,128,0.7)" fontSize="9" fontWeight="700" letterSpacing="0.1em">APRÈS</text>
-      <text x="160" y="216" textAnchor="middle" fill="rgba(196,181,253,0.45)" fontSize="7">Illustration — valeurs fictives, non contractuelles</text>
+      <text x="160" y="216" textAnchor="middle" fill="rgba(196,181,253,0.45)" fontSize="7">Exemple — valeurs fictives, non contractuelles</text>
       <line x1="160" y1="34" x2="160" y2="200" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="4 4" />
       {/* Before metrics */}
       {[

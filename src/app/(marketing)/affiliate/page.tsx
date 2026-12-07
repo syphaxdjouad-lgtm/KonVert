@@ -46,7 +46,7 @@ const STEPS = [
 
 const PERKS = [
   { value: '20-30 %', label: 'commission récurrente', detail: 'À vie sur tous les paiements' },
-  { value: '60 jours', label: 'fenêtre cookie', detail: 'Plus longue que la moyenne du marché' },
+  { value: '60 jours', label: 'fenêtre cookie', detail: 'Inscription dans les 60 jours après le clic' },
   { value: 'Mensuel', label: 'paiement', detail: 'Stripe Connect ou virement, dès 50€' },
   { value: '0€', label: 'frais d\'entrée', detail: 'Programme gratuit, ouvert à tous' },
 ]
@@ -74,7 +74,7 @@ const FAQ = [
   },
   {
     q: 'Quand ouvre le programme ?',
-    a: 'Lancement officiel sous 2 semaines. Inscris-toi maintenant pour recevoir ton lien d\'affilié dès l\'ouverture, avec une commission boostée +5 % le premier mois.',
+    a: 'Le programme n\'est pas encore ouvert. Inscris-toi pour recevoir ton lien d\'affilié dès l\'ouverture, avec une commission boostée +5 % le premier mois.',
   },
 ]
 
@@ -254,7 +254,7 @@ export default function AffiliatePage() {
             </span>
           </h1>
           <p className="text-gray-500 text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
-            Le programme affilié le plus généreux du marché SaaS e-commerce. Commission récurrente, fenêtre 60 jours, paiement mensuel. Pour créateurs, agences et e-commerçants avec audience.
+            Commission récurrente, fenêtre de 60 jours, paiement mensuel. Pour créateurs, agences et e-commerçants avec audience.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-gray-500">
             <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-green-500" /> Commission à vie</span>
@@ -301,7 +301,7 @@ export default function AffiliatePage() {
           <h2 className="text-3xl md:text-4xl font-black text-gray-900 text-center mb-3" style={{ letterSpacing: '-0.02em' }}>
             Les chiffres clés
           </h2>
-          <p className="text-center text-gray-500 mb-12">Comparé aux programmes affiliés SaaS standards (10 % une fois, cookie 30j).</p>
+          <p className="text-center text-gray-500 mb-12">Les conditions prévues à l&apos;ouverture du programme.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
             {PERKS.map(({ value, label, detail }) => (
               <div
@@ -324,26 +324,22 @@ export default function AffiliatePage() {
           <h2 className="text-3xl md:text-4xl font-black text-gray-900 text-center mb-3" style={{ letterSpacing: '-0.02em' }}>
             Combien tu peux gagner
           </h2>
-          <p className="text-center text-gray-500 mb-10">Exemple concret avec 20 filleuls actifs sur le plan Pro (79€/mois).</p>
+          <p className="text-center text-gray-500 mb-10">Exemple de calcul, pas une promesse de gains : 20 filleuls abonnés au plan Pro mensuel (79 €/mois).</p>
           <div className="rounded-2xl p-8 text-white" style={{ background: 'linear-gradient(135deg, #5B47F5, #7c3aed)', boxShadow: '0 8px 32px rgba(91,71,245,0.3)' }}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-center">
               <div>
-                <div className="text-xs uppercase tracking-wider text-white/60 mb-2">Filleuls actifs</div>
+                <div className="text-xs uppercase tracking-wider text-white/60 mb-2">Exemple · filleuls abonnés</div>
                 <div className="text-3xl font-black">20</div>
               </div>
-              <div className="border-l border-r border-white/15">
-                <div className="text-xs uppercase tracking-wider text-white/60 mb-2">Commission par mois</div>
+              <div className="md:border-l border-white/15">
+                <div className="text-xs uppercase tracking-wider text-white/60 mb-2">Exemple · commission par mois</div>
                 <div className="text-3xl font-black">316 €</div>
-                <div className="text-[11px] text-white/60 mt-1">79€ × 20 × 20%</div>
-              </div>
-              <div>
-                <div className="text-xs uppercase tracking-wider text-white/60 mb-2">Sur 12 mois</div>
-                <div className="text-3xl font-black">3 792 €</div>
+                <div className="text-[11px] text-white/60 mt-1">79 € × 20 filleuls × 20 %</div>
               </div>
             </div>
           </div>
           <p className="text-xs text-gray-400 text-center mt-4">
-            Hors taxes. Estimation basée sur un taux de rétention moyen 12 mois pour les abonnements SaaS B2B (~85 %).
+            Hors taxes. Ce montant n&apos;est versé que pour les mois où les 20 filleuls restent abonnés : chaque résiliation le réduit d&apos;autant.
           </p>
         </div>
       </section>
@@ -356,7 +352,7 @@ export default function AffiliatePage() {
               Rejoins la liste prioritaire
             </h2>
             <p className="text-gray-500">
-              Programme officiel ouvert sous 2 semaines. Les inscrits prioritaires reçoivent <span className="font-bold text-gray-900">+5 % de commission boost</span> le premier mois.
+              Le programme n&apos;est pas encore ouvert. Les inscrits prioritaires reçoivent <span className="font-bold text-gray-900">+5 % de commission boost</span> le premier mois.
             </p>
           </div>
           <SignupForm />

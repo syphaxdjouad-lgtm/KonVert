@@ -79,7 +79,7 @@ function Slide1() {
             className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0"
             style={{ animation: 'slideUp .7s .1s cubic-bezier(.16,1,.3,1) both' }}
           >
-            KONVERT publie une page produit optimisée conversion en 30 secondes, à partir d&apos;une simple URL. Pas de ticket design. Pas d&apos;attente agence.
+            KONVERT publie une page produit optimisée conversion en moins d’une minute, à partir d&apos;une simple URL. Pas de ticket design. Pas d&apos;attente agence.
           </p>
           <div
             className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start"
@@ -90,7 +90,7 @@ function Slide1() {
               className="btn-shimmer btn-ripple inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-white font-bold text-sm shadow-lg"
               onClick={addRipple}
             >
-              Génère ta première page (30s, sans compte) <ArrowRight className="w-4 h-4" />
+              Génère ta première page (moins d’une minute, sans compte) <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/essai"
@@ -109,7 +109,6 @@ function Slide1() {
           >
             <div className="flex items-center gap-4 flex-wrap">
               {[
-                { dot: '#96BF48', label: 'Shopify Partner' },
                 { dot: '#635BFF', label: 'Stripe sécurisé' },
                 { dot: '#16a34a', label: 'Gratuit à tester · Aucune carte bancaire requise' },
               ].map(({ dot, label }) => (
@@ -208,7 +207,7 @@ function Slide1() {
               }}
             >
               <TrendUp className="w-3.5 h-3.5" />
-              +5.2% CVR
+              Exemple · +5.2% de clics
             </div>
 
             {/* Stat 2 — Ventes gauche haut */}
@@ -228,7 +227,7 @@ function Slide1() {
                 <Lightning className="w-3.5 h-3.5" style={{ color: '#5B47F5' }} />
               </div>
               <div>
-                <div style={{ fontSize: 10, color: '#94a3b8', lineHeight: 1.3 }}>Ventes aujourd&apos;hui</div>
+                <div style={{ fontSize: 10, color: '#94a3b8', lineHeight: 1.3 }}>Exemple · ventes aujourd&apos;hui</div>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', lineHeight: 1.3 }}>+38 commandes</div>
               </div>
             </div>
@@ -250,7 +249,7 @@ function Slide1() {
                 <Sparkle className="w-3.5 h-3.5" style={{ color: '#10b981' }} />
               </div>
               <div>
-                <div style={{ fontSize: 10, color: '#94a3b8', lineHeight: 1.3 }}>Score KONVERT</div>
+                <div style={{ fontSize: 10, color: '#94a3b8', lineHeight: 1.3 }}>Exemple · score KONVERT</div>
                 <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', lineHeight: 1.3 }}>94 / 100</div>
               </div>
             </div>
@@ -529,7 +528,7 @@ function Slide3() {
             style={{ background: 'rgba(91,71,245,0.18)', color: '#a78bfa', border: '1px solid rgba(91,71,245,0.3)' }}
           >
             <ChartBar className="w-3.5 h-3.5" />
-            Analytics temps réel
+            Statistiques par page
           </div>
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white mb-5">
             Sais-tu pourquoi tes clients{' '}
@@ -538,7 +537,7 @@ function Slide3() {
             </span>
           </h2>
           <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0">
-            CVR, ROAS, scroll depth en temps réel. Arrête de deviner — commence à optimiser avec des données qui parlent d&apos;elles-mêmes.
+            Vues, clics sur les boutons d&apos;achat et défilement, page par page. Tu vois à quel endroit tes visiteurs s&apos;arrêtent.
           </p>
           <Link
             href="/dashboard/analytics"
@@ -581,8 +580,8 @@ function Slide3() {
             {/* Métriques top — 3 cards */}
             <div className="grid grid-cols-3 gap-px p-3 gap-3">
               {[
-                { label: 'CVR', value: '4.8%', delta: '+1.2pts', color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
-                { label: 'ROAS', value: 'x4.2', delta: '+0.8', color: '#a78bfa', bg: 'rgba(124,106,247,0.12)' },
+                { label: 'CTR', value: '4.8%', delta: '+1.2pts', color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
+                { label: 'Clics', value: '576', delta: '+18%', color: '#a78bfa', bg: 'rgba(124,106,247,0.12)' },
                 { label: 'Views', value: '12K', delta: '+23%', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
               ].map((m) => (
                 <div
@@ -633,7 +632,7 @@ function Slide3() {
             style={{ background: 'rgba(16,185,129,0.92)', backdropFilter: 'blur(8px)' }}
           >
             <TrendUp className="w-3.5 h-3.5" />
-            +1.2pts CVR cette semaine
+            Exemple · +1.2 pt de taux de clic cette semaine
           </div>
         </div>
       </div>
@@ -643,12 +642,12 @@ function Slide3() {
 // Slide 4 — Intégrations
 function Slide4() {
   const integrations = [
-    { name: 'Shopify',     color: '#96BF48' },
-    { name: 'WooCommerce', color: '#7F54B3' },
-    { name: 'Klaviyo',     color: '#006BFF' },
-    { name: 'Stripe',      color: '#635BFF' },
-    { name: 'Meta Ads',    color: '#1877F2' },
-    { name: 'Zapier',      color: '#FF4A00' },
+    { name: 'Shopify',     color: '#96BF48', soon: false },
+    { name: 'WooCommerce', color: '#7F54B3', soon: false },
+    { name: 'YouCan',      color: '#E4405F', soon: false },
+    { name: 'Stripe',      color: '#635BFF', soon: false },
+    { name: 'AliExpress',  color: '#FF4747', soon: false },
+    { name: 'Zapier',      color: '#FF4A00', soon: true  },
   ]
   return (
     <div className="slide-item flex items-center justify-center px-5 sm:px-8">
@@ -668,7 +667,7 @@ function Slide4() {
             </span>
           </h2>
           <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0">
-            Shopify, WooCommerce, Klaviyo — KONVERT s&apos;intègre avec les outils que tu utilises déjà. Zéro développeur, zéro galère.
+            Importe un produit depuis AliExpress ou ta boutique, puis publie sur Shopify, WooCommerce ou YouCan. Zéro développeur.
           </p>
           <Link
             href="/integrations"
@@ -691,7 +690,9 @@ function Slide4() {
               <div className="w-10 h-10">
                 <BrandLogo name={item.name} color={item.color} />
               </div>
-              <span className="text-white/80 text-xs font-semibold">{item.name}</span>
+              <span className="text-white/80 text-xs font-semibold">
+                {item.name}{item.soon ? ' · Bientôt' : ''}
+              </span>
             </div>
           ))}
         </div>
@@ -727,7 +728,7 @@ function Slide5() {
             </span>
           </h2>
           <p className="text-base sm:text-lg text-white/70 leading-relaxed mb-7 max-w-lg mx-auto lg:mx-0">
-            Dashboard agence, white-label, rapports PDF automatiques. Scale ta livraison client sans ajouter une seule personne à ton équipe.
+            Dashboard agence, white-label, rapport PDF par client. Scale ta livraison client sans ajouter une seule personne à ton équipe.
           </p>
           <Link
             href="/agence"

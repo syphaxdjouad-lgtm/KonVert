@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { track } from '@/lib/analytics'
 import { safeNextPath } from '@/lib/security/safe-next-path'
 import { translateAuthError } from '@/lib/supabase/auth-errors'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
 export default function LoginPage() {
   const [email, setEmail]       = useState('')
@@ -234,8 +235,8 @@ export default function LoginPage() {
           {/* Métriques */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { icon: <TrendingUp className="w-4 h-4" />, value: '9', label: 'Langues', color: '#4ade80', bg: 'rgba(74,222,128,0.08)' },
-              { icon: <MousePointerClick className="w-4 h-4" />, value: '~30 s', label: 'Génération', color: '#a78bfa', bg: 'rgba(167,139,250,0.08)' },
+              { icon: <TrendingUp className="w-4 h-4" />, value: String(UI_LANG_COUNT), label: 'Langues', color: '#4ade80', bg: 'rgba(74,222,128,0.08)' },
+              { icon: <MousePointerClick className="w-4 h-4" />, value: '< 1 min', label: 'Génération', color: '#a78bfa', bg: 'rgba(167,139,250,0.08)' },
               { icon: <Star className="w-4 h-4" />, value: '30 j', label: 'Satisfait ou remboursé', color: '#fbbf24', bg: 'rgba(251,191,36,0.08)' },
             ].map(m => (
               <div key={m.label} className="rounded-xl p-3 text-center" style={{ background: m.bg, border: `1px solid ${m.bg.replace('0.08', '0.2')}` }}>

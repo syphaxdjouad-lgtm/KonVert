@@ -12,6 +12,7 @@ import { readUtmCookie } from '@/lib/analytics/utm'
 import { pixels } from '@/lib/tracking/pixels'
 import { readJson } from '@/lib/http/read-json'
 import { translateAuthError } from '@/lib/supabase/auth-errors'
+import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
 // Aligné sur la règle Supabase Auth du projet et le message weak_password
 // de auth-errors.ts (8 caractères). À changer ensemble si la règle évolue.
@@ -273,7 +274,7 @@ function SignupContent() {
               </span>
             </h2>
             <p className="text-sm" style={{ color: 'rgba(167,139,250,0.55)' }}>
-              Ta première page produit gratuite, prête en 30 secondes.
+              Ta première page produit gratuite, prête en moins d’une minute.
             </p>
           </div>
 
@@ -459,8 +460,8 @@ function SignupContent() {
         {/* Stats bas de page */}
         <div className="relative z-10 flex items-center gap-6">
           {[
-            { icon: '🌍', value: '9', label: 'Langues' },
-            { icon: '⚡', value: '~30 s', label: 'Génération' },
+            { icon: '🌍', value: String(UI_LANG_COUNT), label: 'Langues' },
+            { icon: '⚡', value: '< 1 min', label: 'Génération' },
             { icon: '🛡️', value: '30 j', label: 'Satisfait ou remboursé' },
           ].map(s => (
             <div key={s.label} className="flex-1 text-center p-3 rounded-2xl" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(139,92,246,0.15)' }}>

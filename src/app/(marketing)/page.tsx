@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import LeadEnrichmentDemo from '@/components/marketing/LeadEnrichmentDemo'
 import KonvertEasterEgg from '@/components/marketing/KonvertEasterEgg'
 import BeforeAfter from '@/components/marketing/BeforeAfter'
 import LogoMarquee from '@/components/marketing/LogoMarquee'
@@ -14,7 +13,6 @@ import {
   TrustBar,
   ProofSection,
   FeaturesSection,
-  ABTestingSection,
   HowItWorks,
   IntegrationsSection,
   AIBuilderDemoSection,
@@ -116,12 +114,10 @@ export default function HomePage() {
         <TrustBar />
         <ProofSection />
         <FeaturesSection />
-        <LeadEnrichmentDemo />
         <HowItWorks />
         <BeforeAfter />
         <AIBuilderDemoSection />
         <BuilderSection />
-        <ABTestingSection />
         <AnalyticsShowcase />
         <IntegrationsSection />
         <DarkFeatureCards />

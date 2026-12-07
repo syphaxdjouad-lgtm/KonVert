@@ -33,15 +33,15 @@ const GLOBAL_CSS = `
 
 /* ─── Contenus ───────────────────────────────────────────────────────────── */
 
-const ONE_LINER = `KONVERT génère une page produit e-commerce qui vend en 30 secondes.`
+const ONE_LINER = `KONVERT génère une page produit e-commerce qui vend en moins d’une minute.`
 
-const ONE_PARA = `KONVERT est un SaaS européen qui transforme un simple lien produit (AliExpress, Amazon, ou saisie manuelle) en page e-commerce optimisée conversion — copy IA personnalisé, structure éprouvée AIDA/PAS/Cialdini, prêt à coller sur Shopify, WooCommerce ou YouCan. 30 secondes au lieu de 3 jours chez un freelance. Pricing dès 39 €/mois, premier essai gratuit sans CB. Développé par Luna Corporation Ltd (London).`
+const ONE_PARA = `KONVERT est un SaaS européen qui transforme un simple lien produit (AliExpress, Amazon, ou saisie manuelle) en page e-commerce optimisée conversion — copy IA personnalisé, structure éprouvée AIDA/PAS/Cialdini, prêt à coller sur Shopify, WooCommerce ou YouCan. Moins d’une minute au lieu de plusieurs jours chez un freelance. Pricing dès 39 €/mois, premier essai gratuit sans CB. Développé par Luna Corporation Ltd (London).`
 
-const ONE_PAGE = `L'e-commerce a un problème invisible : la majorité des boutiques perdent entre 60 et 80 % de leurs visiteurs à cause de pages produit mal conçues. Pas de copywriting, pas de structure de persuasion, pas d'adaptation au contexte de l'acheteur. Résultat : des milliers d'euros de trafic qui ne convertissent pas. Le problème n'est pas le produit — c'est la page.
+const ONE_PAGE = `L'e-commerce a un problème invisible : beaucoup de boutiques perdent des visiteurs à cause de pages produit mal conçues. Pas de copywriting, pas de structure de persuasion, pas d'adaptation au contexte de l'acheteur. Résultat : des milliers d'euros de trafic qui ne convertissent pas. Le problème n'est pas le produit — c'est la page.
 
-KONVERT résout ce problème en 30 secondes. L'e-commerçant colle un lien produit (AliExpress, Amazon, URL quelconque) ou saisit son produit manuellement. KONVERT analyse le produit, génère un copy optimisé conversion en utilisant les frameworks éprouvés — AIDA, PAS, principes de Cialdini — et produit une landing page prête à être importée sur Shopify, WooCommerce ou YouCan. Ce qui prenait 3 à 5 jours et coûtait 400 € chez un freelance se fait en une demi-minute pour 39 €/mois.
+KONVERT résout ce problème en moins d’une minute. L'e-commerçant colle un lien produit (AliExpress, Amazon, URL quelconque) ou saisit son produit manuellement. KONVERT analyse le produit, génère un copy optimisé conversion en utilisant les frameworks éprouvés — AIDA, PAS, principes de Cialdini — et produit une landing page prête à être importée sur Shopify, WooCommerce ou YouCan. Ce qui prenait 3 à 5 jours et coûtait 400 € chez un freelance se fait en moins d’une minute pour 39 €/mois.
 
-Le marché cible est double et délibérément underserved par les outils US : les e-commerçants francophones d'Europe et les marchands arabophones du MENA. KONVERT supporte 9 langues dont l'arabe natif — un angle que personne n'adresse sérieusement. La plateforme cible aussi les agences SMMA qui gèrent plusieurs clients et ont besoin de livrables volumétriques sans sacrifier la qualité.
+Le marché cible est double et délibérément underserved par les outils US : les e-commerçants francophones d'Europe et les marchands arabophones du MENA. KONVERT génère des pages en 8 langues, dont l'arabe. La plateforme cible aussi les agences SMMA qui gèrent plusieurs clients et ont besoin de livrables volumétriques sans sacrifier la qualité.
 
 KONVERT est un projet indie, bootstrappé, développé par Luna Corporation Ltd (London) avec une philosophie de produit minimaliste : faire une seule chose parfaitement, pour les gens qui ont besoin de résultats aujourd'hui, pas dans six mois. La vision long terme est de devenir l'infrastructure copywriting de l'e-commerce en Europe et au MENA — démocratiser l'accès à l'optimisation conversion pour n'importe quelle boutique, quelle que soit sa taille ou son budget.`
 
@@ -49,9 +49,9 @@ const BIO_SHORT = `KONVERT est un SaaS développé par Luna Corporation Ltd (Lon
 
 const BIO_LONG = `KONVERT est né d'une frustration concrète : créer une bonne page produit e-commerce prenait des heures, nécessitait un designer, un copywriter et un développeur, et coûtait plusieurs centaines d'euros par unité. La plupart des marchands s'en passaient — et perdaient des ventes en silence.
 
-Luna Corporation Ltd (London) a fondé KONVERT avec une conviction simple : l'optimisation conversion ne doit pas être un luxe réservé aux grandes enseignes. En combinant de l'IA générative et des frameworks de copywriting éprouvés (AIDA, PAS, Cialdini), KONVERT automatise en 30 secondes ce qu'un freelance facture 400 € et livre en 5 jours.
+Luna Corporation Ltd (London) a fondé KONVERT avec une conviction simple : l'optimisation conversion ne doit pas être un luxe réservé aux grandes enseignes. En combinant de l'IA générative et des frameworks de copywriting éprouvés (AIDA, PAS, Cialdini), KONVERT automatise en moins d’une minute ce qu'un freelance facture 400 € et livre en 5 jours.
 
-Le produit supporte 9 langues dont l'arabe natif, cible un marché double FR + MENA gigantesque et ignoré par les SaaS américains, et s'intègre directement à Shopify, WooCommerce et YouCan. Bootstrappé, sans levée de fonds, KONVERT est construit sur la philosophie indie : être profondément utile à une cible précise plutôt que médiocrement généraliste pour tous. Pricing dès 39 €/mois, premier essai gratuit sans carte de crédit.`
+Le produit génère des pages en 8 langues dont l'arabe, cible un marché double FR + MENA gigantesque et ignoré par les SaaS américains, et s'intègre directement à Shopify, WooCommerce et YouCan. Bootstrappé, sans levée de fonds, KONVERT est construit sur la philosophie indie : être profondément utile à une cible précise plutôt que médiocrement généraliste pour tous. Pricing dès 39 €/mois, premier essai gratuit sans carte de crédit.`
 
 const QUOTES = [
   {
@@ -61,7 +61,7 @@ const QUOTES = [
   },
   {
     id: 'usp',
-    text: `« Là où un freelance prend 3 à 5 jours et facture 400 euros, KONVERT livre une page optimisée en 30 secondes pour 39 euros par mois. La différence n'est pas marginale, elle est structurelle. »`,
+    text: `« Là où un freelance prend 3 à 5 jours et facture 400 euros, KONVERT livre une page optimisée en moins d’une minute pour 39 euros par mois. La différence n'est pas marginale, elle est structurelle. »`,
     label: 'Positionnement',
   },
   {
@@ -74,7 +74,7 @@ const QUOTES = [
 const STATS = [
   {
     icon: Clock,
-    value: '30 sec',
+    value: '< 1 min',
     label: 'pour générer une page',
     sub: 'vs 3–5 jours chez un freelance',
     color: '#5B47F5',
@@ -90,9 +90,9 @@ const STATS = [
   },
   {
     icon: Globe,
-    value: '9 langues',
+    value: '8 langues',
     label: 'supportées',
-    sub: 'FR, EN, ES, DE, IT, PT, NL, AR, ZH',
+    sub: 'FR, EN, ES, DE, IT, PT, AR, ZH',
     color: '#f97316',
     bg: 'rgba(249,115,22,0.08)',
   },
@@ -162,7 +162,7 @@ const LOGOS = [
 ]
 
 const SCREENSHOTS = [
-  { n: 1, label: 'Homepage hero — AliExpress. Ta page est prête en 30s' },
+  { n: 1, label: 'Homepage hero — AliExpress. Ta page est prête en moins d’une minute' },
   { n: 2, label: 'Wizard étape 3 — saisie du lien produit' },
   { n: 3, label: 'Page générée — preview en temps réel' },
   { n: 4, label: 'Dashboard — liste des pages créées' },
@@ -252,7 +252,7 @@ export default function PressKitPage() {
               Télécharger le kit complet (.zip)
             </a>
             <a
-              href="mailto:press@konvertpilot.com"
+              href="mailto:contact@konvertpilot.com"
               aria-label="Envoyer un email à l'équipe presse"
               className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full font-bold border text-sm transition-colors"
               style={{ borderColor: 'rgba(255,255,255,0.2)', color: '#fff' }}
@@ -560,10 +560,10 @@ export default function PressKitPage() {
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Email</p>
                   <a
-                    href="mailto:press@konvertpilot.com"
+                    href="mailto:contact@konvertpilot.com"
                     className="text-base font-semibold text-[#5B47F5] hover:underline"
                   >
-                    press@konvertpilot.com
+                    contact@konvertpilot.com
                   </a>
                 </div>
                 <div>
@@ -591,7 +591,7 @@ export default function PressKitPage() {
                 </div>
                 <div>
                   <a
-                    href="mailto:press@konvertpilot.com"
+                    href="mailto:contact@konvertpilot.com"
                     aria-label="Envoyer un email presse"
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-white text-sm font-bold"
                     style={{ background: 'linear-gradient(135deg, #5B47F5, #7c6af7)', boxShadow: '0 4px 16px rgba(91,71,245,0.3)' }}
@@ -616,12 +616,12 @@ export default function PressKitPage() {
 
           <div className="reveal delay-3">
             <a
-              href="mailto:press@konvertpilot.com"
+              href="mailto:contact@konvertpilot.com"
               aria-label="Écrire à l'équipe presse"
               className="btn-shimmer inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-white font-bold text-sm"
               style={{ boxShadow: '0 8px 24px rgba(91,71,245,0.4)' }}
             >
-              Écris à press@konvertpilot.com
+              Écris à contact@konvertpilot.com
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>

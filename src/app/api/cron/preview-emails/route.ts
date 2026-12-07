@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
         to: preview.email,
         subject,
         html,
-        from: 'KONVERT <hello@konvertpilot.com>',
+        from: 'KONVERT <contact@konvertpilot.com>',
       })
 
       sent++

@@ -8,7 +8,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://konvertpilot.com'
 
 const CONTENT = `# KONVERT
 
-> Tes produits méritent des pages qui vendent. KONVERT génère des fiches produit et landing pages e-commerce optimisées en 30 secondes — prêtes à coller sur Shopify, WooCommerce ou YouCan. SEO, mobile, conversion.
+> Tes produits méritent des pages qui vendent. KONVERT génère des fiches produit et landing pages e-commerce optimisées en moins d'une minute — prêtes à coller sur Shopify, WooCommerce ou YouCan. SEO, mobile, conversion.
 
 ## Pour qui
 
@@ -19,11 +19,9 @@ E-commerçants débutants à avancés (17-38 ans) sur les marchés francophone (
 - Scrape une URL produit (AliExpress, Amazon, Alibaba, votre site) et génère automatiquement une fiche produit + landing page complète
 - Copy IA (DeepSeek) optimisée frameworks PAS, AIDA, Cialdini, StoryBrand
 - ${TEMPLATE_COUNT} templates produit haute conversion (Beauté, Tech, Fashion, Gaming, Bundle, Apple-style)
-- A/B testing intégré jusqu'à 4 variantes
 - Connexion OAuth Shopify, WooCommerce REST API, YouCan
-- Analytics conversion en temps réel
 - Export HTML pour usage standalone
-- Génération en 30 secondes contre 3 heures avec un freelance
+- Génération d'une page en moins d'une minute
 
 ## Pages clés
 
@@ -53,12 +51,12 @@ E-commerçants débutants à avancés (17-38 ans) sur les marchés francophone (
 
 ## Stack technique (pour curieux)
 
-Next.js 16 + TypeScript + Tailwind CSS + Supabase (auth + DB + RLS + Storage) + Stripe (paiements + webhooks idempotents) + DeepSeek (génération copy) + Firecrawl (scraping anti-bot AliExpress/Amazon) + Resend (email transactionnel) + Sentry (observabilité) + PostHog (analytics produit) + Vercel (déploiement région cdg1).
+Next.js 16 + TypeScript + Tailwind CSS + Supabase (auth + DB + RLS + Storage) + Stripe (paiements + webhooks idempotents) + DeepSeek (génération copy) + Firecrawl (scraping anti-bot AliExpress/Amazon) + Sentry (observabilité) + Vercel (déploiement région cdg1).
 
 ## Contact
 
-- Support : support@konvertpilot.com
-- Hello : hello@konvertpilot.com
+- Email : contact@konvertpilot.com
+- Éditeur : Luna Corporation LTD (Royaume-Uni, siège à Londres)
 `
 
 export async function GET() {

@@ -20,8 +20,8 @@ const FEATURES_AGENCE = [
   },
   {
     icon: BarChart3,
-    title: 'Rapports PDF automatiques',
-    desc: 'Générez des rapports de performance brandés à votre image. Envoi automatique mensuel à vos clients.',
+    title: 'Rapport PDF par client',
+    desc: 'Téléchargez à la demande un rapport PDF pour chaque client, depuis votre espace agence.',
     color: 'text-emerald-500',
     bg: 'bg-emerald-50',
   },
@@ -53,7 +53,7 @@ const PRICING_AGENCE = [
   { label: 'Pages / mois',         value: formatCount(PLAN_LIMITS.agency.pages) },
   { label: 'Membres équipe',       value: 'Illimité' },
   { label: 'White-label',          value: 'Inclus' },
-  { label: 'Rapports PDF',         value: 'Auto' },
+  { label: 'Rapports PDF',         value: 'À la demande' },
   { label: 'Support prioritaire',  value: 'Dédié' },
   { label: 'Onboarding guidé',     value: 'Offert' },
   { label: 'Appel mensuel',        value: '60 min' },
@@ -162,7 +162,7 @@ export default function AgencePage() {
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-[#5B47F5] mb-3">Plan Agence</p>
             <h2 className="text-3xl font-black text-gray-900">199€/mois. Tout compris.</h2>
-            <p className="text-gray-500 mt-2 text-sm">Ou 159€/mois en annuel — soit 2 mois offerts.</p>
+            <p className="text-gray-500 mt-2 text-sm">Ou 159€/mois en annuel (1 908€ facturés par an), soit 480€ d&apos;économie sur l&apos;année.</p>
           </div>
 
           <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">

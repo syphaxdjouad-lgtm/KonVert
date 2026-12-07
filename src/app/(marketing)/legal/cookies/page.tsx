@@ -121,7 +121,7 @@ export default function CookiesPage() {
           <H2>6. Contact</H2>
           <P last>
             Pour toute question concernant notre utilisation des cookies, contactez-nous à{' '}
-            <A href="mailto:privacy@konvertpilot.com">privacy@konvertpilot.com</A>.
+            <A href="mailto:contact@konvertpilot.com">contact@konvertpilot.com</A>.
           </P>
 
           <Nav current="cookies" />

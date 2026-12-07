@@ -66,14 +66,14 @@ export default function VideoDemoTrigger() {
                 Démo vidéo bientôt disponible
               </div>
               <p className="text-white/60 text-sm sm:text-base max-w-md mb-6">
-                En attendant, teste KONVERT sur ton vrai produit en 30 secondes.
+                En attendant, teste KONVERT sur ton vrai produit en moins d’une minute.
               </p>
               <a
                 href="/essai"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-bold text-sm transition-transform hover:scale-105"
                 style={{ background: 'linear-gradient(135deg,#7c3aed,#6d28d9)' }}
               >
-                Génère ta première page (30s, sans compte)
+                Génère ta première page (moins d’une minute, sans compte)
               </a>
             </div>
             <button

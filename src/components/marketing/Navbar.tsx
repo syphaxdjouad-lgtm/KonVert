@@ -14,7 +14,7 @@ const NAV = [
     href:  '/services',
     dropdown: [
       { icon: Search,    label: 'Audit SEO',          desc: 'Analysez votre boutique',   href: '/services#seo' },
-      { icon: BarChart3, label: 'Suivi & Reporting',   desc: 'KPIs en temps réel',        href: '/services#reporting' },
+      { icon: BarChart3, label: 'Suivi & Reporting',   desc: 'KPIs commentés chaque mois',        href: '/services#reporting' },
       { icon: Globe,     label: 'Accompagnement',      desc: 'Coaching e-commerce',       href: '/services#coaching' },
       { icon: Zap,       label: 'Pack Agence',         desc: 'Multi-clients & white-label',href: '/agence' },
     ],

@@ -35,11 +35,10 @@ const SERVICES = [
     price: '149€',
     priceSub: '/mois · Sans engagement',
     features: [
-      'Dashboard temps réel : ROAS, CVR, CAC, LTV, panier moyen',
+      'Tableau de bord de vos KPIs : ROAS, CVR, CAC, LTV, panier moyen',
       'Rapport mensuel commenté — pas un tableur, une analyse',
       'Suivi par canal : Meta, TikTok, Google, organic — comparé',
       'Pages les plus rentables identifiées — et les moins performantes',
-      'Alertes automatiques si un KPI sort du seuil normal',
       'Call mensuel 30 min pour décider ensemble des prochains moves',
     ],
     cta: 'Démarrer le suivi',
@@ -465,7 +464,7 @@ export default function ServicesPage() {
           </Link>
 
           <p className="text-xs mt-4" style={{ color: '#4a4a66' }}>
-            20 minutes · Gratuit · Sans engagement · Réponse sous 24h
+            20 minutes · Gratuit · Sans engagement
           </p>
         </div>
       </section>

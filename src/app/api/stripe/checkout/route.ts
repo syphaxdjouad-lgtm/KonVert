@@ -11,7 +11,13 @@ type PaidPlan = 'starter' | 'pro' | 'agency'
 // `interval` par défaut 'monthly' — sans ce param, l'UI envoie depuis le toggle.
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json() as { plan: PaidPlan; interval?: BillingInterval; coupon?: string }
+    // Corps non-JSON ou vide : 400 propre (et non 500 via le catch global,
+    // qui fausserait le monitoring).
+    const raw: unknown = await req.json().catch(() => null)
+    if (!raw || typeof raw !== 'object') {
+      return NextResponse.json({ error: 'Requête invalide' }, { status: 400 })
+    }
+    const body = raw as { plan: PaidPlan; interval?: BillingInterval; coupon?: string }
     const { plan } = body
     const interval: BillingInterval = body.interval === 'annual' ? 'annual' : 'monthly'
     // Code promo optionnel — Stripe gere la validite cote serveur, on

@@ -31,6 +31,7 @@ const STATIC_PAGES: ReadonlyArray<[path: string, changeFrequency: Freq, priority
   ['/legal/privacy',  'yearly', 0.2],
   ['/legal/mentions', 'yearly', 0.2],
   ['/legal/cookies',  'yearly', 0.2],
+  ['/pourquoi-ce-message', 'yearly', 0.2],
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

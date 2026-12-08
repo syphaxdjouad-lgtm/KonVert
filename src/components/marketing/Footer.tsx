@@ -43,6 +43,7 @@ const COLS = [
       { label: 'CGU',              href: '/legal/cgu' },
       { label: 'CGV',              href: '/legal/cgv' },
       { label: 'Confidentialité',  href: '/legal/privacy' },
+      { label: 'Pourquoi ce message ?', href: '/pourquoi-ce-message' },
       { label: 'Mentions légales', href: '/legal/mentions' },
       { label: 'Cookies',          href: '/legal/cookies' },
     ],

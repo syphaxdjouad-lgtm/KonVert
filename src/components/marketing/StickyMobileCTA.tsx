@@ -10,6 +10,7 @@ export default function StickyMobileCTA() {
     pathname === '/signup' ||
     pathname === '/essai' ||
     pathname === '/login' ||
+    pathname === '/pourquoi-ce-message' ||
     pathname?.startsWith('/dashboard')
   ) return null
 

@@ -7,7 +7,7 @@ import { X, CheckCircle } from 'lucide-react'
 import { TEMPLATE_COUNT } from '@/lib/templates/count'
 
 const SESSION_KEY = 'konvert-exit-intent-shown'
-const EXCLUDED_PATHS = ['/essai', '/signup', '/login']
+const EXCLUDED_PATHS = ['/essai', '/signup', '/login', '/pourquoi-ce-message']
 
 export default function ExitIntentPopup() {
   const router = useRouter()

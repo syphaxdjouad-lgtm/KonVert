@@ -109,9 +109,9 @@ function KonvertCard() {
 
       <div className="space-y-2.5">
         {[
-          { label: 'Support réactif', detail: 'Réponse sous 24h garantie' },
+          { label: 'Support en français', detail: 'Par email, à contact@konvertpilot.com' },
           { label: 'Copy unique générée', detail: 'Frameworks PAS/AIDA/Cialdini intégrés' },
-          { label: 'Mobile parfait', detail: 'Responsive testé sur 12 appareils' },
+          { label: 'Mobile parfait', detail: 'Pages conçues d\'abord pour le mobile' },
           { label: 'Essai sans friction', detail: '1 page gratuite, sans carte bancaire' },
         ].map((point, i) => (
           <div key={i} className="flex items-start gap-3 bg-white rounded-xl px-4 py-3 border border-[#5B47F5]/10">

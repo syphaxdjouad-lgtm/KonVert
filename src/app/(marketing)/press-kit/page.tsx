@@ -568,7 +568,7 @@ export default function PressKitPage() {
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Disponibilité</p>
-                  <p className="text-sm text-gray-700">Réponse sous 24h en semaine</p>
+                  <p className="text-sm text-gray-700">Par email, en français ou en anglais</p>
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Format</p>

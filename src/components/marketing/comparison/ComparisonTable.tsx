@@ -83,7 +83,7 @@ const ROWS: CriterionRow[] = [
   {
     category: 'Qualité produit',
     criterion: 'Rendu mobile des pages générées',
-    konvert: { status: 'yes', label: 'Responsive mobile-first natif — testé sur 12 appareils' },
+    konvert: { status: 'yes', label: 'Responsive, pensé mobile d\'abord' },
     xpage: { status: 'no', label: 'Problèmes mobiles documentés sur Trustpilot' },
   },
 ]

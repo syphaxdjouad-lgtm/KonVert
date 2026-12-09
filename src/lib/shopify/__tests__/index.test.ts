@@ -19,6 +19,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('verifyHmac (malformed input)', () => {
+  it('returns false instead of throwing when the hmac has the wrong length', () => {
+    expect(verifyHmac({ shop: 'a.myshopify.com', hmac: 'abc' }, 'secret')).toBe(false)
+  })
+})
+
 describe('isValidShopDomain', () => {
   it('accepte un domaine *.myshopify.com valide', () => {
     expect(isValidShopDomain('mon-store.myshopify.com')).toBe(true)

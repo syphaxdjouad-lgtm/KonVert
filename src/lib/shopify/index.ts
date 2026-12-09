@@ -55,7 +55,11 @@ export function verifyHmac(query: Record<string, string>, secret: string): boole
     .join('&')
 
   const digest = crypto.createHmac('sha256', secret).update(message).digest('hex')
-  return crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(hmac))
+  const a = Buffer.from(digest)
+  const b = Buffer.from(hmac)
+  // timingSafeEqual throws on different lengths: a forged hmac must be a
+  // clean rejection, not an unhandled 500.
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
 }
 
 // ─── Échange code → access token ─────────────────────────────────────────────

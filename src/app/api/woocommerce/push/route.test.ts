@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server'
 const m = vi.hoisted(() => ({
   page: null as Record<string, unknown> | null,
   updates: [] as unknown[],
+  saveError: null as null | { message: string },
   wpUpdate: vi.fn(async () => {}),
   wpCreate: vi.fn(async () => ({ id: 900, url: 'https://shop-b.test/landing' })),
 }))
@@ -31,7 +32,7 @@ vi.mock('@/lib/supabase/server', () => ({
           ? { data: { id: 'store-b', store_url: 'https://shop-b.test', access_token: 'enc' }, error: null }
           : { data: m.page, error: null },
         update: (p: unknown) => { m.updates.push(p); return chain },
-        then: (res: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(res),
+        then: (res: (v: unknown) => unknown) => Promise.resolve({ error: m.saveError }).then(res),
       }
       return chain
     },
@@ -49,6 +50,7 @@ function req(storeId: string) {
 
 beforeEach(() => {
   m.updates = []
+  m.saveError = null
   m.wpUpdate.mockClear()
   m.wpCreate.mockClear()
 })
@@ -69,5 +71,20 @@ describe('POST /api/woocommerce/push', () => {
     expect(res.status).toBe(200)
     expect(m.wpUpdate).toHaveBeenCalledWith(12, 'T', '<p>x</p>')
     expect(m.wpCreate).not.toHaveBeenCalled()
+  })
+
+  it('answers 400 when the body is not JSON', async () => {
+    const res = await POST(new NextRequest('http://localhost/api/woocommerce/push', { method: 'POST', body: 'not json' }))
+    expect(res.status).toBe(400)
+  })
+
+  it('keeps the success but returns a warning when saving the page fails', async () => {
+    m.page = { id: 'p1', title: 'T', html_content: '<p/>', store_id: null, published_id: null }
+    m.saveError = { message: 'boom' }
+    const res = await POST(req('store-b'))
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.warning).toMatch(/Ne la republie pas/)
+    expect(json.data.url).toBe('https://shop-b.test/landing')
   })
 })

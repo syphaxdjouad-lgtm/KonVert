@@ -29,7 +29,11 @@ function extractSubscriptionId(invoice: Stripe.Invoice): string | null {
   return null
 }
 
+// Since API 2025-03-31.basil, current_period_end lives on each subscription
+// item, not on the subscription. Reading only the old field gave 0 (1970).
 function extractPeriodEnd(sub: Stripe.Subscription): number {
+  const fromItem = sub.items?.data?.[0]?.current_period_end
+  if (typeof fromItem === 'number' && fromItem > 0) return fromItem
   return (sub as unknown as { current_period_end?: number }).current_period_end ?? 0
 }
 

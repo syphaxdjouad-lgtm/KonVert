@@ -75,7 +75,8 @@ export async function POST(req: NextRequest) {
     let result: { id: number; url: string }
 
     // ID WordPress stocké dans published_id — plus fiable que reparser l'URL.
-    const existingId = reusablePublishedId<number>(page, store_id) ?? 0
+    // published_id is text since 20261209 (number before): normalise.
+    const existingId = Number(reusablePublishedId(page, store_id) ?? 0) || 0
 
     if (existingId) {
       await client.updatePage(existingId, page.title, trackedHtml)
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest) {
     // Mettre à jour la page en DB (URL + ID natif)
     const { error: saveErr } = await supabase
       .from('pages')
-      .update({ published_url: result.url, published_id: result.id, store_id, status: 'published' })
+      .update({ published_url: result.url, published_id: String(result.id), store_id, status: 'published' })
       .eq('id', page_id)
     if (saveErr) await reportPushSaveError('api/woocommerce/push', saveErr.message, page_id)
 

@@ -62,7 +62,7 @@ describe('POST /api/woocommerce/push', () => {
     expect(res.status).toBe(200)
     expect(m.wpUpdate).not.toHaveBeenCalled()
     expect(m.wpCreate).toHaveBeenCalledOnce()
-    expect(m.updates[0]).toMatchObject({ published_id: 900, store_id: 'store-b' })
+    expect(m.updates[0]).toMatchObject({ published_id: '900', store_id: 'store-b' })
   })
 
   it('updates the existing page when republishing to the same store', async () => {
@@ -86,5 +86,13 @@ describe('POST /api/woocommerce/push', () => {
     const json = await res.json()
     expect(json.warning).toMatch(/Ne la republie pas/)
     expect(json.data.url).toBe('https://shop-b.test/landing')
+  })
+
+  it('handles published_id stored as text (column migrated to text) and writes it as text', async () => {
+    m.page = { id: 'p1', title: 'T', html_content: '<p/>', store_id: 'store-b', published_id: '12', published_url: 'https://shop-b.test/x' }
+    const res = await POST(req('store-b'))
+    expect(res.status).toBe(200)
+    expect(m.wpUpdate).toHaveBeenCalledWith(12, 'T', '<p>x</p>')
+    expect(m.updates[0]).toMatchObject({ published_id: '12' })
   })
 })

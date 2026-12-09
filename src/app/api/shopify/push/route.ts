@@ -74,7 +74,8 @@ export async function POST(req: NextRequest) {
 
     // ID Shopify stocké dans une colonne dédiée — plus fiable que reparser
     // l'URL stockée (qui peut avoir été éditée dans le store).
-    const existingId = reusablePublishedId<number>(page, store_id) ?? 0
+    // published_id is text since 20261209 (number before): normalise.
+    const existingId = Number(reusablePublishedId(page, store_id) ?? 0) || 0
 
     if (existingId) {
       await client.updatePage(existingId, page.title, trackedHtml)
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
     // Sauvegarder l'URL ET l'ID natif Shopify
     const { error: saveErr } = await supabase
       .from('pages')
-      .update({ published_url: result.url, published_id: result.id, store_id, status: 'published' })
+      .update({ published_url: result.url, published_id: String(result.id), store_id, status: 'published' })
       .eq('id', page_id)
     if (saveErr) await reportPushSaveError('api/shopify/push', saveErr.message, page_id)
 

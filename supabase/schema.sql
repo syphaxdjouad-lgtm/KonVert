@@ -117,7 +117,7 @@ create table public.pages (
   json_content   jsonb,           -- LandingPageData structuré
   status         text not null default 'draft' check (status in ('draft','published','archived')),
   published_url  text,            -- URL après push Shopify/WooCommerce
-  published_id   bigint,           -- ID natif Shopify (page.id) ou WP (post.ID)
+  published_id   text,             -- ID natif Shopify (page.id), WP (post.ID) ou YouCan
   views          int not null default 0,
   cta_clicks     int not null default 0,
   created_at     timestamptz not null default now(),

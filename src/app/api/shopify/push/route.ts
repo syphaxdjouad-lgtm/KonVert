@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
+import { reusablePublishedId } from '@/lib/pages/publish-target'
+import { readPushBody, reportPushSaveError, PUSH_SAVE_WARNING } from '@/lib/pages/push-helpers'
 
 export const maxDuration = 30
 
@@ -11,9 +13,13 @@ export const maxDuration = 30
 // Body: { store_id, page_id } — publie une page KONVERT dans le store Shopify
 export async function POST(req: NextRequest) {
   try {
-    const { store_id, page_id } = await req.json()
+    const body = await readPushBody(req)
+    if (!body) {
+      return NextResponse.json({ error: 'Requête invalide' }, { status: 400 })
+    }
+    const { store_id, page_id } = body
 
-    if (!store_id || !page_id) {
+    if (typeof store_id !== 'string' || typeof page_id !== 'string' || !store_id || !page_id) {
       return NextResponse.json({ error: 'store_id et page_id requis' }, { status: 400 })
     }
 
@@ -68,7 +74,8 @@ export async function POST(req: NextRequest) {
 
     // ID Shopify stocké dans une colonne dédiée — plus fiable que reparser
     // l'URL stockée (qui peut avoir été éditée dans le store).
-    const existingId = page.published_id ?? 0
+    // published_id is text since 20261209 (number before): normalise.
+    const existingId = Number(reusablePublishedId(page, store_id) ?? 0) || 0
 
     if (existingId) {
       await client.updatePage(existingId, page.title, trackedHtml)
@@ -78,13 +85,15 @@ export async function POST(req: NextRequest) {
     }
 
     // Sauvegarder l'URL ET l'ID natif Shopify
-    await supabase
+    const { error: saveErr } = await supabase
       .from('pages')
-      .update({ published_url: result.url, published_id: result.id, status: 'published' })
+      .update({ published_url: result.url, published_id: String(result.id), store_id, status: 'published' })
       .eq('id', page_id)
+    if (saveErr) await reportPushSaveError('api/shopify/push', saveErr.message, page_id)
 
     return NextResponse.json({
       success: true,
+      ...(saveErr && { warning: PUSH_SAVE_WARNING }),
       data: { shopify_page_id: result.id, url: result.url },
     })
   } catch (err) {

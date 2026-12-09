@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
+import { reusablePublishedId } from '@/lib/pages/publish-target'
+import { readPushBody, reportPushSaveError, PUSH_SAVE_WARNING } from '@/lib/pages/push-helpers'
 
 export const maxDuration = 30
 
@@ -11,9 +13,13 @@ export const maxDuration = 30
 // Body: { store_id, page_id }
 export async function POST(req: NextRequest) {
   try {
-    const { store_id, page_id } = await req.json()
+    const body = await readPushBody(req)
+    if (!body) {
+      return NextResponse.json({ error: 'Requête invalide' }, { status: 400 })
+    }
+    const { store_id, page_id } = body
 
-    if (!store_id || !page_id) {
+    if (typeof store_id !== 'string' || typeof page_id !== 'string' || !store_id || !page_id) {
       return NextResponse.json({ error: 'store_id et page_id requis' }, { status: 400 })
     }
 
@@ -67,7 +73,7 @@ export async function POST(req: NextRequest) {
     const client   = new YouCanClient(apiToken)
 
     let result: { id: string; url: string }
-    const existingId = page.published_id ?? null
+    const existingId = reusablePublishedId(page, store_id)
 
     if (existingId) {
       await client.updatePage(String(existingId), page.title, trackedHtml)
@@ -77,17 +83,20 @@ export async function POST(req: NextRequest) {
     }
 
     // Sauvegarder l'URL publiée
-    await supabase
+    const { error: saveErr } = await supabase
       .from('pages')
       .update({
         published_url: result.url,
         published_id:  result.id,
+        store_id,
         status:        'published',
       })
       .eq('id', page_id)
+    if (saveErr) await reportPushSaveError('api/youcan/push', saveErr.message, page_id)
 
     return NextResponse.json({
       success: true,
+      ...(saveErr && { warning: PUSH_SAVE_WARNING }),
       data: { youcan_page_id: result.id, url: result.url },
     })
   } catch (err) {

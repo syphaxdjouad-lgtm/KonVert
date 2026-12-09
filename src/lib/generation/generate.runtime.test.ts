@@ -77,6 +77,29 @@ describe('generateLandingPage — retry lang_drift (bug 3)', () => {
   })
 })
 
+describe('generateLandingPage — deadline', () => {
+  it('skips the lang-drift retry when too little time is left before maxDuration', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(deepSeekResponse(frenchPayload))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const out = await generateLandingPage(baseProduct, { language: 'ar', deadlineMs: Date.now() + 10_000 })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(out.headline).toBe(frenchPayload.headline)
+  })
+
+  it('still retries on drift when time allows', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(deepSeekResponse(frenchPayload))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    await generateLandingPage(baseProduct, { language: 'ar', deadlineMs: Date.now() + 80_000 })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('generateLandingPage — gate presse (bug 5)', () => {
   const pressPayload: Partial<LandingPageData> = {
     ...frenchPayload,

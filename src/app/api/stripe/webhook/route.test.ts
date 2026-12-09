@@ -12,7 +12,8 @@ const m = vi.hoisted(() => ({
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     webhooks: { constructEvent: () => m.event },
-    subscriptions: { retrieve: async () => ({ current_period_end: 1_900_000_000 }) },
+    // Shape of API 2026-03-25.dahlia: current_period_end lives on subscription items.
+    subscriptions: { retrieve: async () => ({ id: 'sub_1', items: { data: [{ price: { id: 'price_pro' }, current_period_end: 1_900_000_000 }] } }) },
   },
   getPlanFromStripePrice: (id?: string) => (id === 'price_pro' ? { plan: 'pro', interval: 'monthly' } : null),
 }))
@@ -97,6 +98,26 @@ describe('POST /api/stripe/webhook', () => {
     expect(res.status).toBe(200)
     expect(m.ops.some(o => o.table === 'users')).toBe(false)
     expect(m.ops.find(o => o.table === 'subscriptions')?.payload).toMatchObject({ status: 'past_due' })
+  })
+
+  it('stores the item-level period end on checkout (not 1970)', async () => {
+    m.event = {
+      id: 'evt_2', type: 'checkout.session.completed',
+      data: { object: { mode: 'subscription', metadata: { supabase_user_id: 'u1', plan: 'pro' }, customer: 'cus_1', subscription: 'sub_1' } },
+    }
+    const res = await POST(req())
+    expect(res.status).toBe(200)
+    const up = m.ops.find(o => o.table === 'subscriptions' && o.op === 'upsert')
+    expect(up?.payload).toMatchObject({ current_period_end: new Date(1_900_000_000 * 1000).toISOString() })
+  })
+
+  it('stores the item-level period end on subscription update', async () => {
+    m.event = subUpdated('active')
+    const obj = (m.event as { data: { object: { items: { data: Array<Record<string, unknown>> } } } }).data.object
+    obj.items.data[0]!.current_period_end = 1_900_000_000
+    await POST(req())
+    expect(m.ops.find(o => o.table === 'subscriptions')?.payload)
+      .toMatchObject({ current_period_end: new Date(1_900_000_000 * 1000).toISOString() })
   })
 
   it('downgrades to free when unpaid', async () => {

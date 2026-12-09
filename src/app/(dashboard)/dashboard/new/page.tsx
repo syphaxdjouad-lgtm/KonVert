@@ -657,6 +657,8 @@ function NewPageInner() {
       // L'API push renvoie data.url (Shopify/Woo/YouCan) — on l'expose dans
       // le toast pour que l'user puisse cliquer "Voir la page publiée".
       setPublishSuccess({ name: store.name, url: json.data?.url })
+      // Published but not saved on our side: tell the user not to republish.
+      if (typeof json.warning === 'string') setPublishError(json.warning)
       setPublishOpen(false)
       track.pagePublished(store.platform as 'shopify' | 'woocommerce' | 'youcan')
     } catch (err) {

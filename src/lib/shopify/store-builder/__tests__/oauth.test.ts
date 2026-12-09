@@ -23,6 +23,11 @@ describe('buildStoreBuilderOAuthUrl', () => {
     expect(url.searchParams.get('redirect_uri')).toMatch(/\/api\/shopify\/store-builder\/callback$/)
   })
 
+  it('requests an offline token (no per-user grant): the daily audit cron needs a token that outlives the session', () => {
+    const url = new URL(buildStoreBuilderOAuthUrl('test.myshopify.com', 'state123'))
+    expect(url.searchParams.has('grant_options[]')).toBe(false)
+  })
+
   it('inclut write_themes, write_products et read_products dans les scopes envoyés', () => {
     const url = new URL(buildStoreBuilderOAuthUrl('test.myshopify.com', 'state123'))
     const scope = url.searchParams.get('scope') ?? ''

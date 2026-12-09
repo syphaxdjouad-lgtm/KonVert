@@ -25,7 +25,12 @@ import { getSectionPolicy, policyToV3Keys } from '@/lib/generation/section-polic
 // Vercel Pro + Fluid Compute = 90s — Bright Data AliExpress 50-65s + DeepSeek 18-22s
 export const maxDuration = 90
 
+// Deadline handed to the generation: maxDuration minus a margin for the
+// response, so retries are skipped instead of the function being killed.
+const GENERATION_DEADLINE_MS = 85_000
+
 export async function POST(req: NextRequest) {
+  const deadlineMs = Date.now() + GENERATION_DEADLINE_MS
   try {
     const body = await req.json().catch(() => ({}))
 
@@ -254,7 +259,7 @@ export async function POST(req: NextRequest) {
 
       let aiOutput: DeepSeekV3Output
       try {
-        const rawAiOutput = await generateV3Copy(systemPrompt)
+        const rawAiOutput = await generateV3Copy(systemPrompt, { deadlineMs })
         // Defense-in-depth contre une éventuelle prompt injection : DeepSeek peut
         // recopier du HTML adverse depuis title/description même après cleanProduct
         // (le LLM est libre de réécrire). Même traitement que /api/generate/public
@@ -370,6 +375,7 @@ export async function POST(req: NextRequest) {
       landingPage = await generateLandingPage(product, {
         language: body.language,
         tone: body.tone,
+        deadlineMs,
       })
     } catch (genErr) {
       // Rollback : DeepSeek timeout ou JSON invalide → ne pas brûler le quota.

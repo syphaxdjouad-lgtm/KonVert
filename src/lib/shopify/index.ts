@@ -35,7 +35,8 @@ export function buildOAuthUrl(shop: string, state: string): string {
     scope:        SHOPIFY_SCOPES,
     redirect_uri: redirectUri,
     state,
-    'grant_options[]': 'per-user',
+    // No 'grant_options[]=per-user': that returns an online token, which
+    // expires after 24h or at admin logout. Pushes and crons run later.
   })
   return `https://${shop}/admin/oauth/authorize?${params}`
 }
@@ -54,7 +55,11 @@ export function verifyHmac(query: Record<string, string>, secret: string): boole
     .join('&')
 
   const digest = crypto.createHmac('sha256', secret).update(message).digest('hex')
-  return crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(hmac))
+  const a = Buffer.from(digest)
+  const b = Buffer.from(hmac)
+  // timingSafeEqual throws on different lengths: a forged hmac must be a
+  // clean rejection, not an unhandled 500.
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
 }
 
 // ─── Échange code → access token ─────────────────────────────────────────────

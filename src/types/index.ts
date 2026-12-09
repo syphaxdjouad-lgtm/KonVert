@@ -73,7 +73,8 @@ export interface Page {
   views: number
   cta_clicks: number
   published_url: string | null
-  published_id: number | null
+  // text column since 20261209 (YouCan ids are strings); older rows/API may still give numbers
+  published_id: string | number | null
   created_at: string
   updated_at: string
 }

@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs'
 import { sendEmail } from '@/lib/email'
 import { emailDay1, emailDay3, emailDay7, emailDay10, emailDay12, emailDay13, emailDay14 } from '@/lib/email/templates'
 import { safeCompare } from '@/lib/security/safe-compare'
+import { pickTrialEmailDay, type TrialDay } from '@/lib/email/trial-schedule'
 
 // Vercel Pro = 60s, Hobby = 10s. Sans cette ligne, Vercel coupait le cron
 // silencieusement à mi-batch (~10s) et les emails de la fin n'étaient jamais
@@ -11,9 +12,6 @@ import { safeCompare } from '@/lib/security/safe-compare'
 export const maxDuration = 60
 export const runtime = 'nodejs'
 
-// Jours où on envoie un email de trial
-const TRIAL_DAYS = [1, 3, 7, 10, 12, 13, 14] as const
-type TrialDay = typeof TRIAL_DAYS[number]
 
 
 function getEmailForDay(day: TrialDay, name: string) {
@@ -71,18 +69,13 @@ export async function GET(req: NextRequest) {
     const daysPassed = Math.floor((now.getTime() - trialStart.getTime()) / (1000 * 60 * 60 * 24))
     const emailsSent: number[] = user.trial_emails_sent ?? []
 
-    // -1 = désabonné via /unsubscribe
-    if (emailsSent.includes(-1)) continue
-
-    // Trouver quel email doit être envoyé aujourd'hui
-    const dayToSend = TRIAL_DAYS.find(
-      (d) => d <= daysPassed && !emailsSent.includes(d)
-    )
-    if (!dayToSend) continue
+    // Email of the current day only (no catch-up); -1 = unsubscribed.
+    const dayToSend = pickTrialEmailDay(daysPassed, emailsSent)
+    if (dayToSend === null) continue
 
     try {
       const name = user.name ?? user.email.split('@')[0]
-      const { subject, html } = getEmailForDay(dayToSend as TrialDay, name)
+      const { subject, html } = getEmailForDay(dayToSend, name)
 
       // Marquer AVANT d'envoyer — évite les doublons si l'update échoue après envoi
       const { error: updateErr } = await supabaseAdmin

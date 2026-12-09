@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
+import { reusablePublishedId } from '@/lib/pages/publish-target'
 
 export const maxDuration = 30
 
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
     let result: { id: number; url: string }
 
     // ID WordPress stocké dans published_id — plus fiable que reparser l'URL.
-    const existingId = page.published_id ?? 0
+    const existingId = reusablePublishedId<number>(page, store_id) ?? 0
 
     if (existingId) {
       await client.updatePage(existingId, page.title, trackedHtml)
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
     // Mettre à jour la page en DB (URL + ID natif)
     await supabase
       .from('pages')
-      .update({ published_url: result.url, published_id: result.id, status: 'published' })
+      .update({ published_url: result.url, published_id: result.id, store_id, status: 'published' })
       .eq('id', page_id)
 
     return NextResponse.json({

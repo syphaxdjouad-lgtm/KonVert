@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
+import { reusablePublishedId } from '@/lib/pages/publish-target'
 
 export const maxDuration = 30
 
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
     const client   = new YouCanClient(apiToken)
 
     let result: { id: string; url: string }
-    const existingId = page.published_id ?? null
+    const existingId = reusablePublishedId(page, store_id)
 
     if (existingId) {
       await client.updatePage(String(existingId), page.title, trackedHtml)
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
       .update({
         published_url: result.url,
         published_id:  result.id,
+        store_id,
         status:        'published',
       })
       .eq('id', page_id)

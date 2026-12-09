@@ -4,7 +4,16 @@ import {
   isValidShopDomain,
   verifyHmac,
   exchangeCodeForTokenWithCredentials,
+  buildOAuthUrl,
 } from '../index'
+
+describe('buildOAuthUrl', () => {
+  it('requests an offline token (no per-user grant): online tokens expire after 24h and break later pushes', () => {
+    const url = new URL(buildOAuthUrl('test.myshopify.com', 'state123'))
+    expect(url.searchParams.has('grant_options[]')).toBe(false)
+  })
+})
+
 
 afterEach(() => {
   vi.unstubAllGlobals()

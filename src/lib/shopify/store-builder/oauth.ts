@@ -76,7 +76,8 @@ export function buildStoreBuilderOAuthUrl(shop: string, state: string, extraScop
     scope,
     redirect_uri: redirectUri,
     state,
-    'grant_options[]': 'per-user',
+    // No 'grant_options[]=per-user': that returns an online token, which
+    // expires after 24h or at admin logout. Pushes and crons run later.
   })
   return `https://${shop}/admin/oauth/authorize?${params}`
 }

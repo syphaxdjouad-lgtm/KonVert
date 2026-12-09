@@ -24,7 +24,10 @@ const TIMEOUT_MS = 50_000
  * @throws Error si DEEPSEEK_API_KEY manquante
  * @throws NoObjectGeneratedError si toutes les tentatives échouent à produire un objet valide
  */
-export async function generateV3Copy(systemPrompt: string): Promise<DeepSeekV3Output> {
+export async function generateV3Copy(
+  systemPrompt: string,
+  opts: { deadlineMs?: number } = {},
+): Promise<DeepSeekV3Output> {
   const apiKey = process.env.DEEPSEEK_API_KEY
   if (!apiKey) {
     throw new Error('DEEPSEEK_API_KEY manquante dans les variables d\'environnement')
@@ -39,7 +42,10 @@ export async function generateV3Copy(systemPrompt: string): Promise<DeepSeekV3Ou
       system: systemPrompt,
       prompt: 'Génère le JSON V3 de la page produit en respectant strictement le schema.',
       maxRetries: 2,
-      abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+      // Capped to the time left before the route's maxDuration.
+      abortSignal: AbortSignal.timeout(
+        Math.max(1000, Math.min(TIMEOUT_MS, (opts.deadlineMs ?? Infinity) - Date.now())),
+      ),
     })
 
     return object

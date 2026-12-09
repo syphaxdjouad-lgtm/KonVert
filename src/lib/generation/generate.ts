@@ -771,8 +771,14 @@ export const GENERATION_MODEL = 'deepseek-chat'
 
 export async function generateLandingPage(
   product: ScrapedProduct,
-  options: { language?: string; tone?: string } = {}
+  options: { language?: string; tone?: string; deadlineMs?: number } = {}
 ): Promise<LandingPageData> {
+  // deadlineMs: epoch ms after which the serverless function gets killed
+  // (route maxDuration). Every DeepSeek call is capped to the time left, and
+  // optional retries are skipped when they cannot finish in time: a killed
+  // function loses the page AND the quota refund.
+  const remainingMs = () => (options.deadlineMs ?? Infinity) - Date.now()
+  const callTimeoutMs = () => Math.max(1000, Math.min(50000, remainingMs()))
   const apiKey = process.env.DEEPSEEK_API_KEY
   if (!apiKey) {
     throw new Error('DEEPSEEK_API_KEY manquante dans les variables d\'environnement')
@@ -819,7 +825,7 @@ export async function generateLandingPage(
           { role: 'user', content: buildUserPrompt(product, tone, priceLine, language, sectionPolicy) },
         ],
       }),
-      signal: AbortSignal.timeout(50000),
+      signal: AbortSignal.timeout(callTimeoutMs()),
     })
   }
 
@@ -839,9 +845,13 @@ export async function generateLandingPage(
   // Un appel DeepSeek complet : fetch (avec son propre retry 429/5xx) + parse.
   // Isolé pour pouvoir être rejoué tel quel par le filet anti-drift-langue
   // ci-dessous (Bug C — cf commentaire buildSystemPrompt).
+  // A full DeepSeek call takes ~20 s: below this a retry would be killed
+  // by the platform before answering.
+  const MIN_RETRY_MS = 25_000
+
   const generateOnce = async (): Promise<LandingPageData> => {
     let res = await callDeepSeek()
-    if (!res.ok && (res.status === 429 || res.status >= 500)) {
+    if (!res.ok && (res.status === 429 || res.status >= 500) && remainingMs() > MIN_RETRY_MS) {
       // Backoff 800ms puis retry une seule fois
       await new Promise(r => setTimeout(r, 800))
       res = await callDeepSeek()
@@ -887,6 +897,7 @@ export async function generateLandingPage(
   let langDriftRetries = 0
   while (
     langDriftRetries < MAX_LANG_DRIFT_RETRIES &&
+    remainingMs() > MIN_RETRY_MS &&
     detectLangDrift(`${data.headline ?? ''} ${data.subtitle ?? ''}`, language)
   ) {
     langDriftRetries++

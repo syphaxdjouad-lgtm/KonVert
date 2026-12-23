@@ -1,5 +1,6 @@
 -- ──────────────────────────────────────────────────────────────────────────
--- Migration 2026-12-23 — création d'espace réservée au plan Agency, compteurs
+-- Migration 2026-12-23 — création d'espace réservée au plan Agency, compteurs,
+-- événements Stripe réservés au serveur
 -- ──────────────────────────────────────────────────────────────────────────
 -- Idempotente. À passer après 20261206_users_column_privileges.sql.
 
@@ -35,5 +36,20 @@ revoke execute on function public.increment_page_views(uuid) from public, anon, 
 revoke execute on function public.increment_cta_clicks(uuid) from public, anon, authenticated;
 grant execute on function public.increment_page_views(uuid) to service_role;
 grant execute on function public.increment_cta_clicks(uuid) to service_role;
+
+-- 3. Événements Stripe déjà traités : table et nettoyage réservés au serveur
+--    (service_role). Le code n'y accède pas autrement.
+revoke execute on function public.cleanup_processed_stripe_events() from public, anon, authenticated;
+grant execute on function public.cleanup_processed_stripe_events() to service_role;
+alter table public.processed_stripe_events enable row level security;
+do $do$
+declare p record;
+begin
+  for p in select policyname from pg_policies
+           where schemaname = 'public' and tablename = 'processed_stripe_events'
+             and roles && array['public', 'anon', 'authenticated']::name[] loop
+    execute format('drop policy %I on public.processed_stripe_events', p.policyname);
+  end loop;
+end $do$;
 
 commit;

@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     // pre-applique seulement le code via discounts pour eviter au user de
     // retaper. Si invalide, Stripe affiche une erreur user-friendly.
     const couponCode = typeof body.coupon === 'string' && body.coupon.length < 50
-      ? body.coupon.trim().toUpperCase()
+      ? body.coupon.trim().toUpperCase() || undefined
       : undefined
 
     if (!['starter', 'pro', 'agency'].includes(plan)) {

@@ -4,7 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
-import { reusablePublishedId } from '@/lib/pages/publish-target'
+import { reusablePublishedId, updateOrRecreate } from '@/lib/pages/publish-target'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 import { readPushBody, reportPushSaveError, PUSH_SAVE_WARNING } from '@/lib/pages/push-helpers'
 
 export const maxDuration = 30
@@ -77,11 +78,19 @@ export async function POST(req: NextRequest) {
     // published_id is text since 20261209 (number before): normalise.
     const existingId = Number(reusablePublishedId(page, store_id) ?? 0) || 0
 
+    // Titles are stored HTML-escaped; stores expect plain text.
+    const title  = decodeHtmlEntities(page.title || '')
+    const create = () => client.createPage(title, trackedHtml)
+
     if (existingId) {
-      await client.updatePage(existingId, page.title, trackedHtml)
-      result = { id: existingId, url: page.published_url || '' }
+      const recreated = await updateOrRecreate(
+        () => client.updatePage(existingId, title, trackedHtml),
+        (err) => err instanceof Error && /^Shopify API 404:|\(code 404\)/.test(err.message),
+        create,
+      )
+      result = recreated ?? { id: existingId, url: page.published_url || '' }
     } else {
-      result = await client.createPage(page.title, trackedHtml)
+      result = await create()
     }
 
     // Sauvegarder l'URL ET l'ID natif Shopify

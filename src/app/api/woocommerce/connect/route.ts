@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { WooCommerceClient, WooCommerceError, encryptCredentials } from '@/lib/woocommerce'
+import { WooCommerceClient, WooCommerceError, encryptCredentials, decryptCredentials, isLegacyWooKey } from '@/lib/woocommerce'
 import { createClient } from '@/lib/supabase/server'
 import { isPrivateHost } from '@/lib/security/private-host'
 
 // POST /api/woocommerce/connect
-// Body: { store_url, consumer_key, consumer_secret }
+// Body: { store_url, username, application_password }
 export async function POST(req: NextRequest) {
   try {
     // Authentification AVANT toute requête sortante vers l'URL fournie.
@@ -12,17 +12,26 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
 
-    const { store_url, consumer_key, consumer_secret } = await req.json()
+    const body = await req.json().catch(() => null) as Record<string, unknown> | null
+    const field = (key: string) => (typeof body?.[key] === 'string' ? (body[key] as string).trim() : '')
+    const store_url = field('store_url')
+    const username  = field('username')
+    const password  = field('application_password')
 
-    if (
-      typeof store_url !== 'string' || !store_url
-      || typeof consumer_key !== 'string' || !consumer_key
-      || typeof consumer_secret !== 'string' || !consumer_secret
-    ) {
+    if (!store_url || !username || !password) {
       return NextResponse.json(
-        { error: 'store_url, consumer_key et consumer_secret sont requis' },
+        { error: 'Adresse du store, identifiant WordPress et mot de passe d\'application requis' },
         { status: 400 }
       )
+    }
+    if (isLegacyWooKey(username) || password.startsWith('cs_')) {
+      return NextResponse.json(
+        { error: 'Ce sont des clés WooCommerce : elles ne permettent pas de publier une page. Utilise ton identifiant WordPress et un mot de passe d\'application.' },
+        { status: 400 }
+      )
+    }
+    if (username.includes(':')) {
+      return NextResponse.json({ error: 'Identifiant WordPress invalide' }, { status: 400 })
     }
 
     // Valider le format de l'URL
@@ -40,47 +49,77 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'URL du store invalide' }, { status: 400 })
     }
 
-    // Tester la connexion avant de sauvegarder — on ne contacte que l'origine.
-    const client = new WooCommerceClient(parsedUrl.origin, consumer_key, consumer_secret)
-    let storeInfo: { name: string; url: string; version: string }
+    // WordPress only accepts application passwords over https, and the login
+    // must never travel in clear text.
+    if (parsedUrl.protocol !== 'https:') {
+      return NextResponse.json({ error: 'Le store doit être en https:// pour être connecté' }, { status: 400 })
+    }
 
+    // Vérifier l'accès avant de sauvegarder — on ne contacte que l'origine.
     try {
-      storeInfo = await client.ping()
+      await new WooCommerceClient(parsedUrl.origin, username, password).checkAccess()
     } catch (err) {
-      console.error('[woocommerce/connect] ping', err)
+      console.error('[woocommerce/connect] access', err)
       return NextResponse.json(
-        { error: err instanceof WooCommerceError ? err.publicMessage : 'Connexion WooCommerce échouée' },
+        { error: err instanceof WooCommerceError ? err.publicMessage : 'Connexion WordPress échouée' },
         { status: 422 }
       )
     }
 
-    const encryptedToken = encryptCredentials(consumer_key, consumer_secret)
-
-    const { data: store, error } = await supabase
+    // No unique constraint on (user_id, store_url): look the row up instead of
+    // upserting, so reconnecting keeps the store id its pages point to.
+    const { data: known, error: findErr } = await supabase
       .from('stores')
-      .upsert({
-        user_id:      user.id,
-        platform:     'woocommerce',
-        store_url:    parsedUrl.origin,
-        name:         storeInfo.name,
-        access_token: encryptedToken,
-      }, { onConflict: 'user_id,store_url' })
-      .select()
-      .single()
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('platform', 'woocommerce')
+      .eq('store_url', parsedUrl.origin)
+      .limit(1)
+    if (findErr) throw findErr
+
+    const access_token = encryptCredentials(username, password)
+    const existing = known?.[0]
+    const { data: store, error } = existing
+      ? await supabase.from('stores').update({ access_token }).eq('id', existing.id).eq('user_id', user.id).select('id, name').single()
+      : await supabase.from('stores').insert({
+          user_id: user.id, platform: 'woocommerce', store_url: parsedUrl.origin, name: parsedUrl.hostname, access_token,
+        }).select('id, name').single()
 
     if (error) throw error
 
     return NextResponse.json({
       success: true,
-      data: {
-        store_id:   store.id,
-        store_name: storeInfo.name,
-        store_url:  storeInfo.url,
-        wc_version: storeInfo.version,
-      },
+      data: { store_id: store.id, store_name: store.name, store_url: parsedUrl.origin },
     })
   } catch (err) {
     console.error('[woocommerce/connect]', err)
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
   }
+}
+
+// GET /api/woocommerce/connect
+// Ids of the stores that must be reconnected before publishing.
+export async function GET() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+
+  const { data, error } = await supabase
+    .from('stores')
+    .select('id, access_token')
+    .eq('user_id', user.id)
+    .eq('platform', 'woocommerce')
+  if (error) {
+    console.error('[woocommerce/connect] list', error)
+    return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
+  }
+
+  const reconnect = (data ?? []).filter(({ access_token }) => {
+    try {
+      return isLegacyWooKey(decryptCredentials(access_token).username)
+    } catch {
+      return true
+    }
+  }).map(({ id }) => id)
+  return NextResponse.json({ reconnect })
 }

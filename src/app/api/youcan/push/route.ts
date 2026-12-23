@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { YouCanClient, decryptYouCanToken } from '@/lib/youcan'
+import { YouCanClient, YouCanNotFoundError, decryptYouCanToken } from '@/lib/youcan'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
-import { reusablePublishedId } from '@/lib/pages/publish-target'
+import { reusablePublishedId, updateOrRecreate } from '@/lib/pages/publish-target'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 import { readPushBody, reportPushSaveError, PUSH_SAVE_WARNING } from '@/lib/pages/push-helpers'
 
 export const maxDuration = 30
@@ -75,11 +76,19 @@ export async function POST(req: NextRequest) {
     let result: { id: string; url: string }
     const existingId = reusablePublishedId(page, store_id)
 
+    // Titles are stored HTML-escaped; stores expect plain text.
+    const title  = decodeHtmlEntities(page.title || '')
+    const create = () => client.createPage(title, trackedHtml)
+
     if (existingId) {
-      await client.updatePage(String(existingId), page.title, trackedHtml)
-      result = { id: String(existingId), url: page.published_url || '' }
+      const recreated = await updateOrRecreate(
+        () => client.updatePage(String(existingId), title, trackedHtml),
+        (err) => err instanceof YouCanNotFoundError,
+        create,
+      )
+      result = recreated ?? { id: String(existingId), url: page.published_url || '' }
     } else {
-      result = await client.createPage(page.title, trackedHtml)
+      result = await create()
     }
 
     // Sauvegarder l'URL publiée

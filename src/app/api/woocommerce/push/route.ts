@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { WooCommerceClient, WooCommerceError, decryptCredentials } from '@/lib/woocommerce'
+import { WooCommerceClient, WooCommerceError, WooPageGoneError, decryptCredentials, isLegacyWooKey, LEGACY_WOO_KEYS_MESSAGE } from '@/lib/woocommerce'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { getAppUrl } from '@/lib/env'
-import { reusablePublishedId } from '@/lib/pages/publish-target'
+import { reusablePublishedId, updateOrRecreate } from '@/lib/pages/publish-target'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 import { readPushBody, reportPushSaveError, PUSH_SAVE_WARNING } from '@/lib/pages/push-helpers'
 
 export const maxDuration = 30
@@ -69,8 +70,11 @@ export async function POST(req: NextRequest) {
     const trackedHtml = injectTracker(exported.html, page_id, appUrl)
 
     // Décrypter les credentials et pusher
-    const { consumerKey, consumerSecret } = decryptCredentials(store.access_token)
-    const client = new WooCommerceClient(store.store_url, consumerKey, consumerSecret)
+    const { username, applicationPassword } = decryptCredentials(store.access_token)
+    if (isLegacyWooKey(username)) {
+      return NextResponse.json({ error: LEGACY_WOO_KEYS_MESSAGE, code: 'STORE_RECONNECT' }, { status: 409 })
+    }
+    const client = new WooCommerceClient(store.store_url, username, applicationPassword)
 
     let result: { id: number; url: string }
 
@@ -78,11 +82,19 @@ export async function POST(req: NextRequest) {
     // published_id is text since 20261209 (number before): normalise.
     const existingId = Number(reusablePublishedId(page, store_id) ?? 0) || 0
 
+    // Titles are stored HTML-escaped; stores expect plain text.
+    const title  = decodeHtmlEntities(page.title || '')
+    const create = () => client.createPage(title, trackedHtml)
+
     if (existingId) {
-      await client.updatePage(existingId, page.title, trackedHtml)
-      result = { id: existingId, url: page.published_url || '' }
+      const recreated = await updateOrRecreate(
+        () => client.updatePage(existingId, title, trackedHtml),
+        (err) => err instanceof WooPageGoneError,
+        create,
+      )
+      result = recreated ?? { id: existingId, url: page.published_url || '' }
     } else {
-      result = await client.createPage(page.title, trackedHtml)
+      result = await create()
     }
 
     // Mettre à jour la page en DB (URL + ID natif)

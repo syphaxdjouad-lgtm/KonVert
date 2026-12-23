@@ -4,16 +4,25 @@ import { NextRequest } from 'next/server'
 const m = vi.hoisted(() => ({
   getUser: vi.fn(),
   safeFetch: vi.fn(),
+  rows: [] as { id: string; access_token?: string }[],
+  writes: [] as { op: string; row: Record<string, unknown> }[],
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: m.getUser },
-    from: () => ({
-      upsert: () => ({
-        select: () => ({ single: async () => ({ data: { id: 'store-1' }, error: null }) }),
-      }),
-    }),
+    from: () => {
+      const chain: Record<string, unknown> = {
+        select: () => chain, eq: () => chain, limit: () => chain,
+        insert: (row: Record<string, unknown>) => { m.writes.push({ op: 'insert', row }); return chain },
+        update: (row: Record<string, unknown>) => { m.writes.push({ op: 'update', row }); return chain },
+        // As in production: no unique constraint on (user_id, store_url).
+        upsert: () => { throw new Error('42P10 no unique constraint matching ON CONFLICT') },
+        single: async () => ({ data: { id: m.rows[0]?.id ?? 'store-1', name: 'shop.example.com' }, error: null }),
+        then: (res: (v: unknown) => unknown) => Promise.resolve({ data: m.rows, error: null }).then(res),
+      }
+      return chain
+    },
   }),
 }))
 
@@ -32,8 +41,8 @@ vi.mock('@/lib/shopify', () => ({
   decryptToken: (s: string) => s.replace(/^enc:/, ''),
 }))
 
-import { POST } from './route'
-import { storeFetch, WooCommerceError } from '@/lib/woocommerce'
+import { GET, POST } from './route'
+import { storeFetch, WooCommerceClient, WooCommerceError, WooPageGoneError } from '@/lib/woocommerce'
 
 function req(body: Record<string, unknown>) {
   return new NextRequest('http://localhost/api/woocommerce/connect', {
@@ -43,11 +52,15 @@ function req(body: Record<string, unknown>) {
   })
 }
 
-const VALID = { store_url: 'https://shop.example.com/some/path', consumer_key: 'ck_x', consumer_secret: 'cs_x' }
+const me = (capabilities: Record<string, boolean>) => new Response(JSON.stringify({ id: 1, capabilities }), { status: 200 })
+
+const VALID = { store_url: 'https://shop.example.com/some/path', username: 'admin', application_password: 'abcd efgh ijkl' }
 
 beforeEach(() => {
   m.getUser.mockReset()
   m.safeFetch.mockReset()
+  m.rows = []
+  m.writes = []
   m.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
 })
 
@@ -80,13 +93,13 @@ describe('POST /api/woocommerce/connect', () => {
   })
 
   it('only contacts the origin of the submitted URL', async () => {
-    m.safeFetch.mockResolvedValueOnce(
-      new Response(JSON.stringify({ settings: { title: 'Shop' }, environment: { version: '9' } }), { status: 200 }),
-    )
+    m.safeFetch.mockResolvedValueOnce(me({ publish_pages: true }))
     const res = await POST(req(VALID))
     expect(res.status).toBe(200)
     const called = m.safeFetch.mock.calls[0]![0] as URL
-    expect(called.toString()).toBe('https://shop.example.com/wp-json/wc/v3/system_status')
+    expect(called.toString()).toBe('https://shop.example.com/wp-json/wp/v2/users/me?context=edit')
+    const auth = (m.safeFetch.mock.calls[0]![1] as { headers: Record<string, string> }).headers.Authorization!
+    expect(atob(auth.replace('Basic ', ''))).toBe('admin:abcd efgh ijkl')
   })
 
   it('does not echo the remote body to the client', async () => {
@@ -94,6 +107,54 @@ describe('POST /api/woocommerce/connect', () => {
     const res = await POST(req(VALID))
     expect(res.status).toBe(422)
     expect(JSON.stringify(await res.json())).not.toContain('INTERNAL-SECRET-BODY')
+  })
+
+  it('refuses an account that cannot publish pages, and stores nothing', async () => {
+    m.safeFetch.mockResolvedValueOnce(me({ publish_posts: true }))
+    const res = await POST(req(VALID))
+    expect(res.status).toBe(422)
+    expect((await res.json()).error).toMatch(/pas le droit de publier des pages/)
+    expect(m.writes).toEqual([])
+  })
+
+  it.each([
+    ['incorrect_password', /incorrect/],
+    ['rest_not_logged_in', /hébergeur ou un plugin/],
+  ])('explains a 401 (%s)', async (code, message) => {
+    m.safeFetch.mockResolvedValueOnce(new Response(JSON.stringify({ code }), { status: 401 }))
+    const res = await POST(req(VALID))
+    expect(res.status).toBe(422)
+    expect((await res.json()).error).toMatch(message)
+  })
+
+  it.each([
+    [{ ...VALID, username: 'ck_x', application_password: 'cs_x' }, /clés WooCommerce/],
+    [{ ...VALID, store_url: 'http://shop.example.com' }, /https/],
+    [{ store_url: VALID.store_url, consumer_key: 'ck_x', consumer_secret: 'cs_x' }, /mot de passe d'application/],
+  ])('refuses %o before any request', async (body, message) => {
+    const res = await POST(req(body))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toMatch(message)
+    expect(m.safeFetch).not.toHaveBeenCalled()
+  })
+
+  it('reconnecting updates the known store instead of adding a second one', async () => {
+    m.rows = [{ id: 'store-7' }]
+    m.safeFetch.mockResolvedValueOnce(me({ publish_pages: true }))
+    const res = await POST(req(VALID))
+    expect((await res.json()).data.store_id).toBe('store-7')
+    expect(m.writes).toEqual([{ op: 'update', row: { access_token: 'enc:admin::abcd efgh ijkl' } }])
+  })
+})
+
+describe('GET /api/woocommerce/connect', () => {
+  it('lists only the stores linked with old keys or unreadable credentials', async () => {
+    m.rows = [
+      { id: 'old', access_token: 'enc:ck_1::cs_1' },
+      { id: 'new', access_token: 'enc:admin::abcd' },
+      { id: 'broken', access_token: 'enc:x' },
+    ]
+    expect(await (await GET()).json()).toEqual({ reconnect: ['old', 'broken'] })
   })
 })
 
@@ -111,5 +172,22 @@ describe('storeFetch', () => {
   it('rejects a redirect to another domain', async () => {
     m.safeFetch.mockResolvedValueOnce(new Response(null, { status: 302, headers: { location: 'https://evil.example.net/' } }))
     await expect(storeFetch('https://shop.example.com/', {})).rejects.toBeInstanceOf(WooCommerceError)
+  })
+})
+
+describe('WooCommerceClient.updatePage', () => {
+  const update = () => new WooCommerceClient('https://shop.example.com', 'admin', 'x').updatePage(12, 'T', '<p/>')
+
+  it.each([
+    ['deleted', () => new Response('{}', { status: 404 })],
+    ['in the bin', () => new Response(JSON.stringify({ id: 12, status: 'trash' }), { status: 200 })],
+  ])('reports a page %s as gone', async (_n, response) => {
+    m.safeFetch.mockResolvedValueOnce(response())
+    await expect(update()).rejects.toBeInstanceOf(WooPageGoneError)
+  })
+
+  it('accepts a published page', async () => {
+    m.safeFetch.mockResolvedValueOnce(new Response(JSON.stringify({ id: 12, status: 'publish' }), { status: 200 }))
+    await expect(update()).resolves.toBeUndefined()
   })
 })

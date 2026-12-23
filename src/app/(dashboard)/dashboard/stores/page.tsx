@@ -76,7 +76,8 @@ function StoresContent() {
   const [stores, setStores]               = useState<Store[]>([])
   const [loading, setLoading]             = useState(true)
   const [wooForm, setWooForm]             = useState(false)
-  const [wooData, setWooData]             = useState({ store_url: '', consumer_key: '', consumer_secret: '' })
+  const [wooData, setWooData]             = useState({ store_url: '', username: '', application_password: '' })
+  const [reconnect, setReconnect]         = useState<string[]>([])
   const [youcanForm, setYoucanForm]       = useState(false)
   const [youcanToken, setYoucanToken]     = useState('')
   const [shopifyForm, setShopifyForm]     = useState(false)
@@ -103,6 +104,12 @@ function StoresContent() {
       .order('created_at', { ascending: false })
     setStores(data || [])
     setLoading(false)
+    // Stores linked with WooCommerce keys cannot publish: say so before the push.
+    if (data?.some(s => s.platform === 'woocommerce')) {
+      const res = await fetch('/api/woocommerce/connect').catch(() => null)
+      const json = res?.ok ? await res.json().catch(() => null) : null
+      setReconnect(Array.isArray(json?.reconnect) ? json.reconnect : [])
+    }
   }
 
   async function connectYouCan(e: React.FormEvent) {
@@ -158,7 +165,7 @@ function StoresContent() {
       const json = await readJson(res)
       if (!res.ok) throw new Error(json.error)
       setWooForm(false)
-      setWooData({ store_url: '', consumer_key: '', consumer_secret: '' })
+      setWooData({ store_url: '', username: '', application_password: '' })
       loadStores()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur')
@@ -233,7 +240,17 @@ function StoresContent() {
         <>
           <div className="space-y-3 mb-6">
             {stores.map(store => (
-              <StoreCard key={store.id} store={store} onDelete={() => setDeleteTarget({ id: store.id, name: store.name })} />
+              <StoreCard
+                key={store.id}
+                store={store}
+                onDelete={() => setDeleteTarget({ id: store.id, name: store.name })}
+                onReconnect={reconnect.includes(store.id) ? () => {
+                  setShopifyForm(false)
+                  setYoucanForm(false)
+                  setWooData({ store_url: store.store_url.replace(/^http:/, 'https:'), username: '', application_password: '' })
+                  setWooForm(true)
+                } : undefined}
+              />
             ))}
           </div>
 
@@ -390,18 +407,20 @@ function StoresContent() {
             </div>
             <div>
               <h3 className="font-black" style={{ color: '#111' }}>Connecter WooCommerce</h3>
-              <p className="text-xs" style={{ color: '#9ca3af' }}>WP Admin → WooCommerce → Paramètres → Avancé → REST API</p>
+              <p className="text-xs" style={{ color: '#9ca3af' }}>WP Admin → Utilisateurs → Profil → Mots de passe d&apos;application → Ajouter. Le compte doit être administrateur ou éditeur.</p>
             </div>
           </div>
 
           {[
-            { key: 'store_url',       type: 'url',      placeholder: 'https://mon-store.com',     label: 'URL du store' },
-            { key: 'consumer_key',    type: 'text',     placeholder: 'Consumer Key (ck_...)',     label: 'Consumer Key' },
-            { key: 'consumer_secret', type: 'password', placeholder: 'Consumer Secret (cs_...)', label: 'Consumer Secret' },
+            { key: 'store_url',            type: 'url',      placeholder: 'https://mon-store.com',         label: 'URL du store' },
+            { key: 'username',             type: 'text',     placeholder: 'Ton identifiant de connexion',  label: 'Identifiant WordPress' },
+            { key: 'application_password', type: 'password', placeholder: 'xxxx xxxx xxxx xxxx xxxx xxxx', label: 'Mot de passe d\'application (pas ton mot de passe habituel)' },
           ].map(({ key, type, placeholder, label }) => (
             <div key={key}>
-              <label className="block text-xs font-bold mb-1.5" style={{ color: '#374151' }}>{label}</label>
+              <label htmlFor={`woo-${key}`} className="block text-xs font-bold mb-1.5" style={{ color: '#374151' }}>{label}</label>
               <input
+                id={`woo-${key}`}
+                autoComplete="off"
                 type={type}
                 required
                 placeholder={placeholder}
@@ -446,7 +465,7 @@ function StoresContent() {
   )
 }
 
-function StoreCard({ store, onDelete }: { store: Store; onDelete: () => void }) {
+function StoreCard({ store, onDelete, onReconnect }: { store: Store; onDelete: () => void; onReconnect?: () => void }) {
   const isShopify  = store.platform === 'shopify'
   const isYouCan   = store.platform === 'youcan'
   const color      = isShopify ? '#16a34a' : isYouCan ? '#f97316' : '#7c3aed'
@@ -472,10 +491,16 @@ function StoreCard({ store, onDelete }: { store: Store; onDelete: () => void }) 
         </div>
       </div>
       <div className="flex items-center gap-2">
+        {onReconnect ? (
+          <button onClick={onReconnect} className="text-xs font-semibold text-left rounded-lg px-2 py-1" style={{ color: '#b45309', background: 'rgba(245,158,11,0.12)' }}>
+            À reconnecter pour publier
+          </button>
+        ) : (
         <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#16a34a' }}>
           <div className="w-2 h-2 rounded-full bg-green-400" />
           Connecté
         </div>
+        )}
         <button
           onClick={onDelete}
           className="p-2 rounded-lg transition-colors ml-2"

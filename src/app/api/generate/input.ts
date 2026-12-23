@@ -41,4 +41,12 @@ export const generateInputSchema = z.looseObject({
   tone: name,
   brand: name,
   page: generatedPageSchema.optional(),
+}).superRefine(({ engine, styleId, page }, ctx) => {
+  // Each engine only renders its own styles: a mismatch would fail, or store
+  // the page under a style it does not have, after the AI has been paid for.
+  if (!page) return
+  const isV3 = (STYLE_IDS as readonly string[]).includes(page.style)
+  if (isV3 !== (engine === 'v3') || (isV3 && styleId && styleId !== page.style)) {
+    ctx.addIssue({ code: 'custom', path: ['page'], message: 'style does not match engine' })
+  }
 })

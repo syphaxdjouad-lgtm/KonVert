@@ -95,6 +95,11 @@ function splitSale(json: object, title: string | undefined): { content: string; 
   return { content: JSON.stringify([title, content]), sale: { buy_url: buy_url ?? '', ...(buy_buttons ? { buy_buttons } : {}) } }
 }
 
+/** Réglages changés ici : les autres gardent leur valeur en base, peut-être plus récente. */
+function changedSale(next: SaleFields, saved: SaleFields): SaleFields {
+  return Object.fromEntries(Object.entries(next).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(saved[key as keyof SaleFields])))
+}
+
 export default function EditorRoot({
   jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, onSaveSale, saving,
   title, onTitleChange, stores = [], onPublish, publishing, publishError, onDismissPublishError,
@@ -217,6 +222,9 @@ export default function EditorRoot({
       return
     }
     if (!onSave) return
+    // Rien de changé depuis l'ouverture : ne pas annoncer un enregistrement.
+    const now = useEditorStore.getState()
+    if (!now.dirty && JSON.stringify(splitSale(buildJsonForDb(now), title)) === JSON.stringify(savedRef.current)) return
     scheduleAutoSave('', saveWith({ redirect: false }))
   // sectionOrder aussi : masquer/afficher, réordonner, dupliquer ou supprimer
   // une section ne touche que sectionOrder, et ne déclenchait pas l'auto-save.
@@ -250,8 +258,8 @@ export default function EditorRoot({
       const next = splitSale(jsonForDb, title)
       // Contenu inchangé : la page enregistrée n'est pas réécrite.
       if (onSaveSale && !unsaved && next.content === savedRef.current?.content) {
-        const same = JSON.stringify(next.sale) === JSON.stringify(savedRef.current.sale)
-        if (!same || options.redirect) await onSaveSale(same ? {} : next.sale, options)
+        const sale = changedSale(next.sale, savedRef.current.sale)
+        if (Object.keys(sale).length > 0 || options.redirect) await onSaveSale(sale, options)
       } else {
         await onSave(htmlFor(jsonForDb), jsonForDb, options)
       }

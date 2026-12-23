@@ -24,7 +24,7 @@ import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
-import { newPageTarget, savePageRow, saveSaleFields, type SaleFields } from '@/lib/pages/save-page'
+import { changedElsewhere, newPageTarget, savePageRow, saveSaleFields, type SaleFields } from '@/lib/pages/save-page'
 import { useSaveConflict } from '@/components/editor/useSaveConflict'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import { CURRENCY_OPTIONS } from '@/lib/price/currency'
@@ -748,6 +748,10 @@ function NewPageInner() {
           const page = { html_content: pageHtmlRef.current, json_content: buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent }) }
           if (askButtons({ html: page.html_content, store }, renderPageForExport(page))) return
         }
+      }
+      // La boutique reçoit la page enregistrée, pas celle de cet écran.
+      if (await changedElsewhere(createClient(), target)) {
+        throw new Error('Cette page a été modifiée dans un autre onglet. Rien n’est publié : recharge-la pour voir la version enregistrée, puis publie.')
       }
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {

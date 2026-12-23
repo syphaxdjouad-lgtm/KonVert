@@ -21,7 +21,11 @@ function setup(save: () => Promise<string>, page = target()) {
 describe('page modifiée dans un autre onglet', () => {
   it('attend le choix du client, puis enregistre seulement s’il garde sa version', async () => {
     const page = target()
-    const save = vi.fn(async () => { if (page.version) throw new PageConflictError(); return 'p1' })
+    const save = vi.fn(async () => {
+      if (page.version === 't-ailleurs') return 'p1'
+      page.conflict = { version: 't-ailleurs', key: '{}' }
+      throw new PageConflictError()
+    })
     const { done, click } = setup(save, page)
     click()
     await screen.findByRole('alertdialog')

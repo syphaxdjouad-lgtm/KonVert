@@ -191,6 +191,38 @@ describe('nouvel éditeur : lien d’achat', () => {
     expect(h.writes).toEqual([])
   }, LONG)
 
+  it('texte changé dans un autre onglet : la publication s’arrête et le dit', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
+    fireEvent.change(await screen.findByLabelText(/^Lien d’achat/), { target: { value: BUY } })
+    Object.assign(row(), { title: 'Autre onglet', updated_at: 't-ailleurs' })
+    await publish()
+    expect(pushes()).toBe(0)
+    expect(screen.getByText(/modifiée dans un autre onglet/)).toBeTruthy()
+    expect(row()).toMatchObject({ title: 'Autre onglet', json_content: { buy_url: BUY } })
+  }, LONG)
+
+  it('visite ou publication entre-temps, contenu inchangé : publier marche', async () => {
+    row().json_content!.buy_url = BUY
+    cleanup()
+    await open(true)
+    await screen.findByTitle('Preview', {}, loaded)
+    await wait()
+    row().updated_at = 't-visite'
+    await publish()
+    await waitFor(() => expect(pushes()).toBe(1))
+  }, LONG)
+
+  it('ouvrir une page ne dit pas « Sauvegardé »', async () => {
+    cleanup()
+    vi.resetModules()
+    const { default: Page } = await import('./page')
+    render(<React.StrictMode><Page /></React.StrictMode>)
+    await screen.findByTitle('Preview', {}, loaded)
+    await wait(3600)
+    expect(screen.queryAllByText(/Sauvegardé à/)).toEqual([])
+    expect(h.writes).toEqual([])
+  }, LONG)
+
   it('texte modifié : la page entière est enregistrée avant la publication', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
     fireEvent.change(await screen.findByLabelText(/^Lien d’achat/), { target: { value: BUY } })
@@ -286,6 +318,19 @@ describe.each([['ancien', false], ['nouvel', true]])('page retouchée, %s édite
     await wait(300)
     expect(pushes()).toBe(0)
     expect(screen.getByText('Valider ces boutons')).toBeTruthy()
+  }, LONG)
+
+  if (newEditor) it('lien saisi dans un autre onglet : valider les boutons ici ne l’efface pas', async () => {
+    touched('<p>29,90 €</p><button>Commander</button><button>Ma lampe à 29,90 €</button>')
+    delete row().json_content!.buy_url
+    h.query = 'page_id=p1&focus=buy_buttons'
+    await start()
+    Object.assign(row(), { json_content: { ...row().json_content, buy_url: BUY }, updated_at: 't-ailleurs' })
+    fireEvent.click(await screen.findByLabelText(/Ma lampe/))
+    fireEvent.click(screen.getByText('Valider ces boutons'))
+    fireEvent.click(screen.getByRole('button', { name: /Sauvegarder/ }))
+    await waitFor(() => expect(h.writes).toHaveLength(1))
+    expect(row().json_content).toMatchObject({ buy_url: BUY, buy_buttons: { 'ma lampe à 29,90': true } })
   }, LONG)
 
   it('lien « vérifier les boutons » de Mes pages : la liste est ouverte', async () => {

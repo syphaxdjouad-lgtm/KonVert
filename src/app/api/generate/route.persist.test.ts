@@ -77,6 +77,15 @@ describe('POST /api/generate — enregistrement de la page', () => {
     expect(refunds()).toBe(1)
   })
 
+  it.each([
+    ['moteur ancien, style V3', { page: { ...page, style: 'soft' } }],
+    ['moteur V3, gabarit ancien', { engine: 'v3', styleId: 'soft', page }],
+    ['moteur V3, deux styles différents', { engine: 'v3', styleId: 'soft', page: { ...page, style: 'bold' } }],
+  ])('%s : refusé avant de prendre un crédit', async (_, body) => {
+    expect((await post({ product, ...body })).status).toBe(400)
+    expect(mocks.rpc).not.toHaveBeenCalled()
+  })
+
   it('gabarit inconnu : refusé avant de prendre un crédit', async () => {
     expect((await post({ product, page: { ...page, style: 'nope' } })).status).toBe(400)
     expect(mocks.rpc).not.toHaveBeenCalled()

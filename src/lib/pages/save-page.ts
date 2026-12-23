@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { v4 as uuidv4 } from 'uuid'
 
 // Enregistrement d'une page depuis le navigateur (RLS). Deux garanties :
 // - une destination par page ouverte (PageTarget), jamais l'identifiant courant
@@ -7,6 +8,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export interface PageTarget {
   id: string | null
+  /** Identifiant de la page à créer, choisi ici : une création dont la réponse
+   *  s'est perdue est retrouvée au nouvel essai, jamais doublée. */
+  newId: string
   /** Écritures en file : une seule à la fois, dans l'ordre demandé. */
   tail: Promise<unknown>
 }
@@ -22,7 +26,7 @@ export type NewPageFields = { user_id: string; product_url: string | null }
 export const SAVE_TIMEOUT_MS = 20_000
 
 export function newPageTarget(id: string | null = null): PageTarget {
-  return { id, tail: Promise.resolve() }
+  return { id, newId: uuidv4(), tail: Promise.resolve() }
 }
 
 export function savePageRow(
@@ -31,15 +35,16 @@ export function savePageRow(
   row: PageRow,
   /** Lu dans la file : la place est prise avant toute attente (session). */
   create: () => Promise<NewPageFields>,
+  timeoutMs = SAVE_TIMEOUT_MS,
 ): Promise<string> {
-  const run = target.tail.catch(() => {}).then(async () => write(supabase, target, row, await create()))
+  const run = target.tail.catch(() => {}).then(async () => write(supabase, target, row, await create(), timeoutMs))
   target.tail = run
   run.catch(() => {}) // l'erreur est rendue à l'appelant, pas « unhandled »
   return run
 }
 
-async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow, create: NewPageFields): Promise<string> {
-  const signal = AbortSignal.timeout(SAVE_TIMEOUT_MS)
+async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow, create: NewPageFields, timeoutMs: number): Promise<string> {
+  const signal = AbortSignal.timeout(timeoutMs)
   if (target.id) {
     const { data, error } = await supabase
       .from('pages')
@@ -56,10 +61,15 @@ async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow,
   }
   const { data, error } = await supabase
     .from('pages')
-    .insert({ ...row, ...create, status: 'draft' })
+    .insert({ ...row, ...create, id: target.newId, status: 'draft' })
     .select('id')
     .abortSignal(signal)
     .single()
+  if (error?.code === '23505') {
+    // Déjà créée par un essai précédent : on y écrit la dernière version.
+    target.id = target.newId
+    return write(supabase, target, row, create, timeoutMs)
+  }
   if (error || !data?.id) throw new Error(`Sauvegarde échouée : ${error?.message ?? 'aucune ligne créée'}`)
   target.id = data.id as string
   return target.id

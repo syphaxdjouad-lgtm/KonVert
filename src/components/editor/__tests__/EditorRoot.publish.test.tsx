@@ -57,6 +57,48 @@ describe('Publier (G-02)', () => {
     expect(savedJson(onSave).headline).toBe('Nouveau')
   })
 
+  it('second clic pendant l’enregistrement : une seule sauvegarde, une seule publication', async () => {
+    let saved!: () => void
+    const onSave = vi.fn<OnSave>(() => new Promise<void>(resolve => { saved = resolve }))
+    let published!: () => void
+    const onPublish = vi.fn(() => new Promise<void>(resolve => { published = resolve }))
+    open({ onSave, onPublish })
+    await tick(0)
+    await publishTo(/Ma boutique/)
+    const button = screen.getByRole('button', { name: /^Publi/ })
+    expect(button.hasAttribute('disabled')).toBe(true)
+    // Même un clic déjà parti (menu encore affiché) ne publie pas deux fois.
+    fireEvent.click(button)
+    const again = screen.queryByRole('menuitem', { name: /Ma boutique/ })
+    if (again) await act(async () => { fireEvent.click(again) })
+    await act(async () => { saved() })
+    expect([onSave.mock.calls.length, onPublish.mock.calls.length]).toEqual([1, 1])
+    await act(async () => { published() })
+    // Terminé : une nouvelle publication reste possible.
+    await publishTo(/Ma boutique/)
+    expect(onSave).toHaveBeenCalledTimes(2)
+  })
+
+  it('double clic sur la même boutique : une seule publication', async () => {
+    const { onSave, onPublish } = open()
+    await tick(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Publier' }))
+    const item = screen.getByRole('menuitem', { name: /Ma boutique/ })
+    await act(async () => { item.click(); item.click() })
+    expect([onSave.mock.calls.length, onPublish.mock.calls.length]).toEqual([1, 1])
+  })
+
+  it('page générée jamais enregistrée : Retour demande confirmation', async () => {
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const { onSave } = open({ unsaved: true, onSave: vi.fn<OnSave>().mockRejectedValue(new Error('réseau')) })
+    await tick(0)
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retour' })) })
+    void onSave
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(back).not.toHaveBeenCalled()
+  })
+
   it('enregistrement échoué : rien n’est publié, l’erreur est affichée', async () => {
     const { onPublish } = open({ onSave: vi.fn<OnSave>().mockRejectedValue(new Error('réseau')) })
     await tick(0)

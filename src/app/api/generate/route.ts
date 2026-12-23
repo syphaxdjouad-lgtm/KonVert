@@ -21,14 +21,16 @@ import type { StyleId } from '@/lib/styles/types'
 import { resolveLanguage } from '@/lib/i18n/languages'
 import { buildV3SystemPrompt } from './prompt-v3'
 import { detectProductType } from '@/lib/templates/detect-product-type'
+import { generatedPageSchema, persistGeneratedPage, type GeneratedContent } from '@/lib/pages/persist-generated'
 import { getSectionPolicy, policyToV3Keys } from '@/lib/generation/section-policy'
 
 // Vercel Pro + Fluid Compute = 90s — Bright Data AliExpress 50-65s + DeepSeek 18-22s
 export const maxDuration = 90
 
 // Deadline handed to the generation: maxDuration minus a margin for the
-// response, so retries are skipped instead of the function being killed.
-const GENERATION_DEADLINE_MS = 85_000
+// two attempts at storing the page, so retries are skipped instead of the
+// function being killed.
+const GENERATION_DEADLINE_MS = 80_000
 
 export async function POST(req: NextRequest) {
   const deadlineMs = Date.now() + GENERATION_DEADLINE_MS
@@ -62,6 +64,11 @@ export async function POST(req: NextRequest) {
     // Refused before the credit is taken: an unknown style cannot be rendered.
     if (body.engine === 'v3' && body.styleId != null && !STYLE_IDS.includes(body.styleId)) {
       return NextResponse.json({ error: 'Style de page inconnu' }, { status: 400 })
+    }
+
+    const pageInput = body.page === undefined ? null : generatedPageSchema.safeParse(body.page)
+    if (pageInput && !pageInput.success) {
+      return NextResponse.json({ error: 'Paramètres de page invalides' }, { status: 400 })
     }
 
     // Vérification et incrément atomique du quota via fonction SQL (FOR UPDATE)
@@ -111,6 +118,24 @@ export async function POST(req: NextRequest) {
       }
     }
     refundCredit = rollbackQuota
+
+    // Stores the page, then answers. Lost page = credit back, and no content.
+    const deliver = async (content: GeneratedContent, response: object) => {
+      if (!pageInput) return NextResponse.json(response)
+      try {
+        const page_id = await persistGeneratedPage(supabase, user.id, pageInput.data, content)
+        return NextResponse.json({ ...response, page_id })
+      } catch (err) {
+        await rollbackQuota()
+        console.error('[/api/generate] page not stored:', err)
+        const Sentry = await import('@sentry/nextjs').catch(() => null)
+        Sentry?.captureException(err, { tags: { route: 'api/generate', phase: 'persist' } })
+        return NextResponse.json(
+          { error: 'Ta page a été créée mais n’a pas pu être enregistrée. Ton crédit t’a été rendu : réessaie dans un instant.' },
+          { status: 503 },
+        )
+      }
+    }
 
     if (body.url) {
       // Mode scraping réel depuis une URL — anti-SSRF via whitelist e-commerce
@@ -369,7 +394,7 @@ export async function POST(req: NextRequest) {
       const sectionOrder = buildV3SectionOrder(v3Recommended, v3Discouraged, sectionPolicy.max)
       const html = renderPageV3(styleId, v3Data, sectionOrder)
 
-      return NextResponse.json({
+      return await deliver({ data: v3Data, html }, {
         html,
         data: v3Data,
         engine: 'v3',
@@ -398,7 +423,7 @@ export async function POST(req: NextRequest) {
       throw genErr
     }
 
-    return NextResponse.json({
+    return await deliver({ data: landingPage }, {
       success: true,
       data: landingPage,
       // partial: true signale au front que le scrape était incomplet et que

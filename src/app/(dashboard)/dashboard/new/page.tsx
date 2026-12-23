@@ -477,6 +477,7 @@ function NewPageInner() {
   // Publication vers store
   const [stores,         setStores]         = useState<StoreOption[]>([])
   const [publishOpen,    setPublishOpen]     = useState(false)
+  const publishingRef = useRef(false) // un double clic part avant le rendu suivant
   const [publishing,     setPublishing]      = useState<string | null>(null)
   const [publishSuccess, setPublishSuccess]  = useState<{ name: string; url?: string } | null>(null)
   const [publishError,   setPublishError]    = useState<string | null>(null)
@@ -679,7 +680,8 @@ function NewPageInner() {
 
   // ── Publication vers store ──
   async function publishToStore(store: StoreOption) {
-    if (!target.id) return
+    if (!target.id || publishingRef.current) return
+    publishingRef.current = true
     setPublishing(store.id)
     setPublishError(null)
     setPublishSuccess(null)
@@ -702,6 +704,7 @@ function NewPageInner() {
     } catch (err) {
       setPublishError(err instanceof Error ? err.message : 'Erreur publication')
     } finally {
+      publishingRef.current = false
       setPublishing(null)
     }
   }
@@ -944,6 +947,15 @@ function NewPageInner() {
         }
       }
 
+      // Le serveur enregistre la page avant de répondre (cf persist-generated).
+      body.page = {
+        style: styleMode === 'v3' ? selectedStyle : effectiveStyle,
+        accent: effectiveAccent,
+        buy_url: safeBuyUrl,
+        product_url: inputMode === 'url' ? url : null,
+        images: photos,
+      }
+
       const res  = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -999,7 +1011,7 @@ function NewPageInner() {
         } else {
           setPartialWarning(null)
         }
-        await createPage(newTarget, {
+        await keepPage(newTarget, json.page_id, {
           title:        v3Title,
           html_content: v3Html,
           json_content: { ...(v3Data as object), _template_slug: selectedStyle, _engine: 'v3' },
@@ -1085,11 +1097,9 @@ function NewPageInner() {
       setMode('editor')
       setSoloAccent(effectiveStyle === 'etec-solo' ? effectiveAccent : null)
 
-      // La page est enregistrée tout de suite : sans ça, rien à publier ni à
-      // retrouver après un rechargement (cf bug #10 audit lancement).
       // template_id (uuid FK) reste null ; le slug vit dans json. _solo_accent :
       // accent adaptatif de Solo, relu par hydrateFromPage (cf store.ts).
-      await createPage(newTarget, {
+      await keepPage(newTarget, json.page_id, {
         title:        pageTitle,
         html_content: generatedHtml,
         json_content: {
@@ -1099,12 +1109,24 @@ function NewPageInner() {
         },
       })
     } catch (err) {
-      const reason = err instanceof Error ? err.message : 'Erreur'
+      // Connexion coupée : la page a pu être créée et enregistrée quand même.
+      const reason = err instanceof TypeError && /fetch|network|load failed/i.test(err.message)
+        ? 'Connexion interrompue. Regarde dans « Mes pages » : si ta page y est, elle est complète. Sinon, réessaie.'
+        : err instanceof Error ? err.message : 'Erreur'
       track.generateFailed('dashboard', reason)
       setError(reason)
       setMode('wizard')
     }
   }
+
+  // Page générée absente de la base : prévenir avant de fermer l'onglet.
+  const unsaved = mode === 'editor' && !pageId
+  useEffect(() => {
+    if (!unsaved) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
 
   async function newPageFields() {
     const { data: { user } } = await createClient().auth.getUser()
@@ -1112,16 +1134,22 @@ function NewPageInner() {
     return { user_id: user.id, product_url: inputMode === 'url' ? url : null }
   }
 
-  // Première écriture d'une page générée. Un échec ne perd pas la page : elle
-  // reste ouverte, et le prochain enregistrement la crée.
-  async function createPage(dest: typeof target, row: { title: string; html_content: string; json_content: Record<string, unknown> }) {
+  // Rattache l'écran à la page enregistrée par le serveur. Sans identifiant
+  // (serveur pas encore à jour), l'écrit d'ici, avec un nouvel essai. Un échec
+  // ne perd pas la page : elle reste ouverte, avec un avertissement en quittant.
+  async function keepPage(dest: typeof target, savedId: unknown, row: { title: string; html_content: string; json_content: Record<string, unknown> }) {
     try {
-      const id = await savePageRow(createClient(), dest, row, newPageFields)
+      const write = () => savePageRow(createClient(), dest, row, newPageFields)
+      if (typeof savedId === 'string') dest.id = savedId
+      const id = dest.id ?? await write().catch(async () => {
+        await new Promise(resolve => setTimeout(resolve, 2000))
+        return dest.id ?? write()
+      })
       setPageId(id)
       // Met à jour l'URL pour que F5 recharge bien la page
       window.history.replaceState(null, '', `/dashboard/new?page_id=${id}`)
     } catch (err) {
-      console.warn('[createPage]', err)
+      console.warn('[keepPage]', err)
       setError('Ta page est prête mais pas encore enregistrée. Enregistre-la avant de quitter.')
     }
   }
@@ -1206,7 +1234,10 @@ function NewPageInner() {
         {!NEW_EDITOR && <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setMode('wizard')}
+              onClick={() => {
+                if (unsaved && !window.confirm('Cette page n’est pas encore enregistrée. Quitter quand même ?')) return
+                setMode('wizard')
+              }}
               className="flex items-center gap-1.5 text-[13px] font-medium transition-colors"
               style={{ color: '#8b8b9e' }}
             >
@@ -1314,6 +1345,7 @@ function NewPageInner() {
               onDismissPublishError={() => setPublishError(null)}
               publishSuccess={publishSuccess}
               onDismissPublishSuccess={() => setPublishSuccess(null)}
+              unsaved={unsaved}
               error={error}
               warning={partialWarning}
               onDismissWarning={() => setPartialWarning(null)}

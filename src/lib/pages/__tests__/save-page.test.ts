@@ -5,7 +5,7 @@ import { newPageTarget, savePageRow } from '../save-page'
 type Call = { op: 'insert' | 'update'; id?: string; row: Record<string, unknown> }
 
 /** Client Supabase minimal : chaque écriture attend sa réponse de `answers`. */
-function fakeDb(answers: Array<() => Promise<{ data: unknown; error: { message: string } | null }>>) {
+function fakeDb(answers: Array<() => Promise<{ data: unknown; error: { message: string; code?: string } | null }>>) {
   const calls: Call[] = []
   const next = () => (answers.shift() ?? (async () => ({ data: [{ id: 'x' }], error: null })))()
   const from = () => ({
@@ -56,6 +56,18 @@ describe('savePageRow', () => {
     created()
     expect(await Promise.all([first, second])).toEqual(['p1', 'p1'])
     expect(calls.map(c => [c.op, c.row.title])).toEqual([['insert', 'créée'], ['update', 'modifiée']])
+  })
+
+  it('création coupée mais réussie côté serveur : même page, pas de doublon', async () => {
+    const { client, calls } = fakeDb([
+      async () => { throw new Error('timeout') },
+      async () => ({ data: null, error: { message: 'duplicate key', code: '23505' } }),
+      async () => ({ data: [{ id: 'x' }], error: null }),
+    ])
+    const target = newPageTarget()
+    await expect(savePageRow(client, target, row('A'), create)).rejects.toThrow('timeout')
+    const id = await savePageRow(client, target, row('B'), create)
+    expect(calls.map(c => [c.op, c.op === 'insert' ? c.row.id : c.id, c.row.title])).toEqual([['insert', id, 'A'], ['insert', id, 'B'], ['update', id, 'B']])
   })
 
   it('création échouée : l’enregistrement suivant crée la page', async () => {

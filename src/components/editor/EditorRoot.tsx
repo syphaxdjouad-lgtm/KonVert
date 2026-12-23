@@ -69,6 +69,8 @@ interface Props {
   onDismissPublishError?: () => void
   publishSuccess?: { name: string; url?: string } | null
   onDismissPublishSuccess?: () => void
+  /** Page générée qui n'existe pas encore en base. */
+  unsaved?: boolean
   /** Détail du dernier échec d'enregistrement. */
   error?: string | null
   warning?: string | null
@@ -80,7 +82,7 @@ interface Props {
 export default function EditorRoot({
   jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, saving,
   title, onTitleChange, stores = [], onPublish, publishing, publishError, onDismissPublishError,
-  publishSuccess, onDismissPublishSuccess, error, warning, onDismissWarning, initialFocus = null,
+  publishSuccess, onDismissPublishSuccess, unsaved = false, error, warning, onDismissWarning, initialFocus = null,
 }: Props) {
   const hydrate = useEditorStore(s => s.hydrate)
   const setStaticHtml = useEditorStore(s => s.setStaticHtml)
@@ -110,6 +112,9 @@ export default function EditorRoot({
   const moreBtnRef = useRef<HTMLButtonElement>(null)
   const closeMore = useCallback(() => setMoreOpen(false), [])
   const [publishOpen, setPublishOpen] = useState(false)
+  const publishLockRef = useRef(false)
+  const [sending, setSending] = useState(false)
+  const publishBusy = publishing || sending
   const publishBtnRef = useRef<HTMLButtonElement>(null)
   const closePublish = useCallback(() => setPublishOpen(false), [])
   // Champ à compléter avant de publier (prix ou lien d'achat manquant).
@@ -242,15 +247,28 @@ export default function EditorRoot({
   }
 
   async function handleBack() {
-    if (onSave && useEditorStore.getState().dirty) {
+    if (onSave && (unsaved || useEditorStore.getState().dirty)) {
       const saved = await saveNow(saveWith({ redirect: false }))
       if (!saved && !window.confirm('Tes dernières modifications ne sont pas enregistrées. Quitter quand même ?')) return
     }
     window.history.back()
   }
 
+  // Verrou posé au clic : `publishing` n'arrive qu'après l'enregistrement, et un
+  // second clic pendant celui-ci publiait la page deux fois.
   async function handlePublish(storeId: string) {
-    if (!onPublish || publishing) return
+    if (!onPublish || publishing || publishLockRef.current) return
+    publishLockRef.current = true
+    setSending(true)
+    try {
+      await publishPage(storeId, onPublish)
+    } finally {
+      publishLockRef.current = false
+      setSending(false)
+    }
+  }
+
+  async function publishPage(storeId: string, publish: NonNullable<Props['onPublish']>) {
     setBlocked(null)
     setPanelOpen(false) // sur téléphone, un panneau ouvert cacherait le résultat
     // Prix ou lien manquant : le dire ici, avec le champ à remplir, plutôt
@@ -264,7 +282,7 @@ export default function EditorRoot({
     // La boutique reçoit la page enregistrée : sans succès ici, elle recevrait
     // l'ancienne version.
     if (!(await saveNow(saveWith({ redirect: false })))) return
-    await onPublish(storeId)
+    await publish(storeId)
   }
 
   // Close panel when clicking outside (on preview area) — handled via postMessage
@@ -482,13 +500,13 @@ export default function EditorRoot({
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={publishOpen}
-                disabled={publishing}
+                disabled={publishBusy}
                 onClick={() => setPublishOpen(o => !o)}
                 className="px-2 sm:px-3"
-                style={{ ...TOPBAR_BTN, color: '#FFFFFF', background: '#2D2D2D', border: '1px solid #2D2D2D', opacity: publishing ? 0.7 : 1, cursor: publishing ? 'wait' : 'pointer' }}
+                style={{ ...TOPBAR_BTN, color: '#FFFFFF', background: '#2D2D2D', border: '1px solid #2D2D2D', opacity: publishBusy ? 0.7 : 1, cursor: publishBusy ? 'wait' : 'pointer' }}
               >
                 <span className="hidden sm:inline-flex"><IconSend size={14} /></span>
-                {publishing ? t.publishing : t.publish}
+                {publishBusy ? t.publishing : t.publish}
               </button>
               {publishOpen && (
                 <KebabMenu

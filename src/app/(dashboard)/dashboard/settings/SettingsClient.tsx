@@ -57,9 +57,13 @@ export default function SettingsClient({ initialName, showPasswordOnly, showDele
       return
     }
     startTransition(async () => {
-      const res = await deleteAccount()
-      if ('error' in res) setDeleteMsg(res.error ?? 'Erreur')
-      else router.push('/')
+      try {
+        const res = await deleteAccount()
+        if (res.error) setDeleteMsg(res.error)
+        else router.push('/')
+      } catch {
+        setDeleteMsg('Connexion interrompue. Recharge la page pour vérifier si ton compte existe encore.')
+      }
     })
   }
 
@@ -135,7 +139,7 @@ export default function SettingsClient({ initialName, showPasswordOnly, showDele
               />
 
               {deleteMsg && (
-                <p className="text-[12px] mb-3 font-medium" style={{ color: '#ef4444' }}>{deleteMsg}</p>
+                <p role="alert" className="text-[12px] mb-3 font-medium" style={{ color: '#ef4444' }}>{deleteMsg}</p>
               )}
 
               <div className="flex gap-2">

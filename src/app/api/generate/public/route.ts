@@ -1,3 +1,4 @@
+import { PREVIEW_TTL_DAYS } from '@/lib/email/preview-schedule'
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { generateLandingPage } from '@/lib/generation/generate'
@@ -179,9 +180,9 @@ export async function POST(req: NextRequest) {
     // Rendu HTML avec le template blue (défaut pour la page gratuite)
     const html = templateEtecBlue(landingPageData)
 
-    // Expiration dans 7 jours
+    // Expiration : calée sur la séquence d'emails (preview-schedule.ts)
     const expiresAt = new Date()
-    expiresAt.setDate(expiresAt.getDate() + 7)
+    expiresAt.setDate(expiresAt.getDate() + PREVIEW_TTL_DAYS)
 
     // Stockage en base (service_role — la table est lockée pour anon)
     const { data: preview, error: dbError } = await supabaseAdmin

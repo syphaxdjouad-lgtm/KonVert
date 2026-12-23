@@ -195,7 +195,7 @@ export function emailPreviewDay5(name: string, previewUrl: string, email: string
   }
 }
 
-// ─── EMAIL J+7 — Dernière chance ──────────────────────────────────────────────
+// ─── EMAIL J+6 (veille de l'expiration) — Dernière chance ──────────────────────────────────────────────
 export function emailPreviewDay7(name: string, previewUrl: string, productTitle: string, email: string) {
   name = escapeHtml(name)
   previewUrl = escapeHtml(previewUrl)

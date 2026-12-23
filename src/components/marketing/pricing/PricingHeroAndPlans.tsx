@@ -152,15 +152,18 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
   // là où il s'est arrêté avant la confirmation email.
   const autoCheckoutPlan        = searchParams.get('autocheckout')
   const autoCheckoutInterval    = searchParams.get('interval')
+  const coupon                  = searchParams.get('coupon')
   const autoFiredRef            = useRef(false)
 
-  async function handleCheckout(plan: string) {
+  // `interval` explicite : au retour de confirmation d'email, l'état `annual`
+  // du premier rendu vaut encore false.
+  async function handleCheckout(plan: string, interval: 'monthly' | 'annual') {
     setLoading(plan)
     // Tracking funnel : selectedPlan + checkoutStarted. planSelected capture
     // aussi le prix affiché → permet de mesurer si le toggle annuel pousse
     // mieux les Pro vs les Starter.
     const planMeta = PLANS.find(p => p.id === plan)
-    const value = planMeta ? (annual ? planMeta.priceAnnual : planMeta.priceMonthly) : 0
+    const value = planMeta ? (interval === 'annual' ? planMeta.priceAnnual : planMeta.priceMonthly) : 0
     if (planMeta) {
       track.planSelected(plan as 'starter' | 'pro' | 'agency' | 'enterprise', value)
     }
@@ -176,7 +179,8 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
         // price mensuel et le toggle "Annuel" ne servait à rien (perte revenu).
         body: JSON.stringify({
           plan,
-          interval: annual ? 'annual' : 'monthly',
+          interval,
+          ...(coupon && { coupon }),
         }),
       })
       const json = await readJson(res)
@@ -186,7 +190,8 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
           // Après création de compte, signup relance automatiquement le checkout Stripe.
           const params = new URLSearchParams({
             plan,
-            interval: annual ? 'annual' : 'monthly',
+            interval,
+            ...(coupon && { coupon }),
           })
           router.push(`/signup?${params.toString()}`)
           return
@@ -201,7 +206,7 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
       toast.error(message, {
         description: 'Réessaie ou contacte contact@konvertpilot.com si ça persiste.',
       })
-      Sentry.captureException(err, { tags: { component: 'pricing/handleCheckout' }, extra: { plan, annual } })
+      Sentry.captureException(err, { tags: { component: 'pricing/handleCheckout' }, extra: { plan, interval } })
       setLoading(null)
     }
   }
@@ -215,11 +220,12 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
     if (autoFiredRef.current) return
     if (!autoCheckoutPlan || !['starter', 'pro', 'agency'].includes(autoCheckoutPlan)) return
     autoFiredRef.current = true
-    if (autoCheckoutInterval === 'annual') setAnnual(true)
+    const interval = autoCheckoutInterval === 'annual' ? 'annual' : 'monthly'
+    if (interval === 'annual') setAnnual(true)
     // Petit délai pour que les pixels d'init aient le temps de charger.
-    setTimeout(() => handleCheckout(autoCheckoutPlan), 200)
-  // handleCheckout est stable (pas de deps capturées critiques) — on évite de
-  // l'ajouter en dep pour ne pas retrigger.
+    setTimeout(() => handleCheckout(autoCheckoutPlan, interval), 200)
+  // handleCheckout reçoit ses valeurs en paramètres — on évite de l'ajouter en
+  // dep pour ne pas retrigger.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoCheckoutPlan, autoCheckoutInterval])
 
@@ -422,7 +428,7 @@ function PricingHeroAndPlansContent({ storeBuilder }: { storeBuilder: { pro: str
                     </Link>
                   ) : (
                     <button
-                      onClick={(e) => { addRipple(e); handleCheckout(plan.id) }}
+                      onClick={(e) => { addRipple(e); handleCheckout(plan.id, annual ? 'annual' : 'monthly') }}
                       disabled={loading === plan.id}
                       className={`btn-ripple w-full font-bold py-3.5 rounded-lg text-sm transition-all duration-200 disabled:opacity-50 ${plan.popular ? 'btn-shimmer' : ''}`}
                       style={

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { requireAgencyPlan } from '@/lib/workspaces/require-agency'
 
 // GET  /api/workspaces — liste les workspaces de l'utilisateur
 export async function GET() {
@@ -32,18 +33,8 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
 
   // Vérifier plan Agency
-  const { data: profile } = await supabase
-    .from('users')
-    .select('plan')
-    .eq('id', user.id)
-    .single()
-
-  if (profile?.plan !== 'agency') {
-    return NextResponse.json(
-      { error: 'Le mode Agence est réservé au plan Agency — upgrade requis' },
-      { status: 403 }
-    )
-  }
+  const denied = await requireAgencyPlan(supabase, user.id)
+  if (denied) return denied
 
   let body: {
     name?: string

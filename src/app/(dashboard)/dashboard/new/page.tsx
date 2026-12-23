@@ -773,7 +773,9 @@ function NewPageInner() {
       }
       // La boutique reçoit la page enregistrée, pas celle de cet écran.
       if (await changedElsewhere(createClient(), target)) {
-        throw new Error('Cette page a été modifiée dans un autre onglet. Rien n’est publié : recharge-la pour voir la version enregistrée, puis publie.')
+        throw new Error(target.accepted
+          ? 'Ta version n’est pas encore enregistrée. Rien n’est publié : clique sur « Sauvegarder », puis publie.'
+          : 'Cette page a été modifiée dans un autre onglet. Rien n’est publié : recharge-la pour voir la version enregistrée, puis publie.')
       }
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {

@@ -163,10 +163,27 @@ describe('storeFetch', () => {
     m.safeFetch
       .mockResolvedValueOnce(new Response(null, { status: 301, headers: { location: 'https://www.shop.example.com/x' } }))
       .mockResolvedValueOnce(new Response('ok', { status: 200 }))
-    const res = await storeFetch('http://shop.example.com/x', {})
+    const res = await storeFetch('https://shop.example.com/x', {})
     expect(res.status).toBe(200)
     expect(m.safeFetch).toHaveBeenCalledTimes(2)
     expect(m.safeFetch.mock.calls[0]![1]).toMatchObject({ redirect: 'manual' })
+  })
+
+  it.each([
+    ['plain http', 'http://shop.example.com/x'],
+    ['http on www', 'http://www.shop.example.com/x'],
+    ['another port', 'https://shop.example.com:8443/x'],
+    ['another domain', 'https://evil.example.net/'],
+    ['a look-alike', 'https://shop.example.com.evil.net/'],
+  ])('credentials never follow a redirect to %s', async (_n, location) => {
+    m.safeFetch.mockImplementation(async () => new Response(null, { status: 307, headers: { location } }))
+    await expect(storeFetch('https://shop.example.com/', { headers: { Authorization: 'Basic x' } })).rejects.toBeInstanceOf(WooCommerceError)
+    expect(m.safeFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('a store saved in http is refused before anything is sent', async () => {
+    await expect(storeFetch('http://shop.example.com/', { headers: { Authorization: 'Basic x' } })).rejects.toThrow(/https/)
+    expect(m.safeFetch).not.toHaveBeenCalled()
   })
 
   it('rejects a redirect to another domain', async () => {

@@ -89,6 +89,13 @@ describe('verifyHmac', () => {
 })
 
 describe('exchangeCodeForTokenWithCredentials', () => {
+  it('ne suit aucune redirection : le secret est dans le corps', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 307, headers: { location: 'https://evil.example.net/' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(exchangeCodeForTokenWithCredentials('test.myshopify.com', 'c', 'key', 'secret')).rejects.toThrow()
+    expect(fetchMock.mock.calls.map(c => c[1].redirect)).toEqual(['manual'])
+  })
+
   it('renvoie accessToken + scope sur une réponse 200', async () => {
     vi.stubGlobal(
       'fetch',

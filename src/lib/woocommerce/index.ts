@@ -50,10 +50,14 @@ function sameSite(a: URL, b: URL): boolean {
 // Requête vers le store du client : chaque saut (URL initiale + redirections)
 // est revalidé (IP publique uniquement), la connexion passe par safeFetch
 // (contrôle de l'IP au moment du connect) et les redirections ne sortent
-// jamais du domaine du store (les identifiants Basic Auth ne fuient pas).
+// jamais du domaine du store, du https ni du port : les identifiants Basic Auth
+// partent à chaque saut, même en clair si le store redirige vers http.
 export async function storeFetch(url: string, init: RequestInit): Promise<Response> {
   let current = new URL(url)
   const origin = current
+  if (current.protocol !== 'https:') {
+    throw new WooCommerceError('Cette boutique est enregistrée en http:// : reconnecte-la dans « Boutiques » avec son adresse https://')
+  }
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!(await isPublicHttpUrl(current))) {
       throw new WooCommerceError('URL du store invalide', `blocked ${current.hostname}`)
@@ -68,6 +72,12 @@ export async function storeFetch(url: string, init: RequestInit): Promise<Respon
     await res.body?.cancel().catch(() => {})
     if (!location) return res
     const next = new URL(location, current)
+    if (next.protocol !== 'https:' || next.port !== origin.port) {
+      throw new WooCommerceError(
+        'Le store redirige vers une adresse non sécurisée — active le https sur tout le site, puis utilise son URL finale',
+        `redirect to ${next.protocol}//${next.host}`,
+      )
+    }
     if (!sameSite(origin, next)) {
       throw new WooCommerceError(
         'Le store redirige vers un autre domaine — utilise l\'URL finale du store',

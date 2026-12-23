@@ -25,6 +25,7 @@
  *   flashSale      : bandeau rouge + countdown timer au-dessus du sticky
  */
 
+import { decodeHtmlEntities } from '@/lib/utils/html'
 import { formatPrice } from '@/lib/utils/price'
 import { renderQuantitySelector } from './QuantitySelector'
 import { t } from '@/lib/i18n/ui-labels'
@@ -197,7 +198,7 @@ export function renderStickyAddToCartMobile(options: StickyAddToCartOptions): st
   // Barre mobile (~170 px pour le bouton à 390 px) : un CTA long (« Ajoutez
   // Miami à votre panier ») finissait en « Ajoutez Mia… » (QA 05/12). Au-delà
   // de STICKY_LABEL_MAX caractères, libellé court générique.
-  const ctaText = ctaLabel.trim().length <= STICKY_LABEL_MAX ? ctaLabel : t(lang, 'cta.addToCart')
+  const ctaText = decodeHtmlEntities(ctaLabel).trim().length <= STICKY_LABEL_MAX ? ctaLabel : t(lang, 'cta.addToCart')
 
   const priceFormatted    = stickyPrice(price.amount, price.currency, lang)
   const compareFormatted  = price.compareAt ? stickyPrice(price.compareAt, price.currency, lang) : null

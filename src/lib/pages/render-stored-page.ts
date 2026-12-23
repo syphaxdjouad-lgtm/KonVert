@@ -1,6 +1,7 @@
 import type { LandingPageData } from '@/types'
 import type { SectionInstance, VisualSettings, GlobalStyles } from '@/types/editor'
 import { TEMPLATES, renderTemplate } from '@/lib/templates'
+import { isV3Style, renderV3Json, v3Sections } from './v3-page'
 import { upgradeLegacyHtml } from './upgrade-legacy-html'
 
 // Chemin unique pour servir une page enregistrée (export HTML, push Shopify /
@@ -11,7 +12,7 @@ import { upgradeLegacyHtml } from './upgrade-legacy-html'
 // masquées, réglages visuels, accent) et les textes modifiés (fusionnés par
 // buildJsonForDb). Quand ces données suffisent, on RE-REND la page avec le
 // moteur actuel : elle profite de tous les correctifs de gabarit. Sinon
-// (moteur V3, gabarit inconnu, page retouchée dans l'ancien éditeur
+// (page V3 sans ordre de sections connu, gabarit inconnu, page retouchée dans l'ancien éditeur
 // GrapesJS dont les modifications ne vivent que dans le HTML), on garde le
 // HTML et on lui applique la passe de mise à niveau idempotente.
 
@@ -48,7 +49,11 @@ function asJson(value: unknown): StoredJson | null {
 /** Mode de rendu retenu pour une page (exposé pour les tests et le rapport). */
 export function storedPageMode(page: StoredPage): 'rerender' | 'upgrade' {
   const json = asJson(page.json_content)
-  if (!json || json._engine === 'v3') return 'upgrade'
+  if (!json) return 'upgrade'
+  if (isV3Style(json._template_slug)) {
+    return !isGrapesHtml(page.html_content) && v3Sections(json, page.html_content) ? 'rerender' : 'upgrade'
+  }
+  if (json._engine === 'v3') return 'upgrade'
   if (!json._template_slug) return 'upgrade'
   // Pas d'HTML (sauvegarde de l'éditeur) : renderTemplate gère aussi les alias.
   if (!page.html_content) return 'rerender'
@@ -82,7 +87,7 @@ export function renderStoredPage(page: StoredPage): string {
   }
   if (json && storedPageMode(page) === 'rerender') {
     try {
-      return upgradeLegacyHtml(renderPageFromJson(json, json._template_slug as string), ctx)
+      return upgradeLegacyHtml(renderV3Json(json, page.html_content) ?? renderPageFromJson(json, json._template_slug as string), ctx)
     } catch (err) {
       console.error('[renderStoredPage] re-render failed, using stored HTML', err)
     }

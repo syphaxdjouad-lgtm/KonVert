@@ -189,3 +189,35 @@ describe('enregistrement (G-04, G-05, G-07, G-26)', () => {
     expect(close()).toBe(false)
   })
 })
+
+describe('pages V3 (G-16)', () => {
+  const v3 = {
+    styleId: 'soft', tone: 'friendly', language: 'fr', buy_url: 'https://shop.example.com/p', _template_slug: 'soft',
+    product: { title: 'L&#39;Heure', description: 'd', price: '29.99' }, images: ['https://cdn.shopify.com/a.jpg'],
+    copy: { hero: { tagline: 'Respirez', subtagline: '' }, why_we_love: 'Avant' },
+  } as unknown as Json
+  const tagged = '<html><body><section data-section-id="hero">x</section><section data-section-id="why_we_love">Avant</section></body></html>'
+
+  it('une modification de section est enregistrée dans les données et dans le HTML', async () => {
+    const { onSave } = open({ staticHtml: tagged }, v3)
+    await tick(0)
+    await act(async () => { useEditorStore.getState().openSubPanelEdit('why_we_love') })
+    fireEvent.change(screen.getByLabelText('Texte'), { target: { value: 'Après l’été' } })
+    await tick(3100)
+    expect(savedJson(onSave)).toMatchObject({ copy: { why_we_love: 'Après l’été' } })
+    expect(onSave.mock.calls[0]![0]).toContain('Après l’été')
+    expect(onSave.mock.calls[0]![0]).not.toContain('Avant')
+  })
+
+  it('page trop ancienne : HTML gardé, seul le lien d’achat est proposé', async () => {
+    const { onSave } = open({ staticHtml: '<html><body><section>Origine</section></body></html>' }, v3)
+    await tick(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
+    expect(screen.getByText(/ancienne version/)).toBeTruthy()
+    expect(screen.queryByLabelText('Nom du produit')).toBeNull()
+    fireEvent.change(screen.getByLabelText(/^Lien d’achat/), { target: { value: 'https://shop.example.com/new' } })
+    await tick(3100)
+    expect(onSave.mock.calls[0]![0]).toContain('<section>Origine</section>')
+    expect(savedJson(onSave).buy_url).toBe('https://shop.example.com/new')
+  })
+})

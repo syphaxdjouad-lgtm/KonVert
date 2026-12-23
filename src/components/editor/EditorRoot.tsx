@@ -5,6 +5,7 @@ import { useEditorStore, hydrateFromPage, buildJsonForDb } from './store'
 import type { SaveJson } from './store'
 // Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
 import { renderStoredPage } from '@/lib/pages/render-stored-page'
+import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
 import { renderPageForExport, type ExportBlockCode } from '@/lib/pages/export-page'
 import Fab from './Fab'
 import Panel from './Panel'
@@ -49,8 +50,8 @@ interface Props {
     _solo_accent?: string
   }
   defaultTemplateId?: string
-  // V3 — html déjà rendu serveur. Si présent, PreviewIframe l'utilise direct
-  // au lieu d'appeler renderTemplate côté client (qui ne connaît pas V3).
+  // HTML stocké de la page. Pour une page V3, donne l'ordre de ses sections, ou
+  // sert tel quel si elle est trop ancienne pour être re-rendue.
   staticHtml?: string
   // `options.redirect` distingue l'origine de l'appel : bouton Sauvegarder
   // (redirect: true, comportement historique) vs auto-save silencieux
@@ -75,11 +76,6 @@ interface Props {
   /** Ouvre le panneau Produit sur ce champ (lien depuis « Mes pages »). */
   initialFocus?: ProductFieldId | null
 }
-
-const V3_STYLE_IDS = new Set([
-  'soft', 'editorial', 'apple-clean', 'luxe-noir', 'organic',
-  'brutalist', 'warm-neutral', 'minimal-mono', 'vibrant', 'bold',
-])
 
 export default function EditorRoot({
   jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, saving,
@@ -138,7 +134,7 @@ export default function EditorRoot({
           visualSettings?: VisualSettings
           globalStyles?: GlobalStyles
         }
-      })
+      }, staticHtml)
       hydrate(state)
     } else {
       hydrate({
@@ -229,10 +225,15 @@ export default function EditorRoot({
   }
 
   // HTML = rendu du JSON enregistré (textes modifiés inclus), même chemin que
-  // l'export et la publication. V3 : HTML rendu par le serveur.
+  // l'export et la publication. Page V3 trop ancienne pour être re-rendue :
+  // son HTML stocké.
+  function keptHtml(jsonForDb: object): string | null {
+    return isV3Style(templateId) && !v3Sections(jsonForDb) ? storeStaticHtml || staticHtml || '' : null
+  }
+
   function htmlFor(jsonForDb: object): string {
-    if (!V3_STYLE_IDS.has(templateId)) return renderStoredPage({ html_content: null, json_content: jsonForDb })
-    const html = storeStaticHtml || staticHtml || ''
+    const html = keptHtml(jsonForDb)
+    if (html === null) return renderStoredPage({ html_content: null, json_content: jsonForDb })
     if (!html) throw new Error('HTML de la page indisponible')
     return html
   }
@@ -258,7 +259,7 @@ export default function EditorRoot({
     // Prix ou lien manquant : le dire ici, avec le champ à remplir, plutôt
     // qu'après un aller-retour serveur.
     const json = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
-    const check = renderPageForExport({ html_content: V3_STYLE_IDS.has(templateId) ? storeStaticHtml || staticHtml || null : null, json_content: json })
+    const check = renderPageForExport({ html_content: keptHtml(json), json_content: json })
     if (!check.ok) {
       setBlocked({ code: check.code, message: check.message })
       return

@@ -38,7 +38,7 @@ function renderTrustStatsBar(tokens: StyleTokens, lang: string): string {
       <span style="
         font-family:${tokens.fonts.body};font-size:14px;
         color:${tokens.colors.text};font-weight:500;white-space:nowrap
-      ">${s.label}</span>
+      ">${escapeHtml(s.label)}</span>
     </div>`
   ).join('')
 

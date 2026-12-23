@@ -1,6 +1,7 @@
 import type { SectionInstance } from '@/types/editor'
 import { TEMPLATES } from '@/lib/templates'
 import { renderPageForExport } from '@/lib/pages/export-page'
+import { isV3Style } from '@/lib/pages/v3-page'
 import { buildJsonForDb, getNestedValue, PRODUCT_PANEL_ID } from '../store'
 import type { FieldDef, SectionSchema } from './schemas'
 
@@ -13,6 +14,7 @@ import type { FieldDef, SectionSchema } from './schemas'
 type EditorData = Parameters<typeof buildJsonForDb>[0]
 
 const TEMPLATE_IDS = new Set<string>(TEMPLATES.map(tpl => tpl.id))
+const isKnown = (templateId: string) => TEMPLATE_IDS.has(templateId) || isV3Style(templateId)
 
 export const PROBE_TEXT = 'Kvtprobe'
 
@@ -46,9 +48,16 @@ export function withFieldValue(data: EditorData, sectionId: string, field: Field
 function exportHtml(data: EditorData): string {
   // Prix et lien fournis : seul le rendu compte ici, pas les blocages.
   const json = buildJsonForDb(data) as Record<string, unknown>
+  const product = json.product as { price?: unknown } | undefined
   const res = renderPageForExport({
     html_content: null,
-    json_content: { ...json, price: json.price || '10', buy_url: json.buy_url || 'https://example.com/p' },
+    json_content: {
+      ...json,
+      ...(isV3Style(data.templateId)
+        ? { product: { ...product, price: product?.price || '10' } }
+        : { price: json.price || '10' }),
+      buy_url: json.buy_url || 'https://example.com/p',
+    },
   })
   return res.ok ? res.html : ''
 }
@@ -71,7 +80,7 @@ export function currentFieldValue(data: EditorData, json: Record<string, unknown
 
 /** Schéma réduit aux champs qui modifient réellement la page. */
 export function effectiveSchema(data: EditorData, section: Pick<SectionInstance, 'id'>, schema: SectionSchema): SectionSchema {
-  if (!TEMPLATE_IDS.has(data.templateId)) return schema
+  if (!isKnown(data.templateId)) return schema
   // Section masquée : on montre ses champs comme si elle était affichée.
   const shown: EditorData = {
     ...data,
@@ -83,7 +92,8 @@ export function effectiveSchema(data: EditorData, section: Pick<SectionInstance,
     if (field.target !== 'visualSettings' && !isReachable(json, field.key)) return false
     try {
       const value = probeValue(field, currentFieldValue(shown, json, section.id, field))
-      return exportHtml(withFieldValue(shown, section.id, field, value)) !== base
+      const html = exportHtml(withFieldValue(shown, section.id, field, value))
+      return html !== '' && html !== base
     } catch {
       return false
     }
@@ -96,7 +106,7 @@ export function effectiveSchema(data: EditorData, section: Pick<SectionInstance,
 
 /** Le gabarit affiche-t-il ce texte du panneau Produit ? */
 export function textFieldActs(data: EditorData, path: string): boolean {
-  if (!TEMPLATE_IDS.has(data.templateId)) return true
+  if (!isKnown(data.templateId)) return true
   try {
     return exportHtml(withFieldValue(data, PRODUCT_PANEL_ID, { key: path, type: 'text', label: '' }, PROBE_TEXT)) !== exportHtml(data)
   } catch {

@@ -2,6 +2,7 @@ import type { V3PageData } from '@/types/v3'
 import type { StyleTokens } from '@/lib/styles/types'
 import { renderTrustBadgesPayment } from '@/lib/sections-v3/shared/TrustBadgesPayment'
 import { escapeHtml, escapeAttr } from '@/lib/utils/html'
+import { resolveDisplayPrices } from '@/lib/utils/price'
 import { t } from '@/lib/i18n/ui-labels'
 import { resolveLanguage } from '@/lib/i18n/languages'
 
@@ -53,7 +54,7 @@ function renderHeroThumbnails(images: string[], tokens: StyleTokens, productTitl
   // JS inline minimal : gestion click/keyboard thumb → switch image + highlight + counter + dots
   const thumbScript = `<script>
 (function(){
-  var srcs=${JSON.stringify(images)};
+  var srcs=${JSON.stringify(images).replace(/</g, '\\u003c')};
   var accent=${JSON.stringify(tokens.colors.accent)};
   function kvtHeroSetActive(idx){
     var thumbs=document.querySelectorAll('.kvt-hero-thumb');
@@ -96,22 +97,23 @@ export function renderHero(data: V3PageData, tokens: StyleTokens): string {
   const lang = resolveLanguage(data.language)
   const { product, images, copy } = data
   const heroImage = images[0] ?? ''
+  const prices = resolveDisplayPrices(product.price, product.original_price, undefined, lang, data.currency)
 
   // P0-1 : H1 = hook émotionnel LLM (copy.hero.tagline), pas le titre AliExpress brut.
   // Le titre produit brut est rétrogradé en référence secondaire sous le H1.
   // Fallback : si le LLM n'a pas généré de tagline, on utilise le titre produit.
-  const h1Text = copy.hero?.tagline ?? product.title
+  const h1Text = copy.hero?.tagline || product.title
   const productRef = copy.hero?.tagline ? product.title : null
-  const subtagline = copy.hero?.subtagline ?? ''
+  const subtagline = copy.hero?.subtagline || ''
 
   // P1-2 : social proof above the fold — rating scrappé ou fallback textuel.
   // Le fallback est paramétrable via copy.hero.social_proof_fallback (optionnel).
-  const socialProofFallback = copy.hero?.social_proof_fallback ?? t(lang, 'hero.socialProofFallback')
+  const socialProofFallback = copy.hero?.social_proof_fallback || t(lang, 'hero.socialProofFallback')
   const ratingBlock = product.rating
     ? `
       <div class="v3-hero__rating" style="color:${tokens.colors.textMuted};font-size:14px;margin:0 0 24px">
         <span style="color:${tokens.colors.accent}">★</span>
-        ${product.rating.value} / 5 &nbsp;·&nbsp; ${escapeHtml(t(lang, 'hero.reviewsSuffix', { n: product.rating.count }))}
+        ${escapeHtml(String(product.rating.value))} / 5 &nbsp;·&nbsp; ${escapeHtml(t(lang, 'hero.reviewsSuffix', { n: product.rating.count }))}
       </div>`
     : `
       <div class="v3-hero__rating" style="color:${tokens.colors.textMuted};font-size:13px;margin:0 0 24px">
@@ -200,8 +202,10 @@ export function renderHero(data: V3PageData, tokens: StyleTokens): string {
         ? `<p style="font-size:16px;color:${tokens.colors.textMuted};margin:0 0 16px">${escapeHtml(subtagline)}</p>`
         : ''}
       ${ratingBlock}
-      ${product.price
-        ? `<div style="font-size:24px;font-weight:600;margin:0 0 16px">${escapeHtml(product.price)}</div>`
+      ${prices.price
+        ? `<div style="font-size:24px;font-weight:600;margin:0 0 16px">${escapeHtml(prices.price)}${prices.originalPrice
+          ? ` <s style="font-size:16px;font-weight:400;color:${tokens.colors.textMuted}">${escapeHtml(prices.originalPrice)}</s>`
+          : ''}</div>`
         : ''}
       <button id="main-cta" data-cta style="
         margin-top:8px;
@@ -209,7 +213,7 @@ export function renderHero(data: V3PageData, tokens: StyleTokens): string {
         padding:18px 40px;border:0;border-radius:${tokens.radius.button};
         font-family:${tokens.fonts.body};font-size:16px;font-weight:500;
         cursor:pointer;transition:transform ${tokens.motion.duration} ${tokens.motion.ease}
-      ">${escapeHtml(t(lang, 'cta.addToCart'))}</button>
+      ">${escapeHtml(copy.cta || t(lang, 'cta.addToCart'))}</button>
       ${heroBadges}
     </div>
   </div>

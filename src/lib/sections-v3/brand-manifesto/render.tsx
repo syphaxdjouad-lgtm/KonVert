@@ -7,9 +7,10 @@ import { resolveLanguage } from '@/lib/i18n/languages'
 
 export function renderBrandManifesto(data: V3PageData, tokens: StyleTokens): string {
   const lang = resolveLanguage(data.language)
-  const m = data.copy.manifesto ?? {
-    headline: t(lang, 'manifesto.defaultHeadline'),
-    pillars: [
+  const own = data.copy.manifesto
+  const m = {
+    headline: own?.headline || t(lang, 'manifesto.defaultHeadline'),
+    pillars: own?.pillars?.length ? own.pillars : [
       t(lang, 'manifesto.defaultPillar1'),
       t(lang, 'manifesto.defaultPillar2'),
       t(lang, 'manifesto.defaultPillar3'),

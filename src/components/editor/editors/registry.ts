@@ -29,7 +29,7 @@ const STYLE_GROUP_PADDING_ONLY = {
   ],
 }
 
-const RATING_OPTIONS = [
+export const RATING_OPTIONS = [
   { value: '5', label: '5 étoiles' },
   { value: '4', label: '4 étoiles' },
   { value: '3', label: '3 étoiles' },
@@ -49,7 +49,7 @@ const PAYMENT_OPTIONS = [
 ]
 
 /** Champs d'une liste, répétés pour `count` éléments. */
-function repeat(count: number, build: (i: number, n: number) => FieldDef[]): FieldDef[] {
+export function repeat(count: number, build: (i: number, n: number) => FieldDef[]): FieldDef[] {
   return Array.from({ length: count }, (_, i) => build(i, i + 1)).flat()
 }
 

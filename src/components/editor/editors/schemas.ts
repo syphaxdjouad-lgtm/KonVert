@@ -8,6 +8,7 @@
 // - field.target='visualSettings' → mute visualSettings via updateVisualSetting
 
 import type { SectionKey } from '@/lib/templates/sections'
+import type { V3SectionKey } from '@/types/v3'
 
 export type FieldType =
   | 'text'
@@ -45,6 +46,6 @@ export interface GroupDef {
 }
 
 export interface SectionSchema {
-  sectionKey: SectionKey
+  sectionKey: SectionKey | V3SectionKey
   groups: GroupDef[]
 }

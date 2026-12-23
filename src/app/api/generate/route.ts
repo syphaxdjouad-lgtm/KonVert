@@ -311,10 +311,12 @@ export async function POST(req: NextRequest) {
         // Pilote à la fois <html lang>/dir="rtl" et les libellés d'habillage
         // (CTA, nav, FAQ par défaut...) dans renderPageV3 — cf ui-labels.ts.
         language: resolveLanguage(body.language),
+        currency: product.currency ?? undefined,
         product: {
           title: product.title,
           description: product.description,
           price: product.price ?? undefined,
+          original_price: product.original_price ?? undefined,
           rating: product.rating != null
             ? { value: product.rating, count: product.reviews_count ?? 0 }
             : undefined,

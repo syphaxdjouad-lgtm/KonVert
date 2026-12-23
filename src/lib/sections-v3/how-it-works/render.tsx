@@ -25,7 +25,7 @@ export function renderHowItWorks(data: V3PageData, tokens: StyleTokens): string 
         color:${tokens.colors.accent};font-weight:600;
         margin:0 0 20px;
         letter-spacing:-0.02em
-      ">${s.step}</div>
+      ">${escapeHtml(String(s.step))}</div>
       <h3 style="
         font-family:${tokens.fonts.heading};font-size:20px;
         color:${tokens.colors.text};margin:0 0 10px;font-weight:400

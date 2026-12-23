@@ -3,6 +3,8 @@
 import { useMemo } from 'react'
 import { useEditorStore } from './store'
 import { getSectionSchema } from './editors/registry'
+import { V3_REGISTRY } from './editors/registry-v3'
+import { isV3Style } from '@/lib/pages/v3-page'
 import { effectiveSchema } from './editors/effective-fields'
 import type { FieldDef, FieldType } from './editors/schemas'
 import {
@@ -81,7 +83,7 @@ export function SectionEditor({ sectionId, sectionKey }: SectionEditorProps) {
   const sectionOrder = useEditorStore(s => s.sectionOrder)
   const globalStyles = useEditorStore(s => s.globalStyles)
 
-  const fullSchema = getSectionSchema(sectionKey)
+  const fullSchema = isV3Style(templateId) ? V3_REGISTRY.find(s => s.sectionKey === sectionKey) : getSectionSchema(sectionKey)
   // Recalculé quand un nouveau champ est touché (une ligne ajoutée ouvre la
   // suivante), pas à chaque lettre : chaque calcul rend la page plusieurs fois.
   const touched = Object.keys(sectionData ?? {}).join('|')

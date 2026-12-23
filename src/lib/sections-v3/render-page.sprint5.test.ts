@@ -61,7 +61,7 @@ describe('renderPageV3 Sprint 5 — full page 13 sections', () => {
     const html = renderPageV3('soft', fullData)
     // hero
     expect(html).toContain('Sac à bandoulière en cuir vintage')
-    expect(html).toContain('79€')
+    expect(html).toMatch(/79,00\s€/)
     // gallery
     expect(html).toContain('Tous les angles')
     // why_we_love

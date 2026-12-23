@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getNestedValue, PRODUCT_PANEL_ID, useEditorStore } from './store'
 import { productPaths, type ProductFieldId } from './editors/product'
+import { isV3Style } from '@/lib/pages/v3-page'
 import { textFieldActs } from './editors/effective-fields'
 import { TextField, TextAreaField, SelectField } from './fields'
 import { buyUrlError, normalizeBuyUrl } from '@/lib/pages/buy-link'
@@ -68,7 +69,8 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
   const landingData = useEditorStore(s => s.landingData)
   const edits = useEditorStore(s => s.sectionData[PRODUCT_PANEL_ID])
   const updateSectionField = useEditorStore(s => s.updateSectionField)
-  const paths = productPaths(templateId, landingData)
+  const sectionCount = useEditorStore(s => s.sectionOrder.length)
+  const paths = productPaths(templateId)
 
   const read = (id: ProductFieldId): string => {
     const edited = edits?.[paths[id]]
@@ -99,6 +101,32 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
 
   const commitPrice = (id: 'price' | 'original_price') => (draft: string) =>
     write(id, priceError(currency)(draft) ? '' : parsePrice(draft, currency) ?? '')
+
+  // Page V3 qui ne peut pas être re-rendue : seul le lien d'achat s'applique
+  // (posé à l'export), les autres champs resteraient sans effet.
+  const frozen = isV3Style(templateId) && sectionCount === 0
+  const buyUrlField = (
+    <DraftField
+      label="Lien d’achat"
+      initial={read('buy_url')}
+      placeholder="https://ta-boutique.com/products/…"
+      inputMode="url"
+      helpText="La page de ta boutique où mènent tous les boutons d’achat. En https."
+      validate={d => (d.trim() ? buyUrlError(d) : 'Obligatoire pour exporter ou publier la page.')}
+      onCommit={d => write('buy_url', normalizeBuyUrl(d) ?? '')}
+      autoFocus={focus === 'buy_url'}
+    />
+  )
+  if (frozen) {
+    return (
+      <div style={{ padding: '16px' }}>
+        <p style={{ fontSize: '13px', color: '#6F6A63', lineHeight: 1.5, margin: '0 0 16px' }}>
+          Cette page vient d’une ancienne version : ses textes et son prix ne sont plus modifiables ici. Génère-la de nouveau pour les changer.
+        </p>
+        {buyUrlField}
+      </div>
+    )
+  }
 
   return (
     <div style={{ padding: '16px' }}>
@@ -137,16 +165,7 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
         helpText="Le montant n’est pas converti."
       />
       <TextField label="Texte du bouton d’achat" value={read('cta')} onChange={v => write('cta', v)} />
-      <DraftField
-        label="Lien d’achat"
-        initial={read('buy_url')}
-        placeholder="https://ta-boutique.com/products/…"
-        inputMode="url"
-        helpText="La page de ta boutique où mènent tous les boutons d’achat. En https."
-        validate={d => (d.trim() ? buyUrlError(d) : 'Obligatoire pour exporter ou publier la page.')}
-        onCommit={d => write('buy_url', normalizeBuyUrl(d) ?? '')}
-        autoFocus={focus === 'buy_url'}
-      />
+      {buyUrlField}
     </div>
   )
 }

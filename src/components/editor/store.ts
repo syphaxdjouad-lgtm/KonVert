@@ -4,6 +4,7 @@ import type { EditorState, SectionInstance, VisualSettings, GlobalStyles, PanelM
 import type { LandingPageData } from '@/types'
 import { DEFAULT_ORDER } from '@/lib/templates/sections'
 import type { SectionKey } from '@/lib/templates/sections'
+import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
 import { fillEditedShapes } from './editors/shapes'
 
 // Edit form state for SubPanelEdit (C1 minimal)
@@ -57,9 +58,8 @@ interface EditorStore {
   selectedSectionId: string | null
   panelMode: PanelMode
   device: Device
-  // V3 — html rendu serveur (renderPageV3) pour bypass renderTemplate côté
-  // client. Set par EditorRoot via staticHtml prop quand engine V3 a généré
-  // la page (le client ne peut pas re-render les 13 sections V3, c'est serveur).
+  // HTML stocké des pages V3 qui ne peuvent pas être re-rendues depuis leurs
+  // données (cf v3Sections). Set par EditorRoot via la prop staticHtml.
   staticHtml: string
   setStaticHtml: (html: string) => void
   // v2 panel state
@@ -447,13 +447,25 @@ export function hasDataForSection(data: LandingPageData, key: SectionKey): boole
   }
 }
 
-export function hydrateFromPage(jsonContent: PageJsonContent): EditorState {
+export function hydrateFromPage(jsonContent: PageJsonContent, storedHtml?: string | null): EditorState {
   const templateId = jsonContent._template_slug || 'etec-blue'
   const editorState = jsonContent._editor_state
   // _solo_accent (top-level, durable) sert de fallback tant que
   // _editor_state.globalStyles.accent n'a pas encore été écrit par un save
   // passé par buildJsonForDb — une fois présent, ce dernier prend priorité.
   const soloAccentFallback = jsonContent._solo_accent ? { accent: jsonContent._solo_accent } : {}
+
+  // Page V3 : ses propres sections. Aucune si elle ne peut pas être re-rendue
+  // (page trop ancienne) : l'éditeur garde alors son HTML.
+  if (isV3Style(templateId)) {
+    return {
+      templateId,
+      landingData: jsonContent,
+      sectionOrder: (v3Sections(jsonContent, storedHtml) ?? []) as SectionInstance[],
+      visualSettings: {},
+      globalStyles: {},
+    }
+  }
 
   // Page recente : preserve l'etat complet
   if (editorState?.sectionOrder) {

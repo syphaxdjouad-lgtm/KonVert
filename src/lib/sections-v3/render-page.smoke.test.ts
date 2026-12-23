@@ -21,7 +21,7 @@ describe('renderPageV3 smoke', () => {
     expect(html).toContain('<!DOCTYPE html>')
     expect(html).toContain('<title>Sac à bandoulière en cuir vintage</title>')
     expect(html).toContain('Sac à bandoulière en cuir vintage')
-    expect(html).toContain('79€')
+    expect(html).toMatch(/79,00\s€/)
     expect(html).toContain('a.jpg')  // hero image
   })
 })

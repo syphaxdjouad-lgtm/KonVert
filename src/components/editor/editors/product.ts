@@ -1,3 +1,5 @@
+import { isV3Style } from '@/lib/pages/v3-page'
+
 // Champs du panneau « Produit » : ce qui s'affiche en haut de page, le prix et
 // le lien d'achat. Mêmes conventions de clés que le registre des sections.
 
@@ -17,7 +19,18 @@ export const PRODUCT_PATHS: ProductPaths = {
   buy_url:        'buy_url',
 }
 
+const V3_PRODUCT_PATHS: ProductPaths = {
+  product_name:   'product.title',
+  headline:       'copy.hero.tagline',
+  subtitle:       'copy.hero.subtagline',
+  price:          'product.price',
+  original_price: 'product.original_price',
+  currency:       'currency',
+  cta:            'copy.cta',
+  buy_url:        'buy_url',
+}
+
 /** Emplacement des champs selon le moteur de la page. */
-export function productPaths(_templateId: string, _data: unknown): ProductPaths {
-  return PRODUCT_PATHS
+export function productPaths(templateId: string): ProductPaths {
+  return isV3Style(templateId) ? V3_PRODUCT_PATHS : PRODUCT_PATHS
 }

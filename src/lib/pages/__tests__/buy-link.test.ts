@@ -103,6 +103,26 @@ describe('pages de l’ancien éditeur (HTML non re-rendu)', () => {
     expect([...doc.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([BUY_URL, BUY_URL, '#avis'])
   })
 
+  const linked = (body: string, json: Record<string, unknown> = {}) => {
+    const p = grapes(body)
+    Object.assign(p.json_content, { buy_url: BUY_URL }, json)
+    const res = renderPageForExport(p)
+    return res.ok ? [...parse(res.html).querySelectorAll('a')].map((a) => a.getAttribute('href')) : res.code
+  }
+
+  it.each(['Je veux mon sérum', 'Acheter', 'Commander', 'J’en profite', 'Shop now', 'Get yours', 'Lo quiero', 'Jetzt kaufen', 'اطلب الآن'])(
+    'bouton renommé par le client : %s',
+    (label) => expect(linked(`<a href="#avis">Avis</a><button type="button">${label} →</button>`)).toEqual(['#avis', BUY_URL]),
+  )
+
+  it('aucun bouton d’achat reconnu : bloqué, pas exporté sans moyen d’acheter', () => {
+    expect(linked('<button>En savoir plus</button><a href="#avis">Commander des avis</a><form><button type="submit">Obtenir le guide</button></form>')).toBe('BUY_BUTTON_MISSING')
+  })
+
+  it('un bouton d’achat déjà reconnu : les autres libellés ne sont pas devinés', () => {
+    expect(linked(`<button>${CTA}</button><button>Je veux en savoir plus</button>`)).toEqual([BUY_URL])
+  })
+
   it('respecte un bouton déjà relié à la main', () => {
     const p = grapes(`<a href="https://autre.fr/p">${CTA}</a>`)
     const res = renderPageForExport(p)
@@ -170,4 +190,9 @@ describe('comptage des clics', () => {
     document.querySelector<HTMLElement>('#buy b')!.click()
     expect(calls).toEqual(['view', 'cta_click'])
   })
+})
+
+it('page dont le rendu est vide : jamais exportée', () => {
+  const json = { styleId: 'soft', _template_slug: 'soft', images: [], product: { title: 'Lampe', price: '29.90' }, copy: {}, buy_url: BUY_URL }
+  expect(renderPageForExport({ html_content: null, json_content: json })).toMatchObject({ ok: false })
 })

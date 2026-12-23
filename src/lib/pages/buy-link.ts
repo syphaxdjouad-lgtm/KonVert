@@ -92,6 +92,10 @@ const KNOWN_BUY_LABELS = new Set(
   BUY_LABEL_KEYS.flatMap((key) => Object.values(UI_LABELS[key] ?? {})).map((label) => normalizeLabel(String(label))),
 )
 
+// Début d'un libellé d'achat écrit par le client (« Je veux mon sérum »).
+const BUY_START_RE = /^(?:je (?:le |la |les )?(?:veux|commande|craque|prends)|j['’](?:en profite|ach[eè]te|en veux)|command(?:er|ez|e)\b|achet(?:er|ez)\b|ach[eè]te\b|ajout(?:er|ez|e) au panier|profite[rz]?\b|obten(?:ir|ez)\b|i want|i need|order\b|buy\b|shop now|get (?:it|mine|yours|my|your)\b|add to|(?:lo |la )?quiero|compr(?:ar|a|e)\b|pedir|p[ií]de|(?:jetzt )?(?:kaufen|bestellen)|ich will|(?:lo )?voglio|acquista|compra|ordina|eu quero|quero|encomendar|(?:nu )?(?:kopen|bestellen)|koop\b|bestel\b|ik wil|اشتر|اطلب|أريد|احصل|立即|购买|我要|下单)/
+const MAX_BUY_LABEL = 60
+
 /** Destination déjà posée par le client (ancien éditeur) : à respecter. */
 function hasRealHref(attrs: { name: string; value: string | null }[]): boolean {
   const href = attrs.find((a) => a.name === 'href')?.value?.replace(/^["']|["']$/g, '').trim() ?? ''
@@ -105,13 +109,23 @@ function hasRealHref(attrs: { name: string; value: string | null }[]): boolean {
  */
 export function markBuyButtons(html: string, ctaLabel?: string | null): string {
   const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
+  const exact = markLabels(html, (label) => label === own || KNOWN_BUY_LABELS.has(label), own)
+  const { inert, linked } = countBuyButtons(exact)
+  if (inert + linked > 0) return exact
+  // Aucun libellé connu : le client les a renommés dans l'ancien éditeur.
+  return markLabels(html, (label) => label.length <= MAX_BUY_LABEL && BUY_START_RE.test(label), own)
+}
+
+function markLabels(html: string, isBuyLabel: (label: string) => boolean, own: string): string {
   return mapMarkup(html, (chunk) =>
     chunk.replace(CLICKABLE_RE, (match, tag: string, rawAttrs: string, inner: string) => {
       const attrs = parseAttrs(rawAttrs)
       if (attrs.some((a) => a.name === 'data-cta')) return match
       const label = normalizeLabel(inner)
       const knownId = attrs.some((a) => a.name === 'id' && /^"(?:kvt-sticky-cta-btn|main-cta)"$/.test(a.value ?? ''))
-      if (!knownId && (!label || (label !== own && !KNOWN_BUY_LABELS.has(label)))) return match
+      if (!knownId && (!label || !isBuyLabel(label))) return match
+      // Bouton d'envoi d'un formulaire (newsletter) : pas un achat.
+      if (!knownId && label !== own && attrs.some((a) => a.name === 'type' && /submit/i.test(a.value ?? ''))) return match
       // « Commander » du menu qui descend vers une section : navigation.
       const href = attrs.find((a) => a.name === 'href')?.value ?? ''
       if (label !== own && /^["']?#(?!buy\b)[\w-]/.test(href)) return match

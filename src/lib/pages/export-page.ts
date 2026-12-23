@@ -57,7 +57,10 @@ export const BUY_URL_MISSING_EXPORT_ERROR =
 export const PRICE_MISSING_FROZEN_ERROR =
   'Cette page n’affiche aucun prix, et son contenu ne peut plus être modifié ici. Génère-la de nouveau avant de l’exporter ou de la publier.'
 
-export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING'
+export const BUY_BUTTON_MISSING_ERROR =
+  'Aucun bouton d’achat n’a été reconnu sur cette page : tes visiteurs ne pourraient pas commander. Renomme son bouton principal « Commander » dans l’éditeur, ou génère la page de nouveau.'
+
+export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING' | 'BUY_BUTTON_MISSING'
 
 export type ExportResult =
   | { ok: true; html: string }
@@ -114,5 +117,9 @@ export function renderPageForExport(page: StoredPage): ExportResult {
       return { ok: false, code: 'BUY_URL_MISSING', message: BUY_URL_MISSING_EXPORT_ERROR }
     }
   }
-  return { ok: true, html: stripEditorMarkup(applyBuyLink(html, buyUrl)) }
+  const linkedHtml = applyBuyLink(html, buyUrl)
+  if (countBuyButtons(linkedHtml).linked === 0) {
+    return { ok: false, code: 'BUY_BUTTON_MISSING', message: BUY_BUTTON_MISSING_ERROR }
+  }
+  return { ok: true, html: stripEditorMarkup(linkedHtml) }
 }

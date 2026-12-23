@@ -561,7 +561,7 @@ export default function EditorRoot({
           {blocked && (
             <EditorBanner
               tone="error"
-              action={{ label: t.complete, onClick: () => { openProduct(blocked.code === 'PRICE_MISSING' ? 'price' : 'buy_url'); setBlocked(null) } }}
+              action={blocked.code === 'BUY_BUTTON_MISSING' ? undefined : { label: t.complete, onClick: () => { openProduct(blocked.code === 'PRICE_MISSING' ? 'price' : 'buy_url'); setBlocked(null) } }}
               onClose={() => setBlocked(null)}
             >
               {blocked.message}

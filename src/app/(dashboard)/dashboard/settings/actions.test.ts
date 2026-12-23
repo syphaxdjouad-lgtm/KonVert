@@ -185,9 +185,11 @@ describe('deleteAccount', () => {
 
 describe('sendPasswordReset', () => {
   it('sends a link that goes through the callback to the password page', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://app.example')
     await sendPasswordReset()
+    vi.unstubAllEnvs()
     expect(m.reset.mock.calls[0]![1]).toEqual({
-      redirectTo: 'https://konvertpilot.com/auth/callback?next=%2Fdashboard%2Fsettings%2Fpassword',
+      redirectTo: 'https://app.example/auth/callback?next=%2Fdashboard%2Fsettings%2Fpassword',
     })
   })
 })

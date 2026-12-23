@@ -27,6 +27,18 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
+// In-memory limiter: the test must not depend on a remote Redis.
+vi.mock('@/lib/security/ratelimit', () => {
+  const hits = new Map<string, number>()
+  return {
+    rateLimitAsync: async (key: string, max: number) => {
+      const n = (hits.get(key) ?? 0) + 1
+      hits.set(key, n)
+      return { allowed: n <= max, remaining: Math.max(0, max - n), retryAfterMs: 1000 }
+    },
+  }
+})
+
 import { POST as invite } from './invite/route'
 import { GET as report } from './report/route'
 

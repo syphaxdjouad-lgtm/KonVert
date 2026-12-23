@@ -33,6 +33,7 @@ const push = () => POST(new NextRequest('http://localhost/api/shopify/push', {
 }))
 
 beforeEach(() => {
+  vi.stubEnv('ENCRYPTION_KEY', '0'.repeat(64))
   m.storeUrl = 'https://shop.myshopify.com'
   const ok = async () => new Response(JSON.stringify({ page: { id: 1, handle: 'h' } }), { status: 201 })
   m.safeFetch.mockReset().mockImplementation(ok)

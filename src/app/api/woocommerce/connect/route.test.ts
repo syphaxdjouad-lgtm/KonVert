@@ -151,7 +151,7 @@ describe('POST /api/woocommerce/connect', () => {
 })
 
 describe('POST /api/woocommerce/connect: one store per address', () => {
-  beforeEach(() => m.safeFetch.mockImplementation(async () => me({ publish_pages: true })))
+  beforeEach(() => { m.safeFetch.mockImplementation(async () => me({ publish_pages: true })) })
 
   it('address already connected on another platform: clear message, nothing overwritten', async () => {
     m.rows = [{ id: 'store-7', platform: 'youcan' }]

@@ -741,7 +741,7 @@ function NewPageInner() {
         await saveLink()
         if (!buttonsChecked && pageHtmlRef.current) {
           const { renderPageForExport } = await import('@/lib/pages/export-page')
-          const page = { html_content: pageHtmlRef.current, json_content: landingData }
+          const page = { html_content: pageHtmlRef.current, json_content: buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent }) }
           if (askButtons({ html: page.html_content, store }, renderPageForExport(page))) return
         }
       }

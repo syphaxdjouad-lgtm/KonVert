@@ -26,6 +26,11 @@ export function normalizeBuyUrl(input: unknown): string | null {
   return url.href.replace(/'/g, '%27')
 }
 
+/** Où saisir le lien d'achat dans l'éditeur affiché. */
+export const BUY_URL_PLACE = process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true'
+  ? 'dans l’éditeur (bouton Produit)'
+  : 'dans le champ « Lien d’achat », en haut de l’éditeur,'
+
 export const BUY_URL_INVALID = 'Lien non valide : il doit commencer par https:// (ex. https://ta-boutique.com/products/…).'
 
 const BUY_URL_BROKEN = 'Lien non valide : il contient un espace, un caractère interdit ou une adresse incomplète. Recopie-le depuis la page de ta boutique.'

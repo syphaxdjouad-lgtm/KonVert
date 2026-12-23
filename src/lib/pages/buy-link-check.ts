@@ -1,6 +1,5 @@
 import { safeFetch } from '@/lib/security/safe-fetch'
-import { normalizeBuyUrl } from './buy-link'
-import { BUY_URL_PLACE } from './export-page'
+import { BUY_URL_PLACE, normalizeBuyUrl } from './buy-link'
 
 const TIMEOUT_MS = 4_000
 

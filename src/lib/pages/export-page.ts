@@ -1,7 +1,7 @@
 import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
 import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
 import { PRICE_MISSING_LABEL, toAmount } from '@/lib/utils/price'
-import { applyBuyLink, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, readBuyChoice, unsureButtons } from './buy-link'
+import { applyBuyLink, BUY_URL_PLACE, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, readBuyChoice, unsureButtons } from './buy-link'
 import { isGrapesHtml, renderPage, type StoredPage } from './render-stored-page'
 
 // Sortie finale d'une page (export HTML, push Shopify / WooCommerce / YouCan,
@@ -54,9 +54,6 @@ const NEW_EDITOR = process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true'
 export const PRICE_MISSING_EXPORT_ERROR = NEW_EDITOR
   ? 'Renseigne le prix du produit dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page.'
   : 'Cette page n’a pas de prix. Écris-le directement dans la page, clique sur « Sauvegarder », puis exporte-la ou publie-la.'
-
-/** Où saisir le lien d'achat dans l'éditeur affiché. */
-export const BUY_URL_PLACE = NEW_EDITOR ? 'dans l’éditeur (bouton Produit)' : 'dans le champ « Lien d’achat », en haut de l’éditeur,'
 
 export const BUY_URL_MISSING_EXPORT_ERROR =
   `Ajoute le lien d’achat ${BUY_URL_PLACE} avant d’exporter ou de publier cette page : sans lui, ses boutons d’achat ne mènent nulle part.`

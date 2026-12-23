@@ -416,16 +416,22 @@ describe.each([['ancien', false], ['nouvel', true]])('devise, %s éditeur', (_na
 
 describe('assistant : tout ce que l’écran propose est accepté par le serveur', () => {
   const cards = () => [...document.querySelectorAll<HTMLButtonElement>('button.rounded-2xl.border-2')]
+  // Lecture directe : les recherches par rôle ou par texte sont lentes sur un si grand écran.
+  const button = (label: string) => [...document.querySelectorAll('button')].find(b => b.textContent!.trim().startsWith(label))
+  const goTo = (label: 'Suivant' | 'Précédent', until = () => false) => {
+    for (let i = 0; i < 8 && !until() && button(label); i++) fireEvent.click(button(label)!)
+  }
   const inStep = (title: RegExp) => {
-    for (let i = 0; i < 8 && screen.queryByText('Précédent'); i++) fireEvent.click(screen.getByText('Précédent'))
-    for (let i = 0; i < 8 && !screen.queryByText(title); i++) fireEvent.click(screen.getByText('Suivant'))
-    expect(screen.getByText(title)).toBeTruthy()
+    const there = () => [...document.querySelectorAll('h1')].some(h => title.test(h.textContent!.trim()))
+    goTo('Précédent')
+    goTo('Suivant', there)
+    expect(there()).toBe(true)
   }
   const styleStep = () => inStep(/^Style & Ton/)
-  const tab = (name: 'Templates' | 'Styles V3') => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
+  const tab = (name: 'Templates' | 'Styles V3') => fireEvent.click(button(name)!)
   /** Lance la génération et rend ce que le serveur en dirait. */
   async function send() {
-    for (let i = 0; i < 8 && screen.queryByText('Suivant'); i++) fireEvent.click(screen.getByText('Suivant'))
+    goTo('Suivant')
     const before = calls().length
     fireEvent.click(screen.getByText(/Générer ma page/))
     await waitFor(() => expect(calls().length).toBeGreaterThan(before))
@@ -443,38 +449,40 @@ describe('assistant : tout ce que l’écran propose est accepté par le serveur
   }
   const start = async (query = '') => { h.query = query; h.failGeneration = true; await open(false); await wait() }
 
-  it('chaque modèle et chaque style V3, avec chaque ton, plateforme et langue', async () => {
-    await start(); await fill()
-    for (const [name, count] of [['Templates', 11], ['Styles V3', 10]] as const) {
+  // Un test par carte : chacun prend aussi un ton, une plateforme et une langue
+  // différents, si bien que toutes les options de l'écran sont passées.
+  describe.each([['Templates', 11], ['Styles V3', 10]] as const)('%s', (name, count) => {
+    const sentBefore = new Set<string>()
+    const options = () => [...document.querySelectorAll<HTMLButtonElement>('button.rounded-xl.border-2')]
+    const pick = (i: number) => {
+      expect(options().length).toBeGreaterThan(1)
+      expect(options().length).toBeLessThanOrEqual(count)
+      fireEvent.click(options()[i % options().length]!)
+    }
+
+    it.each(Array.from({ length: count }, (_, i) => i))('carte %i', async (i) => {
+      await start(); await fill()
       styleStep(); tab(name)
       expect(cards()).toHaveLength(count)
-      const seen = new Set<string>()
-      const languages = new Set<string>()
-      const small = () => [...document.querySelectorAll<HTMLButtonElement>('button.rounded-xl.border-2')]
-      const pick = (i: number) => { expect(small().length).toBeGreaterThan(1); fireEvent.click(small()[i % small().length]!) }
-      for (let i = 0; i < count; i++) {
-        styleStep(); tab(name); fireEvent.click(cards()[i]!); pick(i)
-        inStep(/^Plateforme cible$/); pick(i)
-        inStep(/^Langue de la page$/); pick(i)
-        const sent = await send()
-        expect(sent).toMatchObject({ ok: true, v3: name === 'Styles V3' })
-        seen.add(sent.style)
-        languages.add(sent.body.language!)
-      }
-      expect([seen.size, languages.size]).toEqual([count, 8])
-    }
-  }, 2 * LONG)
+      fireEvent.click(cards()[i]!); pick(i)
+      inStep(/^Plateforme cible$/); pick(i)
+      inStep(/^Langue de la page$/); pick(i)
+      const languages = options().length
+      const sent = await send()
+      expect(sent).toMatchObject({ ok: true, v3: name === 'Styles V3' })
+      expect([...sentBefore]).not.toContain(sent.style)
+      if (i < languages) expect([...sentBefore]).not.toContain(sent.body.language)
+      sentBefore.add(sent.style).add(sent.body.language!)
+    }, LONG)
+  })
 
-  it('changer d’onglet sans rien choisir, dans tous les ordres', async () => {
+  it.each(['V', 'VT', 'Vv', 'VvT', 'VvTV', 'TtV', 'TtVT', 'TtVvT', 'VvTtV', 'VTV'])('onglets et choix dans l’ordre %s', async (path) => {
     await start(); await fill()
     const steps = { T: () => tab('Templates'), V: () => tab('Styles V3'), t: () => fireEvent.click(cards()[3]!), v: () => fireEvent.click(cards()[2]!) }
-    for (const path of ['V', 'VT', 'Vv', 'VvT', 'VvTV', 'TtV', 'TtVT', 'TtVvT', 'VvTtV', 'VTV']) {
-      styleStep()
-      for (const key of path) steps[key as keyof typeof steps]()
-      const last = path.replace(/[tv]/g, '').at(-1)
-      expect([path, await send()]).toEqual([path, expect.objectContaining({ ok: true, v3: last === 'V' })])
-    }
-  }, 2 * LONG)
+    styleStep()
+    for (const key of path) steps[key as keyof typeof steps]()
+    expect(await send()).toMatchObject({ ok: true, v3: path.replace(/[tv]/g, '').endsWith('V') })
+  }, LONG)
 
   it('revenir sur un onglet retrouve son choix, la carte cochée est celle envoyée', async () => {
     await start(); await fill()
@@ -513,7 +521,7 @@ describe('assistant : tout ce que l’écran propose est accepté par le serveur
     await screen.findByText('GRAPES', {}, loaded)
     fireEvent.click(screen.getByText('Retour'))
     await fill()
-    for (let i = 0; i < 8 && screen.queryByText('Suivant'); i++) fireEvent.click(screen.getByText('Suivant'))
+    goTo('Suivant')
     fireEvent.click(screen.getByText(/Générer ma page/))
     await wait()
     expect(screen.getByText(/^Style & Ton/)).toBeTruthy()

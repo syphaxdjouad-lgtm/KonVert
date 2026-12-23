@@ -4,6 +4,17 @@ import { isJunkText } from './junk'
 import { assessScrapedProduct } from './quality'
 import { parseProductFromMarkdown } from './providers/_shared'
 
+// Le repli « fetch » passe par undici (safeFetch), pas par le fetch global :
+// sans ce branchement, stubNetwork le laissait joindre les vrais sites.
+vi.mock('@/lib/security/safe-fetch', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/security/safe-fetch')>()),
+  safeFetch: (url: string | URL, init?: RequestInit) => fetch(url, init),
+}))
+vi.mock('@/lib/security/url-allow', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/security/url-allow')>()),
+  isPublicHttpUrl: async () => true, // pas de résolution DNS
+}))
+
 // Reproduction du cas prod 04/12/2026 : AliExpress répondait 200 success:true
 // avec title "" et la description = lien d'accessibilité du header.
 

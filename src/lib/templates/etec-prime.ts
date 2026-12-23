@@ -110,7 +110,7 @@ export function templateEtecPrime(data: LandingPageData): string {
   const subtitle      = data.subtitle       || '75 science-backed nutrients in one daily supplement. No guesswork, no compromise — just everything your body needs to thrive.'
   const ctaText       = data.cta            || 'Start Your Transformation →'
   const urgency       = data.urgency        || '🔥 Save 20% on first order · Cancel anytime'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '99', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '99', lang, data.currency)
   // Valeurs injectées dans le script du sélecteur de formule (échappées pour <script>).
   const jsHtml = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c')
   const benefits      = data.benefits       || []

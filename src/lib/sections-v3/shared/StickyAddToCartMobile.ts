@@ -25,6 +25,7 @@
  *   flashSale      : bandeau rouge + countdown timer au-dessus du sticky
  */
 
+import { formatPrice } from '@/lib/utils/price'
 import { renderQuantitySelector } from './QuantitySelector'
 import { t } from '@/lib/i18n/ui-labels'
 import { resolveLanguage } from '@/lib/i18n/languages'
@@ -71,12 +72,9 @@ export interface StickyAddToCartOptions {
   lang?:         string
 }
 
-function formatPrice(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount)
-  } catch {
-    return `${amount} ${currency}`
-  }
+// Euros : format FR historique de la barre, quelle que soit la langue.
+function stickyPrice(amount: number, currency: string, lang: string): string {
+  return formatPrice(amount, currency === 'EUR' ? 'fr' : lang, currency)
 }
 
 // ─── Helpers bandeaux ─────────────────────────────────────────
@@ -201,8 +199,8 @@ export function renderStickyAddToCartMobile(options: StickyAddToCartOptions): st
   // de STICKY_LABEL_MAX caractères, libellé court générique.
   const ctaText = ctaLabel.trim().length <= STICKY_LABEL_MAX ? ctaLabel : t(lang, 'cta.addToCart')
 
-  const priceFormatted    = formatPrice(price.amount, price.currency)
-  const compareFormatted  = price.compareAt ? formatPrice(price.compareAt, price.currency) : null
+  const priceFormatted    = stickyPrice(price.amount, price.currency, lang)
+  const compareFormatted  = price.compareAt ? stickyPrice(price.compareAt, price.currency, lang) : null
 
   // QuantitySelector compact inline (sans label, sans style tag répété)
   const qtyBlock = showQty

@@ -91,7 +91,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'Handcrafted from sustainably sourced oak. Designed to last a lifetime — and look better with every year that passes.'
   const ctaText       = data.cta            || 'Shop Now'
   const urgency       = data.urgency        || '🌿 Limited batch — Handcrafted in small quantities'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '249', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '249', lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [

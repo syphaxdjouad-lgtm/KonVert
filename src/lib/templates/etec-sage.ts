@@ -223,8 +223,8 @@ export function templateEtecSage(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap;padding:20px 22px;background:${C.accentLight};border-radius:14px;border:1px solid ${C.border};">
-        ${data.price ? `<span style="font-size:40px;font-weight:800;letter-spacing:-.025em;color:${C.text};font-family:'DM Sans',sans-serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:40px;font-weight:800;letter-spacing:-.025em;color:${C.text};font-family:'DM Sans',sans-serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
       </div>
 

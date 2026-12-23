@@ -78,7 +78,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
     ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length])
     : FALLBACK_IMGS
 
-  const prices        = resolveDisplayPrices(data.price, data.original_price, undefined, lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, undefined, lang, data.currency)
   const price         = priceHtml(prices)
   const savePct       = prices.percent
 

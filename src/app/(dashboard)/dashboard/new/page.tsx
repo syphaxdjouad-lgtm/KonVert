@@ -24,6 +24,7 @@ import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
+import { CURRENCY_OPTIONS } from '@/lib/price/currency'
 import { buyUrlError, normalizeBuyUrl, suggestBuyUrl } from '@/lib/pages/buy-link'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -401,6 +402,10 @@ function NewPageInner() {
   // exporter ou publier. Jamais prérempli avec l'URL source.
   const [buyUrl, setBuyUrl] = useState('')
 
+  // Devise du prix. '' = automatique : celle de la page source ou du prix
+  // saisi (« 49 $ »), sinon l'euro. Le montant n'est jamais converti.
+  const [currency, setCurrency] = useState('')
+
   // Step 2 — Photos produit
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([])
 
@@ -508,7 +513,7 @@ function NewPageInner() {
         return
       }
       const d = draft.data as {
-        step?: number; inputMode?: InputMode; url?: string; manual?: typeof manual; buyUrl?: string
+        step?: number; inputMode?: InputMode; url?: string; manual?: typeof manual; buyUrl?: string; currency?: string
         uploadedPhotos?: string[]; ugcVideos?: string[]; ugcLinks?: string[]
         beforePhotos?: string[]; afterPhotos?: string[]
         selectedStyle?: string; selectedTone?: string; platform?: string; resultLang?: string
@@ -518,6 +523,7 @@ function NewPageInner() {
       if (typeof d.url === 'string') setUrl(d.url)
       if (d.manual) setManual(d.manual)
       if (typeof d.buyUrl === 'string') setBuyUrl(d.buyUrl)
+      if (typeof d.currency === 'string') setCurrency(d.currency)
       if (Array.isArray(d.uploadedPhotos)) setUploadedPhotos(d.uploadedPhotos)
       if (Array.isArray(d.ugcVideos)) setUgcVideos(d.ugcVideos)
       if (Array.isArray(d.ugcLinks)) setUgcLinks(d.ugcLinks)
@@ -542,7 +548,7 @@ function NewPageInner() {
     if (step >= 8) return
     try {
       const data = {
-        step, inputMode, url, manual, buyUrl,
+        step, inputMode, url, manual, buyUrl, currency,
         uploadedPhotos, ugcVideos, ugcLinks,
         beforePhotos, afterPhotos,
         selectedStyle, selectedTone, platform, resultLang,
@@ -550,7 +556,7 @@ function NewPageInner() {
       localStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify({ ts: Date.now(), data }))
     } catch { /* quota dépassé / private mode — silencieux */ }
   }, [
-    mode, step, inputMode, url, manual, buyUrl,
+    mode, step, inputMode, url, manual, buyUrl, currency,
     uploadedPhotos, ugcVideos, ugcLinks,
     beforePhotos, afterPhotos,
     selectedStyle, selectedTone, platform, resultLang,
@@ -617,6 +623,7 @@ function NewPageInner() {
           })
           setLandingData(json)
           setBuyUrl(json.buy_url || '')
+          setCurrency(json.currency || '')
           if (json.images?.length) setUploadedPhotos(json.images)
           // Le slug du template est stocke dans json_content._template_slug
           // (template_id en DB est un UUID FK qui reste null pour l'instant)
@@ -797,6 +804,7 @@ function NewPageInner() {
           description?: string
           price?: string | null
           original_price?: string | null
+          currency?: string
           images?: string[]
           rating?: number | null
           reviews_count?: number | null
@@ -816,6 +824,7 @@ function NewPageInner() {
             subtitle:     prefill.subtitle || prev.subtitle,
             price:        prefill.price || prev.price,
           }))
+          if (!currency && scraped.currency) setCurrency(scraped.currency)
           if (Array.isArray(scraped.images) && scraped.images.length > 0) {
             setUploadedPhotos(prev => [...scraped.images!, ...prev])
           }
@@ -844,7 +853,7 @@ function NewPageInner() {
         // Phase 2 — generate avec le product déjà scrapé.
         // /api/generate accepte body.product (skip scrape côté serveur).
         body = {
-          product: { ...scraped, tone: selectedTone },
+          product: { ...scraped, tone: selectedTone, currency: currency || scraped.currency },
           style: effectiveStyle,
           ugcVideos: ugcVideos.length > 0 ? '[vidéos uploadées]' : ugcLinks.filter(l => l.trim()),
           beforeAfter: beforePhotos.length > 0 && afterPhotos.length > 0,
@@ -873,6 +882,7 @@ function NewPageInner() {
         body = {
           product: {
             ...manual,
+            currency: currency || undefined,
             benefits: [],
             faq: [],
             urgency: '',
@@ -920,6 +930,7 @@ function NewPageInner() {
           subtitle:     prefill.subtitle || prev.subtitle,
           price:        prefill.price || prev.price,
         }))
+        if (!currency && partial.currency) setCurrency(partial.currency)
         if (Array.isArray(partial.images) && partial.images.length > 0) {
           setUploadedPhotos(prev => [...partial.images, ...prev])
         }
@@ -1037,6 +1048,8 @@ function NewPageInner() {
             ? `Scrape partiel : ${json.warning}. Vérifie le titre, le prix et les images avant de publier.`
             : 'Scrape partiel — vérifie le titre, le prix et les images avant de publier.'
         )
+      } else if (data.price && !data.currency && inputMode === 'url') {
+        setPartialWarning('Devise du prix non trouvée sur la page du produit : elle est affichée en euros. Vérifie-la avant de publier.')
       } else {
         setPartialWarning(null)
       }
@@ -1528,6 +1541,21 @@ function NewPageInner() {
                 ))}
               </div>
             )}
+
+            <div className="mt-5">
+              <label htmlFor="wizard-currency" className="block text-[13px] font-bold mb-1.5" style={{ color: '#1a1a2e' }}>Devise du prix</label>
+              <select
+                id="wizard-currency"
+                value={currency}
+                onChange={e => setCurrency(e.target.value)}
+                className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none"
+                style={{ borderColor: '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
+              >
+                <option value="">Automatique (celle du produit, sinon €)</option>
+                {CURRENCY_OPTIONS.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
+              </select>
+              <p className="text-[12px] mt-1.5" style={{ color: '#8b8b9e' }}>Le montant n&apos;est pas converti : vérifie le prix si tu changes de devise.</p>
+            </div>
 
             {/* Lien d'achat — cible de tous les boutons d'achat de la page */}
             <div className="mt-5">

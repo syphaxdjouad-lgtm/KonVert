@@ -101,7 +101,10 @@ describe('scrapeViaShopifyJson', () => {
     const p = await scrapeViaShopifyJson(`${URL_LOT}?variant=44000000000002&utm_source=x`, { deps: d })
     expect(p.title).toBe('Lot de 7 boxers Marius & Cie')
     expect(p.images).toHaveLength(3)
-    expect(d.calls).toEqual(['https://www.leslipfrancais.fr/products/lot-de-7-boxers-marius.json'])
+    expect(d.calls).toEqual([
+      'https://www.leslipfrancais.fr/products/lot-de-7-boxers-marius.json',
+      'https://www.leslipfrancais.fr/cart.js', // devise de la boutique
+    ])
     expect(vi.mocked(d.fetch).mock.calls[0]![1]).toMatchObject({ redirect: 'manual' })
   })
 
@@ -177,14 +180,22 @@ describe('prix de la variante affichée par défaut', () => {
     })
     const p = await scrapeViaShopifyJson(RESPIRE_URL, { deps: d })
     expect(p.price).toBe('20.9')
-    expect(d.calls).toHaveLength(2)
+    expect(d.calls.filter((u) => !u.endsWith('/cart.js'))).toHaveLength(2)
   })
 
   it('scrape : ?variant= prime, sans requête .js', async () => {
     const d = deps({ [RESPIRE_JSON_URL]: () => Response.json(RESPIRE_JSON) })
     const p = await scrapeViaShopifyJson(`${RESPIRE_URL}?variant=501`, { deps: d })
     expect(p.price).toBe('22.9')
-    expect(d.calls).toHaveLength(1)
+    expect(d.calls.some((u) => u.endsWith('/lait-fluide-corps.js'))).toBe(false)
+  })
+
+  it('scrape : devise de la boutique lue dans /cart.js', async () => {
+    const d = deps({
+      [RESPIRE_JSON_URL]: () => Response.json(RESPIRE_JSON),
+      'https://respire.example.fr/cart.js': () => Response.json({ item_count: 0, currency: 'USD' }),
+    })
+    expect(await scrapeViaShopifyJson(`${RESPIRE_URL}?variant=501`, { deps: d })).toMatchObject({ price: '22.9', currency: 'USD' })
   })
 
   it('scrape : .js indisponible → première variante, sans échouer', async () => {

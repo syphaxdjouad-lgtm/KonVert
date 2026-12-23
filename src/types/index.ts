@@ -104,6 +104,8 @@ export interface LandingPageData {
   // Page où mènent tous les boutons d'achat (https). Obligatoire pour exporter
   // ou publier (cf lib/pages/export-page.ts), jamais prérempli avec la source.
   buy_url?: string
+  // Code ISO 4217 (« USD »). Absent = page antérieure à ce champ → euros.
+  currency?: string
   images?: string[]
   // ISO code (fr, en, es…) utilisé pour <html lang="..."> dans les templates.
   // Sans ça, une page EN/ES/AR garde lang="fr" → mauvais signal SEO + a11y.
@@ -352,6 +354,8 @@ export interface ScrapedProduct {
   images: string[]
   price: string | null
   original_price: string | null
+  /** Code ISO 4217 lu sur la page source ou choisi par le client. */
+  currency?: string
   variants: { name: string; values: string[] }[]
   rating: number | null
   reviews_count: number | null

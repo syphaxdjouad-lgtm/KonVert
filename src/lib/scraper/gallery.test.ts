@@ -135,10 +135,10 @@ describe('JSON-LD : offre de la variante affichée (cas prod 05/12 Respire)', ()
 {"@type":"Offer","price":"20.90","availability":"http://schema.org/InStock","url":"/products/lait?variant=502"}]}</script>`
 
   it('sans ?variant= : première offre en stock', () => {
-    expect(parseProductFromHtml(html, 'https://respire.example.fr/products/lait')!.price).toBe('20.90')
+    expect(parseProductFromHtml(html, 'https://respire.example.fr/products/lait')!.price).toBe('20.9')
   })
 
   it('avec ?variant= : l’offre de cette variante', () => {
-    expect(parseProductFromHtml(html, 'https://respire.example.fr/products/lait?variant=501')!.price).toBe('22.90')
+    expect(parseProductFromHtml(html, 'https://respire.example.fr/products/lait?variant=501')!.price).toBe('22.9')
   })
 })

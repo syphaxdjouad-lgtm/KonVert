@@ -98,7 +98,7 @@ export function buildSourceFacts(product: ScrapedProduct): SourceFacts {
   const text = fold(parts.join(' \n '))
   const numbers = extractNumbers(parts.join(' \n '))
   for (const p of [product.price, product.original_price]) {
-    const v = parsePrice(p)
+    const v = parsePrice(p, product.currency)
     if (v != null) numbers.push(Number(v))
   }
   if (product.rating != null) numbers.push(product.rating)

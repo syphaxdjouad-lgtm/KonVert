@@ -77,7 +77,7 @@ export function templateEtecNordic(data: LandingPageData): string {
     ><img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>`).join('')
 
   const colNames  = [bens[0]||'Linen Cushion', bens[1]||'Oak Side Table', bens[2]||'Brass Pendant', bens[3]||'Ceramic Vase', bens[4]||'Wool Throw', bens[5]||'Stoneware Bowl']
-  const colPrices = ['€49','€189','€129','€74','€95','€38']
+  const colPrices = [49, 189, 129, 74, 95, 38].map(n => data.currency && data.currency !== 'EUR' ? formatPrice(n, data.language, data.currency) : `€${n}`)
   const collectionHTML = [0,1,2,3,4,5].map(i => `
     <div style="position:relative;overflow:hidden;cursor:pointer;background:${C.bgAlt};"
       onmouseenter="this.querySelector('.ov-nd').style.opacity='1';"
@@ -230,8 +230,8 @@ export function templateEtecNordic(data: LandingPageData): string {
         <span style="font-family:'Manrope',sans-serif;font-size:12px;color:${C.muted};">4.0 · 847 reviews</span>
       </div>
       <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
-        ${price    ? `<span style="font-family:'Fraunces',serif;font-size:28px;font-weight:400;color:${C.text};">${formatPrice(price, data.language)}</span>` : ''}
-        ${origPrice? `<span style="font-family:'Manrope',sans-serif;font-size:16px;color:${C.muted};text-decoration:line-through;">${formatPrice(origPrice, data.language)}</span>` : ''}
+        ${price    ? `<span style="font-family:'Fraunces',serif;font-size:28px;font-weight:400;color:${C.text};">${formatPrice(price, data.language, data.currency)}</span>` : ''}
+        ${origPrice? `<span style="font-family:'Manrope',sans-serif;font-size:16px;color:${C.muted};text-decoration:line-through;">${formatPrice(origPrice, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="font-family:'Manrope',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${C.accentWarm};background:${C.accentLight};padding:3px 10px;">−${savePct}%</span>` : ''}
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;">${materialsHTML}</div>

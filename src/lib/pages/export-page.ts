@@ -62,6 +62,7 @@ export type ExportResult =
 
 type SellableJson = {
   price?: string | null
+  currency?: string | null
   cta?: string
   buy_url?: unknown
   copy?: unknown
@@ -80,7 +81,7 @@ function sellableJson(page: StoredPage): SellableJson | null {
  */
 function hasNoPriceData(page: StoredPage, json: SellableJson | null): boolean {
   if (!json || isGrapesHtml(page.html_content)) return false
-  const amount = toAmount(json.copy ? json.product?.price : json.price)
+  const amount = toAmount(json.copy ? json.product?.price : json.price, json.currency)
   return amount == null || amount <= 0
 }
 

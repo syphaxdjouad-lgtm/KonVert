@@ -91,7 +91,7 @@ export function templateEtecPet(data: LandingPageData): string {
   const subtitle      = data.subtitle       || '100% natural materials, vet-approved, built to last. The toy your dog or cat won\'t be able to put down.'
   const ctaText       = data.cta            || 'Get Yours 🐾'
   const urgency       = data.urgency        || '🐾 Secure checkout · Shipping and return terms at checkout'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '49', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '49', lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [

@@ -206,7 +206,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
   const heroImg = _real[0] || HERO_IMG_FALLBACK
 
 
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '59.90', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '59.90', lang, data.currency)
   const price         = priceHtml(prices)
   const savePct       = prices.percent
 

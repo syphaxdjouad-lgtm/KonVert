@@ -131,8 +131,8 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:24px;">
-        ${data.price ? `<span style="font-family:'Oswald',sans-serif;font-size:38px;font-weight:700;color:#222;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-family:'Oswald',sans-serif;font-size:38px;font-weight:700;color:#222;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:#f50381;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:3px;">SAVE ${savePct}%</span>` : ''}
       </div>
 
@@ -259,7 +259,7 @@ ${renderRichSections(data, withNativeFaq(TRENDY_THEME, data))}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-family:'Oswald',sans-serif;font-size:40px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
+    ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
     <button data-cta style="background:#f50381;color:#fff;border:none;border-radius:4px;padding:18px 52px;font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || 'Shopper maintenant'}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.expressHours'), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
   </div>

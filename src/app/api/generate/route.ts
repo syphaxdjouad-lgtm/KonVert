@@ -186,6 +186,7 @@ export async function POST(req: NextRequest) {
             title: product.title || '',
             description: product.description || '',
             price: product.price || '',
+            currency: product.currency,
             images: product.images || [],
           },
         },

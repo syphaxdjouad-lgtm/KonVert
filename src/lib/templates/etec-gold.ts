@@ -222,8 +222,8 @@ export function templateEtecGold(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;flex-wrap:wrap;padding:22px 24px;background:${C.accentLight};border:1px solid ${C.divider};">
-        ${data.price ? `<span style="font-size:42px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Montserrat',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:42px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Montserrat',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="border:1px solid ${C.accent};color:${C.accent};padding:5px 14px;font-size:12px;font-weight:600;font-family:'Montserrat',sans-serif;letter-spacing:.06em;">-${savePct}%</span>` : ''}
       </div>
 

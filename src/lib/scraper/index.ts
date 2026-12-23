@@ -9,6 +9,7 @@ import { scrapeViaShopifyJson, shopifyProductHandle } from './providers/shopify'
 import { fetchShopifyVariants } from './shopify-variants'
 import { sanitizeSocialLinks } from './social-links'
 import { parsePrice } from '@/lib/price/parse-price'
+import { detectCurrency, normalizeCurrency } from '@/lib/price/currency'
 import { normalizeProductImages } from './images'
 import { assessScrapedProduct, stripJunk } from './quality'
 
@@ -358,10 +359,6 @@ export function toPublicProduct(product: ScrapedProduct): Omit<ScrapedProduct, '
 
 // ─── Nettoyage données (post-extraction) ────────────────────────────────────
 
-function cleanPrice(p: string | null | undefined): string | null {
-  return parsePrice(p)
-}
-
 export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
   // Defense-in-depth : la saisie manuelle du wizard envoie product_name /
   // subtitle au lieu de title / description. On accepte les deux shapes.
@@ -369,6 +366,9 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
   const safeTitle = (p.title ?? p.product_name ?? '').toString()
   const safeDescription = (p.description ?? p.subtitle ?? p.headline ?? '').toString()
   const safeImages = Array.isArray(product.images) ? product.images : []
+
+  // Devise donnée par la page ou le client, sinon lue dans le prix (« 49 $ »).
+  const currency = normalizeCurrency(product.currency) ?? detectCurrency(product.price) ?? detectCurrency(product.original_price)
 
   const cleanImages = normalizeProductImages(safeImages
     .map((img) => safeImageUrl(img))
@@ -391,8 +391,9 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
     title: escapeHtmlText(decodeHtmlEntities(safeTitle).replace(/\s+/g, ' ').trim().slice(0, 200)),
     description: escapeHtmlText(decodeHtmlEntities(safeDescription).replace(/\s+/g, ' ').trim().slice(0, 1000)),
     images: cleanImages,
-    price: cleanPrice(product.price),
-    original_price: cleanPrice(product.original_price),
+    price: parsePrice(product.price, currency),
+    original_price: parsePrice(product.original_price, currency),
+    currency,
     variants: Array.isArray(product.variants)
       ? product.variants.map(v => ({
           name: escapeHtmlText(decodeHtmlEntities(v?.name ?? '')),

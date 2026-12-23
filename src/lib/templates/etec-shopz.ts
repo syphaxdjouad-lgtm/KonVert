@@ -180,7 +180,7 @@ export function templateEtecShopz(data: LandingPageData): string {
   const productName   = data.product_name   || 'Premium Product'
   const subtitle      = data.subtitle       || 'A carefully crafted product designed for quality and everyday comfort.'
   // Prix réel uniquement (QA 05/12 : « 35 » sans devise, « $122 » en dur).
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '156', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '156', lang, data.currency)
   const ctaText       = data.cta            || 'Add to Cart'
 
   const rawTestimonials = data.faq?.slice(0, 5) || []

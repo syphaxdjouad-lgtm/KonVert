@@ -120,8 +120,8 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
       <p style="font-size:15px;color:#7A7067;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #E8E0D8;">
-        ${data.price ? `<span style="font-family:'Lora',serif;font-size:36px;font-weight:600;color:#2C2420;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#A09688;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-family:'Lora',serif;font-size:36px;font-weight:600;color:#2C2420;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#A09688;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">
@@ -242,7 +242,7 @@ ${renderRichSections(data, withNativeFaq(HOMESTYLE_THEME, data))}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-family:'Lora',serif;font-size:38px;font-weight:600;color:#FAF7F2;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(250,247,242,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
+    ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
     <button data-cta style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(250,247,242,0.3);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears'), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
   </div>

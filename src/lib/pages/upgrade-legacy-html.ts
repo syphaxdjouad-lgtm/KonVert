@@ -18,6 +18,8 @@ export interface LegacyHtmlContext {
   /** Prix stockés sans devise (json_content.price / original_price). */
   price?: string | null
   originalPrice?: string | null
+  /** Devise de la page (json_content.currency) ; absente = euros. */
+  currency?: string | null
 }
 
 export const COMPAT_STYLE_ATTR = 'data-kvt-compat'
@@ -76,7 +78,7 @@ export function translateRawI18nKeys(html: string, lang: string | undefined): st
 
 /**
  * Prix stocké sans devise (« 35 », « 20.90 ») affiché seul dans un élément de
- * prix (classe contenant « price » / « prix ») → prix formaté en euros dans la
+ * prix (classe contenant « price » / « prix ») → prix formaté dans la devise et la
  * langue de la page. Seule une valeur exactement égale au prix ou au prix barré
  * stocké est concernée (un compteur « 35 avis » ne bouge pas) ; sans prix
  * stocké, rien ne change.
@@ -85,14 +87,15 @@ export function addCurrencyToBarePrices(
   html: string,
   lang: string | undefined,
   prices: readonly (string | null | undefined)[],
+  currency?: string | null,
 ): string {
-  const known = new Set(prices.map((p) => toAmount(p)).filter((n): n is number => n != null && n > 0))
+  const known = new Set(prices.map((p) => toAmount(p, currency)).filter((n): n is number => n != null && n > 0))
   if (known.size === 0) return html
   const PRICE_NODE = /(<[a-z][a-z0-9]*\b[^>]*\bclass=["'][^"']*(?:price|prix)[^"']*["'][^>]*>)(\s*)(\d{1,6}(?:[.,]\d{1,2})?)(\s*)</gi
   return html.replace(PRICE_NODE, (match, tag: string, pre: string, raw: string, post: string) => {
-    const amount = toAmount(raw)
+    const amount = toAmount(raw, currency)
     if (amount == null || !known.has(amount)) return match
-    const formatted = resolveDisplayPrices(amount, null, undefined, lang).price
+    const formatted = resolveDisplayPrices(amount, null, undefined, lang, currency).price
     return formatted ? `${tag}${pre}${formatted}${post}<` : match
   })
 }
@@ -225,6 +228,6 @@ export function upgradeLegacyHtml(html: string, ctx: LegacyHtmlContext = {}): st
   let out = neutralizeInventedPolicies(translateRawI18nKeys(html, lang))
   out = moveTrailingSectionsBeforeFooter(moveRichSectionsBeforeFooter(out))
   out = replaceStockImages(out, ctx.images)
-  out = addCurrencyToBarePrices(out, lang, [ctx.price, ctx.originalPrice])
+  out = addCurrencyToBarePrices(out, lang, [ctx.price, ctx.originalPrice], ctx.currency)
   return injectCompatCss(out)
 }

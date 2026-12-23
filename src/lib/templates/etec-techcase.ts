@@ -125,8 +125,8 @@ body{font-family:'Jost',sans-serif;background:#fff;color:#000;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:38px;font-weight:600;color:#000;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:38px;font-weight:600;color:#000;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:#EEEEEE;color:#000;font-size:12px;font-weight:500;padding:4px 12px;border-radius:6px;">-${savePct}%</span>` : ''}
       </div>
 
@@ -248,7 +248,7 @@ ${renderRichSections(data, withNativeFaq(TECHCASE_THEME, data))}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-size:40px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:52px;font-weight:600;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
+    ${data.price ? `<p style="font-size:52px;font-weight:600;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
     <button data-cta style="background:#fff;color:#000;border:none;border-radius:8px;padding:18px 52px;font-family:'Jost',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:20px;">${[trans(lang, 'trust.expressHours'), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
   </div>

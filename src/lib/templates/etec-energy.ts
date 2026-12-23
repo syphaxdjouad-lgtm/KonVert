@@ -230,8 +230,8 @@ export function templateEtecEnergy(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;padding:18px 20px;background:${C.accentLight};border-left:4px solid ${C.accent};">
-        ${data.price ? `<span style="font-size:40px;font-weight:900;letter-spacing:-.025em;color:${C.text};font-family:'Barlow Condensed',sans-serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Barlow',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:40px;font-weight:900;letter-spacing:-.025em;color:${C.text};font-family:'Barlow Condensed',sans-serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Barlow',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 12px;font-size:13px;font-weight:900;font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;">SAVE ${savePct}%</span>` : ''}
       </div>
 

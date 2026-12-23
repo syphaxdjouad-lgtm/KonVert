@@ -223,8 +223,8 @@ export function templateEtecRose(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;padding:22px 24px;background:${C.accentLight};border-radius:16px;border:1px solid ${C.border};">
-        ${data.price ? `<span style="font-size:44px;font-weight:700;letter-spacing:-.03em;color:${C.text};font-family:'Cormorant Garamond',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:22px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:44px;font-weight:700;letter-spacing:-.03em;color:${C.text};font-family:'Cormorant Garamond',Georgia,serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:22px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;">-${savePct}%</span>` : ''}
       </div>
 

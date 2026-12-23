@@ -60,7 +60,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
   const mainImg    = imgs[0]
   const productImg = imgs[1] || imgs[0]
 
-  const prices   = resolveDisplayPrices(data.price, data.original_price, undefined, data.language)
+  const prices   = resolveDisplayPrices(data.price, data.original_price, undefined, data.language, data.currency)
   const price    = priceHtml(prices)
   const savePct  = prices.percent
 

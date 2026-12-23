@@ -3,7 +3,8 @@ import { ProviderError } from './_shared'
 import { isPublicHttpUrl } from '@/lib/security/url-allow'
 import { safeFetch, readTextCapped } from '@/lib/security/safe-fetch'
 import { decodeBasicEntities } from '../junk'
-import { parsePrice } from '@/lib/price/parse-price'
+import { parseMachinePrice } from '@/lib/price/parse-price'
+import { normalizeCurrency } from '@/lib/price/currency'
 
 // ─── Fournisseur Shopify : endpoint public /products/<handle>.json ──────────
 // Toute boutique Shopify (myshopify.com ou domaine perso) sert la fiche produit
@@ -65,7 +66,7 @@ export function htmlToText(html: string): string {
 
 // ─── JSON Shopify → ScrapedProduct ──────────────────────────────────────────
 
-type ShopifyVariant = { id?: unknown; price?: unknown; compare_at_price?: unknown; available?: unknown }
+type ShopifyVariant = { id?: unknown; price?: unknown; compare_at_price?: unknown; price_currency?: unknown; available?: unknown }
 type ShopifyImage = { src?: unknown; position?: unknown }
 type ShopifyOption = { name?: unknown; values?: unknown }
 type ShopifyProduct = {
@@ -104,6 +105,7 @@ export function parseShopifyProductJson(
   sourceUrl: string,
   variantId?: string | null,
   availableIds?: ReadonlySet<string> | null,
+  shopCurrency?: string,
 ): ScrapedProduct | null {
   const product = asObject<ShopifyProduct>(asObject<{ product?: unknown }>(body)?.product)
   if (!product || typeof product.title !== 'string' || !product.title.trim()) return null
@@ -117,10 +119,9 @@ export function parseShopifyProductJson(
     variants.find(isAvailable) ||
     variants[0]
 
-  const price = parsePrice(typeof variant?.price === 'string' || typeof variant?.price === 'number' ? variant.price : null)
-  const compare = parsePrice(
-    typeof variant?.compare_at_price === 'string' || typeof variant?.compare_at_price === 'number' ? variant.compare_at_price : null,
-  )
+  const currency = normalizeCurrency(variant?.price_currency) ?? shopCurrency
+  const price = parseMachinePrice(variant?.price, currency)
+  const compare = parseMachinePrice(variant?.compare_at_price, currency)
   // compare_at_price vaut souvent "0.00" ou le prix lui-même : ce n'est pas une
   // promo, on n'affiche jamais un prix barré qui n'existe pas.
   const originalPrice = price && compare && Number(compare) > Number(price) ? compare : null
@@ -149,6 +150,7 @@ export function parseShopifyProductJson(
     images,
     price,
     original_price: originalPrice,
+    ...(currency ? { currency } : {}),
     variants: options,
     rating: null,
     reviews_count: null,
@@ -241,7 +243,17 @@ export async function scrapeViaShopifyJson(
     }
   }
 
-  const product = parseShopifyProductJson(body, url, variantId, availableIds)
+  // Le .json donne rarement la devise ; /cart.js (public) la donne toujours.
+  let shopCurrency: string | undefined
+  if (rawVariants.length > 0 && !rawVariants.some((v) => normalizeCurrency(v.price_currency))) {
+    try {
+      shopCurrency = normalizeCurrency(asObject<{ currency?: unknown }>(await getJson('/cart.js'))?.currency)
+    } catch {
+      shopCurrency = undefined // best-effort : le client choisit la devise
+    }
+  }
+
+  const product = parseShopifyProductJson(body, url, variantId, availableIds, shopCurrency)
   if (!product) throw new ProviderError('shopify — pas d’objet product dans le JSON')
   return product
 }

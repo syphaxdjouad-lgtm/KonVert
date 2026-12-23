@@ -97,7 +97,7 @@ export function templateEtecPulse(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'La technologie qui change tout'
   const ctaText       = data.cta || trans(lang, 'cta.orderNow')
   const urgency       = data.urgency        || 'Offre de lancement — Stock limité à 300 unités'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '149', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '149', lang, data.currency)
 
   // Pas de bénéfices / FAQ de démo : ils décrivaient un gadget électronique
   // (« Puce IA embarquée », « compatible iOS 15+ »). Liste vide → bloc masqué.

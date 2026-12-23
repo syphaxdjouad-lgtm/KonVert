@@ -735,10 +735,10 @@ export function renderValueStack(d: LandingPageData, t: SectionTheme = DEFAULT_T
   // le montant écrit par l’IA (QA prod 06/12 : hero sans prix, récap à 199 €).
   // L’économie est recalculée sur ce prix ; sans prix ou sans total lisible,
   // elle n’est pas affichée.
-  const display = resolveDisplayPrices(d.price, d.original_price, undefined, lang)
-  const total = toAmount(vs.total)
-  const price = toAmount(d.price)
-  const savings = total != null && price != null && total > price ? formatPrice(total - price, lang) : ''
+  const display = resolveDisplayPrices(d.price, d.original_price, undefined, lang, d.currency)
+  const total = toAmount(vs.total, d.currency)
+  const price = toAmount(d.price, d.currency)
+  const savings = total != null && price != null && total > price ? formatPrice(total - price, lang, d.currency) : ''
 
   const rows = vs.items.map(it => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid ${t.border};">
@@ -1155,7 +1155,7 @@ function wrapWithKvtId(html: string, id: string): string {
 /** Génère la sticky bar mobile à partir de LandingPageData + SectionTheme. */
 function buildStickyCta(data: LandingPageData, theme: SectionTheme): string {
   if (process.env.KONVERT_STICKY_CTA === 'false') return ''
-  const priceAmount = data.price ? parseFloat(data.price.replace(/[^0-9.]/g, '')) : 0
+  const priceAmount = toAmount(data.price, data.currency) ?? 0
   if (!priceAmount) return ''
   const productImage = data.images?.[0] ?? ''
   return renderStickyAddToCartMobile({
@@ -1163,8 +1163,8 @@ function buildStickyCta(data: LandingPageData, theme: SectionTheme): string {
     productImage,
     price: {
       amount:    priceAmount,
-      currency:  'EUR',
-      compareAt: data.original_price ? parseFloat(data.original_price.replace(/[^0-9.]/g, '')) : undefined,
+      currency:  data.currency ?? 'EUR',
+      compareAt: toAmount(data.original_price, data.currency) ?? undefined,
     },
     ctaLabel:    data.cta || trans(data.language, 'cta.addToCart'),
     ctaColor:    theme.primary,

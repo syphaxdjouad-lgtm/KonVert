@@ -7,7 +7,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
-import { formatPriceEur, computeSavings } from '@/lib/utils/price'
+import { formatPrice, computeSavings } from '@/lib/utils/price'
 import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 
 const BLUE_THEME: SectionTheme = {
@@ -33,10 +33,10 @@ export function templateEtecBlue(data: LandingPageData): string {
   const lang = data.language || 'fr'
   const _real = data.images?.filter(Boolean) ?? []; const imgs = _real.length >= 1 ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length]) : IMGS
   // Prix barré affiché tel quel, sans prétendre à une offre limitée.
-  const savings = computeSavings(data.price, data.original_price)
+  const savings = computeSavings(data.price, data.original_price, data.currency)
   const savePct = savings?.percent ?? 0
-  const priceLabel = formatPriceEur(data.price)
-  const originalPriceLabel = formatPriceEur(data.original_price)
+  const priceLabel = formatPrice(data.price, 'fr', data.currency)
+  const originalPriceLabel = formatPrice(data.original_price, 'fr', data.currency)
   const benefits = data.benefits.slice(0, 5)
 
   const faqHtml = data.faq.map((f, i) => `
@@ -130,7 +130,7 @@ ${data.urgency ? `<!-- URGENCY BANNER -->
           ${priceLabel ? `<span style="font-size:32px;font-weight:800;color:#1D1D1F;">${priceLabel}</span>` : ''}
           ${savings && originalPriceLabel ? `<s style="font-size:18px;color:#8E8E93;">${originalPriceLabel}</s>` : ''}
         </div>
-        ${savings ? `<p style="font-size:12px;color:#0055D4;font-weight:600;margin-top:4px;">${trans(lang, 'legacy.valueStack.youSave', { amount: formatPriceEur(savings.amount) })}</p>` : ''}
+        ${savings ? `<p style="font-size:12px;color:#0055D4;font-weight:600;margin-top:4px;">${trans(lang, 'legacy.valueStack.youSave', { amount: formatPrice(savings.amount, 'fr', data.currency) })}</p>` : ''}
       </div>
 
       <!-- BENEFITS -->

@@ -78,6 +78,7 @@ export function renderStoredPage(page: StoredPage): string {
     images: Array.isArray(json?.images) ? json.images : undefined,
     price: json?.price,
     originalPrice: json?.original_price,
+    currency: json?.currency,
   }
   if (json && storedPageMode(page) === 'rerender') {
     try {

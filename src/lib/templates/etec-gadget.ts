@@ -79,7 +79,7 @@ export function templateEtecGadget(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'The most advanced wearable tech we\'ve ever built. Engineered to the millimeter. Designed to last a decade.'
   const ctaText       = data.cta            || 'Order Now'
   const urgency       = data.urgency        || '⚡ Launch offer — Save 30% · Only 247 units left'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '219', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, '219', lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   // Pas de bénéfices de démo (ils décrivaient un autre produit) : vide → masqué.

@@ -1,7 +1,7 @@
 import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
 import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
 import { PRICE_MISSING_LABEL, toAmount } from '@/lib/utils/price'
-import { applyBuyLink, BUY_URL_PLACE, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, readBuyChoice, showsBuyButton, unsureButtons } from './buy-link'
+import { applyBuyLink, BUY_URL_PLACE, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, ownBuyLabels, readBuyChoice, showsBuyButton, unsureButtons } from './buy-link'
 import { isGrapesHtml, renderPage, type StoredPage } from './render-stored-page'
 
 // Sortie finale d'une page (export HTML, push Shopify / WooCommerce / YouCan,
@@ -118,9 +118,10 @@ export function renderPageForExport(page: StoredPage): ExportResult {
   }
   // HTML conservé tel quel : boutons reconnus à leur libellé.
   const choice = readBuyChoice(json?.buy_buttons)
-  const html = rerendered ? rendered : markBuyButtons(rendered, json?.cta, choice)
+  const own = ownBuyLabels(json)
+  const html = rerendered ? rendered : markBuyButtons(rendered, own, choice)
   // Page conservée : ses scripts ont pu disparaître, donc sa barre d'achat aussi.
-  if (!rerendered && !showsBuyButton(rendered, json?.cta, choice)) {
+  if (!rerendered && !showsBuyButton(rendered, own, choice)) {
     if (listButtons(rendered).some((b) => b.visible)) return { ok: false, code: 'BUY_BUTTON_CHOICE', message: BUY_BUTTON_CHOICE_ERROR }
   }
   const buyUrl = normalizeBuyUrl(json?.buy_url)
@@ -135,5 +136,5 @@ export function renderPageForExport(page: StoredPage): ExportResult {
   if (countBuyButtons(linkedHtml).linked === 0) {
     return { ok: false, code: 'BUY_BUTTON_MISSING', message: BUY_BUTTON_MISSING_ERROR }
   }
-  return { ok: true, html: stripEditorMarkup(linkedHtml), unsure: rerendered ? [] : unsureButtons(rendered, json?.cta, choice) }
+  return { ok: true, html: stripEditorMarkup(linkedHtml), unsure: rerendered ? [] : unsureButtons(rendered, own, choice) }
 }

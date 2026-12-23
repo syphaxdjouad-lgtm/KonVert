@@ -144,7 +144,7 @@ export function ProductPanel({ focus }: { focus?: ProductFocus | null }) {
         {staticHtml && (
           <BuyButtonPicker
             html={staticHtml}
-            cta={landingData.cta}
+            page={{ cta: landingData.cta, _template_slug: templateId }}
             choice={choice}
             onConfirm={next => updateSectionField(PRODUCT_PANEL_ID, 'buy_buttons', next)}
           />

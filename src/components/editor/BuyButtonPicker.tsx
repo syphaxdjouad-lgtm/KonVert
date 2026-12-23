@@ -1,25 +1,28 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { listButtons, unsureButtons, type BuyButtonChoice } from '@/lib/pages/buy-link'
+import { listButtons, ownBuyLabels, unsureButtons, type BuyButtonChoice } from '@/lib/pages/buy-link'
 
 interface Props {
   /** HTML enregistré d'une page qui ne se recalcule plus. */
   html: string
-  cta?: string | null
+  /** Données de la page : texte de son bouton et gabarit. */
+  page: { cta?: unknown; _template_slug?: unknown }
   choice: BuyButtonChoice
   onConfirm: (choice: BuyButtonChoice) => void
   busy?: boolean
 }
 
 /** Le client désigne les boutons d'achat parmi ceux de sa page. */
-export function BuyButtonPicker({ html, cta, choice, onConfirm, busy }: Props) {
+export function BuyButtonPicker({ html, page, choice, onConfirm, busy }: Props) {
+  const { cta, _template_slug: slug } = page
   const { buttons, unsure } = useMemo(() => {
-    const unsure = new Set(unsureButtons(html, cta, choice))
+    const own = ownBuyLabels({ cta, _template_slug: slug })
+    const unsure = new Set(unsureButtons(html, own, choice))
     // Ceux qui comptent d'abord : achats, puis doutes, puis le reste.
     const rank = (b: { buy: boolean; label: string; visible: boolean }) => (!b.visible ? 3 : b.buy ? 0 : unsure.has(b.label) ? 1 : 2)
-    return { buttons: listButtons(html, cta, choice).sort((a, b) => rank(a) - rank(b)), unsure }
-  }, [html, cta, choice])
+    return { buttons: listButtons(html, own, choice).sort((a, b) => rank(a) - rank(b)), unsure }
+  }, [html, cta, slug, choice])
   const [edits, setEdits] = useState<BuyButtonChoice>({})
   const isBuy = (b: { key: string; buy: boolean }) => edits[b.key] ?? b.buy
   // Un bouton caché, seul, laisserait la page sans moyen d'acheter.

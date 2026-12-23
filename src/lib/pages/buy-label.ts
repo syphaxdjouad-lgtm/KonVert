@@ -25,13 +25,13 @@ const KNOWN_BUY_LABELS = new Set(
 // doit porter que sur ce que le client a écrit.
 const setOf = (labels: string) => new Set(labels.split('|').map(normalizeLabel))
 const TEMPLATE_BUY_LABELS = setOf(
-  'Acheter les Soldes|Shop the Sale|Comprar Ofertas|تسوق التخفيضات|Zum Sale|Comprar Promoção|Shop de Sale|Jetzt entdecken|Nu ontdekken|Scopri ora',
+  'Acheter les Soldes|Shop the Sale|Comprar Ofertas|تسوق التخفيضات|Zum Sale|Comprar Promoção|Shop de Sale|Jetzt entdecken|Nu ontdekken|Scopri ora|选购促销',
 )
 const TEMPLATE_OTHER_LABELS = setOf(
   'All assets|Antioxidant|Collagen|Hyaluron|Natural Retinol|Peptides|Protein|Purifying|Supplement|Vitamin|One-time purchase|Join|Get in touch|Découvrir|Fabrication|' +
   'Chat|محادثة|Share|Partager|Compartir|Partilhar|Condividi|Teilen|Delen|مشاركة|Preferiti|Verlanglijst|Wunschliste|' +
   'Composition|Composición|Composizione|Composição|Zusammensetzung|Samenstelling|التركيب|Détails|Details|Detalles|Detalhes|Dettagli|التفاصيل|' +
-  'Garanzia|Größentabelle|Maattabel|Guida alle taglie|Meer weten|Mehr erfahren|Saber mais|Scopri di più|' +
+  'Garanzia|Größentabelle|Maattabel|Guida alle taglie|Meer weten|Mehr erfahren|Saber mais|Scopri di più|尺码指南|了解更多|成分构成|' +
   'Guide d’achat en ligne|Guide d\'achat en ligne|Guía de compras online|Guia de Compras Online|J\'ai déjà essayé plein de sérums sans résultat',
 )
 

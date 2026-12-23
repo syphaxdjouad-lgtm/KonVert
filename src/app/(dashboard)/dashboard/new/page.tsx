@@ -1385,7 +1385,7 @@ function NewPageInner() {
           <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: 'rgba(26,26,46,0.35)' }}>
             <div role="dialog" aria-modal="true" aria-label="Boutons d’achat" className="w-full max-w-md bg-white rounded-2xl p-5">
               <p className="text-[13px] mb-3" style={{ color: '#1a1a2e' }}>{buttonChoice.message ?? 'Aucun bouton d’achat n’a été reconnu sur cette page. Désigne-le ici.'}</p>
-              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} busy={buttonChoice.saving} />
+              <BuyButtonPicker html={buttonChoice.html} page={{ cta: landingData?.cta, _template_slug: pageStyle }} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} busy={buttonChoice.saving} />
               {buttonChoice.error && <p role="alert" className="mt-2 text-[12px]" style={{ color: '#dc2626' }}>{buttonChoice.error} Ton choix n’est pas enregistré et rien n’est publié. Réessaie.</p>}
               <button type="button" disabled={buttonChoice.saving} onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
             </div>

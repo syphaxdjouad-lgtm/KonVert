@@ -82,6 +82,44 @@ describe('POST /api/generate — enregistrement de la page', () => {
     expect(mocks.rpc).not.toHaveBeenCalled()
   })
 
+  // Un appelant ne peut pas provoquer l'échec après l'appel à l'IA, puis
+  // récupérer son crédit.
+  it.each<[string, object]>([
+    ['images', { images: 5 }],
+    ['images : éléments', { images: [{}] }],
+    ['langue', { language: {} }],
+    ['ton', { tone: 5 }],
+    ['marque', { brand: [] }],
+    ['adresse', { url: 5 }],
+    ['adresse interdite', { url: 'http://127.0.0.1/x' }],
+    ['produit', { product: 'x' }],
+    ['produit : variantes', { product: { ...product, variants: [{ name: {}, values: [] }] } }],
+    ['produit : prix', { product: { ...product, price: {} } }],
+    ['produit : avertissement', { product: { ...product, partial: true, scrape_warning: {} } }],
+    ['produit : titre vide', { product: { ...product, title: '' } }],
+  ])('entrée refusée avant de prendre un crédit : %s', async (_name, input) => {
+    for (const engine of [{}, { engine: 'v3', styleId: 'soft' }]) {
+      const res = await post({ product, page: { ...page, style: 'styleId' in engine ? 'soft' : page.style }, ...engine, ...input })
+      expect(res.status).toBeGreaterThanOrEqual(400)
+      expect(res.status).toBeLessThan(500)
+    }
+    expect(mocks.rpc).not.toHaveBeenCalled()
+    expect(mocks.generate).not.toHaveBeenCalled()
+    expect(mocks.generateV3Copy).not.toHaveBeenCalled()
+  })
+
+  it('caractère nul dans l’adresse du produit : retiré, la page est enregistrée', async () => {
+    const res = await post({ product, page: { ...page, product_url: 'https://a.example/\u0000x' } })
+    expect(res.status).toBe(200)
+    expect(mocks.insert.mock.calls[0]![0].product_url).toBe('https://a.example/x')
+    expect(refunds()).toBe(0)
+  })
+
+  it('valeurs vides envoyées par l’assistant : acceptées', async () => {
+    const empty = { images: null, language: null, tone: null, brand: null, url: null }
+    expect((await post({ product: { ...product, original_price: null, rating: null, variants: null, social_links: null }, page, ...empty })).status).toBe(200)
+  })
+
   it('appel sans « page » (onglet ouvert avant la mise à jour) : comme avant', async () => {
     const res = await post({ product })
     expect(res.status).toBe(200)

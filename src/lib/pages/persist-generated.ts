@@ -61,7 +61,7 @@ export async function persistGeneratedPage(
 ): Promise<string> {
   const row = generatedPageRow(input, content)
   const target = newPageTarget() // same id for both attempts: never two pages
-  const save = () => savePageRow(supabase, target, row, async () => ({ user_id: userId, product_url: input.product_url || null }), ATTEMPT_TIMEOUT_MS)
+  const save = () => savePageRow(supabase, target, row, async () => ({ user_id: userId, product_url: storable(input.product_url || null) }), ATTEMPT_TIMEOUT_MS)
   try {
     return await save()
   } catch (err) {

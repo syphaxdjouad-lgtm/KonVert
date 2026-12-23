@@ -57,8 +57,8 @@ describe('POST /api/generate — rollback quota (bug 4)', () => {
         ? { data: true, error: null }
         : { data: null, error: { message: 'permission denied for function decrement_quota' } },
     )
-    // URL hors whitelist → rollback immédiat
-    const res = await POST(req({ url: 'https://evil.example.com/x' }))
+    mocks.scrapeProduct.mockRejectedValue(new Error('HTTP 403')) // échec après le débit
+    const res = await POST(req({ url: 'https://fr.aliexpress.com/item/1005001.html' }))
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(mocks.rpc).toHaveBeenCalledWith('decrement_quota', { p_user_id: 'user-1' })
     expect(mocks.captureException).toHaveBeenCalledWith(

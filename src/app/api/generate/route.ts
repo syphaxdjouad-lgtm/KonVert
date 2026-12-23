@@ -8,7 +8,6 @@ import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { renderPageV3 } from '@/lib/sections-v3/render-page'
 import { buildV3SectionOrder } from './section-order'
-import { STYLE_IDS } from '@/lib/styles'
 import { suggestStyle } from '@/lib/styles/auto-pick'
 import { autoPickTone } from '@/lib/ai/auto-pick-tone'
 import { generateV3Copy } from '@/lib/ai/deepseek-v3'
@@ -21,7 +20,8 @@ import type { StyleId } from '@/lib/styles/types'
 import { resolveLanguage } from '@/lib/i18n/languages'
 import { buildV3SystemPrompt } from './prompt-v3'
 import { detectProductType } from '@/lib/templates/detect-product-type'
-import { generatedPageSchema, persistGeneratedPage, type GeneratedContent } from '@/lib/pages/persist-generated'
+import { generateInputSchema } from './input'
+import { persistGeneratedPage, type GeneratedContent } from '@/lib/pages/persist-generated'
 import { getSectionPolicy, policyToV3Keys } from '@/lib/generation/section-policy'
 
 // Vercel Pro + Fluid Compute = 90s — Bright Data AliExpress 50-65s + DeepSeek 18-22s
@@ -32,12 +32,34 @@ export const maxDuration = 90
 // function being killed.
 const GENERATION_DEADLINE_MS = 80_000
 
+const hasTitle = (product: ScrapedProduct) => (product.title ?? '').trim().length >= 3
+
+function insufficientProduct(product: ScrapedProduct) {
+  const reason = hasTitle(product)
+    ? 'aucune image produit n\'a été récupérée'
+    : 'le titre n\'a pas pu être extrait'
+  return NextResponse.json(
+    {
+      error: `Scraping insuffisant — ${reason}. Bascule en saisie manuelle pour ce produit (URL souvent bloquée par anti-bot).`,
+      needsManualInput: true,
+      partialData: {
+        title: product.title || '',
+        description: product.description || '',
+        price: product.price || '',
+        currency: product.currency_uncertain ? undefined : product.currency,
+        images: product.images || [],
+      },
+    },
+    { status: 422 }
+  )
+}
+
 export async function POST(req: NextRequest) {
   const deadlineMs = Date.now() + GENERATION_DEADLINE_MS
   // Set once the credit is taken: gives it back, at most once per request.
   let refundCredit: () => Promise<void> = async () => {}
   try {
-    const body = await req.json().catch(() => ({}))
+    const rawBody: unknown = await req.json().catch(() => ({}))
 
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
@@ -61,15 +83,29 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Refused before the credit is taken: an unknown style cannot be rendered.
-    if (body.engine === 'v3' && body.styleId != null && !STYLE_IDS.includes(body.styleId)) {
-      return NextResponse.json({ error: 'Style de page inconnu' }, { status: 400 })
+    // Refused before the credit is taken (cf input.ts).
+    const input = generateInputSchema.safeParse(rawBody)
+    if (!input.success) {
+      const field = input.error.issues[0]?.path[0]
+      return NextResponse.json(
+        { error: field === 'styleId' ? 'Style de page inconnu' : field === 'page' ? 'Paramètres de page invalides' : 'Paramètres de génération invalides' },
+        { status: 400 },
+      )
+    }
+    const body = input.data
+    const pageInput = body.page
+
+    // Mode scraping réel depuis une URL — anti-SSRF via whitelist e-commerce
+    const check = body.url ? await validateScrapeUrlWithShopify(body.url) : null
+    if (check && !check.ok) {
+      return NextResponse.json({ error: check.error }, { status: check.status })
     }
 
-    const pageInput = body.page === undefined ? null : generatedPageSchema.safeParse(body.page)
-    if (pageInput && !pageInput.success) {
-      return NextResponse.json({ error: 'Paramètres de page invalides' }, { status: 400 })
-    }
+    // Produit fourni directement (saisie manuelle wizard) ou mock.
+    // On passe par cleanProduct pour normaliser le prix saisi à la main
+    // (peut contenir "€", virgule, espaces) — sinon les templates affichent €NaN.
+    const given = check ? null : body.product ? cleanProduct(body.product as unknown as ScrapedProduct) : MOCK_PRODUCT
+    if (given && !hasTitle(given)) return insufficientProduct(given)
 
     // Vérification et incrément atomique du quota via fonction SQL (FOR UPDATE)
     // Évite la race condition : deux requêtes simultanées ne peuvent pas dépasser le quota.
@@ -123,7 +159,7 @@ export async function POST(req: NextRequest) {
     const deliver = async (content: GeneratedContent, response: object) => {
       if (!pageInput) return NextResponse.json(response)
       try {
-        const page_id = await persistGeneratedPage(supabase, user.id, pageInput.data, content)
+        const page_id = await persistGeneratedPage(supabase, user.id, pageInput, content)
         return NextResponse.json({ ...response, page_id })
       } catch (err) {
         await rollbackQuota()
@@ -137,15 +173,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (body.url) {
-      // Mode scraping réel depuis une URL — anti-SSRF via whitelist e-commerce
-      const check = await validateScrapeUrlWithShopify(body.url)
-      if (!check.ok) {
-        await rollbackQuota()
-        return NextResponse.json({ error: check.error }, { status: check.status })
-      }
+    if (given) {
+      product = given
+    } else {
       try {
-        const raw = await scrapeProduct(check.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
+        const raw = await scrapeProduct(check!.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
         product = cleanProduct(raw)
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'erreur inconnue'
@@ -197,38 +229,15 @@ export async function POST(req: NextRequest) {
           )
         }
       }
-    } else {
-      // Produit fourni directement (saisie manuelle wizard) ou mock.
-      // On passe par cleanProduct pour normaliser le prix saisi à la main
-      // (peut contenir "€", virgule, espaces) — sinon les templates affichent €NaN.
-      product = body.product ? cleanProduct(body.product) : MOCK_PRODUCT
     }
 
     // Garde-fou anti-hallucination : sans titre exploitable et/ou sans
     // image, DeepSeek n'a rien à se mettre sous la dent → il se rabat sur
     // les exemples du prompt et invente du contenu (cf bug "blender →
     // skincare"). Mieux vaut basculer l'user en saisie manuelle.
-    const titleOk = !!product.title && product.title.trim().length >= 3
-    const imagesOk = !body.url || product.images.length >= 1
-    if (!titleOk || !imagesOk) {
+    if (!hasTitle(product) || (!given && product.images.length === 0)) {
       await rollbackQuota()
-      const reason = !titleOk
-        ? 'le titre n\'a pas pu être extrait'
-        : 'aucune image produit n\'a été récupérée'
-      return NextResponse.json(
-        {
-          error: `Scraping insuffisant — ${reason}. Bascule en saisie manuelle pour ce produit (URL souvent bloquée par anti-bot).`,
-          needsManualInput: true,
-          partialData: {
-            title: product.title || '',
-            description: product.description || '',
-            price: product.price || '',
-            currency: product.currency_uncertain ? undefined : product.currency,
-            images: product.images || [],
-          },
-        },
-        { status: 422 }
-      )
+      return insufficientProduct(product)
     }
 
     // ─── V3 path ────────────────────────────────────────────────
@@ -357,7 +366,7 @@ export async function POST(req: NextRequest) {
               .variants_meta?.[idx]?.recommended ?? false,
           })),
         },
-        images: (body.images as string[] | undefined) ?? product.images,
+        images: body.images ?? product.images,
         copy: {
           brand: brand || aiOutput.brand,
           hero: aiOutput.hero,
@@ -413,8 +422,8 @@ export async function POST(req: NextRequest) {
     let landingPage
     try {
       landingPage = await generateLandingPage(product, {
-        language: body.language,
-        tone: body.tone,
+        language: body.language ?? undefined,
+        tone: body.tone ?? undefined,
         deadlineMs,
       })
     } catch (genErr) {

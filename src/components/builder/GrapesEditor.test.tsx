@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Le moteur GrapesJS est simulé : on teste ce que l'écran lui branche.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import GrapesEditor from './GrapesEditor'
 
 const h = vi.hoisted(() => ({ on: {} as Record<string, (arg: unknown) => void> }))
@@ -45,5 +45,19 @@ describe('écrire dans un bouton de la page', () => {
     const { press, execCommand } = await frame(html)
     expect(press(key, init)).toBe(true)
     expect(execCommand).not.toHaveBeenCalled()
+  })
+})
+
+// Les positions réelles se mesurent dans un navigateur ; ici, ce qui les permet.
+describe('barre d’outils sur téléphone', () => {
+  it('les écrans se réduisent à leur icône, en gardant leur nom ; rien ne se coupe en deux lignes', () => {
+    render(<GrapesEditor html="<p></p>" onSave={() => {}} />)
+    for (const name of ['desktop', 'tablet', 'mobile']) {
+      const button = screen.getByRole('button', { name })
+      expect(button.querySelector('.hidden')?.className).toContain('sm:inline')
+      expect(button.getAttribute('aria-pressed')).toBe(String(name === 'desktop'))
+    }
+    expect(screen.getByRole('button', { name: 'Export HTML' }).className).toContain('whitespace-nowrap')
+    expect(screen.getByRole('button', { name: 'Sauvegarder' }).className).toContain('whitespace-nowrap')
   })
 })

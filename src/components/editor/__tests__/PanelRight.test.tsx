@@ -19,7 +19,6 @@ const baseLandingData = {
   urgency: 'U',
   product_name: 'P',
   story: {
-    hero_title: 'Titre story',
     problem: 'Problème ici',
     agitation: 'Agitation ici',
     solution: 'Solution',
@@ -71,7 +70,7 @@ describe('PanelRight', () => {
     useEditorStore.setState({ subPanelEditOpen: true, editingSectionId: 'id1' })
     render(<PanelRight />)
     expect(screen.getByText('Histoire (PAS)')).toBeTruthy()
-    expect(screen.getByText('Titre')).toBeTruthy()
+    expect(screen.getByText('Conséquence')).toBeTruthy()
   })
 
   it('clic bouton fermer → setSubPanelEditOpen(false)', () => {

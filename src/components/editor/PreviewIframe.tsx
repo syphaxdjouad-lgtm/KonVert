@@ -199,7 +199,7 @@ export default function PreviewIframe() {
         const data = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles }) as LandingPageData
         const html = upgradeLegacyHtml(
           renderTemplate(templateId, data, { sectionOrder, visualSettings, globalStyles, editMode: true }),
-          { lang: data.language, images: data.images, price: data.price, originalPrice: data.original_price },
+          { lang: data.language, images: data.images, price: data.price, originalPrice: data.original_price, currency: data.currency },
         )
         // Badges « Exemple — à remplacer » : aperçu éditeur uniquement.
         setSrcdoc(withPromiseFlags(withExampleBadges(html)))

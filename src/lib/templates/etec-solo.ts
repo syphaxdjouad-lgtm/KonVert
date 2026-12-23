@@ -247,7 +247,7 @@ body{font-family:'Inter',sans-serif;background:#fff;color:#121212;}
         <div style="color:${ACCENT};font-size:14px;letter-spacing:2px;margin-bottom:14px;">★★★★★</div>
         <p style="font-size:14px;color:#444;line-height:1.75;margin-bottom:20px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid #F2F2F7;">
-          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#121212,${ACCENT});color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;">${r.name[0]}</div>
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#121212,${ACCENT});color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:700;color:#121212;">${r.name}</p>
             <p style="font-size:11px;color:#999;">${r.date} · ${trans(lang, 'reviews.verifiedPurchase')}</p>

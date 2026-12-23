@@ -87,7 +87,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
     {
       icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${C.white}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
       bg: '#7C5CBF',
-      title: data.features?.[0]?.title || data.unique_mechanism || 'Premium Quality',
+      title: data.features?.[0]?.title || data.unique_mechanism?.name || 'Premium Quality',
       desc: data.benefits[0] || `${data.product_name} est formulé pour des résultats visibles et durables.`,
     },
     {
@@ -250,7 +250,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
 
     <!-- Colonne texte -->
     <div class="hero-text" style="flex:1;padding-left:40px;padding-right:32px;z-index:2;">
-      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};font-family:'DM Sans',sans-serif;margin-bottom:18px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</p>
+      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};font-family:'DM Sans',sans-serif;margin-bottom:18px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium'}</p>
 
       <h1 class="hero-title" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:68px;font-weight:600;line-height:1.0;letter-spacing:-.02em;color:${C.text};margin-bottom:20px;">
         Ultra<br/>${data.product_name}
@@ -325,7 +325,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
     <div class="stats-bar" style="display:flex;align-items:stretch;">
       ${[
         { label: 'QUALITY', value: data.hero_badges?.[0] || 'Premium' },
-        { label: 'FORMULA', value: data.unique_mechanism || 'Premium' },
+        { label: 'FORMULA', value: data.unique_mechanism?.name || 'Premium' },
         { label: 'VARIANTS', value: data.hero_badges?.[1] || data.benefits[0]?.split(' ').slice(0,2).join(' ') || 'Multi-usage' },
         { label: 'FORMAT', value: data.hero_badges?.[2] || 'Optimal' },
         { label: 'DELIVERY', value: 'Free' },

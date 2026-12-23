@@ -6,7 +6,7 @@
 // - field.target='visualSettings' → mute visualSettings via updateVisualSetting
 // - field.key nested paths supportés : "features.0.title"
 
-import type { SectionSchema } from './schemas'
+import type { FieldDef, SectionSchema } from './schemas'
 import type { SectionKey } from '@/lib/templates/sections'
 
 const STYLE_GROUP_PADDING_BG_ALIGN = {
@@ -37,138 +37,122 @@ const RATING_OPTIONS = [
   { value: '1', label: '1 étoile' },
 ]
 
+const PAYMENT_OPTIONS = [
+  { value: 'visa', label: 'Visa' },
+  { value: 'mastercard', label: 'Mastercard' },
+  { value: 'amex', label: 'American Express' },
+  { value: 'paypal', label: 'PayPal' },
+  { value: 'apple_pay', label: 'Apple Pay' },
+  { value: 'google_pay', label: 'Google Pay' },
+  { value: 'klarna', label: 'Klarna' },
+  { value: 'alma', label: 'Alma' },
+]
+
+/** Champs d'une liste, répétés pour `count` éléments. */
+function repeat(count: number, build: (i: number, n: number) => FieldDef[]): FieldDef[] {
+  return Array.from({ length: count }, (_, i) => build(i, i + 1)).flat()
+}
+
+// Les clés suivent LandingPageData (types/index.ts) et ce que lit
+// lib/templates/sections.ts. Un champ sans effet sur la page n'a pas sa place
+// ici : test « chaque champ affiché modifie l'export ».
 export const SECTION_REGISTRY: SectionSchema[] = [
   {
     sectionKey: 'social_proof_bar',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'social_proof.rating', type: 'select', label: 'Note', options: RATING_OPTIONS },
-          { key: 'social_proof.count', type: 'text', label: 'Nb avis (ex: 12 540)' },
-          { key: 'social_proof.label', type: 'text', label: 'Label' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'social_proof.customers', type: 'text', label: 'Nombre de clients (ex : 12 540)' },
+        { key: 'social_proof.rating', type: 'text', label: 'Note (ex : 4,8/5)' },
+        { key: 'social_proof.sold', type: 'text', label: 'Nombre de ventes' },
+      ],
+    }],
   },
   {
     sectionKey: 'story',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'story.hero_title', type: 'text', label: 'Titre' },
-          { key: 'story.problem', type: 'textarea', label: 'Problème' },
-          { key: 'story.solution', type: 'textarea', label: 'Solution' },
-          { key: 'story.transformation', type: 'textarea', label: 'Transformation' },
-        ],
-      },
-      STYLE_GROUP_PADDING_BG_ALIGN,
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'story.problem', type: 'textarea', label: 'Problème' },
+        { key: 'story.agitation', type: 'textarea', label: 'Conséquence' },
+        { key: 'story.solution', type: 'textarea', label: 'Solution' },
+        { key: 'story.transformation', type: 'textarea', label: 'Transformation' },
+      ],
+    }, STYLE_GROUP_PADDING_BG_ALIGN],
   },
   {
     sectionKey: 'target_audience',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'target_audience.0.profile', type: 'text', label: 'Profil 1' },
-          { key: 'target_audience.0.pain', type: 'textarea', label: 'Douleur 1' },
-          { key: 'target_audience.1.profile', type: 'text', label: 'Profil 2' },
-          { key: 'target_audience.1.pain', type: 'textarea', label: 'Douleur 2' },
-          { key: 'target_audience.2.profile', type: 'text', label: 'Profil 3' },
-          { key: 'target_audience.2.pain', type: 'textarea', label: 'Douleur 3' },
-        ],
-      },
-      STYLE_GROUP_PADDING_ONLY,
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: repeat(3, (i, n) => [
+        { key: `target_audience.${i}.profile`, type: 'text', label: `Profil ${n}` },
+        { key: `target_audience.${i}.pain`, type: 'textarea', label: `Douleur ${n}` },
+      ]),
+    }, STYLE_GROUP_PADDING_ONLY],
   },
   {
     sectionKey: 'features',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'features.0.title', type: 'text', label: 'Feature 1 — titre' },
-          { key: 'features.0.description', type: 'textarea', label: 'Feature 1 — description' },
-          { key: 'features.1.title', type: 'text', label: 'Feature 2 — titre' },
-          { key: 'features.1.description', type: 'textarea', label: 'Feature 2 — description' },
-          { key: 'features.2.title', type: 'text', label: 'Feature 3 — titre' },
-          { key: 'features.2.description', type: 'textarea', label: 'Feature 3 — description' },
-          { key: 'features.3.title', type: 'text', label: 'Feature 4 — titre' },
-          { key: 'features.3.description', type: 'textarea', label: 'Feature 4 — description' },
-        ],
-      },
-      STYLE_GROUP_PADDING_BG_ALIGN,
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: repeat(6, (i, n) => [
+        { key: `features.${i}.title`, type: 'text', label: `Atout ${n} — titre` },
+        { key: `features.${i}.description`, type: 'textarea', label: `Atout ${n} — description` },
+      ]),
+    }, STYLE_GROUP_PADDING_BG_ALIGN],
   },
   {
     sectionKey: 'gallery',
-    groups: [
-      {
-        title: 'Images',
-        fields: Array.from({ length: 8 }, (_, i) => ({
-          key: `images.${i}`,
-          type: 'image' as const,
-          label: `Image ${i + 1}`,
-        })),
-      },
-      STYLE_GROUP_PADDING_ONLY,
-    ],
+    groups: [{
+      title: 'Images',
+      fields: repeat(8, (i, n) => [{ key: `images.${i}`, type: 'image', label: `Image ${n}` }]),
+    }, STYLE_GROUP_PADDING_ONLY],
   },
   {
     sectionKey: 'unique_mechanism',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'unique_mechanism.title', type: 'text', label: 'Titre' },
-          { key: 'unique_mechanism.description', type: 'textarea', label: 'Description' },
-        ],
-      },
-      STYLE_GROUP_PADDING_BG_ALIGN,
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'unique_mechanism.name', type: 'text', label: 'Nom' },
+        { key: 'unique_mechanism.description', type: 'textarea', label: 'Description' },
+        { key: 'unique_mechanism.proof', type: 'textarea', label: 'Preuve' },
+      ],
+    }, STYLE_GROUP_PADDING_BG_ALIGN],
   },
   {
     sectionKey: 'how_it_works',
-    groups: [
-      {
-        title: 'Étapes',
-        fields: [
-          { key: 'how_it_works.0.step', type: 'text', label: 'Étape 1 — titre' },
-          { key: 'how_it_works.0.description', type: 'textarea', label: 'Étape 1 — description' },
-          { key: 'how_it_works.1.step', type: 'text', label: 'Étape 2 — titre' },
-          { key: 'how_it_works.1.description', type: 'textarea', label: 'Étape 2 — description' },
-          { key: 'how_it_works.2.step', type: 'text', label: 'Étape 3 — titre' },
-          { key: 'how_it_works.2.description', type: 'textarea', label: 'Étape 3 — description' },
-        ],
-      },
-      STYLE_GROUP_PADDING_ONLY,
-    ],
+    groups: [{
+      title: 'Étapes',
+      fields: repeat(5, (i, n) => [
+        { key: `how_it_works.${i}.title`, type: 'text', label: `Étape ${n} — titre` },
+        { key: `how_it_works.${i}.description`, type: 'textarea', label: `Étape ${n} — description` },
+      ]),
+    }, STYLE_GROUP_PADDING_ONLY],
   },
   {
     sectionKey: 'before_after',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'before_after.0.before_label', type: 'text', label: 'Label "Avant"' },
-          { key: 'before_after.0.before_image', type: 'image', label: 'Image "Avant"' },
-          { key: 'before_after.0.after_label', type: 'text', label: 'Label "Après"' },
-          { key: 'before_after.0.after_image', type: 'image', label: 'Image "Après"' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: repeat(4, (i, n) => [
+        { key: `before_after.${i}.before`, type: 'textarea', label: `Avant ${n}` },
+        { key: `before_after.${i}.after`, type: 'textarea', label: `Après ${n}` },
+      ]),
+    }],
   },
   {
     sectionKey: 'comparison',
     groups: [
       {
-        title: 'Contenu',
+        title: 'Sans le produit',
         fields: [
-          { key: 'comparison.title', type: 'text', label: 'Titre' },
-          { key: 'comparison.our_product', type: 'text', label: 'Notre produit (label)' },
-          { key: 'comparison.competitor', type: 'text', label: 'Concurrent (label)' },
+          { key: 'comparison.without_title', type: 'text', label: 'Titre' },
+          ...repeat(5, (i, n) => [{ key: `comparison.without.${i}`, type: 'text', label: `Point ${n}` }]),
+        ],
+      },
+      {
+        title: 'Avec le produit',
+        fields: [
+          { key: 'comparison.with_title', type: 'text', label: 'Titre' },
+          ...repeat(5, (i, n) => [{ key: `comparison.with.${i}`, type: 'text', label: `Point ${n}` }]),
         ],
       },
       STYLE_GROUP_PADDING_BG_ALIGN,
@@ -178,191 +162,141 @@ export const SECTION_REGISTRY: SectionSchema[] = [
     sectionKey: 'competitor_comparison',
     groups: [
       {
-        title: 'Contenu',
+        title: 'Colonnes',
         fields: [
-          { key: 'competitor_comparison.title', type: 'text', label: 'Titre' },
+          { key: 'competitor_comparison.us.name', type: 'text', label: 'Ton produit' },
+          { key: 'competitor_comparison.them.0.name', type: 'text', label: 'Alternative 1' },
+          { key: 'competitor_comparison.them.1.name', type: 'text', label: 'Alternative 2' },
         ],
+      },
+      {
+        title: 'Critères (oui, non ou un texte court)',
+        fields: repeat(6, (i, n) => [
+          { key: `competitor_comparison.criteria.${i}`, type: 'text', label: `Critère ${n}` },
+          { key: `competitor_comparison.us.values.${i}`, type: 'text', label: `Critère ${n} — ton produit` },
+          { key: `competitor_comparison.them.0.values.${i}`, type: 'text', label: `Critère ${n} — alternative 1` },
+          { key: `competitor_comparison.them.1.values.${i}`, type: 'text', label: `Critère ${n} — alternative 2` },
+        ]),
       },
       STYLE_GROUP_PADDING_ONLY,
     ],
   },
   {
     sectionKey: 'testimonials',
-    groups: [
-      {
-        title: 'Avis',
-        fields: [
-          { key: 'testimonials.0.name', type: 'text', label: 'Avis 1 — nom' },
-          { key: 'testimonials.0.text', type: 'textarea', label: 'Avis 1 — texte' },
-          { key: 'testimonials.0.rating', type: 'select', label: 'Avis 1 — note', options: RATING_OPTIONS },
-          { key: 'testimonials.0.avatar', type: 'image', label: 'Avis 1 — avatar' },
-          { key: 'testimonials.1.name', type: 'text', label: 'Avis 2 — nom' },
-          { key: 'testimonials.1.text', type: 'textarea', label: 'Avis 2 — texte' },
-          { key: 'testimonials.1.rating', type: 'select', label: 'Avis 2 — note', options: RATING_OPTIONS },
-          { key: 'testimonials.1.avatar', type: 'image', label: 'Avis 2 — avatar' },
-          { key: 'testimonials.2.name', type: 'text', label: 'Avis 3 — nom' },
-          { key: 'testimonials.2.text', type: 'textarea', label: 'Avis 3 — texte' },
-          { key: 'testimonials.2.rating', type: 'select', label: 'Avis 3 — note', options: RATING_OPTIONS },
-          { key: 'testimonials.2.avatar', type: 'image', label: 'Avis 3 — avatar' },
-        ],
-      },
-      STYLE_GROUP_PADDING_ONLY,
-    ],
+    groups: [{
+      title: 'Avis',
+      fields: repeat(6, (i, n) => [
+        { key: `testimonials.${i}.name`, type: 'text', label: `Avis ${n} — nom` },
+        { key: `testimonials.${i}.text`, type: 'textarea', label: `Avis ${n} — texte` },
+        { key: `testimonials.${i}.rating`, type: 'select', label: `Avis ${n} — note`, options: RATING_OPTIONS, valueType: 'number' },
+      ]),
+    }, STYLE_GROUP_PADDING_ONLY],
   },
   {
     sectionKey: 'press_mentions',
-    groups: [
-      {
-        title: 'Mentions presse',
-        fields: [
-          { key: 'press_mentions.0', type: 'text', label: 'Mention 1' },
-          { key: 'press_mentions.1', type: 'text', label: 'Mention 2' },
-          { key: 'press_mentions.2', type: 'text', label: 'Mention 3' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Mentions presse',
+      fields: repeat(6, (i, n) => [{ key: `press_mentions.${i}`, type: 'text', label: `Mention ${n}` }]),
+    }],
   },
   {
     sectionKey: 'founder_note',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'founder_note.name', type: 'text', label: 'Nom du fondateur' },
-          { key: 'founder_note.message', type: 'textarea', label: 'Message', rows: 6 },
-          { key: 'founder_note.avatar', type: 'image', label: 'Avatar' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'founder_note.name', type: 'text', label: 'Nom du fondateur' },
+        { key: 'founder_note.role', type: 'text', label: 'Rôle' },
+        { key: 'founder_note.message', type: 'textarea', label: 'Message', rows: 6 },
+      ],
+    }],
   },
   {
     sectionKey: 'value_stack',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'value_stack.title', type: 'text', label: 'Titre' },
-          { key: 'value_stack.items.0.label', type: 'text', label: 'Item 1 — label' },
-          { key: 'value_stack.items.0.value', type: 'text', label: 'Item 1 — valeur' },
-          { key: 'value_stack.items.1.label', type: 'text', label: 'Item 2 — label' },
-          { key: 'value_stack.items.1.value', type: 'text', label: 'Item 2 — valeur' },
-          { key: 'value_stack.items.2.label', type: 'text', label: 'Item 3 — label' },
-          { key: 'value_stack.items.2.value', type: 'text', label: 'Item 3 — valeur' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        ...repeat(6, (i, n) => [
+          { key: `value_stack.items.${i}.label`, type: 'text', label: `Ligne ${n} — contenu` },
+          { key: `value_stack.items.${i}.value`, type: 'text', label: `Ligne ${n} — valeur` },
+        ]),
+        { key: 'value_stack.total', type: 'text', label: 'Valeur totale', helpText: 'Le prix payé et l’économie se calculent depuis le prix du produit.' },
+      ],
+    }],
   },
   {
     sectionKey: 'bonuses',
-    groups: [
-      {
-        title: 'Bonus',
-        fields: [
-          { key: 'bonuses.0.title', type: 'text', label: 'Bonus 1 — titre' },
-          { key: 'bonuses.0.description', type: 'textarea', label: 'Bonus 1 — description' },
-          { key: 'bonuses.0.image', type: 'image', label: 'Bonus 1 — image' },
-          { key: 'bonuses.1.title', type: 'text', label: 'Bonus 2 — titre' },
-          { key: 'bonuses.1.description', type: 'textarea', label: 'Bonus 2 — description' },
-          { key: 'bonuses.1.image', type: 'image', label: 'Bonus 2 — image' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Bonus',
+      fields: repeat(4, (i, n) => [
+        { key: `bonuses.${i}.title`, type: 'text', label: `Bonus ${n} — titre` },
+        { key: `bonuses.${i}.description`, type: 'textarea', label: `Bonus ${n} — description` },
+        { key: `bonuses.${i}.value`, type: 'text', label: `Bonus ${n} — valeur` },
+      ]),
+    }],
   },
   {
     sectionKey: 'guarantee',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'guarantee.title', type: 'text', label: 'Titre' },
-          { key: 'guarantee.description', type: 'textarea', label: 'Description' },
-          { key: 'guarantee.duration', type: 'text', label: 'Durée (ex: 30 jours)' },
-        ],
-      },
-      STYLE_GROUP_PADDING_BG_ALIGN,
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'guarantee.title', type: 'text', label: 'Titre' },
+        { key: 'guarantee.description', type: 'textarea', label: 'Description' },
+        { key: 'guarantee.duration', type: 'text', label: 'Durée (ex: 30 jours)' },
+      ],
+    }, STYLE_GROUP_PADDING_BG_ALIGN],
   },
   {
     sectionKey: 'trust_badges_payment',
     groups: [
       {
         title: 'Moyens de paiement',
-        fields: [
-          { key: 'payment_methods', type: 'text', label: 'Liste (séparée par virgule)', helpText: 'visa, mastercard, paypal, apple_pay…' },
-        ],
+        fields: [{ key: 'payment_methods', type: 'multi', label: 'Moyens acceptés', options: PAYMENT_OPTIONS, helpText: 'Coche uniquement ceux que ta boutique accepte.' }],
       },
       {
         title: 'Style',
-        fields: [
-          { key: 'alignment', type: 'select', label: 'Alignement', target: 'visualSettings', options: [
-            { value: 'left', label: 'Gauche' },
-            { value: 'center', label: 'Centre' },
-            { value: 'right', label: 'Droite' },
-          ] },
-        ],
+        fields: STYLE_GROUP_PADDING_BG_ALIGN.fields.filter(f => f.key === 'alignment'),
       },
     ],
   },
   {
     sectionKey: 'risk_reversal',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'risk_reversal.0.title', type: 'text', label: 'Argument 1 — titre' },
-          { key: 'risk_reversal.0.description', type: 'textarea', label: 'Argument 1 — description' },
-          { key: 'risk_reversal.1.title', type: 'text', label: 'Argument 2 — titre' },
-          { key: 'risk_reversal.1.description', type: 'textarea', label: 'Argument 2 — description' },
-          { key: 'risk_reversal.2.title', type: 'text', label: 'Argument 3 — titre' },
-          { key: 'risk_reversal.2.description', type: 'textarea', label: 'Argument 3 — description' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: repeat(4, (i, n) => [
+        { key: `risk_reversal.${i}.title`, type: 'text', label: `Argument ${n} — titre` },
+        { key: `risk_reversal.${i}.description`, type: 'textarea', label: `Argument ${n} — description` },
+      ]),
+    }],
   },
   {
     sectionKey: 'objections',
-    groups: [
-      {
-        title: 'Objections',
-        fields: [
-          { key: 'objections.0.question', type: 'text', label: 'Q1' },
-          { key: 'objections.0.answer', type: 'textarea', label: 'R1' },
-          { key: 'objections.1.question', type: 'text', label: 'Q2' },
-          { key: 'objections.1.answer', type: 'textarea', label: 'R2' },
-          { key: 'objections.2.question', type: 'text', label: 'Q3' },
-          { key: 'objections.2.answer', type: 'textarea', label: 'R3' },
-          { key: 'objections.3.question', type: 'text', label: 'Q4' },
-          { key: 'objections.3.answer', type: 'textarea', label: 'R4' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Objections',
+      fields: repeat(6, (i, n) => [
+        { key: `objections.${i}.objection`, type: 'text', label: `Objection ${n}` },
+        { key: `objections.${i}.response`, type: 'textarea', label: `Réponse ${n}` },
+      ]),
+    }],
   },
   {
     sectionKey: 'community_callout',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'community_callout.title', type: 'text', label: 'Titre' },
-          { key: 'community_callout.description', type: 'textarea', label: 'Description' },
-          { key: 'community_callout.cta_label', type: 'text', label: 'CTA' },
-        ],
-      },
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'community_callout.title', type: 'text', label: 'Titre' },
+        { key: 'community_callout.description', type: 'textarea', label: 'Description' },
+        { key: 'community_callout.cta', type: 'text', label: 'Texte du bouton' },
+      ],
+    }],
   },
   {
     sectionKey: 'final_pitch',
-    groups: [
-      {
-        title: 'Contenu',
-        fields: [
-          { key: 'final_pitch.title', type: 'text', label: 'Titre' },
-          { key: 'final_pitch.urgency', type: 'textarea', label: 'Urgence' },
-          { key: 'final_pitch.cta_label', type: 'text', label: 'CTA' },
-        ],
-      },
-      STYLE_GROUP_PADDING_BG_ALIGN,
-    ],
+    groups: [{
+      title: 'Contenu',
+      fields: [
+        { key: 'final_pitch', type: 'textarea', label: 'Texte', rows: 5, helpText: 'Le texte du bouton se règle dans « Produit ».' },
+      ],
+    }, STYLE_GROUP_PADDING_BG_ALIGN],
   },
 ]
 

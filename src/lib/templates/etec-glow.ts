@@ -222,7 +222,7 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
         </div>
         <p style="font-size:14px;color:#555;line-height:1.75;margin-bottom:20px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EF4A65,#D63953);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EF4A65,#D63953);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:700;color:#111;">${r.name}</p>
             <p style="font-size:11px;color:#BBB;">Il y a ${r.date} · ${trans(lang, 'reviews.verifiedPurchase')}</p>

@@ -9,9 +9,6 @@ import type { LandingPageData } from '@/types'
 
 afterEach(cleanup)
 
-// Cast volontaire — le schema C2 référence story.hero_title (planifié) mais
-// le type LandingPageData.story n'inclut pas encore hero_title. Le rendering
-// est tolérant aux undefined via getNestedValue.
 const baseLandingData = {
   headline: 'H',
   subtitle: 'S',
@@ -21,7 +18,6 @@ const baseLandingData = {
   urgency: 'U',
   product_name: 'P',
   story: {
-    hero_title: 'Titre story',
     problem: 'Problème ici',
     agitation: 'Agitation ici',
     solution: 'Solution ici',
@@ -52,8 +48,8 @@ describe('SectionEditor', () => {
 
   it('rend les labels du schema story', () => {
     render(<SectionEditor sectionId="sec-1" sectionKey="story" />)
-    // Le schema story a "Titre", "Problème", "Solution", "Transformation"
-    expect(screen.getByText('Titre')).toBeTruthy()
+    // Le schema story a "Problème", "Conséquence", "Solution", "Transformation"
+    expect(screen.getByText('Conséquence')).toBeTruthy()
     expect(screen.getByText('Problème')).toBeTruthy()
   })
 
@@ -61,8 +57,8 @@ describe('SectionEditor', () => {
     const updateSpy = vi.spyOn(useEditorStore.getState(), 'updateSectionField')
     render(<SectionEditor sectionId="sec-1" sectionKey="story" />)
     const titleInput = screen.getAllByRole('textbox')[0] as HTMLInputElement
-    fireEvent.change(titleInput, { target: { value: 'Nouveau titre' } })
-    expect(updateSpy).toHaveBeenCalledWith('sec-1', 'story.hero_title', 'Nouveau titre')
+    fireEvent.change(titleInput, { target: { value: 'Nouveau texte' } })
+    expect(updateSpy).toHaveBeenCalledWith('sec-1', 'story.problem', 'Nouveau texte')
     updateSpy.mockRestore()
   })
 

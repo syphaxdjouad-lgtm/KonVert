@@ -116,7 +116,7 @@ export function templateEtecPulse(data: LandingPageData): string {
   const reviewsHTML = REVIEWS.map((r, i) => `
     <div class="fpls-review-card fils-review-${i}">
       <div class="fpls-review-head">
-        <div class="fpls-review-av" style="background:${['#00D4FF','#7B2FBE','#0891b2','#6d28d9'][i % 4]};color:#fff">${r.name[0]}</div>
+        <div class="fpls-review-av" style="background:${['#00D4FF','#7B2FBE','#0891b2','#6d28d9'][i % 4]};color:#fff">${r.name[0] ?? ''}</div>
         <div>
           <div class="fpls-review-name">${r.name}</div>
           <div class="fpls-review-stars">${stars(r.rating)}</div>

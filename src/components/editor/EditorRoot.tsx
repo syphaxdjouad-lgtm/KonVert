@@ -2,29 +2,42 @@
 
 import { useEffect, useCallback, useRef, useState } from 'react'
 import { useEditorStore, hydrateFromPage, buildJsonForDb } from './store'
+import type { SaveJson } from './store'
 // Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
 import { renderStoredPage } from '@/lib/pages/render-stored-page'
+import { renderPageForExport, type ExportBlockCode } from '@/lib/pages/export-page'
 import Fab from './Fab'
 import Panel from './Panel'
 import { PanelRight } from './PanelRight'
 import PreviewIframe from './PreviewIframe'
+import { decodeHtmlEntities } from '@/lib/utils/html'
 import DeviceSwitcher, { DEVICES } from './DeviceSwitcher'
 import KebabMenu from './KebabMenu'
-import { IconArrowLeft, IconSave, IconCheckCircle, IconKebab } from './Icons'
-import type { LandingPageData } from '@/types'
+import { AutoSaveIndicator } from './AutoSaveIndicator'
+import { EditorBanner } from './EditorBanner'
+import { IconArrowLeft, IconSave, IconCheckCircle, IconKebab, IconEdit, IconSend, IconPlus } from './Icons'
+import type { ProductFieldId } from './editors/product'
+import type { LandingPageData, Store } from '@/types'
 import type { SectionInstance, VisualSettings, GlobalStyles } from '@/types/editor'
 
 // Labels i18n inline
 const T = {
-  fr: { back: 'Retour', save: 'Sauvegarder', saved: 'Sauvegardé', saving: '...', editor: 'Konvert', more: 'Plus d’actions', preview: 'Aperçu' },
-  en: { back: 'Back', save: 'Save', saved: 'Saved', saving: '...', editor: 'Konvert', more: 'More actions', preview: 'Preview' },
-  ar: { back: 'رجوع', save: 'حفظ', saved: 'تم الحفظ', saving: '...', editor: 'Konvert', more: 'المزيد', preview: 'معاينة' },
-  es: { back: 'Volver', save: 'Guardar', saved: 'Guardado', saving: '...', editor: 'Konvert', more: 'Más acciones', preview: 'Vista' },
+  fr: { back: 'Retour', save: 'Sauvegarder', saved: 'Sauvegardé', saving: '...', editor: 'Konvert', more: 'Plus d’actions', preview: 'Aperçu', product: 'Produit', publish: 'Publier', publishing: 'Publication…', connect: 'Connecter une boutique', pageTitle: 'Titre de la page', retry: 'Réessayer', complete: 'Compléter' },
+  en: { back: 'Back', save: 'Save', saved: 'Saved', saving: '...', editor: 'Konvert', more: 'More actions', preview: 'Preview', product: 'Product', publish: 'Publish', publishing: 'Publishing…', connect: 'Connect a store', pageTitle: 'Page title', retry: 'Retry', complete: 'Complete' },
+  ar: { back: 'رجوع', save: 'حفظ', saved: 'تم الحفظ', saving: '...', editor: 'Konvert', more: 'المزيد', preview: 'معاينة', product: 'المنتج', publish: 'نشر', publishing: '...', connect: 'ربط متجر', pageTitle: 'عنوان الصفحة', retry: 'إعادة المحاولة', complete: 'إكمال' },
+  es: { back: 'Volver', save: 'Guardar', saved: 'Guardado', saving: '...', editor: 'Konvert', more: 'Más acciones', preview: 'Vista', product: 'Producto', publish: 'Publicar', publishing: 'Publicando…', connect: 'Conectar una tienda', pageTitle: 'Título de la página', retry: 'Reintentar', complete: 'Completar' },
 } as const
 const lang = 'fr'
 const t = T[lang]
 
 const TOPBAR_H = 52
+
+const TOPBAR_BTN: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 6, height: 34, borderRadius: 8,
+  fontSize: 13, fontWeight: 500, fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer',
+}
+
+const PLATFORM_NAMES: Record<Store['platform'], string> = { shopify: 'Shopify', woocommerce: 'WooCommerce', youcan: 'YouCan' }
 
 interface Props {
   jsonContent?: LandingPageData & {
@@ -44,6 +57,23 @@ interface Props {
   // (redirect: false — un auto-save ne doit JAMAIS faire naviguer l'user).
   onSave?: (html: string, jsonForDb: object, options?: { redirect: boolean }) => Promise<void>
   saving?: boolean
+  // Titre de la page (nom dans la boutique et dans « Mes pages »).
+  title?: string
+  onTitleChange?: (title: string) => void
+  // Publication : l'éditeur enregistre d'abord, puis appelle onPublish.
+  stores?: Pick<Store, 'id' | 'name' | 'platform'>[]
+  onPublish?: (storeId: string) => Promise<void>
+  publishing?: boolean
+  publishError?: string | null
+  onDismissPublishError?: () => void
+  publishSuccess?: { name: string; url?: string } | null
+  onDismissPublishSuccess?: () => void
+  /** Détail du dernier échec d'enregistrement. */
+  error?: string | null
+  warning?: string | null
+  onDismissWarning?: () => void
+  /** Ouvre le panneau Produit sur ce champ (lien depuis « Mes pages »). */
+  initialFocus?: ProductFieldId | null
 }
 
 const V3_STYLE_IDS = new Set([
@@ -51,7 +81,11 @@ const V3_STYLE_IDS = new Set([
   'brutalist', 'warm-neutral', 'minimal-mono', 'vibrant', 'bold',
 ])
 
-export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, saving }: Props) {
+export default function EditorRoot({
+  jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, saving,
+  title, onTitleChange, stores = [], onPublish, publishing, publishError, onDismissPublishError,
+  publishSuccess, onDismissPublishSuccess, error, warning, onDismissWarning, initialFocus = null,
+}: Props) {
   const hydrate = useEditorStore(s => s.hydrate)
   const setStaticHtml = useEditorStore(s => s.setStaticHtml)
   const templateId = useEditorStore(s => s.templateId)
@@ -65,6 +99,10 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
   // C2 — auto-save trigger
   const sectionData = useEditorStore(s => s.sectionData)
   const scheduleAutoSave = useEditorStore(s => s.scheduleAutoSave)
+  const saveNow = useEditorStore(s => s.saveNow)
+  const flushAutoSave = useEditorStore(s => s.flushAutoSave)
+  const saveStatus = useEditorStore(s => s.saveStatus)
+  const openProductPanel = useEditorStore(s => s.openProductPanel)
   const device = useEditorStore(s => s.device)
   const setDevice = useEditorStore(s => s.setDevice)
 
@@ -74,6 +112,17 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
   const [moreOpen, setMoreOpen] = useState(false)
   const moreBtnRef = useRef<HTMLButtonElement>(null)
   const closeMore = useCallback(() => setMoreOpen(false), [])
+  const [publishOpen, setPublishOpen] = useState(false)
+  const publishBtnRef = useRef<HTMLButtonElement>(null)
+  const closePublish = useCallback(() => setPublishOpen(false), [])
+  // Champ à compléter avant de publier (prix ou lien d'achat manquant).
+  const [blocked, setBlocked] = useState<{ code: ExportBlockCode; message: string } | null>(null)
+  const [productFocus, setProductFocus] = useState<ProductFieldId | null>(initialFocus)
+
+  function openProduct(focus: ProductFieldId | null) {
+    setProductFocus(focus)
+    openProductPanel()
+  }
 
   // Armé à la fin de l'effet d'hydratation ci-dessous, consommé par le run
   // suivant de l'effet auto-save (cf commentaire détaillé plus bas).
@@ -106,6 +155,7 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
     // hydrate() ci-dessus va faire muter sectionData/visualSettings dans un
     // prochain render — ignorer ce changement dans l'effet auto-save.
     hydrationEchoSkipRef.current = true
+    if (initialFocus) openProductPanel()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -144,45 +194,79 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
       return
     }
     if (!onSave) return
-    scheduleAutoSave('', async (jsonForDb) => {
-      // V3 : pas de render côté client — reuse storeStaticHtml
-      let html: string
-      if (V3_STYLE_IDS.has(templateId)) {
-        html = storeStaticHtml || staticHtml || ''
-        if (!html) return
-      } else {
-        // HTML = rendu du JSON sauvegardé (textes modifiés inclus), même
-        // chemin que l'export et la publication.
-        html = renderStoredPage({ html_content: null, json_content: jsonForDb })
-      }
-      // redirect:false — un auto-save silencieux ne doit jamais faire naviguer.
-      await onSave(html, jsonForDb, { redirect: false })
-    })
+    scheduleAutoSave('', saveWith({ redirect: false }))
   // sectionOrder aussi : masquer/afficher, réordonner, dupliquer ou supprimer
   // une section ne touche que sectionOrder, et ne déclenchait pas l'auto-save.
+  // title : le titre de la page s'enregistre comme le reste.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionData, visualSettings, sectionOrder])
+  }, [sectionData, visualSettings, sectionOrder, title])
+
+  // Quitter l'éditeur (navigation, onglet masqué ou fermé) n'attend pas les 3 s
+  // de l'auto-save ; à la fermeture, le navigateur demande confirmation.
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') flushAutoSave() }
+    const onUnload = (e: BeforeUnloadEvent) => {
+      const s = useEditorStore.getState()
+      if (!s.dirty && s.saveStatus !== 'saving') return
+      flushAutoSave()
+      e.preventDefault()
+    }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('beforeunload', onUnload)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('beforeunload', onUnload)
+      flushAutoSave()
+    }
+  }, [flushAutoSave])
+
+  /** Enregistreur lié à CETTE page (onSave du rendu courant). */
+  function saveWith(options: { redirect: boolean }): SaveJson {
+    return async (jsonForDb) => {
+      if (!onSave) return
+      await onSave(htmlFor(jsonForDb), jsonForDb, options)
+    }
+  }
+
+  // HTML = rendu du JSON enregistré (textes modifiés inclus), même chemin que
+  // l'export et la publication. V3 : HTML rendu par le serveur.
+  function htmlFor(jsonForDb: object): string {
+    if (!V3_STYLE_IDS.has(templateId)) return renderStoredPage({ html_content: null, json_content: jsonForDb })
+    const html = storeStaticHtml || staticHtml || ''
+    if (!html) throw new Error('HTML de la page indisponible')
+    return html
+  }
 
   async function handleSave() {
     if (!onSave) return
-    // V3 — renderTemplate côté client ne sait pas rendre les styleId V3.
-    // On utilise le html déjà rendu serveur (staticHtml du store ou prop).
-    let html = ''
-    if (V3_STYLE_IDS.has(templateId)) {
-      html = storeStaticHtml || staticHtml || ''
-      if (!html) {
-        console.warn('[EditorRoot] V3 save: pas de staticHtml dispo, save annulé')
-        return
-      }
-    }
-    // buildJsonForDb fusionne les textes modifiés (sectionData) : sans ça un
-    // save manuel écrasait le JSON de l'auto-save par les données d'origine.
-    const jsonForDb = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
-    if (!V3_STYLE_IDS.has(templateId)) {
-      html = renderStoredPage({ html_content: null, json_content: jsonForDb })
-    }
     // redirect:true — save manuel via le bouton, comportement historique conservé.
-    await onSave(html, jsonForDb, { redirect: true })
+    await saveNow(saveWith({ redirect: true }))
+  }
+
+  async function handleBack() {
+    if (onSave && useEditorStore.getState().dirty) {
+      const saved = await saveNow(saveWith({ redirect: false }))
+      if (!saved && !window.confirm('Tes dernières modifications ne sont pas enregistrées. Quitter quand même ?')) return
+    }
+    window.history.back()
+  }
+
+  async function handlePublish(storeId: string) {
+    if (!onPublish || publishing) return
+    setBlocked(null)
+    setPanelOpen(false) // sur téléphone, un panneau ouvert cacherait le résultat
+    // Prix ou lien manquant : le dire ici, avec le champ à remplir, plutôt
+    // qu'après un aller-retour serveur.
+    const json = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
+    const check = renderPageForExport({ html_content: V3_STYLE_IDS.has(templateId) ? storeStaticHtml || staticHtml || null : null, json_content: json })
+    if (!check.ok) {
+      setBlocked({ code: check.code, message: check.message })
+      return
+    }
+    // La boutique reçoit la page enregistrée : sans succès ici, elle recevrait
+    // l'ancienne version.
+    if (!(await saveNow(saveWith({ redirect: false })))) return
+    await onPublish(storeId)
   }
 
   // Close panel when clicking outside (on preview area) — handled via postMessage
@@ -238,10 +322,10 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
         }}
       >
         {/* Left: back + product name */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 0' }}>
           <button
             aria-label={t.back}
-            onClick={() => window.history.back()}
+            onClick={() => { void handleBack() }}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -266,7 +350,32 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
 
           <div className="hidden sm:block" style={{ width: 1, height: 18, background: '#EDE8DF' }} aria-hidden="true" />
 
-          <span
+          {onTitleChange ? (
+            <input
+              type="text"
+              aria-label={t.pageTitle}
+              title={t.pageTitle}
+              value={title ?? ''}
+              onChange={e => onTitleChange(e.target.value)}
+              placeholder={t.pageTitle}
+              style={{
+                fontFamily: '\'Playfair Display\', Georgia, serif',
+                fontSize: 16,
+                fontStyle: 'italic',
+                color: '#2D2D2D',
+                width: '100%',
+                maxWidth: 240,
+                minWidth: 0,
+                padding: '4px 6px',
+                background: 'none',
+                border: '1px solid transparent',
+                borderRadius: 6,
+                textOverflow: 'ellipsis',
+              }}
+              onFocus={e => { e.currentTarget.style.borderColor = '#A8B5A0' }}
+              onBlur={e => { e.currentTarget.style.borderColor = 'transparent' }}
+            />
+          ) : <span
             style={{
               fontFamily: '\'Playfair Display\', Georgia, serif',
               fontSize: 16,
@@ -280,8 +389,8 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
               textOverflow: 'ellipsis',
             }}
           >
-            {landingData.product_name || t.editor}
-          </span>
+            {decodeHtmlEntities(landingData.product_name || '') || t.editor}
+          </span>}
         </div>
 
         {/* Center: device switcher (sm and up — in the overflow menu below) */}
@@ -326,9 +435,20 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
               onSelect: () => setDevice(key),
             }))}
           />
+          <span className="hidden lg:inline"><AutoSaveIndicator /></span>
+          <button
+            type="button"
+            onClick={() => openProduct(null)}
+            className="px-2 sm:px-3"
+            style={{ ...TOPBAR_BTN, color: '#2D2D2D', background: 'none', border: '1px solid #DDD8CF' }}
+          >
+            <span className="hidden sm:inline-flex"><IconEdit size={14} /></span>{t.product}
+          </button>
           {onSave && (
             <button
               onClick={handleSave}
+              aria-label={t.save}
+              className="px-2 sm:px-3"
               disabled={saving}
               style={{
                 display: 'flex',
@@ -338,7 +458,7 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
                 fontWeight: 500,
                 color: saving ? '#A8B5A0' : '#2D2D2D',
                 border: `1px solid ${saving ? '#A8B5A0' : '#DDD8CF'}`,
-                padding: '7px 14px',
+                height: 34,
                 borderRadius: 8,
                 background: 'none',
                 cursor: saving ? 'not-allowed' : 'pointer',
@@ -352,10 +472,50 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'none'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#DDD8CF' }}
             >
               {saving
-                ? <><IconCheckCircle size={14} />{t.saving}</>
-                : <><IconSave size={14} />{t.save}</>
+                ? <><IconCheckCircle size={14} /><span className="hidden sm:inline">{t.saving}</span></>
+                : <><IconSave size={14} /><span className="hidden sm:inline">{t.save}</span></>
               }
             </button>
+          )}
+          {onPublish && (
+            <>
+              <button
+                ref={publishBtnRef}
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={publishOpen}
+                disabled={publishing}
+                onClick={() => setPublishOpen(o => !o)}
+                className="px-2 sm:px-3"
+                style={{ ...TOPBAR_BTN, color: '#FFFFFF', background: '#2D2D2D', border: '1px solid #2D2D2D', opacity: publishing ? 0.7 : 1, cursor: publishing ? 'wait' : 'pointer' }}
+              >
+                <span className="hidden sm:inline-flex"><IconSend size={14} /></span>
+                {publishing ? t.publishing : t.publish}
+              </button>
+              {publishOpen && (
+                <KebabMenu
+                  sectionLabel={t.publish}
+                  anchorRef={publishBtnRef}
+                  isOpen
+                  onClose={closePublish}
+                  items={[
+                    ...stores.map(store => ({
+                      key: store.id,
+                      label: `${store.name} (${PLATFORM_NAMES[store.platform]})`,
+                      icon: <IconSend size={14} />,
+                      onSelect: () => { void handlePublish(store.id) },
+                    })),
+                    {
+                      key: '_connect',
+                      label: t.connect,
+                      icon: <IconPlus size={14} />,
+                      separatorBefore: stores.length > 0,
+                      onSelect: () => { window.location.assign('/dashboard/stores') },
+                    },
+                  ]}
+                />
+              )}
+            </>
           )}
         </div>
       </header>
@@ -369,6 +529,48 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
           background: '#F0EDE8',
         }}
       >
+        {/* Messages : au-dessus de l'aperçu, sous les panneaux (dont ils
+            recouvriraient la croix sur téléphone) */}
+        <div
+          style={{
+            position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 250,
+            width: 'min(560px, calc(100vw - 20px))', display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none',
+          }}
+        >
+          {(saveStatus === 'error' || error) && (
+            <EditorBanner tone="error" action={{ label: t.retry, onClick: () => { void saveNow(saveWith({ redirect: false })) } }}>
+              {error || 'Tes modifications ne sont pas enregistrées. Vérifie ta connexion, puis réessaie.'}
+            </EditorBanner>
+          )}
+          {blocked && (
+            <EditorBanner
+              tone="error"
+              action={{ label: t.complete, onClick: () => { openProduct(blocked.code === 'PRICE_MISSING' ? 'price' : 'buy_url'); setBlocked(null) } }}
+              onClose={() => setBlocked(null)}
+            >
+              {blocked.message}
+            </EditorBanner>
+          )}
+          {publishError && <EditorBanner tone="error" onClose={onDismissPublishError}>{publishError}</EditorBanner>}
+          {publishSuccess && (
+            <EditorBanner tone="success" onClose={onDismissPublishSuccess}>
+              <strong>Publié sur {publishSuccess.name}.</strong>{' '}
+              {publishSuccess.url
+                ? <a href={publishSuccess.url} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Voir la page publiée</a>
+                : 'Disponible dans l’administration de ta boutique.'}
+            </EditorBanner>
+          )}
+          {warning && <EditorBanner tone="warning" onClose={onDismissWarning}>{warning}</EditorBanner>}
+        </div>
+
+        {/* Statut d'enregistrement : dans la barre dès lg, ici en dessous */}
+        <div
+          className="lg:hidden"
+          style={{ position: 'absolute', bottom: 10, left: 10, zIndex: 90, background: '#FFFFFF', borderRadius: 8, padding: '0 8px', boxShadow: '0 1px 6px rgba(0,0,0,0.08)' }}
+        >
+          <AutoSaveIndicator />
+        </div>
+
         {/* Preview (full-bleed, behind panel overlay) */}
         <div
           style={{ width: '100%', height: '100%' }}
@@ -384,7 +586,7 @@ export default function EditorRoot({ jsonContent, defaultTemplateId = 'etec-blue
         <Panel />
 
         {/* C2 PanelRight — slide from right pour éditer la section sélectionnée */}
-        <PanelRight />
+        <PanelRight productFocus={productFocus} />
       </div>
     </div>
   )

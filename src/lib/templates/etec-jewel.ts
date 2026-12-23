@@ -217,7 +217,7 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
         <div style="color:#ddab6a;font-size:12px;letter-spacing:3px;margin-bottom:16px;">★★★★★</div>
         <p style="font-size:13px;color:#999;line-height:1.8;margin-bottom:24px;font-style:italic;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid rgba(163,114,73,0.1);">
-          <div style="width:36px;height:36px;background:#a37249;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;background:#a37249;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:12px;font-weight:500;color:#e3e3e3;">${r.name}</p>
             <p style="font-size:10px;color:#666;">Il y a ${r.date}</p>

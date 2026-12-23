@@ -104,7 +104,7 @@ export function templateEtecGadget(data: LandingPageData): string {
   const reviewsHTML = gadgetReviews.map((r, i) => `
     <div class="review-card">
       <div class="review-head">
-        <div class="review-av" style="background:${['#0066CC','#6E6E73','#00C7BE','#1D1D1F'][i%4]}">${r.name[0]}</div>
+        <div class="review-av" style="background:${['#0066CC','#6E6E73','#00C7BE','#1D1D1F'][i%4]}">${r.name[0] ?? ''}</div>
         <div>
           <div class="review-name">${r.name}</div>
           <div class="review-stars">${stars(r.rating)}</div>

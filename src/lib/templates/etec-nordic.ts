@@ -28,6 +28,13 @@ const C = {
   sand:        '#C4AD8F',
 }
 
+// Référence décorative stable : un tirage au sort la changeait à chaque rendu.
+function refNumber(name: string): number {
+  let sum = 0
+  for (const char of name) sum = (sum * 31 + (char.codePointAt(0) ?? 0)) % 99
+  return sum + 1
+}
+
 function starsNd(n: number): string {
   return [1,2,3,4,5].map(i =>
     `<span style="color:${i <= n ? C.accentWarm : C.border};font-size:13px;">★</span>`
@@ -223,7 +230,7 @@ export function templateEtecNordic(data: LandingPageData): string {
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${thumbsHTML}</div>
     </div>
     <div>
-      <p style="font-family:'Manrope',sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;color:${C.muted};text-transform:uppercase;margin-bottom:12px;">Ref. 00${Math.floor(Math.random() * 99) + 1}</p>
+      <p style="font-family:'Manrope',sans-serif;font-size:11px;font-weight:500;letter-spacing:.12em;color:${C.muted};text-transform:uppercase;margin-bottom:12px;">Ref. 00${refNumber(productName)}</p>
       <h2 style="font-family:'Fraunces',serif;font-size:36px;font-weight:400;line-height:1.15;color:${C.text};margin-bottom:14px;">${productName}</h2>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
         <div>${starsNd(4)}</div>

@@ -137,7 +137,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
       </div>
       <p style="font-size:14px;color:${C.muted};line-height:1.8;margin-bottom:20px;font-family:'Barlow',sans-serif;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:34px;height:34px;background:${C.accentLight};color:${C.accent};font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;">${r.name[0]}</div>
+        <div style="width:34px;height:34px;background:${C.accentLight};color:${C.accent};font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:700;color:${C.text};font-family:'Barlow',sans-serif;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Barlow',sans-serif;">${r.date}</p>

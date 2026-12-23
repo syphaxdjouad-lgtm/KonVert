@@ -107,7 +107,7 @@ describe('43 gabarits', () => {
       html_content: null,
       json_content: { ...mockLandingDataFull, price: '149', original_price: '199', _template_slug: slug, ...extra },
     })
-    return res.ok ? res.html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '').replace(/Ref\. \d+/g, 'Ref.') : ''
+    return res.ok ? res.html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '') : ''
   }
 
   it.each(TEMPLATES.map((t) => t.id))('%s : prix en dollars, aucun euro résiduel', (slug) => {

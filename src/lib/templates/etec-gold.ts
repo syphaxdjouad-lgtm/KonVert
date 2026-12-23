@@ -135,7 +135,7 @@ export function templateEtecGold(data: LandingPageData): string {
       <div style="width:100%;height:1px;background:${C.divider};margin-bottom:20px;"></div>
       <p style="font-size:14px;color:${C.muted};line-height:1.9;margin-bottom:24px;font-family:'Montserrat',sans-serif;font-style:italic;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:36px;height:36px;border-radius:2px;background:${C.accentLight};border:1px solid ${C.divider};color:${C.accent};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;">${r.name[0]}</div>
+        <div style="width:36px;height:36px;border-radius:2px;background:${C.accentLight};border:1px solid ${C.divider};color:${C.accent};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:600;color:${C.text};font-family:'Montserrat',sans-serif;letter-spacing:.03em;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Montserrat',sans-serif;">${r.date}</p>

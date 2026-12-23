@@ -1,7 +1,9 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useEditorStore } from './store'
 import { getSectionSchema } from './editors/registry'
+import { effectiveSchema } from './editors/effective-fields'
 import type { FieldDef, FieldType } from './editors/schemas'
 import {
   TextField,
@@ -11,9 +13,11 @@ import {
   ToggleField,
   SelectField,
   DensityField,
+  MultiField,
 } from './fields'
 import type { SectionKey } from '@/lib/templates/sections'
 import { getNestedValue } from './store'
+import { DEFAULT_METHODS } from '@/lib/sections-v3/shared/TrustBadgesPayment'
 
 interface SectionEditorProps {
   sectionId: string
@@ -33,6 +37,9 @@ function resolveValue(
   if (sectionData && field.key in sectionData) return sectionData[field.key]
   return getNestedValue(landingData, field.key)
 }
+
+// Affichés par la page tant que rien n'est choisi (TrustBadgesPayment).
+const DEFAULT_PAYMENTS: string[] = [...DEFAULT_METHODS]
 
 function renderFieldByType(
   field: FieldDef,
@@ -54,6 +61,8 @@ function renderFieldByType(
       return <ToggleField value={Boolean(value)} onChange={onChange} label={labelText} helpText={helpText} />
     case 'select':
       return <SelectField value={String(value ?? '')} onChange={onChange} label={labelText} options={field.options ?? []} helpText={helpText} />
+    case 'multi':
+      return <MultiField value={Array.isArray(value) ? value.map(String) : DEFAULT_PAYMENTS} onChange={onChange} label={labelText} options={field.options ?? []} helpText={helpText} />
     case 'density':
       return <DensityField value={String(value ?? 'md')} onChange={onChange} label={labelText} helpText={helpText} />
     default:
@@ -68,7 +77,32 @@ export function SectionEditor({ sectionId, sectionKey }: SectionEditorProps) {
   const updateSectionField = useEditorStore(s => s.updateSectionField)
   const updateVisualSetting = useEditorStore(s => s.updateVisualSetting)
 
-  const schema = getSectionSchema(sectionKey)
+  const templateId = useEditorStore(s => s.templateId)
+  const sectionOrder = useEditorStore(s => s.sectionOrder)
+  const globalStyles = useEditorStore(s => s.globalStyles)
+
+  const fullSchema = getSectionSchema(sectionKey)
+  // Recalculé quand un nouveau champ est touché (une ligne ajoutée ouvre la
+  // suivante), pas à chaque lettre : chaque calcul rend la page plusieurs fois.
+  const touched = Object.keys(sectionData ?? {}).join('|')
+  const schema = useMemo(() => {
+    if (!fullSchema) return undefined
+    const s = useEditorStore.getState()
+    return effectiveSchema(
+      { templateId, landingData: s.landingData, sectionData: s.sectionData, sectionOrder, visualSettings: s.visualSettings, globalStyles },
+      { id: sectionId },
+      fullSchema,
+    )
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fullSchema, templateId, sectionId, landingData, sectionOrder, globalStyles, touched])
+
+  if (schema && schema.groups.length === 0) {
+    return (
+      <div style={{ padding: '16px', fontSize: '13px', color: '#6F6A63', lineHeight: 1.5 }}>
+        Ce modèle de page n&apos;affiche pas cette section : il n&apos;y a rien à modifier ici.
+      </div>
+    )
+  }
   if (!schema) {
     return <div style={{ padding: '16px', fontSize: '13px', color: '#666' }}>Editor non disponible pour {sectionKey}</div>
   }
@@ -100,7 +134,7 @@ export function SectionEditor({ sectionId, sectionKey }: SectionEditorProps) {
               if (field.target === 'visualSettings') {
                 updateVisualSetting(sectionId, { [field.key]: v } as Parameters<typeof updateVisualSetting>[1])
               } else {
-                updateSectionField(sectionId, field.key, v)
+                updateSectionField(sectionId, field.key, field.valueType === 'number' ? Number(v) : v)
               }
             }
             return <div key={field.key}>{renderFieldByType(field, value, onChange)}</div>

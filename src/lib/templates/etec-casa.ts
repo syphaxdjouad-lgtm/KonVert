@@ -123,7 +123,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const reviewsHTML = REVIEWS_DATA.map((r, i) => `
     <div class="review-card">
       <div class="review-top">
-        <div class="review-av" style="background:${['#B5541B','#C9A96E','#7A6A5A','#1A1009'][i%4]}">${r.name[0]}</div>
+        <div class="review-av" style="background:${['#B5541B','#C9A96E','#7A6A5A','#1A1009'][i%4]}">${r.name[0] ?? ''}</div>
         <div>
           <div class="review-name">${r.name}</div>
           <div class="review-stars">${stars(r.rating)}</div>

@@ -220,7 +220,7 @@ body{font-family:'Jost',sans-serif;background:#fff;color:#000;}
         <div style="color:#000;font-size:13px;letter-spacing:2px;margin-bottom:12px;">★★★★★</div>
         <p style="font-size:14px;color:#555;line-height:1.7;margin-bottom:18px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:34px;height:34px;border-radius:8px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;">${r.name[0]}</div>
+          <div style="width:34px;height:34px;border-radius:8px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:600;color:#000;">${r.name}</p>
             <p style="font-size:11px;color:#999;">Il y a ${r.date}</p>

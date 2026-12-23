@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { SECTION_REGISTRY, getSectionSchema } from '../../editors/registry'
 import type { FieldType } from '../../editors/schemas'
 
-const VALID_FIELD_TYPES: FieldType[] = ['text', 'textarea', 'image', 'color', 'toggle', 'select', 'density']
+const VALID_FIELD_TYPES: FieldType[] = ['text', 'textarea', 'image', 'color', 'toggle', 'select', 'density', 'multi']
 
 describe('SECTION_REGISTRY — intégrité C2', () => {
   it('exporte 21 SectionSchema', () => {
@@ -38,12 +38,11 @@ describe('SECTION_REGISTRY — intégrité C2', () => {
     expect(getSectionSchema('trust_badges_payment')).toBeDefined()
   })
 
-  it('social_proof_bar a un champ rating de type select', () => {
+  it('social_proof_bar : la note est un texte (« 4,8/5 »), pas une liste d’étoiles', () => {
     const schema = getSectionSchema('social_proof_bar')!
     const allFields = schema.groups.flatMap(g => g.fields)
     const rating = allFields.find(f => f.key === 'social_proof.rating')
-    expect(rating?.type).toBe('select')
-    expect(rating?.options?.length).toBeGreaterThan(0)
+    expect(rating?.type).toBe('text')
   })
 })
 

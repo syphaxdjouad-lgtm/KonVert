@@ -1216,7 +1216,18 @@ function wrapWithVisualSettings(
     styles.push(`text-align:${settings.alignment}`)
   }
   if (styles.length === 0) return html
-  return `<div data-kvt-visual-settings="${sectionId}" style="${styles.join(';')}">${html}</div>`
+  // La section porte son propre fond et ses titres leur propre alignement (styles
+  // en ligne) : réglés seulement sur l'enveloppe, ces choix restaient invisibles.
+  let inner = html
+  if (settings.bgColor) {
+    const bg = settings.bgColor
+    inner = inner.replace(/<section\b[^>]*?style="[^"]*/i, m => `${m};background:${bg}`)
+  }
+  if (settings.alignment) {
+    const align = settings.alignment
+    inner = inner.replace(/<(?:h[1-6]|p)\b[^>]*?style="[^"]*/gi, m => m.replace(/text-align:\s*(?:left|center|right)/, `text-align:${align}`))
+  }
+  return `<div data-kvt-visual-settings="${sectionId}" style="${styles.join(';')}">${inner}</div>`
 }
 
 /** Bornes du bloc de sections riches, lues par finalizePageHtml (post-process.ts). */

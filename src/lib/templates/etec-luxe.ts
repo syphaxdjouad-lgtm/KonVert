@@ -91,7 +91,7 @@ export function templateEtecLuxe(data: LandingPageData): string {
       <span style="color:${C.accent};font-size:13px;letter-spacing:4px;display:block;margin-bottom:18px;">★★★★★</span>
       <p style="font-size:16px;color:${C.muted};line-height:1.9;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;margin-bottom:24px;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:34px;height:34px;border:1px solid ${C.border};color:${C.accent};font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;">${r.name[0]}</div>
+        <div style="width:34px;height:34px;border:1px solid ${C.border};color:${C.accent};font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:500;color:${C.text};font-family:'Inter',sans-serif;letter-spacing:.04em;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Inter',sans-serif;">${r.date}</p>

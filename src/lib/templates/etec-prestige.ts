@@ -240,7 +240,7 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
         <div style="color:#DD1D1D;font-size:12px;letter-spacing:3px;margin-bottom:16px;">★★★★★</div>
         <p style="font-size:14px;color:#555;line-height:1.8;margin-bottom:24px;font-style:italic;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid rgba(46,42,57,0.06);">
-          <div style="width:38px;height:38px;background:#2E2A39;color:#FDFBF7;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0]}</div>
+          <div style="width:38px;height:38px;background:#2E2A39;color:#FDFBF7;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:700;color:#2E2A39;">${r.name}</p>
             <p style="font-size:11px;color:#999;">${r.date}</p>

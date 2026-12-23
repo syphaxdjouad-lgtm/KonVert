@@ -1,11 +1,13 @@
 'use client'
 
-import { useEditorStore } from './store'
+import { PRODUCT_PANEL_ID, useEditorStore } from './store'
 import { SectionEditor } from './SectionEditor'
 import { AutoSaveIndicator } from './AutoSaveIndicator'
+import { ProductPanel } from './ProductPanel'
+import type { ProductFieldId } from './editors/product'
 import { SECTION_LABELS } from './section-labels'
 
-export function PanelRight() {
+export function PanelRight({ productFocus }: { productFocus?: ProductFieldId | null }) {
   const subPanelEditOpen = useEditorStore(s => s.subPanelEditOpen)
   const editingSectionId = useEditorStore(s => s.editingSectionId)
   const sectionOrder = useEditorStore(s => s.sectionOrder)
@@ -15,7 +17,11 @@ export function PanelRight() {
     ? sectionOrder.find(s => s.id === editingSectionId)
     : null
 
-  const sectionLabel = editingSection
+  const isProduct = editingSectionId === PRODUCT_PANEL_ID
+
+  const sectionLabel = isProduct
+    ? 'Produit'
+    : editingSection
     ? (SECTION_LABELS[editingSection.key] ?? editingSection.key)
     : 'Section'
 
@@ -26,16 +32,20 @@ export function PanelRight() {
         position: 'fixed',
         top: '52px',
         right: 0,
-        width: '360px',
+        width: 'min(360px, 100vw)',
         height: 'calc(100vh - 52px)',
         background: '#FFFFFF',
         borderLeft: '1px solid #EAEAEA',
         boxShadow: '-4px 0 16px rgba(0,0,0,0.04)',
         transform: subPanelEditOpen ? 'translateX(0)' : 'translateX(100%)',
-        transition: 'transform 280ms cubic-bezier(0.4, 0, 0.2, 1)',
+        // Fermé : hors écran ET hors de la navigation au clavier.
+        visibility: subPanelEditOpen ? 'visible' : 'hidden',
+        transition: `transform 280ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear ${subPanelEditOpen ? '0s' : '280ms'}`,
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 100,
+        // Au-dessus de la liste des sections (300) : sur téléphone, les deux
+        // panneaux se recouvrent et l'éditeur de section restait caché dessous.
+        zIndex: 310,
       }}
     >
       {/* Header */}
@@ -68,8 +78,10 @@ export function PanelRight() {
 
       {/* Body scrollable */}
       <div style={{ flex: 1, overflowY: 'auto' }}>
-        {editingSection ? (
-          <SectionEditor sectionId={editingSection.id} sectionKey={editingSection.key} />
+        {isProduct ? (
+          subPanelEditOpen && <ProductPanel key={productFocus ?? 'product'} focus={productFocus} />
+        ) : editingSection ? (
+          <SectionEditor key={editingSection.id} sectionId={editingSection.id} sectionKey={editingSection.key} />
         ) : (
           <div style={{ padding: '16px', fontSize: '13px', color: '#888' }}>
             Sélectionnez une section pour l&apos;éditer.

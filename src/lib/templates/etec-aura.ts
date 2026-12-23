@@ -240,7 +240,7 @@ export function templateEtecAura(data: LandingPageData): string {
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">${thumbsHTML}</div>
       </div>
       <div>
-        <span style="display:inline-block;background:${C.accentLight};color:${C.accent};font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;font-family:'DM Sans',sans-serif;letter-spacing:.06em;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</span>
+        <span style="display:inline-block;background:${C.accentLight};color:${C.accent};font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;font-family:'DM Sans',sans-serif;letter-spacing:.06em;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium'}</span>
         <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:${C.text};margin-bottom:12px;">${data.product_name}</h1>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
           <span style="color:${C.gold};font-size:14px;letter-spacing:3px;">★★★★★</span>

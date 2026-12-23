@@ -72,7 +72,7 @@ export function templateEtecSage(data: LandingPageData): string {
   // ── Features alternées ──
   const featData = [
     {
-      label: data.features?.[0]?.title || data.unique_mechanism || 'Composition',
+      label: data.features?.[0]?.title || data.unique_mechanism?.name || 'Composition',
       title: data.benefits[0] || `${data.product_name} — Une sélection rigoureuse`,
       desc:  data.subtitle || `Chaque composant de ${data.product_name} est soigneusement sélectionné pour sa qualité.`,
       img:   imgs[0],
@@ -133,7 +133,7 @@ export function templateEtecSage(data: LandingPageData): string {
       </div>
       <p style="font-size:14px;color:${C.muted};line-height:1.85;margin-bottom:20px;font-family:'DM Sans',sans-serif;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:34px;height:34px;border-radius:50%;background:${C.accentLight};color:${C.accent};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;">${r.name[0]}</div>
+        <div style="width:34px;height:34px;border-radius:50%;background:${C.accentLight};color:${C.accent};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:700;color:${C.text};font-family:'DM Sans',sans-serif;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'DM Sans',sans-serif;">${r.date}</p>
@@ -207,7 +207,7 @@ export function templateEtecSage(data: LandingPageData): string {
     <!-- Info droite -->
     <div>
       <!-- Label niche -->
-      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};margin-bottom:14px;font-family:'DM Sans',sans-serif;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</p>
+      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};margin-bottom:14px;font-family:'DM Sans',sans-serif;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium'}</p>
 
       <!-- H1 DM Sans 800 -->
       <h1 class="h1-sage" style="font-family:'DM Sans',sans-serif;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:${C.text};margin-bottom:12px;">${data.product_name}</h1>

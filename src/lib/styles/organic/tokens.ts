@@ -16,8 +16,8 @@ export const organicTokens: StyleTokens = {
     star:    '#D4A017',   // or naturel / miel
   },
   fonts: {
-    heading: '"DM Serif Display", Georgia, serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'DM Serif Display', Georgia, serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '128px', sectionMobile: '64px', card: '32px', gap: '24px' },
   radius:  { card: '16px', button: '999px', image: '12px' },

@@ -16,8 +16,8 @@ export const softTokens: StyleTokens = {
     star:    '#F59E0B',
   },
   fonts: {
-    heading: '"Cormorant Garamond", Georgia, serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'Cormorant Garamond', Georgia, serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: {
     section:       '128px',

@@ -17,8 +17,8 @@ export const editorialTokens: StyleTokens = {
   },
   fonts: {
     // Tiempos Headline (Klim) = propriétaire — swap par Playfair Display (Google Fonts)
-    heading: '"Playfair Display", "Times New Roman", serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'Playfair Display', 'Times New Roman', serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '160px', sectionMobile: '80px', card: '40px', gap: '32px' },
   radius:  { card: '0px', button: '0px', image: '0px' },

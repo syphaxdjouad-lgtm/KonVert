@@ -46,11 +46,6 @@ export function renderBrandManifesto(data: V3PageData, tokens: StyleTokens): str
         color:${tokens.colors.text};margin:0 0 24px;font-weight:400;line-height:1.1
       ">${escapeHtml(m.headline)}</h2>
       <ul style="list-style:none;padding:0;margin:0">${pillars}</ul>
-      <button style="
-        margin-top:40px;background:${tokens.colors.text};color:${tokens.colors.surface};
-        padding:16px 32px;border:0;border-radius:${tokens.radius.button};
-        font-family:${tokens.fonts.body};font-size:15px;cursor:pointer
-      ">${escapeHtml(t(lang, 'manifesto.cta'))}</button>
     </div>
   </div>
 </section>`.trim()

@@ -16,8 +16,8 @@ export const minimalMonoTokens: StyleTokens = {
     star:    '#78350F',   // brun-or sombre, cohérent avec le noir mono
   },
   fonts: {
-    heading: '"Inter", system-ui, sans-serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'Inter', system-ui, sans-serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '120px', sectionMobile: '64px', card: '32px', gap: '24px' },
   radius:  { card: '4px', button: '4px', image: '4px' },

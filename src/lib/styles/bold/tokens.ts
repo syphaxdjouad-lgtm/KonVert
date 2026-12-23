@@ -17,8 +17,8 @@ export const boldTokens: StyleTokens = {
   },
   fonts: {
     // PP Neue Machina (Pangram) = propriétaire — swap par Space Grotesk (Google Fonts)
-    heading: '"Space Grotesk", "Arial Black", sans-serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'Space Grotesk', 'Arial Black', sans-serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '120px', sectionMobile: '60px', card: '32px', gap: '20px' },
   radius:  { card: '20px', button: '999px', image: '20px' },

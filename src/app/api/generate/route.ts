@@ -8,6 +8,7 @@ import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
 import { renderPageV3 } from '@/lib/sections-v3/render-page'
 import { buildV3SectionOrder } from './section-order'
+import { STYLE_IDS } from '@/lib/styles'
 import { suggestStyle } from '@/lib/styles/auto-pick'
 import { autoPickTone } from '@/lib/ai/auto-pick-tone'
 import { generateV3Copy } from '@/lib/ai/deepseek-v3'
@@ -31,6 +32,8 @@ const GENERATION_DEADLINE_MS = 85_000
 
 export async function POST(req: NextRequest) {
   const deadlineMs = Date.now() + GENERATION_DEADLINE_MS
+  // Set once the credit is taken: gives it back, at most once per request.
+  let refundCredit: () => Promise<void> = async () => {}
   try {
     const body = await req.json().catch(() => ({}))
 
@@ -54,6 +57,11 @@ export async function POST(req: NextRequest) {
         { error: `Trop de générations simultanées. Réessaie dans ${retryAfter}s.` },
         { status: 429, headers: { 'Retry-After': String(retryAfter) } }
       )
+    }
+
+    // Refused before the credit is taken: an unknown style cannot be rendered.
+    if (body.engine === 'v3' && body.styleId != null && !STYLE_IDS.includes(body.styleId)) {
+      return NextResponse.json({ error: 'Style de page inconnu' }, { status: 400 })
     }
 
     // Vérification et incrément atomique du quota via fonction SQL (FOR UPDATE)
@@ -81,7 +89,10 @@ export async function POST(req: NextRequest) {
     // Sans ça, un timeout DeepSeek consomme 1 page sans rien produire.
     // Si le rollback lui-même échoue, on remonte à Sentry — sans alerte, le
     // quota du user reste perdu définitivement et il viendra réclamer au support.
+    let refunded = false
     const rollbackQuota = async () => {
+      if (refunded) return
+      refunded = true
       try {
         // Idem check_and_increment_quota : appel via service_role
         // (migration 20260531_grants_hardening).
@@ -99,6 +110,7 @@ export async function POST(req: NextRequest) {
         })
       }
     }
+    refundCredit = rollbackQuota
 
     if (body.url) {
       // Mode scraping réel depuis une URL — anti-SSRF via whitelist e-commerce
@@ -398,6 +410,9 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (err) {
+    // Whatever failed (generation, data assembly, rendering), nothing was
+    // delivered: the credit goes back.
+    await refundCredit()
     const message = err instanceof Error ? err.message : 'Erreur inconnue'
     const stack = err instanceof Error ? (err.stack || '').split('\n').slice(0, 6).join(' | ') : ''
     console.error('[/api/generate]', message, stack)

@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import { stripe } from '@/lib/stripe'
 import { revalidatePath } from 'next/cache'
+import { getAppUrl } from '@/lib/env'
+import { authCallbackUrl, PASSWORD_PATH } from '@/lib/auth/recovery'
 
 const supabaseAdmin = createAdmin(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -35,7 +37,7 @@ export async function sendPasswordReset() {
   if (!user?.email) return { error: 'Email introuvable' }
 
   const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings`,
+    redirectTo: authCallbackUrl(getAppUrl(), PASSWORD_PATH),
   })
 
   if (error) return { error: 'Erreur envoi email' }

@@ -12,12 +12,10 @@ import { readUtmCookie } from '@/lib/analytics/utm'
 import { pixels } from '@/lib/tracking/pixels'
 import { readJson } from '@/lib/http/read-json'
 import { translateAuthError } from '@/lib/supabase/auth-errors'
+import { authCallbackUrl, MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/auth/recovery'
+import { rememberPendingNext } from '@/lib/auth/pending-next'
 import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
-// Aligné sur la règle Supabase Auth du projet et le message weak_password
-// de auth-errors.ts (8 caractères). À changer ensemble si la règle évolue.
-const MIN_PASSWORD_LENGTH = 8
-const PASSWORD_TOO_SHORT = `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`
 
 function SignupContent() {
   const router = useRouter()
@@ -88,7 +86,7 @@ function SignupContent() {
     // Le lien de confirmation passe par /auth/callback (échange du code côté
     // serveur + email de bienvenue unique) puis redirige vers `next`.
     const nextPath = planValid ? `/pricing?${redirectParams.toString()}` : '/dashboard'
-    const emailRedirectTo = `${origin}/auth/callback?${new URLSearchParams({ next: nextPath }).toString()}`
+    const emailRedirectTo = authCallbackUrl(origin, nextPath)
 
     const { data, error: authError } = await supabase.auth.signUp({
       email,
@@ -155,6 +153,7 @@ function SignupContent() {
     }
 
     // Pas de session → Supabase a envoyé un email de confirmation.
+    rememberPendingNext(email, nextPath)
     // On affiche l'écran d'attente au lieu de rediriger sur dashboard sans auth.
     setPendingConfirm(true)
     setLoading(false)

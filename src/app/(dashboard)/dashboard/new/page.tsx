@@ -24,12 +24,15 @@ import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
+import { buyUrlError, normalizeBuyUrl, suggestBuyUrl } from '@/lib/pages/buy-link'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _Palette = Palette
 
 const BuilderLoader = dynamic(() => import('@/components/builder/BuilderLoader'), { ssr: false })
 const EditorRoot    = dynamic(() => import('@/components/editor/EditorRoot'),     { ssr: false })
+
+const NEW_EDITOR = process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true'
 
 type Mode = 'wizard' | 'generating' | 'editor'
 type InputMode = 'url' | 'manual'
@@ -393,6 +396,11 @@ function NewPageInner() {
     price: '', original_price: '', cta: 'Commander maintenant',
   })
 
+  // Lien d'achat : page de paiement ou fiche produit de la boutique du client,
+  // cible de tous les boutons d'achat. Facultatif ici, obligatoire pour
+  // exporter ou publier. Jamais prérempli avec l'URL source.
+  const [buyUrl, setBuyUrl] = useState('')
+
   // Step 2 — Photos produit
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([])
 
@@ -500,7 +508,7 @@ function NewPageInner() {
         return
       }
       const d = draft.data as {
-        step?: number; inputMode?: InputMode; url?: string; manual?: typeof manual
+        step?: number; inputMode?: InputMode; url?: string; manual?: typeof manual; buyUrl?: string
         uploadedPhotos?: string[]; ugcVideos?: string[]; ugcLinks?: string[]
         beforePhotos?: string[]; afterPhotos?: string[]
         selectedStyle?: string; selectedTone?: string; platform?: string; resultLang?: string
@@ -509,6 +517,7 @@ function NewPageInner() {
       if (d.inputMode) setInputMode(d.inputMode)
       if (typeof d.url === 'string') setUrl(d.url)
       if (d.manual) setManual(d.manual)
+      if (typeof d.buyUrl === 'string') setBuyUrl(d.buyUrl)
       if (Array.isArray(d.uploadedPhotos)) setUploadedPhotos(d.uploadedPhotos)
       if (Array.isArray(d.ugcVideos)) setUgcVideos(d.ugcVideos)
       if (Array.isArray(d.ugcLinks)) setUgcLinks(d.ugcLinks)
@@ -533,7 +542,7 @@ function NewPageInner() {
     if (step >= 8) return
     try {
       const data = {
-        step, inputMode, url, manual,
+        step, inputMode, url, manual, buyUrl,
         uploadedPhotos, ugcVideos, ugcLinks,
         beforePhotos, afterPhotos,
         selectedStyle, selectedTone, platform, resultLang,
@@ -541,7 +550,7 @@ function NewPageInner() {
       localStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify({ ts: Date.now(), data }))
     } catch { /* quota dépassé / private mode — silencieux */ }
   }, [
-    mode, step, inputMode, url, manual,
+    mode, step, inputMode, url, manual, buyUrl,
     uploadedPhotos, ugcVideos, ugcLinks,
     beforePhotos, afterPhotos,
     selectedStyle, selectedTone, platform, resultLang,
@@ -607,6 +616,7 @@ function NewPageInner() {
             cta:            json.cta || 'Commander maintenant',
           })
           setLandingData(json)
+          setBuyUrl(json.buy_url || '')
           if (json.images?.length) setUploadedPhotos(json.images)
           // Le slug du template est stocke dans json_content._template_slug
           // (template_id en DB est un UUID FK qui reste null pour l'instant)
@@ -749,6 +759,7 @@ function NewPageInner() {
     track.newPageWizardCompleted()
     track.generateStarted('dashboard')
     const startedAt = Date.now()
+    const safeBuyUrl = normalizeBuyUrl(buyUrl)
     // Style effectivement utilisé pour cette génération. Par défaut = ce que
     // l'user a dans le wizard (styleChosenExplicitly=true, ou fallback si la
     // suggestion ne trouve rien) — réassigné plus bas si une suggestion auto
@@ -926,7 +937,10 @@ function NewPageInner() {
       // product_type qui est un check legacy (V3 n'a pas la notion de "themed").
       if (json.engine === 'v3') {
         const v3Html = json.html as string
-        const v3Data = json.data as { product?: { title?: string }; images?: string[] } | null
+        const v3Data = {
+          ...(json.data as { product?: { title?: string }; images?: string[] } | null),
+          ...(safeBuyUrl ? { buy_url: safeBuyUrl } : {}),
+        }
         setHtml(v3Html)
         setLandingData(v3Data as unknown as LandingPageData)
         const v3Title = v3Data?.product?.title || 'Nouvelle page'
@@ -974,7 +988,7 @@ function NewPageInner() {
         return
       }
 
-      const data: LandingPageData = json.data
+      const data: LandingPageData = { ...json.data, ...(safeBuyUrl ? { buy_url: safeBuyUrl } : {}) }
 
       // Mismatch produit ↔ template : si le template sélectionné est "themed"
       // (skincare, jewelry, tech…) et qu'on détecte un type différent dans le
@@ -1159,6 +1173,16 @@ function NewPageInner() {
     }
   }
 
+  // Export direct de l'ancien éditeur : mêmes blocages que la liste des pages.
+  async function prepareExport(rawHtml: string): Promise<string | null> {
+    const { renderPageForExport } = await import('@/lib/pages/export-page')
+    const json_content = buildPageJsonContent({ landingData, templateSlug: selectedStyle, soloAccent })
+    const exported = renderPageForExport({ html_content: rawHtml, json_content })
+    if (exported.ok) return exported.html
+    setError(exported.message)
+    return null
+  }
+
   // Note : changeTemplate (switch de template inline post-génération) était
   // définie mais jamais appelée depuis aucun élément UI — supprimée comme code
   // mort. Si un sélecteur de template inline était prévu, à réintroduire avec
@@ -1197,6 +1221,24 @@ function NewPageInner() {
             />
           </div>
           <div className="flex items-center gap-2">
+            {/* Ancien éditeur : seul endroit où saisir le lien d'achat (le nouvel
+                éditeur a son panneau Produit). */}
+            {!NEW_EDITOR && (
+              <input
+                type="url"
+                aria-label="Lien d'achat"
+                aria-invalid={!!buyUrlError(buyUrl)}
+                title={buyUrlError(buyUrl) ?? 'Page de ta boutique où mènent les boutons d’achat'}
+                value={buyUrl}
+                onChange={e => {
+                  setBuyUrl(e.target.value)
+                  setLandingData(d => (d ? { ...d, buy_url: normalizeBuyUrl(e.target.value) ?? '' } : d))
+                }}
+                placeholder="Lien d'achat https://…"
+                className="w-28 sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
+                style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : '#E3E3E8', color: '#1a1a2e' }}
+              />
+            )}
             {/* Bouton Publier */}
             {stores.length > 0 && pageId && (
               <div className="relative">
@@ -1245,7 +1287,7 @@ function NewPageInner() {
           </div>
         </div>
         <div className="flex-1 overflow-hidden">
-          {process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true' ? (
+          {NEW_EDITOR ? (
             <EditorRoot
               jsonContent={
                 landingData
@@ -1264,7 +1306,7 @@ function NewPageInner() {
               saving={saving}
             />
           ) : (
-            <BuilderLoader html={html} onSave={savePage} />
+            <BuilderLoader html={html} onSave={savePage} prepareExport={prepareExport} />
           )}
         </div>
         {error && (
@@ -1362,8 +1404,9 @@ function NewPageInner() {
 
   // ── Wizard ──
   const STEP_LABELS = ['Source', 'Photos', 'Vidéos', 'Avant/Après', 'Style', 'Plateforme', 'Langue', 'Lancer']
+  const suggestedBuyUrl = inputMode === 'url' ? suggestBuyUrl(url, stores.map(st => st.store_url)) : null
   const canProceed  = step === 1
-    ? (inputMode === 'url' ? isValidHttpUrl(url) : manual.product_name.trim().length > 0)
+    ? (inputMode === 'url' ? isValidHttpUrl(url) : manual.product_name.trim().length > 0) && !buyUrlError(buyUrl)
     : true
 
   const progressPct = ((step - 1) / 7) * 100
@@ -1485,6 +1528,38 @@ function NewPageInner() {
                 ))}
               </div>
             )}
+
+            {/* Lien d'achat — cible de tous les boutons d'achat de la page */}
+            <div className="mt-5">
+              <label htmlFor="wizard-buy-url" className="block text-[13px] font-bold mb-1.5" style={{ color: '#1a1a2e' }}>
+                Lien d&apos;achat <span className="font-medium" style={{ color: '#8b8b9e' }}>(obligatoire pour publier, modifiable plus tard)</span>
+              </label>
+              <input
+                id="wizard-buy-url"
+                type="url"
+                inputMode="url"
+                value={buyUrl}
+                onChange={e => setBuyUrl(e.target.value)}
+                aria-invalid={!!buyUrlError(buyUrl)}
+                aria-describedby="wizard-buy-url-help"
+                placeholder="https://ta-boutique.com/products/ton-produit"
+                className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none transition-all"
+                style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : buyUrl ? '#7c3aed' : '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
+              />
+              <p id="wizard-buy-url-help" className="text-[12px] mt-1.5" style={{ color: buyUrlError(buyUrl) ? '#dc2626' : '#8b8b9e' }}>
+                {buyUrlError(buyUrl) ?? 'La page de TA boutique où le client paie. Tous les boutons d’achat y mèneront.'}
+              </p>
+              {suggestedBuyUrl && suggestedBuyUrl !== buyUrl && (
+                <button
+                  type="button"
+                  onClick={() => setBuyUrl(suggestedBuyUrl)}
+                  className="text-[12px] font-bold mt-1 underline text-left"
+                  style={{ color: '#7c3aed' }}
+                >
+                  Utiliser la page de ma boutique
+                </button>
+              )}
+            </div>
           </div>
         )}
 

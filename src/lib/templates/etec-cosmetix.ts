@@ -147,10 +147,10 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
 
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:12px;">
-        <button class="cx-btn" style="width:100%;text-align:center;">
+        <button data-cta class="cx-btn" style="width:100%;text-align:center;">
           ${data.cta || trans(lang, 'cta.addToCart')}
         </button>
-        <button class="cx-btn-outline" style="width:100%;text-align:center;">
+        <button data-cta class="cx-btn-outline" style="width:100%;text-align:center;">
           ${trans(lang, 'cta.buyNow')}
         </button>
       </div>
@@ -258,7 +258,7 @@ ${renderRichSections(data, withNativeFaq(COSMETIX_THEME, data))}
     <h2 style="font-family:'Playfair Display',serif;font-size:38px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
     ${data.price ? `<p style="font-size:48px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
+    <button data-cta style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;letter-spacing:0.03em;">Formule naturelle · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>
 </section>

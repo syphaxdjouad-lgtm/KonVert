@@ -1119,7 +1119,7 @@ button{font-family:inherit}
     <a class="fpls-nav-link" href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'legacy.competitorComparison.eyebrow')}</a>
     <a class="fpls-nav-link" href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
   </div>
-  <a class="fpls-nav-cta" href="javascript:void(0)" onclick="event.preventDefault()">Commander</a>
+  <a data-cta class="fpls-nav-cta" href="javascript:void(0)" onclick="event.preventDefault()">Commander</a>
 </nav>
 
 <!-- HERO -->
@@ -1150,7 +1150,7 @@ button{font-family:inherit}
       ${prices.percent > 0 ? `<span class="fpls-price-badge">-${prices.percent}%</span>` : ''}
     </div>
     ${benefitsList.length > 0 ? `<ul class="fpls-hero-benefits">${benefitsHTML}</ul>` : ''}
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">
       ${ICON_BOLT} ${ctaText}
     </a>
     <div class="fpls-urgency"${exampleAttr(!data.urgency)}>
@@ -1247,7 +1247,7 @@ ${faqs.length > 0 ? `<!-- FAQ ACCORDION -->
   <div class="fpls-final-cta-inner fpls-fade">
     <h2>Prêt à passer au niveau supérieur ?</h2>
     <p>${trans(lang, 'bespoke.pulse.finalTrustSentence')}</p>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn" style="margin:0 auto">
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn" style="margin:0 auto">
       ${ICON_BOLT} ${ctaText}
     </a>
     <div class="fpls-final-trust">

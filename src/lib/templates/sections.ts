@@ -911,7 +911,7 @@ ${mq('fp', `.fp-wrap{padding:60px 20px!important;}`)}
   <div style="max-width:680px;margin:0 auto;text-align:center;">
     <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:${t.textMuted};text-transform:uppercase;margin-bottom:16px;">${trans(lang, 'legacy.finalPitch.eyebrow')}</p>
     <p style="font-size:20px;color:${t.text};line-height:1.75;margin:0 0 40px 0;font-weight:400;">${d.final_pitch}</p>
-    <a href="#buy" style="display:inline-flex;align-items:center;gap:10px;background:${t.primary};color:#fff;padding:18px 40px;border-radius:100px;font-size:16px;font-weight:800;text-decoration:none;letter-spacing:0.01em;">
+    <a data-cta href="#buy" style="display:inline-flex;align-items:center;gap:10px;background:${t.primary};color:#fff;padding:18px 40px;border-radius:100px;font-size:16px;font-weight:800;text-decoration:none;letter-spacing:0.01em;">
       ${d.cta ?? trans(lang, 'cta.orderNow')}
       ${arrowIcon}
     </a>

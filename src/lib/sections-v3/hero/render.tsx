@@ -203,7 +203,7 @@ export function renderHero(data: V3PageData, tokens: StyleTokens): string {
       ${product.price
         ? `<div style="font-size:24px;font-weight:600;margin:0 0 16px">${escapeHtml(product.price)}</div>`
         : ''}
-      <button id="main-cta" style="
+      <button id="main-cta" data-cta style="
         margin-top:8px;
         background:${tokens.colors.text};color:${tokens.colors.surface};
         padding:18px 40px;border:0;border-radius:${tokens.radius.button};

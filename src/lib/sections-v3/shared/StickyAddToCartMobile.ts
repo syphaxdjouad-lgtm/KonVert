@@ -358,6 +358,7 @@ ${signalBanner}
 
     <!-- CTA Button -->
     <button
+      data-cta
       id="kvt-sticky-cta-btn"
       type="button"
       onclick="

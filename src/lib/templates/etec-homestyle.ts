@@ -133,7 +133,7 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
       </ul>
 
       <div style="display:flex;gap:12px;">
-        <button class="hs-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
+        <button data-cta class="hs-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
         <button class="hs-btn-outline" style="flex:1;text-align:center;">Voir en 3D</button>
       </div>
 
@@ -243,7 +243,7 @@ ${renderRichSections(data, withNativeFaq(HOMESTYLE_THEME, data))}
     <h2 style="font-family:'Lora',serif;font-size:38px;font-weight:600;color:#FAF7F2;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(250,247,242,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
+    <button data-cta style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(250,247,242,0.3);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears'), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
   </div>
 </section>

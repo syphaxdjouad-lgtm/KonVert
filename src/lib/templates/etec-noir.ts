@@ -202,8 +202,8 @@ body{font-family:'Space Grotesk',sans-serif;background:#000000;color:#ffffff;}
       </div>
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px;">
-        <button class="noir-cta-main" style="width:100%;font-size:15px;padding:17px 36px;">${data.cta || trans(lang, 'cta.addToCart')}</button>
-        <button class="noir-cta-ghost" style="width:100%;">${trans(lang, 'cta.buyNow')}</button>
+        <button data-cta class="noir-cta-main" style="width:100%;font-size:15px;padding:17px 36px;">${data.cta || trans(lang, 'cta.addToCart')}</button>
+        <button data-cta class="noir-cta-ghost" style="width:100%;">${trans(lang, 'cta.buyNow')}</button>
       </div>
       <!-- Trust signals -->
       <div style="display:flex;flex-direction:column;gap:0;">
@@ -311,7 +311,7 @@ ${renderRichSections(data, withNativeFaq(NOIR_THEME, data))}
     <h2 style="font-size:52px;font-weight:700;color:#000000;letter-spacing:-0.03em;margin-bottom:16px;line-height:1.05;">${data.headline}</h2>
     <p style="font-size:16px;color:rgba(0,0,0,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-size:60px;font-weight:700;color:#000000;margin-bottom:36px;letter-spacing:-0.03em;line-height:1;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#000000;color:#ffffff;border:none;border-radius:3px;padding:20px 60px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:opacity .2s ease,transform .2s ease;" onmouseover="this.style.opacity='0.85';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">${data.cta || trans(lang, 'cta.orderNow')}</button>
+    <button data-cta style="background:#000000;color:#ffffff;border:none;border-radius:3px;padding:20px 60px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.04em;transition:opacity .2s ease,transform .2s ease;" onmouseover="this.style.opacity='0.85';this.style.transform='translateY(-1px)'" onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:11px;color:rgba(0,0,0,0.4);margin-top:20px;letter-spacing:0.04em;text-transform:uppercase;">${[trans(lang, 'trust.expressShipping'), trans(lang, 'hero.securePayment'), trans(lang, 'trust.satisfiedOrRefunded')].join(' · ')}</p>
   </div>
 </section>

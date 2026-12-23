@@ -542,7 +542,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
     <span class="hero-badgeb">${data.hero_badges?.[0] || productName.split(' ')[0]}</span>
     <h1 class="hero-h1b">${data.headline || _('hero_fallback_headline')}</h1>
     <p class="hero-subtitleb">${data.subtitle || _('hero_fallback_subtitle')}</p>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="hero-ctab">${data.cta || _('hero_fallback_cta')} &rarr;</a>
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="hero-ctab">${data.cta || _('hero_fallback_cta')} &rarr;</a>
   </div>
   <div class="hero-imgb">
     <div class="hero-img-wrapb">
@@ -615,7 +615,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-s">00</span><span class="timer-labelb">${_('sale_secs')}</span></div>
       </div>
       <img class="sale-imgb" src="${imgs[2]}" alt="${productName}" loading="lazy" width="320" height="320"/>
-      <a href="javascript:void(0)" onclick="event.preventDefault()" class="sale-ctab">${_('sale_shop')} &rarr;</a>
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="sale-ctab">${_('sale_shop')} &rarr;</a>
     </aside>
   </div>
 </section>

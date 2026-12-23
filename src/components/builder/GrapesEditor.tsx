@@ -7,12 +7,14 @@ import Leadmeter from '@/components/dashboard/Leadmeter'
 
 interface Props {
   html: string
-  onSave?: (html: string, json: object) => void
+  onSave?: (html: string, json: object) => void | Promise<void>
+  /** HTML prêt à télécharger, ou null si l'export est bloqué. */
+  prepareExport?: (html: string) => Promise<string | null>
 }
 
 type Device = 'desktop' | 'tablet' | 'mobile'
 
-export default function GrapesEditor({ html, onSave }: Props) {
+export default function GrapesEditor({ html, onSave, prepareExport }: Props) {
   const editorRef    = useRef<HTMLDivElement>(null)
   const gjsRef       = useRef<GrapesEditorInstance | null>(null)
   const debounceRef  = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -107,34 +109,33 @@ export default function GrapesEditor({ html, onSave }: Props) {
     else dm.select('Mobile')
   }, [device])
 
+  // Le préfixe exact sert à reconnaître une page retouchée ici (isGrapesHtml).
+  function currentHtml(editor: GrapesEditorInstance): string {
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"/><style>${editor.getCss()}</style></head><body>${editor.getHtml()}</body></html>`
+  }
+
   /* ─── Sauvegarder ─── */
-  function handleSave() {
+  async function handleSave() {
     if (!gjsRef.current || !onSave) return
     setSaving(true)
-    const exportHtml = gjsRef.current.getHtml()
-    const css        = gjsRef.current.getCss()
-    const json       = gjsRef.current.getComponents()
-    const fullHtml   = `<!DOCTYPE html><html><head><meta charset="UTF-8"/><style>${css}</style></head><body>${exportHtml}</body></html>`
-    onSave(fullHtml, json)
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    try {
+      await onSave(currentHtml(gjsRef.current), gjsRef.current.getComponents())
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch {
+      // Message affiché par la page : ne pas annoncer « Sauvegardé ».
+    } finally {
+      setSaving(false)
+    }
   }
 
   /* ─── Export HTML ─── */
-  function handleExport() {
+  async function handleExport() {
     if (!gjsRef.current) return
-    const exportHtml = gjsRef.current.getHtml()
-    const css        = gjsRef.current.getCss()
-    const full = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<style>${css}</style>
-</head>
-<body>${exportHtml}</body>
-</html>`
+    const raw = currentHtml(gjsRef.current)
+    const ready = prepareExport ? await prepareExport(raw) : raw
+    if (ready == null) return
+    const full = ready.replace('<meta charset="UTF-8"/>', '<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>')
     const blob = new Blob([full], { type: 'text/html' })
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')

@@ -141,7 +141,7 @@ body{font-family:'DM Sans',sans-serif;background:#FDFBF7;color:#2E2A39;}
 
       <!-- CTAs -->
       <div style="display:flex;gap:12px;">
-        <button class="pr-btn" style="flex:1;text-align:center;">
+        <button data-cta class="pr-btn" style="flex:1;text-align:center;">
           ${data.cta || trans(lang, 'cta.addToCart')}
         </button>
         <button class="pr-btn-ghost" style="flex:1;text-align:center;">
@@ -273,7 +273,7 @@ ${renderRichSections(data, withNativeFaq(PRESTIGE_THEME, data))}
     <h2 style="font-family:'DM Serif Display',serif;font-size:40px;color:#FDFBF7;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(253,251,247,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'DM Serif Display',serif;font-size:52px;color:#FDFBF7;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button class="pr-btn" style="font-size:14px;padding:20px 56px;">${data.cta || 'Acquérir maintenant'}</button>
+    <button data-cta class="pr-btn" style="font-size:14px;padding:20px 56px;">${data.cta || 'Acquérir maintenant'}</button>
     <p style="font-size:11px;color:rgba(253,251,247,0.3);margin-top:24px;letter-spacing:0.06em;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears'), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
   </div>
 </section>

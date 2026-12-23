@@ -1050,7 +1050,7 @@ export function templateEtecNatural(data: LandingPageData): string {
       </ul>` : ''}
       ` : ''}
 
-      <a href="#final-cta" class="nat-cta-primary">
+      <a data-cta href="#final-cta" class="nat-cta-primary">
         ${ctaText} ${ICO.arrow_r}
       </a>
       <a href="#story" class="nat-cta-secondary">
@@ -1230,7 +1230,7 @@ export function templateEtecNatural(data: LandingPageData): string {
     <h2 class="nat-final-h2" id="nat-final-h2">${data.headline}</h2>
     <p class="nat-final-sub">${data.subtitle}</p>
     ${price ? `<p class="nat-final-price">${formatPrice(price, data.language)}</p>` : ''}
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="nat-btn-outlined">
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="nat-btn-outlined">
       ${trans(lang, 'natural.final_cta')} ${ICO.arrow_r}
     </a>
     <p class="nat-final-note">${trans(lang, 'natural.final_sub')}</p>

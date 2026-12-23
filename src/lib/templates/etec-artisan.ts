@@ -134,8 +134,8 @@ body{font-family:'Jost',sans-serif;background:#FBF3ED;color:#111;}
       </ul>
 
       <div style="display:flex;gap:12px;">
-        <button class="ar-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
-        <button class="ar-btn-outline" style="flex:1;text-align:center;">Offrir</button>
+        <button data-cta class="ar-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
+        <button data-cta class="ar-btn-outline" style="flex:1;text-align:center;">Offrir</button>
       </div>
 
       <div style="display:flex;gap:20px;margin-top:24px;padding-top:18px;border-top:1px solid #EDE6DC;">
@@ -244,7 +244,7 @@ ${renderRichSections(data, withNativeFaq(ARTISAN_THEME, data))}
     <h2 style="font-family:'Crimson Text',serif;font-size:40px;font-weight:700;color:#FBF3ED;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(251,243,237,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'Crimson Text',serif;font-size:48px;font-weight:700;color:#FF871D;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button class="ar-btn" style="font-size:15px;padding:18px 52px;">${data.cta || 'Adopter maintenant'}</button>
+    <button data-cta class="ar-btn" style="font-size:15px;padding:18px 52px;">${data.cta || 'Adopter maintenant'}</button>
     <p style="font-size:12px;color:rgba(251,243,237,0.3);margin-top:20px;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered')].join(' · ')}</p>
   </div>
 </section>

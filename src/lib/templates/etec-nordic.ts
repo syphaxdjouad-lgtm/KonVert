@@ -86,7 +86,7 @@ export function templateEtecNordic(data: LandingPageData): string {
       <div class="ov-nd" style="position:absolute;inset:0;background:rgba(26,26,26,.58);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity .25s;">
         <span style="color:#fff;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;text-align:center;padding:0 16px;">${colNames[i]}</span>
         <span style="color:${C.sand};font-family:'Manrope',sans-serif;font-size:12px;">${colPrices[i]}</span>
-        <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;font-family:'Manrope',sans-serif;font-size:11px;font-weight:500;letter-spacing:.1em;padding:7px 20px;text-decoration:none;">Add</a>
+        <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;font-family:'Manrope',sans-serif;font-size:11px;font-weight:500;letter-spacing:.1em;padding:7px 20px;text-decoration:none;">Add</a>
       </div>
     </div>`).join('')
 
@@ -183,7 +183,7 @@ export function templateEtecNordic(data: LandingPageData): string {
   <div class="nav-links-nd" style="display:flex;align-items:center;gap:36px;">
     ${['Objects','Living','Stories','About'].map(l => `<a href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;color:${C.muted};letter-spacing:.15em;text-transform:uppercase;transition:color .2s;" onmouseover="this.style.color='${C.text}'" onmouseout="this.style.color='${C.muted}'">${l}</a>`).join('')}
   </div>
-  <a class="nav-cta-nd" href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};border:1px solid ${C.accent};padding:9px 20px;flex-shrink:0;transition:background .2s,color .2s;" onmouseover="this.style.background='${C.accent}';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${ctaText}</a>
+  <a data-cta class="nav-cta-nd" href="javascript:void(0)" onclick="event.preventDefault()" style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:${C.accent};border:1px solid ${C.accent};padding:9px 20px;flex-shrink:0;transition:background .2s,color .2s;" onmouseover="this.style.background='${C.accent}';this.style.color='#fff'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${ctaText}</a>
 </nav>
 
 <!-- HERO -->
@@ -193,7 +193,7 @@ export function templateEtecNordic(data: LandingPageData): string {
     <div style="display:inline-flex;align-items:center;gap:8px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:${C.accentWarm};margin-bottom:28px;"><span style="display:block;width:20px;height:1px;background:${C.accentWarm};"></span>Slow Design · Made to Last</div>
     <h1 class="hero-h1-nd" style="font-family:'Fraunces',serif;font-size:68px;font-weight:400;line-height:1.05;letter-spacing:-.02em;color:${C.text};margin-bottom:24px;">Objects That Tell<br>Your Story</h1>
     <p style="font-family:'Manrope',sans-serif;font-size:15px;color:${C.muted};line-height:1.75;max-width:340px;margin-bottom:40px;">${subtitle}</p>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:${C.accent};color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:14px 32px;transition:opacity .2s;" onmouseover="this.style.opacity='.82'" onmouseout="this.style.opacity='1'">${ctaText}</a>
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:${C.accent};color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:14px 32px;transition:opacity .2s;" onmouseover="this.style.opacity='.82'" onmouseout="this.style.opacity='1'">${ctaText}</a>
   </div>
   <div class="hero-right-nd" style="flex:0 0 60%;position:relative;overflow:hidden;">
     <img src="${imgAt(0)}" alt="${productName}" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;"/>
@@ -237,7 +237,7 @@ export function templateEtecNordic(data: LandingPageData): string {
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;">${materialsHTML}</div>
       <p style="font-family:'Manrope',sans-serif;font-size:14px;color:${C.muted};line-height:1.8;margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid ${C.border};">${subtitle}</p>
       ${urgency ? `<p style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;color:${C.accentWarm};letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px;">${urgency}</p>` : ''}
-      <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:16px 32px;margin-bottom:10px;transition:opacity .2s;" onmouseover="this.style.opacity='.82'" onmouseout="this.style.opacity='1'">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:16px 32px;margin-bottom:10px;transition:opacity .2s;" onmouseover="this.style.opacity='.82'" onmouseout="this.style.opacity='1'">${ctaText}</a>
       <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.text};font-family:'Manrope',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:14px 32px;border:1px solid ${C.border};margin-bottom:24px;transition:border-color .2s,color .2s;" onmouseover="this.style.borderColor='${C.accent}';this.style.color='${C.accent}'" onmouseout="this.style.borderColor='${C.border}';this.style.color='${C.text}'">Save for later</a>
       <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:6px;color:${C.muted};"><span style="color:${C.accentWarm};">${ico.truck(14)}</span><span style="font-family:'Manrope',sans-serif;font-size:11px;">${trans(lang, 'trust.freeShippingOffered')}</span></div>

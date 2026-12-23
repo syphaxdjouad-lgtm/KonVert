@@ -451,7 +451,10 @@ function PageActions({ page, title, onDelete }: { page: Page; title: string; onD
             const { renderPageForExport } = await import('@/lib/pages/export-page')
             const exported = renderPageForExport(page)
             if (!exported.ok) {
-              window.alert(exported.message)
+              const focus = exported.code === 'BUY_URL_MISSING' ? 'buy_url' : 'price'
+              if (window.confirm(`${exported.message}\n\nOuvrir ce champ maintenant ?`)) {
+                window.location.href = `/dashboard/new?page_id=${page.id}&focus=${focus}`
+              }
               return
             }
             const blob = new Blob([exported.html], { type: 'text/html' })

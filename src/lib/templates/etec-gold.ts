@@ -237,7 +237,7 @@ export function templateEtecGold(data: LandingPageData): string {
 
       <!-- CTA principal — outline doré, background transparent avec hover ──
            Comportement hover simulé via onmouseover/onmouseout -->
-      <a href="javascript:void(0)" onclick="event.preventDefault()"
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()"
         onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}';"
         onmouseout="this.style.background='transparent';this.style.color='${C.accent}';"
         style="display:block;text-align:center;background:transparent;color:${C.accent};padding:17px 32px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:12px;letter-spacing:.1em;text-transform:uppercase;font-family:'Montserrat',sans-serif;border:2px solid ${C.accent};transition:all .25s;"
@@ -403,7 +403,7 @@ ${renderRichSections(data, withNativeFaq(GOLD_THEME, data))}
   <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:40px;font-weight:600;color:${C.text};letter-spacing:-.01em;margin-bottom:18px;line-height:1.2;">${data.headline || 'L\'excellence mérite votre attention'}</h2>
   <p style="color:${C.muted};font-size:15px;margin-bottom:16px;max-width:480px;margin-left:auto;margin-right:auto;font-family:'Montserrat',sans-serif;line-height:1.85;">${data.subtitle || ''}</p>
   ${data.urgency ? `<p style="color:${C.accent};font-size:13px;font-weight:600;margin-bottom:40px;font-family:'Montserrat',sans-serif;letter-spacing:.04em;">${data.urgency}</p>` : '<div style="margin-bottom:40px;"></div>'}
-  <a href="javascript:void(0)" onclick="event.preventDefault()"
+  <a data-cta href="javascript:void(0)" onclick="event.preventDefault()"
     onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}';"
     onmouseout="this.style.background='transparent';this.style.color='${C.accent}';"
     style="display:inline-block;background:transparent;color:${C.accent};padding:18px 56px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif;letter-spacing:.1em;text-transform:uppercase;border:2px solid ${C.accent};transition:all .25s;"

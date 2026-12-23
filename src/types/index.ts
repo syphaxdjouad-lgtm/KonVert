@@ -101,6 +101,9 @@ export interface LandingPageData {
   product_name: string
   price?: string
   original_price?: string
+  // Page où mènent tous les boutons d'achat (https). Obligatoire pour exporter
+  // ou publier (cf lib/pages/export-page.ts), jamais prérempli avec la source.
+  buy_url?: string
   images?: string[]
   // ISO code (fr, en, es…) utilisé pour <html lang="..."> dans les templates.
   // Sans ça, une page EN/ES/AR garde lang="fr" → mauvais signal SEO + a11y.

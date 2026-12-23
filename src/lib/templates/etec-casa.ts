@@ -337,7 +337,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.about')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Shop Now</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Shop Now</a>
 </nav>
 
 <section class="hero">
@@ -352,7 +352,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     </div>
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
-      <a href="javascript:void(0)" class="btn-main">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" class="btn-main">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-sec">View Details</a>
     </div>
   </div>
@@ -399,7 +399,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Shipping and return terms at checkout</p>
-      <button class="add-btn">${ctaText}</button>
+      <button data-cta class="add-btn">${ctaText}</button>
       <button class="sec-btn">Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
@@ -450,7 +450,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
           <span class="bundle-price">${priceHtml(prices)}</span>
           ${prices.originalPrice ? `<span class="bundle-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         </div>
-        <button class="bundle-btn outline">Add to Cart</button>
+        <button data-cta class="bundle-btn outline">Add to Cart</button>
       </div>
       <div class="bundle-card featured">
         <div class="bundle-badge">Best Value</div>
@@ -459,7 +459,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div>
           <span class="bundle-price">${priceHtml(prices)}</span>${prices.price ? ' / pièce' : ''}
         </div>
-        <button class="bundle-btn">Get the Duo</button>
+        <button data-cta class="bundle-btn">Get the Duo</button>
       </div>
     </div>
   </div>

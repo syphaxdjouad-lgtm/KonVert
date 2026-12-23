@@ -144,10 +144,10 @@ ${data.urgency ? `<!-- URGENCY BANNER -->
 
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:12px;">
-        <button class="blue-btn-primary" style="width:100%;justify-content:center;font-size:16px;padding:18px 32px;">
+        <button data-cta class="blue-btn-primary" style="width:100%;justify-content:center;font-size:16px;padding:18px 32px;">
           ${data.cta || trans(lang, 'cta.addToCart')} →
         </button>
-        <button class="blue-btn-secondary" style="width:100%;justify-content:center;">
+        <button data-cta class="blue-btn-secondary" style="width:100%;justify-content:center;">
           ${trans(lang, 'cta.buyNow')}
         </button>
       </div>
@@ -192,7 +192,7 @@ ${renderRichSections(data, withNativeFaq(BLUE_THEME, data))}
     <h2 style="font-size:36px;font-weight:900;color:#fff;letter-spacing:-0.03em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:16px;color:rgba(255,255,255,0.8);margin-bottom:32px;">${data.subtitle}</p>
     ${priceLabel ? `<p style="font-size:48px;font-weight:900;color:#fff;margin-bottom:32px;">${priceLabel}</p>` : ''}
-    <button style="background:#fff;color:#0055D4;border:none;border-radius:12px;padding:18px 48px;font-family:'Inter',sans-serif;font-size:17px;font-weight:800;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')} →</button>
+    <button data-cta style="background:#fff;color:#0055D4;border:none;border-radius:12px;padding:18px 48px;font-family:'Inter',sans-serif;font-size:17px;font-weight:800;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')} →</button>
     <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:16px;">${trans(lang, 'hero.securePayment')}</p>
   </div>
 </section>

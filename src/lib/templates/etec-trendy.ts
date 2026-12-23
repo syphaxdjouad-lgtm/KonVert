@@ -147,10 +147,10 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
       <!-- CTAs -->
       <div style="display:flex;gap:12px;margin-bottom:12px;">
-        <button class="tr-btn" style="flex:1;text-align:center;">
+        <button data-cta class="tr-btn" style="flex:1;text-align:center;">
           ${data.cta || trans(lang, 'cta.addToCart')}
         </button>
-        <button class="tr-btn-alt" style="flex:1;text-align:center;">
+        <button data-cta class="tr-btn-alt" style="flex:1;text-align:center;">
           Acheter now
         </button>
       </div>
@@ -260,7 +260,7 @@ ${renderRichSections(data, withNativeFaq(TRENDY_THEME, data))}
     <h2 style="font-family:'Oswald',sans-serif;font-size:40px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
     ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#f50381;color:#fff;border:none;border-radius:4px;padding:18px 52px;font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || 'Shopper maintenant'}</button>
+    <button data-cta style="background:#f50381;color:#fff;border:none;border-radius:4px;padding:18px 52px;font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || 'Shopper maintenant'}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.expressHours'), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
   </div>
 </section>

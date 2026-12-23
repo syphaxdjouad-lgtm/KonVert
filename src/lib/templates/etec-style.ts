@@ -966,7 +966,7 @@ export function templateEtecStyle(data: LandingPageData): string {
           <h1 class="hero-left-title">${data.product_name || brandName}</h1>
           <p class="hero-left-sub">${data.subtitle || heroHeadline}</p>
           <div class="hero-btns">
-            <a href="#styles" class="btn-pill-white">
+            <a data-cta href="#styles" class="btn-pill-white">
               ${ctaText}
             </a>
             <a href="#contact" class="btn-text-link">
@@ -1001,7 +1001,7 @@ export function templateEtecStyle(data: LandingPageData): string {
         ${priceBadge}
 
         <div class="hero-right-actions">
-          <a href="#styles" class="btn-pill-dark">${ctaText}</a>
+          <a data-cta href="#styles" class="btn-pill-dark">${ctaText}</a>
           ${membersHTML}
         </div>
 
@@ -1111,7 +1111,7 @@ export function templateEtecStyle(data: LandingPageData): string {
       <div id="contact">
         <p class="footer-col-title">${trans(lang, 'bespoke.nav.contact')}</p>
         <ul class="footer-links" role="list">
-          <li><a href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'style.footer_order')}</a></li>
+          <li><a data-cta href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'style.footer_order')}</a></li>
           <li><a href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'style.footer_instagram')}</a></li>
           <li><a href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'style.footer_support')}</a></li>
         </ul>

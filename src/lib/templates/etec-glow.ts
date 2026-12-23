@@ -146,10 +146,10 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="gl-btn" style="width:100%;text-align:center;font-size:16px;padding:18px;">
+        <button data-cta class="gl-btn" style="width:100%;text-align:center;font-size:16px;padding:18px;">
           ${data.cta || trans(lang, 'cta.addToCart')} ✨
         </button>
-        <button class="gl-btn-soft" style="width:100%;text-align:center;">
+        <button data-cta class="gl-btn-soft" style="width:100%;text-align:center;">
           Offrir en cadeau
         </button>
       </div>
@@ -254,7 +254,7 @@ ${renderRichSections(data, withNativeFaq(GLOW_THEME, data))}
     <h2 style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.75);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
     ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#fff;color:#EF4A65;border:none;border-radius:15px;padding:20px 56px;font-family:'Nunito Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${data.cta || 'Révéler mon éclat'} ✨</button>
+    <button data-cta style="background:#fff;color:#EF4A65;border:none;border-radius:15px;padding:20px 56px;font-family:'Nunito Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${data.cta || 'Révéler mon éclat'} ✨</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">Clean beauty · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>
 </section>

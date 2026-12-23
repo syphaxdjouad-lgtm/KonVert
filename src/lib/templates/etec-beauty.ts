@@ -259,7 +259,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
       <p style="font-size:16px;color:${C.muted};line-height:1.75;max-width:420px;margin-bottom:36px;font-family:'DM Sans',sans-serif;">${data.subtitle || `Découvrez ${data.product_name} — des résultats visibles, une formule d'exception.`}</p>
 
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <button class="btn-orange">
+        <button data-cta class="btn-orange">
           Buy Now &nbsp;|&nbsp; ${price}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
@@ -420,7 +420,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
           <div style="padding:20px 24px 24px;">
             <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600;color:${C.text};margin-bottom:6px;">${card.title}</h3>
             <p style="font-size:13px;color:${C.muted};line-height:1.7;font-family:'DM Sans',sans-serif;margin-bottom:14px;">${card.desc}</p>
-            <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:13px;font-weight:700;color:${C.orange};font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:gap .2s;" onmouseover="this.style.gap='10px'" onmouseout="this.style.gap='6px'">
+            <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:13px;font-weight:700;color:${C.orange};font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:gap .2s;" onmouseover="this.style.gap='10px'" onmouseout="this.style.gap='6px'">
               Order Now
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>

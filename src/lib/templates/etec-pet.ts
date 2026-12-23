@@ -351,7 +351,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
     <a class="nav-link" href="javascript:void(0)">Sizes</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.faqShort')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Shop Now 🐾</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Shop Now 🐾</a>
 </nav>
 
 <div class="announce">
@@ -369,7 +369,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 12,000+ happy pets</span>
     </div>
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
-    <a href="javascript:void(0)" class="hero-cta">${ctaText}</a>
+    <a data-cta href="javascript:void(0)" class="hero-cta">${ctaText}</a>
   </div>
   <div class="hero-right">
     <img id="kvt-hero-img-etec-pet" src="${img(0)}" alt="${productName}" class="hero-img">
@@ -430,7 +430,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
           <button class="qty-btn" onclick="changeQty(1)">${ICON_PLUS}</button>
         </div>
       </div>
-      <button class="add-btn">${ctaText}</button>
+      <button data-cta class="add-btn">${ctaText}</button>
       <button class="wish-btn">${ICON_HEART} Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
@@ -485,7 +485,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 <div class="cta-section">
   <h2 class="cta-title">Your pet is waiting. 🐾</h2>
   <p class="cta-sub">Join 12,000+ pet parents who made the switch.</p>
-  <a href="javascript:void(0)" class="cta-btn">${ctaText}</a>
+  <a data-cta href="javascript:void(0)" class="cta-btn">${ctaText}</a>
 </div>
 
 <footer class="footer">

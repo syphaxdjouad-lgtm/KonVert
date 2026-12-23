@@ -1,7 +1,8 @@
 import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
 import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
-import { PRICE_MISSING_LABEL } from '@/lib/utils/price'
-import { renderStoredPage, type StoredPage } from './render-stored-page'
+import { PRICE_MISSING_LABEL, toAmount } from '@/lib/utils/price'
+import { applyBuyLink, countBuyButtons, markBuyButtons, normalizeBuyUrl } from './buy-link'
+import { isGrapesHtml, renderStoredPage, storedPageMode, type StoredPage } from './render-stored-page'
 
 // Sortie finale d'une page (export HTML, push Shopify / WooCommerce / YouCan,
 // aperçu public) : aucune trace de l'éditeur ne doit partir chez le client
@@ -48,21 +49,60 @@ export function hasMissingPrice(html: string): boolean {
 }
 
 export const PRICE_MISSING_EXPORT_ERROR =
-  'Renseigne le prix du produit dans l’éditeur avant d’exporter ou de publier cette page : elle affiche encore « Prix à compléter ».'
+  'Renseigne le prix du produit dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page.'
+
+export const BUY_URL_MISSING_EXPORT_ERROR =
+  'Ajoute le lien d’achat dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page : sans lui, ses boutons d’achat ne mènent nulle part.'
+
+export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING'
 
 export type ExportResult =
   | { ok: true; html: string }
-  | { ok: false; code: 'PRICE_MISSING'; message: string }
+  | { ok: false; code: ExportBlockCode; message: string }
+
+type SellableJson = {
+  price?: string | null
+  cta?: string
+  buy_url?: unknown
+  copy?: unknown
+  product?: { price?: string | null }
+}
+
+function sellableJson(page: StoredPage): SellableJson | null {
+  const json = page.json_content
+  return json && typeof json === 'object' && !Array.isArray(json) ? (json as SellableJson) : null
+}
+
+/**
+ * true si le prix manque dans les données : la plupart des gabarits masquent
+ * alors le bloc prix, sans repère visible. Une page retouchée dans l'ancien
+ * éditeur porte son prix dans le HTML : seul le repère affiché compte.
+ */
+function hasNoPriceData(page: StoredPage, json: SellableJson | null): boolean {
+  if (!json || isGrapesHtml(page.html_content)) return false
+  const amount = toAmount(json.copy ? json.product?.price : json.price)
+  return amount == null || amount <= 0
+}
 
 /**
  * HTML prêt à partir chez le client. Bloque (au lieu de masquer) une page
- * sans prix : une fiche produit publiée sans prix, ou avec un prix barré
- * seul, induirait l'acheteur en erreur — le client doit le renseigner.
+ * sans prix ou sans lien d'achat : elle ne permettrait pas de vendre.
  */
 export function renderPageForExport(page: StoredPage): ExportResult {
-  const html = renderStoredPage(page)
-  if (hasMissingPrice(html)) {
+  const json = sellableJson(page)
+  const rendered = renderStoredPage(page)
+  if (hasMissingPrice(rendered) || hasNoPriceData(page, json)) {
     return { ok: false, code: 'PRICE_MISSING', message: PRICE_MISSING_EXPORT_ERROR }
   }
-  return { ok: true, html: stripEditorMarkup(html) }
+  // Page non re-rendue (ancien éditeur) : boutons reconnus à leur libellé.
+  const html = storedPageMode(page) === 'rerender' ? rendered : markBuyButtons(rendered, json?.cta)
+  const buyUrl = normalizeBuyUrl(json?.buy_url)
+  if (!buyUrl) {
+    const { inert, linked } = countBuyButtons(html)
+    // Boutons déjà reliés à la main dans l'ancien éditeur : rien à compléter.
+    if (inert > 0 || linked === 0) {
+      return { ok: false, code: 'BUY_URL_MISSING', message: BUY_URL_MISSING_EXPORT_ERROR }
+    }
+  }
+  return { ok: true, html: stripEditorMarkup(applyBuyLink(html, buyUrl)) }
 }

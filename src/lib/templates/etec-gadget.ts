@@ -316,7 +316,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'legacy.competitorComparison.eyebrow')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Order Now</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Order Now</a>
 </nav>
 
 <div class="announce">
@@ -335,7 +335,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     </div>
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
-      <a href="javascript:void(0)" class="btn-primary">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" class="btn-primary">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-secondary">See Full Specs</a>
     </div>
   </div>
@@ -382,7 +382,7 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
         ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
-      <button class="add-btn">${ctaText}</button>
+      <button data-cta class="add-btn">${ctaText}</button>
       <div class="trust-badges">
         <div class="trust-badge">${ICON_TRUCK} Shipping costs at checkout</div>
         <div class="trust-badge">${ICON_SHIELD} Legal warranty</div>
@@ -413,7 +413,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 <div class="cta-strip">
   <h2>Ready to upgrade?</h2>
   <p>Join 200,000+ customers who made the switch. Secure payment, legal warranty, return terms shown at checkout.</p>
-  <a href="javascript:void(0)">${ctaText}</a>
+  <a data-cta href="javascript:void(0)">${ctaText}</a>
 </div>
 
 <footer class="footer">

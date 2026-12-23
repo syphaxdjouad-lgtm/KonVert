@@ -17,9 +17,11 @@ const GrapesEditor = dynamic(() => import('./GrapesEditor'), {
 
 interface Props {
   html: string
-  onSave?: (html: string, json: object) => void
+  onSave?: (html: string, json: object) => void | Promise<void>
+  /** HTML prêt à télécharger, ou null si l'export est bloqué. */
+  prepareExport?: (html: string) => Promise<string | null>
 }
 
-export default function BuilderLoader({ html, onSave }: Props) {
-  return <GrapesEditor html={html} onSave={onSave} />
+export default function BuilderLoader({ html, onSave, prepareExport }: Props) {
+  return <GrapesEditor html={html} onSave={onSave} prepareExport={prepareExport} />
 }

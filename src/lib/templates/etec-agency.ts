@@ -67,7 +67,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#33
 <p style="font-size:15px;color:#94A3B8;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
 <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">${data.price ? `<span style="font-size:36px;font-weight:700;color:#1E293B;">${formatPrice(data.price, data.language)}</span>` : ''}${data.original_price ? `<span style="font-size:18px;color:#CBD5E1;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}</div>
 <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">${benefits.map(b => `<li style="display:flex;align-items:center;gap:10px;"><span style="color:#334FB4;font-size:14px;font-weight:700;">✓</span><span style="font-size:14px;color:#64748B;">${b}</span></li>`).join('')}</ul>
-<div style="display:flex;gap:12px;"><button class="ag-btn" style="flex:1;text-align:center;">${data.cta || 'Commander'}</button><button class="ag-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.cta.learnMore')}</button></div>
+<div style="display:flex;gap:12px;"><button data-cta class="ag-btn" style="flex:1;text-align:center;">${data.cta || 'Commander'}</button><button class="ag-btn-alt" style="flex:1;text-align:center;">${trans(lang, 'bespoke.cta.learnMore')}</button></div>
 <div style="display:flex;gap:24px;margin-top:24px;padding-top:18px;border-top:1px solid #E2E8F0;"><span style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:5px;">${ico.truck(14)} ${trans(lang, 'trust.offeredShort')}</span><span style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:5px;">${ico.lock(14)} ${trans(lang, 'trust.securedShort')}</span><span style="font-size:11px;color:#94A3B8;display:flex;align-items:center;gap:5px;">${ico.shield(14)} ${trans(lang, 'trust.guaranteedShort')}</span></div>
 </div></div></section>
 <section style="padding:80px 24px;background:#F1F5F9;"><div style="max-width:1100px;margin:0 auto;">
@@ -93,7 +93,7 @@ ${savePct > 0 ? `<div style="position:absolute;top:20px;left:20px;background:#33
 <h2 style="font-family:'Poppins',sans-serif;font-size:38px;font-weight:700;color:#fff;margin-bottom:16px;">${data.headline}</h2>
 <p style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:36px;">${data.subtitle}</p>
 ${data.price ? `<p style="font-size:48px;font-weight:700;color:#334FB4;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-<button style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || 'Démarrer maintenant'}</button>
+<button data-cta style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;">${data.cta || 'Démarrer maintenant'}</button>
 <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:20px;">${[trans(lang, 'trust.satisfactionGuaranteed'), trans(lang, 'trust.dedicatedSupport'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
 </div></section>
 <!-- ═══ SECTIONS DYNAMIQUES (story / social_proof / comparison / testimonials / bonuses / guarantee) ═══ -->

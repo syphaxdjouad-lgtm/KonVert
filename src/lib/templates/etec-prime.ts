@@ -471,7 +471,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.faqShort')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Get Started →</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Get Started →</a>
 </nav>
 
 <!-- TICKER -->
@@ -502,7 +502,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div style="height:16px"></div>
     <div class="hero-cta">
-      <a href="javascript:void(0)" class="hero-btn">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" class="hero-btn">${ctaText}</a>
       <p class="hero-sub">Secure checkout · Cancel anytime · Legal warranty</p>
     </div>
   </div>
@@ -588,7 +588,7 @@ export function templateEtecPrime(data: LandingPageData): string {
         </div>
       </div>
 
-      <button class="add-btn">Add to Cart${prices.price ? ` — ${prices.price}` : ''}</button>
+      <button data-cta class="add-btn">Add to Cart${prices.price ? ` — ${prices.price}` : ''}</button>
       <button class="wishlist-btn">${ICON_HEART} Save to Wishlist</button>
 
       <div class="trust-row">
@@ -674,7 +674,7 @@ ${faqItems.length > 0 ? `<section class="faq-section">
   <div class="final-inner">
     <h2 class="final-title">Ready to feel <span>extraordinary?</span></h2>
     <p class="final-sub">${data.final_pitch || `Rejoignez des milliers de personnes qui ont fait de ${productName} leur routine quotidienne. Votre meilleur vous commence ici.`}</p>
-    <a href="javascript:void(0)" class="final-btn">${ctaText}</a>
+    <a data-cta href="javascript:void(0)" class="final-btn">${ctaText}</a>
     <p class="final-note">Secure checkout · Legal warranty · Cancel anytime</p>
   </div>
 </section>

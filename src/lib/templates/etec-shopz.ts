@@ -504,8 +504,8 @@ export function templateEtecShopz(data: LandingPageData): string {
         <button class="size-btn" onclick="selectSize(this,'${t('size_xxlarge', lang)}')">${t('size_xxl', lang)}</button>
       </div>
 
-      <button class="btn-cart" onclick="addToCart(this)">${ICON_PLUS} ${ctaText}</button>
-      <button class="btn-buy">${t('btn_buy', lang)}</button>
+      <button data-cta class="btn-cart" onclick="addToCart(this)">${ICON_PLUS} ${ctaText}</button>
+      <button data-cta class="btn-buy">${t('btn_buy', lang)}</button>
 
       <div class="product-actions">
         <button class="action-btn">${ICON_CHAT}<span>${t('btn_chat', lang)}</span></button>

@@ -23,6 +23,7 @@ export const mockLandingDataFull: LandingPageData = {
   product_name: 'Sérum Renaissance',
   price: '49',
   original_price: '79',
+  buy_url: 'https://ma-boutique.fr/products/serum',
   images: [
     'https://cdn.shopify.com/serum-1.jpg',
     'https://cdn.shopify.com/serum-2.jpg',

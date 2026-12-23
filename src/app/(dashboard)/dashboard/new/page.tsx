@@ -461,6 +461,11 @@ function NewPageInner() {
   // Step 8 — Récap + lancement
   const [title,       setTitle]       = useState('')
   const [html,        setHtml]        = useState('')
+  // HTML brut de la page ouverte : ce que l'éditeur doit garder à l'identique.
+  const [storedHtml, setStoredHtml] = useState<string | null>(null)
+  // Page ouverte sans gabarit connu : ne pas lui attribuer celui du wizard.
+  const [unknownStyle, setUnknownStyle] = useState(false)
+  const pageStyle = unknownStyle ? null : selectedStyle
   const [landingData, setLandingData] = useState<LandingPageData | null>(null)
   const [error,       setError]       = useState<string | null>(null)
   // Warning non-bloquant : affiché quand le scrape a réussi en mode dégradé
@@ -646,8 +651,10 @@ function NewPageInner() {
           // déjà résolu par la suggestion auto lors du generate() précédent).
           if (slug) { setSelectedStyle(slug); styleChosenExplicitly.current = true }
         }
+        setUnknownStyle(!(json as { _template_slug?: string } | null)?._template_slug)
         if (data.title) setTitle(decodeHtmlEntities(data.title))
         if (data.html_content) {
+          setStoredHtml(data.html_content)
           // Page existante : même rendu que l'export et la publication (moteur
           // actuel, ou HTML stocké mis à niveau) — pas l'HTML figé de l'époque.
           const stored = { html_content: data.html_content, json_content: data.json_content }
@@ -785,6 +792,8 @@ function NewPageInner() {
     const newTarget = newPageTarget()
     setTarget(newTarget)
     setPageId(null)
+    setStoredHtml(null)
+    setUnknownStyle(false)
     const productKey = inputMode === 'url' ? url : manual.product_name
     const used = usedPhotosRef.current
     const photos = used && used.product !== productKey
@@ -1132,7 +1141,7 @@ function NewPageInner() {
       // dans json_content._template_slug pour la réouverture (cf F5).
       // editorJson (éditeur sections) porte _editor_state : sections masquées,
       // ordre, réglages. Sans lui, le rechargement les perdait.
-      const json_content = buildPageJsonContent({ editorJson, landingData, templateSlug: selectedStyle, soloAccent })
+      const json_content = buildPageJsonContent({ editorJson, landingData, templateSlug: pageStyle, soloAccent })
       const id = await savePageRow(
         createClient(),
         target,
@@ -1152,7 +1161,7 @@ function NewPageInner() {
   // Export direct de l'ancien éditeur : mêmes blocages que la liste des pages.
   async function prepareExport(rawHtml: string): Promise<string | null> {
     const { renderPageForExport } = await import('@/lib/pages/export-page')
-    const json_content = buildPageJsonContent({ landingData, templateSlug: selectedStyle, soloAccent })
+    const json_content = buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent })
     const exported = renderPageForExport({ html_content: rawHtml, json_content })
     if (exported.ok) return exported.html
     setError(exported.message)
@@ -1222,7 +1231,7 @@ function NewPageInner() {
                 value={buyUrl}
                 onChange={e => {
                   setBuyUrl(e.target.value)
-                  setLandingData(d => (d ? { ...d, buy_url: normalizeBuyUrl(e.target.value) ?? '' } : d))
+                  setLandingData(d => ({ ...d, buy_url: normalizeBuyUrl(e.target.value) ?? '' } as LandingPageData))
                 }}
                 placeholder="Lien d'achat https://…"
                 className="w-28 sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
@@ -1282,13 +1291,13 @@ function NewPageInner() {
                 landingData
                   ? {
                       ...landingData,
-                      _template_slug: selectedStyle,
+                      ...(pageStyle ? { _template_slug: pageStyle } : {}),
                       ...(selectedStyle === 'etec-solo' && soloAccent ? { _solo_accent: soloAccent } : {}),
                     }
                   : undefined
               }
               defaultTemplateId={selectedStyle}
-              staticHtml={html}
+              staticHtml={storedHtml ?? html}
               onSave={async (savedHtml, jsonForDb, options) => {
                 await savePage(savedHtml, options, jsonForDb)
               }}

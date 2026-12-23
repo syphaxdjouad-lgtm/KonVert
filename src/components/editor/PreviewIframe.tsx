@@ -5,7 +5,7 @@ import { useEditorStore, buildJsonForDb } from './store'
 import { renderTemplate } from '@/lib/templates'
 import { upgradeLegacyHtml } from '@/lib/pages/upgrade-legacy-html'
 import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
-import { renderStoredPage } from '@/lib/pages/render-stored-page'
+import { keepStoredHtml, renderStoredPage } from '@/lib/pages/render-stored-page'
 import type { LandingPageData } from '@/types'
 import { withExampleBadges } from '@/lib/templates/example-marker'
 import { withPromiseFlags } from '@/lib/templates/promise-marker'
@@ -118,6 +118,7 @@ export default function PreviewIframe() {
   // buildJsonForDb, comme à la sauvegarde) — sans ça l'aperçu les ignorait.
   const sectionData = useEditorStore(s => s.sectionData)
   const device = useEditorStore(s => s.device)
+  const frozen = useEditorStore(s => s.frozen)
   const staticHtml = useEditorStore(s => s.staticHtml)
   const selectedSectionId = useEditorStore(s => s.selectedSectionId)
   const setSelectedSection = useEditorStore(s => s.setSelectedSection)
@@ -138,14 +139,20 @@ export default function PreviewIframe() {
   // Compute render inputs — memoized to debounce only real changes
   // C2 : visualSettings inclus pour re-render quand on tweak padding/bg/align
   const renderInputs = useMemo(() => ({
-    templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, staticHtml,
-  }), [templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, staticHtml])
+    templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, frozen, staticHtml,
+  }), [templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, frozen, staticHtml])
 
   useEffect(() => {
     if (!templateId) return
 
     const json = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
     const v3 = isV3Style(templateId)
+
+    // Page figée : son HTML, tel qu'il sera exporté.
+    if (frozen && staticHtml) {
+      setSrcdoc(withPromiseFlags(withExampleBadges(keepStoredHtml({ html_content: staticHtml, json_content: json }))))
+      return
+    }
 
     // ─── Page V3 trop ancienne pour être re-rendue : HTML stocké ───────────
     // 1er essai : staticHtml du store (passé via EditorRoot prop après generate)

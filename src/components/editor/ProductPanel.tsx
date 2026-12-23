@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getNestedValue, PRODUCT_PANEL_ID, useEditorStore } from './store'
 import { productPaths, type ProductFieldId } from './editors/product'
-import { isV3Style } from '@/lib/pages/v3-page'
 import { textFieldActs } from './editors/effective-fields'
 import { TextField, TextAreaField, SelectField } from './fields'
 import { buyUrlError, normalizeBuyUrl } from '@/lib/pages/buy-link'
 import { CURRENCY_OPTIONS, currencyDecimals, normalizeCurrency } from '@/lib/price/currency'
 import { parsePrice } from '@/lib/price/parse-price'
 import { toAmount } from '@/lib/utils/price'
+
+export const FROZEN_NOTICE =
+  'Cette page a été retouchée ou vient d’une ancienne version. Pour ne rien perdre, son contenu reste tel quel : seuls son titre et le lien d’achat se modifient ici. Pour changer le reste, génère-la de nouveau.'
 
 interface DraftFieldProps {
   label: string
@@ -69,7 +71,7 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
   const landingData = useEditorStore(s => s.landingData)
   const edits = useEditorStore(s => s.sectionData[PRODUCT_PANEL_ID])
   const updateSectionField = useEditorStore(s => s.updateSectionField)
-  const sectionCount = useEditorStore(s => s.sectionOrder.length)
+  const frozen = useEditorStore(s => s.frozen)
   const paths = productPaths(templateId)
 
   const read = (id: ProductFieldId): string => {
@@ -102,9 +104,6 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
   const commitPrice = (id: 'price' | 'original_price') => (draft: string) =>
     write(id, priceError(currency)(draft) ? '' : parsePrice(draft, currency) ?? '')
 
-  // Page V3 qui ne peut pas être re-rendue : seul le lien d'achat s'applique
-  // (posé à l'export), les autres champs resteraient sans effet.
-  const frozen = isV3Style(templateId) && sectionCount === 0
   const buyUrlField = (
     <DraftField
       label="Lien d’achat"
@@ -121,7 +120,7 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
     return (
       <div style={{ padding: '16px' }}>
         <p style={{ fontSize: '13px', color: '#6F6A63', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Cette page vient d’une ancienne version : ses textes et son prix ne sont plus modifiables ici. Génère-la de nouveau pour les changer.
+          {FROZEN_NOTICE}
         </p>
         {buyUrlField}
       </div>

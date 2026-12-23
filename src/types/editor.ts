@@ -38,6 +38,8 @@ export interface EditorState {
   sectionOrder: SectionInstance[]
   visualSettings: VisualSettings
   globalStyles: GlobalStyles
+  /** Contenu gardé tel quel dans son HTML (cf isFrozenPage) : seuls titre et lien d'achat changent. */
+  frozen?: boolean
 }
 
 export type PanelMode = 'sections' | 'blocks' | 'styles' | 'settings'

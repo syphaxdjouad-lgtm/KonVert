@@ -213,7 +213,7 @@ describe('pages V3 (G-16)', () => {
     const { onSave } = open({ staticHtml: '<html><body><section>Origine</section></body></html>' }, v3)
     await tick(0)
     fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
-    expect(screen.getByText(/ancienne version/)).toBeTruthy()
+    expect(screen.getAllByText(/ancienne version/).length).toBeGreaterThan(0)
     expect(screen.queryByLabelText('Nom du produit')).toBeNull()
     fireEvent.change(screen.getByLabelText(/^Lien d’achat/), { target: { value: 'https://shop.example.com/new' } })
     await tick(3100)

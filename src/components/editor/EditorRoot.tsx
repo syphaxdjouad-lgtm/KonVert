@@ -4,12 +4,12 @@ import { useEffect, useCallback, useRef, useState } from 'react'
 import { useEditorStore, hydrateFromPage, buildJsonForDb } from './store'
 import type { SaveJson } from './store'
 // Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
-import { renderStoredPage } from '@/lib/pages/render-stored-page'
-import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
+import { rerenderPage } from '@/lib/pages/render-stored-page'
 import { renderPageForExport, type ExportBlockCode } from '@/lib/pages/export-page'
 import Fab from './Fab'
 import Panel from './Panel'
 import { PanelRight } from './PanelRight'
+import { FROZEN_NOTICE } from './ProductPanel'
 import PreviewIframe from './PreviewIframe'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import DeviceSwitcher, { DEVICES } from './DeviceSwitcher'
@@ -50,8 +50,8 @@ interface Props {
     _solo_accent?: string
   }
   defaultTemplateId?: string
-  // HTML stocké de la page. Pour une page V3, donne l'ordre de ses sections, ou
-  // sert tel quel si elle est trop ancienne pour être re-rendue.
+  // HTML stocké de la page, brut : gardé à l'identique si la page est figée
+  // (cf isFrozenPage), et donne l'ordre des sections d'une page V3.
   staticHtml?: string
   // `options.redirect` distingue l'origine de l'appel : bouton Sauvegarder
   // (redirect: true, comportement historique) vs auto-save silencieux
@@ -89,6 +89,7 @@ export default function EditorRoot({
   const sectionOrder = useEditorStore(s => s.sectionOrder)
   const visualSettings = useEditorStore(s => s.visualSettings)
   const globalStyles = useEditorStore(s => s.globalStyles)
+  const frozen = useEditorStore(s => s.frozen)
   const storeStaticHtml = useEditorStore(s => s.staticHtml)
   const panelOpen = useEditorStore(s => s.panelOpen)
   const setPanelOpen = useEditorStore(s => s.setPanelOpen)
@@ -113,6 +114,7 @@ export default function EditorRoot({
   const closePublish = useCallback(() => setPublishOpen(false), [])
   // Champ à compléter avant de publier (prix ou lien d'achat manquant).
   const [blocked, setBlocked] = useState<{ code: ExportBlockCode; message: string } | null>(null)
+  const [frozenSeen, setFrozenSeen] = useState(false)
   const [productFocus, setProductFocus] = useState<ProductFieldId | null>(initialFocus)
 
   function openProduct(focus: ProductFieldId | null) {
@@ -126,8 +128,8 @@ export default function EditorRoot({
 
   // Hydrate on mount only
   useEffect(() => {
-    if (jsonContent) {
-      const state = hydrateFromPage(jsonContent as LandingPageData & {
+    if (jsonContent || staticHtml) {
+      const state = hydrateFromPage((jsonContent ?? {}) as LandingPageData & {
         _template_slug?: string
         _editor_state?: {
           sectionOrder?: SectionInstance[]
@@ -224,18 +226,13 @@ export default function EditorRoot({
     }
   }
 
-  // HTML = rendu du JSON enregistré (textes modifiés inclus), même chemin que
-  // l'export et la publication. Page V3 trop ancienne pour être re-rendue :
-  // son HTML stocké.
-  function keptHtml(jsonForDb: object): string | null {
-    return isV3Style(templateId) && !v3Sections(jsonForDb) ? storeStaticHtml || staticHtml || '' : null
-  }
+  // HTML stocké d'une page figée, sinon null : la page se recalcule.
+  const keptHtml = frozen ? storeStaticHtml || staticHtml || null : null
 
+  // HTML = rendu du JSON enregistré (textes modifiés inclus), même chemin que
+  // l'export et la publication. Un rendu impossible lève : rien n'est écrit.
   function htmlFor(jsonForDb: object): string {
-    const html = keptHtml(jsonForDb)
-    if (html === null) return renderStoredPage({ html_content: null, json_content: jsonForDb })
-    if (!html) throw new Error('HTML de la page indisponible')
-    return html
+    return keptHtml ?? rerenderPage({ html_content: null, json_content: jsonForDb })
   }
 
   async function handleSave() {
@@ -258,8 +255,8 @@ export default function EditorRoot({
     setPanelOpen(false) // sur téléphone, un panneau ouvert cacherait le résultat
     // Prix ou lien manquant : le dire ici, avec le champ à remplir, plutôt
     // qu'après un aller-retour serveur.
-    const json = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
-    const check = renderPageForExport({ html_content: keptHtml(json), json_content: json })
+    const json = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, frozen })
+    const check = renderPageForExport({ html_content: keptHtml, json_content: json })
     if (!check.ok) {
       setBlocked({ code: check.code, message: check.message })
       return
@@ -561,6 +558,7 @@ export default function EditorRoot({
                 : 'Disponible dans l’administration de ta boutique.'}
             </EditorBanner>
           )}
+          {frozen && !frozenSeen && <EditorBanner tone="warning" onClose={() => setFrozenSeen(true)}>{FROZEN_NOTICE}</EditorBanner>}
           {warning && <EditorBanner tone="warning" onClose={onDismissWarning}>{warning}</EditorBanner>}
         </div>
 

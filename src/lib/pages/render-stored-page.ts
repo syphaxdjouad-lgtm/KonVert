@@ -46,6 +46,12 @@ function asJson(value: unknown): StoredJson | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as StoredJson) : null
 }
 
+// Données réduites au gabarit ou au lien d'achat (page enregistrée sans ses
+// données) : les re-rendre produirait une page vide.
+function hasContent(json: StoredJson): boolean {
+  return [json.product_name, json.headline].some((text) => typeof text === 'string' && text.trim() !== '')
+}
+
 /** Mode de rendu retenu pour une page (exposé pour les tests et le rapport). */
 export function storedPageMode(page: StoredPage): 'rerender' | 'upgrade' {
   const json = asJson(page.json_content)
@@ -54,7 +60,7 @@ export function storedPageMode(page: StoredPage): 'rerender' | 'upgrade' {
     return !isGrapesHtml(page.html_content) && v3Sections(json, page.html_content) ? 'rerender' : 'upgrade'
   }
   if (json._engine === 'v3') return 'upgrade'
-  if (!json._template_slug) return 'upgrade'
+  if (!json._template_slug || !hasContent(json)) return 'upgrade'
   // Pas d'HTML (sauvegarde de l'éditeur) : renderTemplate gère aussi les alias.
   if (!page.html_content) return 'rerender'
   if (!RERENDERABLE.has(json._template_slug)) return 'upgrade'
@@ -75,22 +81,50 @@ export function renderPageFromJson(json: StoredJson, slug: string): string {
   })
 }
 
-/** HTML à jour d'une page enregistrée. Ne lève jamais : au pire, HTML stocké. */
-export function renderStoredPage(page: StoredPage): string {
+const upgradeContext = (json: StoredJson | null) => ({
+  lang: json?.language,
+  images: Array.isArray(json?.images) ? json.images : undefined,
+  price: json?.price,
+  originalPrice: json?.original_price,
+  currency: json?.currency,
+})
+
+/** HTML recalculé depuis les données. Lève si la page ne peut pas l'être. */
+export function rerenderPage(page: StoredPage): string {
   const json = asJson(page.json_content)
-  const ctx = {
-    lang: json?.language,
-    images: Array.isArray(json?.images) ? json.images : undefined,
-    price: json?.price,
-    originalPrice: json?.original_price,
-    currency: json?.currency,
-  }
-  if (json && storedPageMode(page) === 'rerender') {
+  if (!json || storedPageMode(page) !== 'rerender') throw new Error('Page non re-rendable depuis ses données')
+  const html = renderV3Json(json, page.html_content) ?? renderPageFromJson(json, json._template_slug as string)
+  if (!html) throw new Error('Rendu vide')
+  return upgradeLegacyHtml(html, upgradeContext(json))
+}
+
+/** HTML stocké, mis à niveau sans être recalculé. */
+export function keepStoredHtml(page: StoredPage): string {
+  return upgradeLegacyHtml(page.html_content ?? '', upgradeContext(asJson(page.json_content)))
+}
+
+/** HTML à jour, et s'il vient des données (`rerendered`) ou du HTML stocké. */
+export function renderPage(page: StoredPage): { html: string; rerendered: boolean } {
+  if (storedPageMode(page) === 'rerender') {
     try {
-      return upgradeLegacyHtml(renderV3Json(json, page.html_content) ?? renderPageFromJson(json, json._template_slug as string), ctx)
+      return { html: rerenderPage(page), rerendered: true }
     } catch (err) {
-      console.error('[renderStoredPage] re-render failed, using stored HTML', err)
+      console.error('[renderPage] re-render failed, using stored HTML', err)
     }
   }
-  return upgradeLegacyHtml(page.html_content ?? '', ctx)
+  return { html: keepStoredHtml(page), rerendered: false }
+}
+
+/** HTML à jour d'une page enregistrée. Ne lève jamais : au pire, HTML stocké. */
+export function renderStoredPage(page: StoredPage): string {
+  return renderPage(page).html
+}
+
+/**
+ * Page dont le contenu ne vit que dans son HTML (retouchée dans l'ancien
+ * éditeur, trop ancienne, données absentes ou incomplètes) : la recalculer le
+ * perdrait. L'éditeur garde ce HTML et ne propose que le titre et le lien.
+ */
+export function isFrozenPage(page: StoredPage): boolean {
+  return !!page.html_content && !renderPage(page).rerendered
 }

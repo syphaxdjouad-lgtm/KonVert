@@ -5,6 +5,7 @@ import type { LandingPageData } from '@/types'
 import { DEFAULT_ORDER } from '@/lib/templates/sections'
 import type { SectionKey } from '@/lib/templates/sections'
 import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
+import { isFrozenPage } from '@/lib/pages/render-stored-page'
 import { fillEditedShapes } from './editors/shapes'
 
 // Edit form state for SubPanelEdit (C1 minimal)
@@ -58,8 +59,9 @@ interface EditorStore {
   selectedSectionId: string | null
   panelMode: PanelMode
   device: Device
-  // HTML stocké des pages V3 qui ne peuvent pas être re-rendues depuis leurs
-  // données (cf v3Sections). Set par EditorRoot via la prop staticHtml.
+  /** Page au contenu gardé tel quel dans son HTML (cf isFrozenPage). */
+  frozen: boolean
+  // HTML stocké, servi à l'identique pour ces pages. Set par EditorRoot.
   staticHtml: string
   setStaticHtml: (html: string) => void
   // v2 panel state
@@ -135,6 +137,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   selectedSectionId: null,
   panelMode: 'sections',
   device: 'desktop',
+  frozen: false,
   staticHtml: '',
   setStaticHtml: (html: string) => set({ staticHtml: html }),
   // v2 panel state
@@ -159,6 +162,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     sectionOrder: state.sectionOrder,
     visualSettings: state.visualSettings,
     globalStyles: state.globalStyles,
+    frozen: state.frozen ?? false,
     selectedSectionId: null,
     panelOpen: false,
     subPanelEditOpen: false,
@@ -328,6 +332,7 @@ export function buildJsonForDb(state: {
   visualSettings: VisualSettings
   globalStyles: GlobalStyles
   templateId: string
+  frozen?: boolean
 }): object {
   // Merge sectionData dans landingData via nested paths (ex: "features.0.title")
   // Copie profonde : sans elle, les chemins imbriqués modifiaient landingData.
@@ -340,6 +345,8 @@ export function buildJsonForDb(state: {
       edited.push(path)
     }
   }
+  // Données d'origine telles quelles : pas de gabarit ni d'ordre inventés.
+  if (state.frozen) return merged
   fillEditedShapes(merged, edited)
   return {
     ...merged,
@@ -455,8 +462,11 @@ export function hydrateFromPage(jsonContent: PageJsonContent, storedHtml?: strin
   // passé par buildJsonForDb — une fois présent, ce dernier prend priorité.
   const soloAccentFallback = jsonContent._solo_accent ? { accent: jsonContent._solo_accent } : {}
 
-  // Page V3 : ses propres sections. Aucune si elle ne peut pas être re-rendue
-  // (page trop ancienne) : l'éditeur garde alors son HTML.
+  if (isFrozenPage({ html_content: storedHtml ?? null, json_content: jsonContent })) {
+    return { templateId, landingData: jsonContent, sectionOrder: [], visualSettings: {}, globalStyles: {}, frozen: true }
+  }
+
+  // Page V3 : ses propres sections.
   if (isV3Style(templateId)) {
     return {
       templateId,

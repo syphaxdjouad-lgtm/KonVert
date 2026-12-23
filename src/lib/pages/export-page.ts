@@ -2,7 +2,7 @@ import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
 import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
 import { PRICE_MISSING_LABEL, toAmount } from '@/lib/utils/price'
 import { applyBuyLink, countBuyButtons, markBuyButtons, normalizeBuyUrl } from './buy-link'
-import { isGrapesHtml, renderStoredPage, storedPageMode, type StoredPage } from './render-stored-page'
+import { isGrapesHtml, renderPage, type StoredPage } from './render-stored-page'
 
 // Sortie finale d'une page (export HTML, push Shopify / WooCommerce / YouCan,
 // aperçu public) : aucune trace de l'éditeur ne doit partir chez le client
@@ -54,6 +54,9 @@ export const PRICE_MISSING_EXPORT_ERROR =
 export const BUY_URL_MISSING_EXPORT_ERROR =
   'Ajoute le lien d’achat dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page : sans lui, ses boutons d’achat ne mènent nulle part.'
 
+export const PRICE_MISSING_FROZEN_ERROR =
+  'Cette page n’affiche aucun prix, et son contenu ne peut plus être modifié ici. Génère-la de nouveau avant de l’exporter ou de la publier.'
+
 export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING'
 
 export type ExportResult =
@@ -74,13 +77,17 @@ function sellableJson(page: StoredPage): SellableJson | null {
   return json && typeof json === 'object' && !Array.isArray(json) ? (json as SellableJson) : null
 }
 
+// Montant affiché avec sa devise, dans un HTML conservé tel quel.
+const SHOWN_PRICE_RE = /\d\s*(?:\p{Sc}|&euro;|(?:EUR|USD|GBP|CHF|MAD|DZD|TND|DH|DT|DA)\b)|(?:\p{Sc}|&euro;)\s*\d/u
+
 /**
  * true si le prix manque dans les données : la plupart des gabarits masquent
  * alors le bloc prix, sans repère visible. Une page retouchée dans l'ancien
  * éditeur porte son prix dans le HTML : seul le repère affiché compte.
  */
-function hasNoPriceData(page: StoredPage, json: SellableJson | null): boolean {
+function hasNoPriceData(page: StoredPage, json: SellableJson | null, kept: string | null): boolean {
   if (!json || isGrapesHtml(page.html_content)) return false
+  if (kept !== null && SHOWN_PRICE_RE.test(kept.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>|<[^>]+>/gi, ' '))) return false
   const amount = toAmount(json.copy ? json.product?.price : json.price, json.currency)
   return amount == null || amount <= 0
 }
@@ -91,12 +98,14 @@ function hasNoPriceData(page: StoredPage, json: SellableJson | null): boolean {
  */
 export function renderPageForExport(page: StoredPage): ExportResult {
   const json = sellableJson(page)
-  const rendered = renderStoredPage(page)
-  if (hasMissingPrice(rendered) || hasNoPriceData(page, json)) {
-    return { ok: false, code: 'PRICE_MISSING', message: PRICE_MISSING_EXPORT_ERROR }
+  const { html: rendered, rerendered } = renderPage(page)
+  if (hasMissingPrice(rendered) || hasNoPriceData(page, json, rerendered ? null : rendered)) {
+    // Sans HTML stocké, un rendu en échec se corrige encore dans l'éditeur.
+    const frozen = !rerendered && !!page.html_content
+    return { ok: false, code: 'PRICE_MISSING', message: frozen ? PRICE_MISSING_FROZEN_ERROR : PRICE_MISSING_EXPORT_ERROR }
   }
-  // Page non re-rendue (ancien éditeur) : boutons reconnus à leur libellé.
-  const html = storedPageMode(page) === 'rerender' ? rendered : markBuyButtons(rendered, json?.cta)
+  // HTML conservé tel quel : boutons reconnus à leur libellé.
+  const html = rerendered ? rendered : markBuyButtons(rendered, json?.cta)
   const buyUrl = normalizeBuyUrl(json?.buy_url)
   if (!buyUrl) {
     const { inert, linked } = countBuyButtons(html)

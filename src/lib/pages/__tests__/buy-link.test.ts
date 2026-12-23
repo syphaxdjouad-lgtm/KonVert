@@ -52,6 +52,8 @@ describe('bouton d’achat : 43 gabarits', () => {
     expect(dead.map((el) => el.outerHTML.slice(0, 160))).toEqual([])
     // Au moins le bouton du haut, celui du bas et la barre mobile.
     expect(buy.length).toBeGreaterThanOrEqual(3)
+    // Page posée dans une iframe par la boutique : le paiement s'ouvre en entier.
+    expect(buy.filter((el) => el.getAttribute('href') === BUY_URL && el.getAttribute('target') !== '_top')).toEqual([])
     expect(doc.querySelector('#kvt-sticky-cta-btn')?.getAttribute('href')).toBe(BUY_URL)
     expect(buy.every((el) => el.hasAttribute('data-cta') || /^#/.test(el.getAttribute('href') ?? ''))).toBe(true)
   })
@@ -104,7 +106,12 @@ describe('pages de l’ancien éditeur (HTML non re-rendu)', () => {
   it('respecte un bouton déjà relié à la main', () => {
     const p = grapes(`<a href="https://autre.fr/p">${CTA}</a>`)
     const res = renderPageForExport(p)
-    expect(res.ok && res.html).toContain('href="https://autre.fr/p"')
+    expect(res.ok && res.html).toContain('href="https://autre.fr/p" target="_top"')
+  })
+
+  it('un onglet choisi par le client reste son choix', () => {
+    const res = renderPageForExport(grapes(`<a href="https://autre.fr/p" target="_blank">${CTA}</a>`))
+    expect(res.ok && res.html).toContain('href="https://autre.fr/p" target="_blank"')
   })
 })
 
@@ -115,7 +122,7 @@ describe('applyBuyLink', () => {
       'https://b.fr/?a=1&b=2',
     )
     expect(out).toContain(
-      `<a data-cta="button" href="https://b.fr/?a=1&amp;b=2" class="x" onmouseover="this.style.opacity='.8'" style="flex:1">Go</a>`,
+      `<a data-cta="button" href="https://b.fr/?a=1&amp;b=2" target="_top" class="x" onmouseover="this.style.opacity='.8'" style="flex:1">Go</a>`,
     )
   })
 

@@ -142,22 +142,26 @@ export function countBuyButtons(html: string): BuyButtonCount {
   return count
 }
 
-/** Relie tous les boutons d'achat (`data-cta`) à `buyUrl`. URL invalide : HTML inchangé. */
+/**
+ * Relie tous les boutons d'achat (`data-cta`) à `buyUrl`. URL invalide : aucun
+ * bouton relié. `target="_top"` : une page posée dans une iframe laisse passer
+ * le client au paiement (Shopify refuse d'être affiché dans une iframe).
+ */
 export function applyBuyLink(html: string, buyUrl: unknown): string {
   const url = normalizeBuyUrl(buyUrl)
-  if (!url) return html
   let converted = false
   const out = mapMarkup(html, (chunk) =>
     chunk.replace(CLICKABLE_RE, (match, tag: string, rawAttrs: string, inner: string) => {
       const attrs = parseAttrs(rawAttrs)
       const cta = attrs.find((a) => a.name === 'data-cta')
-      if (!cta || cta.value === '"own"') return match
+      if (cta?.value === '"own"' && !attrs.some((a) => a.name === 'target')) return `<${tag}${rawAttrs} target="_top">${inner}</${tag}>`
+      if (!url || !cta || cta.value === '"own"') return match
       const isButton = tag.toLowerCase() === 'button' || cta.value === '"button"'
       if (isButton) converted = true
       const kept = attrs.filter(
         (a) => !['data-cta', 'href', 'onclick', 'type', 'target', 'rel', 'disabled', 'role'].includes(a.name),
       )
-      return `<a data-cta="${isButton ? 'button' : 'link'}" href="${escapeAttr(url)}"${serializeAttrs(kept)}>${inner}</a>`
+      return `<a data-cta="${isButton ? 'button' : 'link'}" href="${escapeAttr(url)}" target="_top"${serializeAttrs(kept)}>${inner}</a>`
     }),
   )
   if (!converted || out.includes(`id="${CTA_CSS_ID}"`)) return out

@@ -1,5 +1,6 @@
 import { UI_LABELS } from '@/lib/i18n/ui-labels'
 import { decodeHtmlEntities, escapeAttr } from '@/lib/utils/html'
+import { readScreen, SCREEN_WIDTHS } from './page-screen'
 
 // Lien d'achat de la page (json_content.buy_url), appliqué au rendu final
 // (export, publication). Les gabarits marquent leurs boutons d'achat avec
@@ -157,21 +158,60 @@ function buttonKind(tag: string, attrs: Attrs, inner: string, own: string, choic
   return inert && label.length <= MAX_BUY_LABEL && MAYBE_BUY_RE.test(labelOf(attrs, inner).toLowerCase()) && !NOT_BUY_RE.test(label) ? 'maybe' : 'other'
 }
 
+const SCRIPT_OR_STYLE_RE = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi
+
+interface FoundButton {
+  /** Position de la balise ouvrante dans le HTML. */
+  index: number
+  tag: string
+  rawAttrs: string
+  key: string
+  label: string
+  kind: ButtonKind
+  /** Vu par le visiteur, à chaque largeur de SCREEN_WIDTHS. */
+  screens: boolean[]
+}
+
+/**
+ * Boutons et liens de la page, dans l'ordre. Un texte relié à un endroit vaut
+ * pour tous les boutons de même texte : le client raisonne par texte, et la
+ * liste de choix aussi.
+ */
+function findButtons(html: string, ctaLabel: string | null | undefined, choice: BuyButtonChoice): FoundButton[] {
+  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
+  const screen = readScreen(html)
+  // Même longueur : les positions restent celles du HTML d'origine.
+  const markup = html.replace(SCRIPT_OR_STYLE_RE, (m) => ' '.repeat(m.length))
+  const found = [...markup.matchAll(CLICKABLE_RE)].map((m): FoundButton => {
+    const attrs = parseAttrs(m[2]!)
+    const label = labelOf(attrs, m[3]!)
+    return {
+      index: m.index, tag: m[1]!, rawAttrs: m[2]!, label, key: normalizeLabel(label),
+      kind: buttonKind(m[1]!, attrs, m[3]!, own, choice),
+      screens: screen.get(m.index)?.visible ?? SCREEN_WIDTHS.map(() => false),
+    }
+  })
+  const linked = new Set(found.filter((b) => b.kind === 'buy' || b.kind === 'marked').map((b) => b.key))
+  for (const b of found) if (b.key && b.kind !== 'marked' && linked.has(b.key)) b.kind = 'buy'
+  return found
+}
+
 /**
  * HTML enregistré avant l'arrivée de `data-cta` et non re-rendu (ancien
  * éditeur) : reconnaît les boutons d'achat au choix du client, sinon à leur
  * libellé. Un bouton déjà relié par le client reste le sien.
  */
 export function markBuyButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): string {
-  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
-  return mapMarkup(html, (chunk) =>
-    chunk.replace(CLICKABLE_RE, (match, tag: string, rawAttrs: string, inner: string) => {
-      const attrs = parseAttrs(rawAttrs)
-      if (buttonKind(tag, attrs, inner, own, choice) !== 'buy') return match
-      const value = tag.toLowerCase() === 'a' && hasRealHref(attrs) ? '="own"' : ''
-      return `<${tag} data-cta${value}${rawAttrs}>${inner}</${tag}>`
-    }),
-  )
+  let out = ''
+  let from = 0
+  for (const b of findButtons(html, ctaLabel, choice)) {
+    if (b.kind !== 'buy') continue
+    const at = b.index + 1 + b.tag.length
+    const own = b.tag.toLowerCase() === 'a' && hasRealHref(parseAttrs(b.rawAttrs)) ? '="own"' : ''
+    out += `${html.slice(from, at)} data-cta${own}`
+    from = at
+  }
+  return out + html.slice(from)
 }
 
 export interface PageButton {
@@ -180,40 +220,39 @@ export interface PageButton {
   buy: boolean
   /** Marqué par le gabarit : toujours un bouton d'achat. */
   locked: boolean
-}
-
-function eachButton(html: string, ctaLabel: string | null | undefined, choice: BuyButtonChoice, fn: (key: string, label: string, kind: ButtonKind) => void): void {
-  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
-  mapMarkup(html, (chunk) => {
-    for (const m of chunk.matchAll(CLICKABLE_RE)) {
-      const attrs = parseAttrs(m[2])
-      const label = labelOf(attrs, m[3])
-      const key = normalizeLabel(label)
-      if (key) fn(key, label, buttonKind(m[1], attrs, m[3], own, choice))
-    }
-    return chunk
-  })
+  /** Affiché sur au moins un écran (la barre collante a perdu son script). */
+  visible: boolean
 }
 
 /** Boutons et liens de la page, une fois par libellé, pour que le client choisisse. */
 export function listButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): PageButton[] {
   const found = new Map<string, PageButton>()
-  eachButton(html, ctaLabel, choice, (key, label, kind) => {
-    const button = found.get(key) ?? { key, label, buy: false, locked: false }
+  for (const { key, label, kind, screens } of findButtons(html, ctaLabel, choice)) {
+    if (!key) continue
+    const button = found.get(key) ?? { key, label, buy: false, locked: false, visible: false }
     button.buy ||= kind === 'buy' || kind === 'marked'
     button.locked ||= kind === 'marked'
+    button.visible ||= screens.includes(true)
     found.set(key, button)
-  })
+  }
   return [...found.values()]
 }
 
 /** Libellés probablement d'achat, ni reliés ni écartés par le client. */
 export function unsureButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): string[] {
   const labels = new Map<string, string>()
-  eachButton(html, ctaLabel, choice, (key, label, kind) => {
-    if (kind === 'maybe' && !labels.has(key)) labels.set(key, label)
-  })
+  for (const b of findButtons(html, ctaLabel, choice)) if (b.kind === 'maybe' && !labels.has(b.key)) labels.set(b.key, b.label)
   return [...labels.values()]
+}
+
+/**
+ * true si le visiteur voit un bouton d'achat, sur téléphone comme sur
+ * ordinateur. Choix déjà validé par le client : un des deux écrans suffit.
+ */
+export function showsBuyButton(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): boolean {
+  const buys = findButtons(html, ctaLabel, choice).filter((b) => b.kind === 'buy' || b.kind === 'marked')
+  const seen = SCREEN_WIDTHS.map((_, i) => buys.some((b) => b.screens[i]))
+  return Object.keys(choice).length > 0 ? seen.includes(true) : seen.every(Boolean)
 }
 
 export const unsureButtonsMessage = (labels: string[]) =>

@@ -80,10 +80,10 @@ describe('boutons d’achat d’une page retouchée', () => {
   it('liste des boutons et liens : textes uniques, choix actuel coché', () => {
     const list = listButtons(`<a href="#avis">Avis</a><button>${CTA} →</button><button>${CTA}</button><button data-cta>Fixe</button><button aria-label="Panier"><svg></svg></button><button></button>`, CTA)
     expect(list).toEqual([
-      { key: 'avis', label: 'Avis', buy: false, locked: false },
-      { key: CTA.toLowerCase(), label: `${CTA} →`, buy: true, locked: false },
-      { key: 'fixe', label: 'Fixe', buy: true, locked: true },
-      { key: 'panier', label: 'Panier', buy: false, locked: false },
+      { key: 'avis', label: 'Avis', buy: false, locked: false, visible: true },
+      { key: CTA.toLowerCase(), label: `${CTA} →`, buy: true, locked: false, visible: true },
+      { key: 'fixe', label: 'Fixe', buy: true, locked: true, visible: true },
+      { key: 'panier', label: 'Panier', buy: false, locked: false, visible: true },
     ])
   })
 

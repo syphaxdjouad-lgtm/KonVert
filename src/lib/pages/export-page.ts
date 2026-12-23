@@ -1,7 +1,7 @@
 import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
 import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
 import { PRICE_MISSING_LABEL, toAmount } from '@/lib/utils/price'
-import { applyBuyLink, BUY_URL_PLACE, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, readBuyChoice, unsureButtons } from './buy-link'
+import { applyBuyLink, BUY_URL_PLACE, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, readBuyChoice, showsBuyButton, unsureButtons } from './buy-link'
 import { isGrapesHtml, renderPage, type StoredPage } from './render-stored-page'
 
 // Sortie finale d'une page (export HTML, push Shopify / WooCommerce / YouCan,
@@ -65,7 +65,7 @@ export const BUY_BUTTON_MISSING_ERROR =
   'Aucun bouton d’achat n’a été reconnu sur cette page : tes visiteurs ne pourraient pas commander. Génère la page de nouveau.'
 
 export const BUY_BUTTON_CHOICE_ERROR =
-  'Aucun bouton d’achat n’a été reconnu sur cette page. Ouvre-la dans l’éditeur et choisis-le dans la liste de ses boutons.'
+  'Aucun bouton d’achat visible n’a été reconnu sur cette page. Ouvre-la dans l’éditeur et choisis-le dans la liste de ses boutons.'
 
 export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING' | 'BUY_BUTTON_MISSING' | 'BUY_BUTTON_CHOICE'
 
@@ -119,9 +119,9 @@ export function renderPageForExport(page: StoredPage): ExportResult {
   // HTML conservé tel quel : boutons reconnus à leur libellé.
   const choice = readBuyChoice(json?.buy_buttons)
   const html = rerendered ? rendered : markBuyButtons(rendered, json?.cta, choice)
-  if (!rerendered) {
-    const { inert, linked } = countBuyButtons(html)
-    if (inert + linked === 0 && listButtons(html).length > 0) return { ok: false, code: 'BUY_BUTTON_CHOICE', message: BUY_BUTTON_CHOICE_ERROR }
+  // Page conservée : ses scripts ont pu disparaître, donc sa barre d'achat aussi.
+  if (!rerendered && !showsBuyButton(rendered, json?.cta, choice)) {
+    if (listButtons(rendered).some((b) => b.visible)) return { ok: false, code: 'BUY_BUTTON_CHOICE', message: BUY_BUTTON_CHOICE_ERROR }
   }
   const buyUrl = normalizeBuyUrl(json?.buy_url)
   if (!buyUrl) {

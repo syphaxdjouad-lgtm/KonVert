@@ -156,7 +156,7 @@ async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow,
   if (target.id) {
     const id = target.id
     const key = contentKey(row)
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const byId = supabase.from('pages').update(row).eq('id', id)
       const { data, error } = await (target.version ? byId.eq('updated_at', target.version) : byId)
         .select('id, updated_at')
@@ -178,7 +178,8 @@ async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow,
       if (!target.version) throw new Error(PAGE_GONE)
       await refreshVersion(supabase, target, id, signal)
     }
-    throw new PageConflictError()
+    // Contenu vérifié inchangé à chaque essai : ce n'est pas un conflit.
+    throw new Error(SAVE_BUSY)
   }
   const { data, error } = await supabase
     .from('pages')

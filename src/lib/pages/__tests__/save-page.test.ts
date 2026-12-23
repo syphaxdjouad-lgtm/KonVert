@@ -155,6 +155,25 @@ describe('page ouverte dans deux onglets', () => {
     expect(db.state.row).toMatchObject({ title: 'B', views: 12, status: 'published' })
   })
 
+  it('visites comptées sans arrêt pendant l’enregistrement : jamais un conflit', async () => {
+    for (const visits of [5, 1000]) {
+      const db = oneRowDb(stored)
+      const target = open(db)
+      let left = visits
+      const from = db.client.from.bind(db.client)
+      // Une visite change la date juste avant chaque écriture.
+      const busy = { from: (table: string) => {
+        const query = from(table) as unknown as { update: (r: object) => unknown }
+        const update = query.update.bind(query)
+        query.update = (r) => { if (left-- > 0) db.state.row.updated_at = `visite-${left}`; return update(r) }
+        return query
+      } } as unknown as SupabaseClient
+      const saved = savePageRow(busy, target, row('B'), create)
+      if (visits === 5) expect(await saved).toBe('p1')
+      else await expect(saved).rejects.toThrow(/très sollicitée/)
+    }
+  })
+
   it('réponse perdue après une écriture réussie : l’essai suivant n’est pas un conflit', async () => {
     const db = oneRowDb(stored)
     const target = open(db)

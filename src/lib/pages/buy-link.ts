@@ -13,7 +13,7 @@ const MAX_URL_LENGTH = 2048
 export function normalizeBuyUrl(input: unknown): string | null {
   if (typeof input !== 'string') return null
   const raw = input.trim()
-  if (!raw || raw.length > MAX_URL_LENGTH || /[\s"'<>`\\]/.test(raw)) return null
+  if (!raw || raw.length > MAX_URL_LENGTH || /[\s"<>`\\]/.test(raw)) return null
   let url: URL
   try {
     url = new URL(raw)
@@ -22,14 +22,19 @@ export function normalizeBuyUrl(input: unknown): string | null {
   }
   if (url.protocol !== 'https:' || url.username || url.password) return null
   if (!/^[^.]+(\.[^.]+)+$/.test(url.hostname)) return null
-  return url.href
+  // Apostrophe encodée : sans risque dans un attribut entre apostrophes.
+  return url.href.replace(/'/g, '%27')
 }
 
 export const BUY_URL_INVALID = 'Lien non valide : il doit commencer par https:// (ex. https://ta-boutique.com/products/…).'
 
+const BUY_URL_BROKEN = 'Lien non valide : il contient un espace, un caractère interdit ou une adresse incomplète. Recopie-le depuis la page de ta boutique.'
+
 /** Message d'erreur du champ, null si le lien est vide ou valide. */
 export function buyUrlError(input: string | null | undefined): string | null {
-  return input?.trim() && !normalizeBuyUrl(input) ? BUY_URL_INVALID : null
+  const raw = input?.trim()
+  if (!raw || normalizeBuyUrl(raw)) return null
+  return /^https:\/\//i.test(raw) ? BUY_URL_BROKEN : BUY_URL_INVALID
 }
 
 function hostOf(url: string | null | undefined): string | null {

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { TEMPLATES } from '@/lib/templates'
 import { mockLandingDataFull } from '@/lib/templates/__fixtures__/mock-landing-data-full'
 import { injectTracker } from '@/lib/analytics/tracker'
-import { normalizeBuyUrl, suggestBuyUrl, applyBuyLink, markBuyButtons } from '../buy-link'
+import { buyUrlError, normalizeBuyUrl, suggestBuyUrl, applyBuyLink, markBuyButtons } from '../buy-link'
 import { renderPageForExport } from '../export-page'
 import { renderStoredPage } from '../render-stored-page'
 
@@ -160,6 +160,19 @@ describe('normalizeBuyUrl / suggestBuyUrl', () => {
     expect(normalizeBuyUrl(' https://shop.fr/p ')).toBe('https://shop.fr/p')
     for (const bad of ['', null, 12, 'shop.fr/p', 'http://shop.fr', 'data:text/html,x', 'https://shop.fr/a b', `https://a.fr/${'x'.repeat(2050)}`]) {
       expect(normalizeBuyUrl(bad)).toBeNull()
+    }
+  })
+
+  it('apostrophe acceptée, encodée', () => {
+    expect(normalizeBuyUrl("https://shop.fr/p/l'heure?a='b'")).toBe('https://shop.fr/p/l%27heure?a=%27b%27')
+    expect(buyUrlError("https://shop.fr/p/l'heure")).toBeNull()
+  })
+
+  it('le message donne la vraie cause', () => {
+    expect(buyUrlError('http://shop.fr/p')).toMatch(/commencer par https/)
+    expect(buyUrlError('shop.fr/p')).toMatch(/commencer par https/)
+    for (const bad of ['https://shop.fr/a b', 'https://shop.fr/"x"', 'https://localhost/x']) {
+      expect(buyUrlError(bad)).not.toMatch(/commencer par https/)
     }
   })
 

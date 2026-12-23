@@ -1360,14 +1360,14 @@ function NewPageInner() {
         )}
         {/* Le nouvel éditeur est plein écran : il porte lui-même titre,
             publication et messages. */}
-        {!NEW_EDITOR && <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
-          <div className="flex items-center gap-3">
+        {!NEW_EDITOR && <div className="min-h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
+          <div className="flex flex-1 min-w-0 items-center gap-3">
             <button
               onClick={() => {
                 if (unsaved && !window.confirm('Cette page n’est pas encore enregistrée. Quitter quand même ?')) return
                 setMode('wizard')
               }}
-              className="flex items-center gap-1.5 text-[13px] font-medium transition-colors"
+              className="flex items-center gap-1.5 text-[13px] font-medium transition-colors flex-shrink-0"
               style={{ color: '#8b8b9e' }}
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Retour
@@ -1376,12 +1376,13 @@ function NewPageInner() {
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="text-[13px] font-bold bg-transparent focus:outline-none border-b border-transparent focus:border-purple-400"
+              className="w-full min-w-0 text-[13px] font-bold bg-transparent focus:outline-none border-b border-transparent focus:border-purple-400"
               style={{ color: '#1a1a2e' }}
               placeholder="Titre de la page"
             />
           </div>
-          <div className="flex items-center gap-2">
+          {/* Téléphone : le lien passe sous le titre, « Publier » reste à l'écran. */}
+          <div className="contents sm:flex sm:flex-shrink-0 sm:items-center sm:gap-2">
             {/* Seul endroit où saisir le lien d'achat dans l'ancien éditeur. */}
               <input
                 type="url"
@@ -1396,7 +1397,7 @@ function NewPageInner() {
                 onBlur={() => { if (!buyUrlError(buyUrl)) saveLink().catch(err => setError(err instanceof Error ? err.message : 'Erreur sauvegarde')) }}
                 autoFocus={searchParams.get('focus') === 'buy_url'}
                 placeholder="Lien d’achat https://…"
-                className="w-28 sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
+                className="order-last w-full sm:order-none sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
                 style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : '#E3E3E8', color: '#1a1a2e' }}
               />
             {/* Bouton Publier */}

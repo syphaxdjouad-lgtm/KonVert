@@ -110,6 +110,12 @@ describe('ancien éditeur : lien d’achat', () => {
   }
   beforeEach(async () => { await open(false); await screen.findByText('GRAPES', {}, loaded); await wait() }, LONG)
 
+  it('téléphone : le champ du lien a sa propre ligne, il ne pousse pas Publier hors de l’écran', () => {
+    const bar = field().closest('.flex-wrap')
+    expect(bar?.contains(screen.getByText('Publier'))).toBe(true)
+    expect([...field().classList]).toEqual(expect.arrayContaining(['order-last', 'w-full', 'sm:order-none', 'sm:w-56']))
+  }, LONG)
+
   it('taper le lien puis Publier suffit, et le HTML n’est jamais réécrit', async () => {
     const before = structuredClone(row())
     fireEvent.change(field(), { target: { value: BUY } })

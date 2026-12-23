@@ -230,6 +230,15 @@ describe('POST /api/stripe/checkout — double click and duplicate customers', (
     expect(m.customers).toHaveLength(1)
   })
 
+  it.each(['عيد', 'NOEL🎄', 'ÉTÉ', 'noel'])('coupon %s: the idempotency key is a valid header, and differs per coupon', async (coupon) => {
+    await checkout({ plan: 'pro', coupon })
+    const key = m.createSession.mock.calls[0]![1].idempotencyKey as string
+    expect(key).toMatch(/^[\x21-\x7e]{1,255}$/)
+    m.sessions = []
+    await checkout({ plan: 'pro', coupon: 'OTHER' })
+    expect(m.createSession.mock.calls[1]![1].idempotencyKey).not.toBe(key)
+  })
+
   it('reuses the open session for the same choice', async () => {
     const first = await (await checkout({ plan: 'pro' })).json()
     const second = await (await checkout({ plan: 'pro' })).json()

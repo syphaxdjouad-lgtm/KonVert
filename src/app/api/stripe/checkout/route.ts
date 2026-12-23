@@ -213,11 +213,13 @@ export async function POST(req: NextRequest) {
     }
 
     // latestSessionId: a session closed meanwhile is never served again.
+    // Hashed: the key is sent as an HTTP header, a coupon can hold any character.
+    const choice = [
+      customerId, priceId, couponCode ?? null, latestSessionId,
+      Math.floor(Date.now() / DOUBLE_CLICK_WINDOW_MS),
+    ]
     const session = await stripe.checkout.sessions.create(sessionParams, {
-      idempotencyKey: [
-        'checkout', customerId, priceId, couponCode ?? '-', latestSessionId,
-        Math.floor(Date.now() / DOUBLE_CLICK_WINDOW_MS),
-      ].join(':'),
+      idempotencyKey: `checkout:${createHash('sha256').update(JSON.stringify(choice)).digest('hex')}`,
     })
 
     return NextResponse.json({ url: session.url })

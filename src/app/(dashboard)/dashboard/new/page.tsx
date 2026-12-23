@@ -705,7 +705,7 @@ function NewPageInner() {
 
   // ── Publication vers store ──
   // Ancien éditeur : boutons d'achat à choisir avant de publier ou d'exporter.
-  const [buttonChoice, setButtonChoice] = useState<{ html: string; store?: StoreOption; message?: string } | null>(null)
+  const [buttonChoice, setButtonChoice] = useState<{ html: string; store?: StoreOption; message?: string; saving?: boolean; error?: string } | null>(null)
 
   function askButtons(page: { html: string; store?: StoreOption }, exported: ExportResult): boolean {
     if (exported.ok ? exported.unsure.length === 0 : exported.code !== 'BUY_BUTTON_CHOICE') return false
@@ -714,16 +714,20 @@ function NewPageInner() {
   }
 
   async function confirmButtons(buy_buttons: Record<string, boolean>) {
-    const store = buttonChoice?.store
-    setLandingData(d => ({ ...d, buy_buttons } as LandingPageData))
+    if (!buttonChoice || buttonChoice.saving) return
+    const { store } = buttonChoice
+    setButtonChoice({ ...buttonChoice, saving: true, error: undefined })
     try {
       if (target.id) await saveSaleFields(createClient(), target, { buy_buttons })
-      setButtonChoice(null)
-      if (store) await publishToStore(store, true)
     } catch (err) {
-      setButtonChoice(null)
-      setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+      // La boutique lit la page enregistrée : sans succès ici, le choix reste à
+      // valider et rien n'est publié.
+      setButtonChoice({ ...buttonChoice, error: err instanceof Error ? err.message : 'Erreur sauvegarde' })
+      return
     }
+    setLandingData(d => ({ ...d, buy_buttons } as LandingPageData))
+    setButtonChoice(null)
+    if (store) await publishToStore(store, true)
   }
 
   async function publishToStore(store: StoreOption, buttonsChecked = false) {
@@ -1348,8 +1352,9 @@ function NewPageInner() {
           <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: 'rgba(26,26,46,0.35)' }}>
             <div role="dialog" aria-modal="true" aria-label="Boutons d’achat" className="w-full max-w-md bg-white rounded-2xl p-5">
               <p className="text-[13px] mb-3" style={{ color: '#1a1a2e' }}>{buttonChoice.message ?? 'Aucun bouton d’achat n’a été reconnu sur cette page. Désigne-le ici.'}</p>
-              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} />
-              <button type="button" onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
+              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} busy={buttonChoice.saving} />
+              {buttonChoice.error && <p role="alert" className="mt-2 text-[12px]" style={{ color: '#dc2626' }}>{buttonChoice.error} Ton choix n’est pas enregistré et rien n’est publié. Réessaie.</p>}
+              <button type="button" disabled={buttonChoice.saving} onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
             </div>
           </div>
         )}

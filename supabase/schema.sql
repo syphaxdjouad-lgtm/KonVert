@@ -14,7 +14,7 @@ create table public.users (
   id                      uuid references auth.users(id) on delete cascade primary key,
   email                   text not null,
   name                    text,
-  plan                    text not null default 'starter' check (plan in ('starter','pro','agency')),
+  plan                    text not null default 'free' check (plan in ('free','starter','pro','agency')),
   pages_used_this_month   int  not null default 0,
   quota_reset_at          timestamptz not null default (date_trunc('month', now()) + interval '1 month'),
   created_at              timestamptz not null default now()
@@ -54,7 +54,7 @@ create table public.subscriptions (
   user_id                  uuid references public.users(id) on delete cascade not null unique,
   stripe_customer_id       text unique,
   stripe_subscription_id   text unique,
-  plan                     text not null default 'starter' check (plan in ('starter','pro','agency')),
+  plan                     text not null default 'free' check (plan in ('free','starter','pro','agency')),
   status                   text not null default 'active' check (status in ('active','canceled','past_due','trialing')),
   current_period_end       timestamptz,
   created_at               timestamptz not null default now(),
@@ -72,7 +72,7 @@ create policy "Users can view own subscription" on public.subscriptions for sele
 create table public.stores (
   id            uuid primary key default uuid_generate_v4(),
   user_id       uuid references public.users(id) on delete cascade not null,
-  platform      text not null check (platform in ('shopify','woocommerce')),
+  platform      text not null check (platform in ('shopify','woocommerce','youcan')),
   name          text not null,
   store_url     text not null,
   access_token  text,  -- chiffré côté app avant stockage
@@ -82,6 +82,8 @@ create table public.stores (
 );
 
 create index idx_stores_user_id on public.stores(user_id);
+-- Cible du `on conflict (user_id, store_url)` des routes de connexion.
+create unique index stores_user_id_store_url_key on public.stores(user_id, store_url);
 
 alter table public.stores enable row level security;
 create policy "Users can CRUD own stores" on public.stores
@@ -200,10 +202,11 @@ begin
 
   -- Limite selon le plan
   v_limit := case v_plan
-    when 'starter' then 50
-    when 'pro'     then 200
-    when 'agency'  then 500
-    else 50
+    when 'free'    then 1
+    when 'starter' then 75
+    when 'pro'     then 300
+    when 'agency'  then 9999
+    else 1
   end;
 
   -- Quota dépassé ?
@@ -219,6 +222,9 @@ begin
   return true;
 end;
 $$;
+
+revoke execute on function public.check_and_increment_quota(uuid) from public, anon, authenticated;
+grant execute on function public.check_and_increment_quota(uuid) to service_role;
 
 -- ─── WAITLIST ─────────────────────────────────────────────────────
 
@@ -275,6 +281,12 @@ create index idx_workspaces_owner_id on public.workspaces(owner_id);
 alter table public.workspaces enable row level security;
 create policy "Owners can CRUD own workspaces" on public.workspaces
   for all using (auth.uid() = owner_id);
+-- S'ajoute à la précédente : créer un espace demande le plan Agency.
+create policy "workspaces: insert requires agency plan" on public.workspaces
+  as restrictive for insert
+  with check (
+    exists (select 1 from public.users u where u.id = auth.uid() and u.plan = 'agency')
+  );
 
 create trigger workspaces_updated_at
   before update on public.workspaces
@@ -319,6 +331,11 @@ alter table public.pages
   add column if not exists workspace_id uuid references public.workspaces(id) on delete set null;
 
 create index if not exists idx_pages_workspace_id on public.pages(workspace_id);
+
+alter table public.stores
+  add column if not exists workspace_id uuid references public.workspaces(id) on delete set null;
+
+create index if not exists idx_stores_workspace on public.stores(workspace_id);
 
 -- ─── MIGRATION : colonnes trial email ────────────────────────────
 -- À lancer dans Supabase Dashboard > SQL Editor si la table existe déjà

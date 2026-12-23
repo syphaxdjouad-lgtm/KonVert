@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
+import { rateLimitAsync } from '@/lib/security/ratelimit'
+import { requireAgencyPlan } from '@/lib/workspaces/require-agency'
 
 const supabaseAdmin = createAdmin(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
+
+// Invitations share the sending quota of the signup emails.
+const INVITES_PER_DAY = 50
 
 // POST /api/workspaces/[id]/invite
 // Body: { email, role }
@@ -15,6 +20,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+
+  const denied = await requireAgencyPlan(supabase, user.id)
+  if (denied) return denied
 
   // Vérifier que l'utilisateur est bien le owner
   const { data: workspace } = await supabase
@@ -44,6 +52,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   // Email normalisé pour matcher la policy RLS lower(email).
   const normalizedEmail = email.trim().toLowerCase()
+
+  const limit = await rateLimitAsync(`invite:${user.id}`, INVITES_PER_DAY, 24 * 60 * 60_000)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Limite de ${INVITES_PER_DAY} invitations par jour atteinte. Réessaie demain.` },
+      { status: 429, headers: { 'Retry-After': String(Math.max(1, Math.ceil(limit.retryAfterMs / 1000))) } }
+    )
+  }
 
   const { data: member, error } = await supabaseAdmin
     .from('workspace_members')

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { ShopifyClient, decryptToken } from '@/lib/shopify'
+import { ShopifyClient, ShopifyUserError, decryptToken, isValidShopDomain } from '@/lib/shopify'
 import { createClient } from '@/lib/supabase/server'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { renderPageForExport } from '@/lib/pages/export-page'
@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Store Shopify introuvable' }, { status: 404 })
     }
 
+    const shopDomain = String(store.store_url).replace(/^https:\/\//, '').replace(/\/$/, '')
+    if (!isValidShopDomain(shopDomain)) {
+      return NextResponse.json({ error: 'Domaine Shopify invalide — reconnecte ta boutique' }, { status: 400 })
+    }
+
     // Récupérer la page KONVERT
     const { data: page, error: pageErr } = await supabase
       .from('pages')
@@ -67,7 +72,6 @@ export async function POST(req: NextRequest) {
 
     // Décrypter le token et pusher sur Shopify
     const accessToken = decryptToken(store.access_token)
-    const shopDomain  = store.store_url.replace('https://', '')
     const client      = new ShopifyClient(shopDomain, accessToken)
 
     let result: { id: number; url: string }
@@ -101,7 +105,7 @@ export async function POST(req: NextRequest) {
     const Sentry = await import('@sentry/nextjs').catch(() => null)
     Sentry?.captureException(err, { tags: { route: 'api/shopify/push' } })
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Erreur Shopify' },
+      { error: err instanceof ShopifyUserError ? err.message : 'Erreur Shopify. Réessaie ou contacte le support.' },
       { status: 500 }
     )
   }

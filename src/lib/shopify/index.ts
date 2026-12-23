@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { getAppUrl } from '@/lib/env'
+import { readTextCapped, safeFetch } from '@/lib/security/safe-fetch'
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -158,6 +159,9 @@ type ShopifyPage = {
   published: boolean
 }
 
+// Error whose message can be shown to the user as is.
+export class ShopifyUserError extends Error {}
+
 export class ShopifyClient {
   private shop:  string
   private token: string
@@ -167,23 +171,31 @@ export class ShopifyClient {
     this.token = accessToken
   }
 
-  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const res = await fetch(`https://${this.shop}/admin/api/2024-01${path}`, {
+  private async request<T>(
+    path: string,
+    options: { method?: string; body?: string; headers?: Record<string, string> } = {},
+  ): Promise<T> {
+    // The domain comes from a row the user can edit: checked on every call.
+    if (!isValidShopDomain(this.shop)) throw new ShopifyUserError('Domaine Shopify invalide — reconnecte ta boutique')
+    const res = await safeFetch(`https://${this.shop}/admin/api/2024-01${path}`, {
       ...options,
       headers: {
         'X-Shopify-Access-Token': this.token,
         'Content-Type': 'application/json',
         ...options.headers,
       },
+      redirect: 'manual',
       signal: AbortSignal.timeout(15000),
     })
 
-    if (res.status === 401) throw new Error('Token Shopify expiré ou invalide')
-    if (res.status === 402) throw new Error('Store Shopify inactif ou plan insuffisant')
-    if (res.status === 429) throw new Error('Rate limit Shopify — réessaie dans quelques secondes')
+    if (res.status === 401) throw new ShopifyUserError('Token Shopify expiré ou invalide')
+    if (res.status === 402) throw new ShopifyUserError('Store Shopify inactif ou plan insuffisant')
+    if (res.status === 429) throw new ShopifyUserError('Rate limit Shopify — réessaie dans quelques secondes')
     if (!res.ok) {
-      const body = await res.text()
-      throw new Error(`Shopify API ${res.status}: ${body}`)
+      // The remote body stays in our logs, never in the response.
+      const body = await readTextCapped(res).catch(() => '')
+      console.error(`[shopify] API ${res.status}:`, body.slice(0, 500))
+      throw new ShopifyUserError(`Shopify a refusé la demande (code ${res.status}). Réessaie ou reconnecte ta boutique.`)
     }
 
     return res.json() as Promise<T>

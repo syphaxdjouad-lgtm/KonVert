@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -10,9 +10,23 @@ import { toast } from 'sonner'
 import { track } from '@/lib/analytics'
 import { safeNextPath } from '@/lib/security/safe-next-path'
 import { translateAuthError } from '@/lib/supabase/auth-errors'
+import { authCallbackUrl, PASSWORD_PATH } from '@/lib/auth/recovery'
+import { readPendingNext } from '@/lib/auth/pending-next'
 import { UI_LANG_COUNT } from '@/lib/i18n/languages'
 
+// Raison posée par /auth/callback quand un lien reçu par email ne marche plus.
+const LINK_ERRORS: Record<string, string> = {
+  recovery: 'Ce lien de réinitialisation a expiré, a déjà servi ou a été ouvert dans un autre navigateur. Entre ton email puis clique sur « Mot de passe oublié ? » pour en recevoir un nouveau.',
+  confirmation: 'Ce lien a expiré, a déjà servi ou a été ouvert dans un autre navigateur. Connecte-toi : si ton email n\'est pas encore confirmé, tu pourras renvoyer le lien.',
+}
+const noopSubscribe = () => () => {}
+
 export default function LoginPage() {
+  const linkError = useSyncExternalStore(
+    noopSubscribe,
+    () => LINK_ERRORS[new URLSearchParams(window.location.search).get('error') ?? ''] ?? null,
+    () => null,
+  )
   const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading]   = useState(false)
@@ -49,7 +63,7 @@ export default function LoginPage() {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
-      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      options: { emailRedirectTo: authCallbackUrl(window.location.origin, readPendingNext(email)) },
     })
     setResending(false)
     if (error) {
@@ -114,7 +128,7 @@ export default function LoginPage() {
                     if (!email) { setError('Entre ton email pour recevoir le lien de réinitialisation.'); return }
                     const supabase = createClient()
                     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                      redirectTo: `${window.location.origin}/dashboard/settings`,
+                      redirectTo: authCallbackUrl(window.location.origin, PASSWORD_PATH),
                     })
                     if (error) {
                       setError(translateAuthError(error).message)
@@ -145,11 +159,11 @@ export default function LoginPage() {
               />
             </div>
 
-            {error && (
-              <div className="rounded-xl p-3 text-sm flex items-center gap-2"
+            {(error ?? linkError) && (
+              <div role="alert" className="rounded-xl p-3 text-sm flex items-center gap-2"
                 style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5' }}>
                 <div className="flex flex-col gap-2">
-                  <span>{error}</span>
+                  <span>{error ?? linkError}</span>
                   {unconfirmed && (
                     <button
                       type="button"

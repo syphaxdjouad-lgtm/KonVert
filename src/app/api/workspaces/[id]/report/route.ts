@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { requireAgencyPlan } from '@/lib/workspaces/require-agency'
 import { jsPDF } from 'jspdf'
 
 // Champs effectivement consommés par le rapport (HTML + PDF) — le workspace
@@ -42,6 +43,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+
+  const denied = await requireAgencyPlan(supabase, user.id)
+  if (denied) return denied
 
   const { data: workspace } = await supabase
     .from('workspaces')

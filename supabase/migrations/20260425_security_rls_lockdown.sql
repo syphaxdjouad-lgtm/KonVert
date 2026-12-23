@@ -28,11 +28,9 @@ alter table public.public_previews enable row level security;
 -- Les routes /api/preview/[id] et /api/generate/public utilisent désormais
 -- supabaseAdmin (service_role) pour lire/écrire ces lignes.
 
--- Index unique partiel : empêche 2 previews actives pour le même email
--- (verrouille la race condition dans /api/generate/public côté DB).
-create unique index if not exists public_previews_email_active_uniq
-  on public.public_previews (email)
-  where expires_at > now() and converted = false;
+-- L'index unique partiel prévu ici (`where expires_at > now()`) a été retiré :
+-- Postgres refuse now() dans un index (42P17), ce qui annulait tout le script.
+-- /api/generate/public vérifie les previews actives avant d'insérer.
 
 -- ── ab_events ─────────────────────────────────────────────────────
 alter table public.ab_events enable row level security;

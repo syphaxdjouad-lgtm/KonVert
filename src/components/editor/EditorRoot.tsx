@@ -5,6 +5,7 @@ import { useEditorStore, hydrateFromPage, buildJsonForDb } from './store'
 import type { SaveJson } from './store'
 // Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
 import { rerenderPage } from '@/lib/pages/render-stored-page'
+import type { SaleFields } from '@/lib/pages/save-page'
 import { renderPageForExport, type ExportBlockCode } from '@/lib/pages/export-page'
 import Fab from './Fab'
 import Panel from './Panel'
@@ -57,6 +58,8 @@ interface Props {
   // (redirect: true, comportement historique) vs auto-save silencieux
   // (redirect: false — un auto-save ne doit JAMAIS faire naviguer l'user).
   onSave?: (html: string, jsonForDb: object, options?: { redirect: boolean }) => Promise<void>
+  /** Enregistre les réglages de vente seuls, sans toucher au contenu. */
+  onSaveSale?: (fields: SaleFields, options: { redirect: boolean }) => Promise<void>
   saving?: boolean
   // Titre de la page (nom dans la boutique et dans « Mes pages »).
   title?: string
@@ -79,8 +82,14 @@ interface Props {
   initialFocus?: ProductFieldId | null
 }
 
+/** Contenu de la page (titre compris) d'un côté, réglages de vente de l'autre. */
+function splitSale(json: object, title: string | undefined): { content: string; sale: SaleFields } {
+  const { buy_url, ...content } = json as SaleFields
+  return { content: JSON.stringify([title, content]), sale: { buy_url: buy_url ?? '' } }
+}
+
 export default function EditorRoot({
-  jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, saving,
+  jsonContent, defaultTemplateId = 'etec-blue', staticHtml, onSave, onSaveSale, saving,
   title, onTitleChange, stores = [], onPublish, publishing, publishError, onDismissPublishError,
   publishSuccess, onDismissPublishSuccess, unsaved = false, error, warning, onDismissWarning, initialFocus = null,
 }: Props) {
@@ -127,6 +136,9 @@ export default function EditorRoot({
     openProductPanel()
   }
 
+  // Dernière version enregistrée, réglages de vente à part.
+  const savedRef = useRef<ReturnType<typeof splitSale> | null>(null)
+
   // Armé à la fin de l'effet d'hydratation ci-dessous, consommé par le run
   // suivant de l'effet auto-save (cf commentaire détaillé plus bas).
   const hydrationEchoSkipRef = useRef(false)
@@ -155,6 +167,7 @@ export default function EditorRoot({
         globalStyles: {},
       })
     }
+    savedRef.current = splitSale(buildJsonForDb(useEditorStore.getState()), title)
     // hydrate() ci-dessus va faire muter sectionData/visualSettings dans un
     // prochain render — ignorer ce changement dans l'effet auto-save.
     hydrationEchoSkipRef.current = true
@@ -227,7 +240,15 @@ export default function EditorRoot({
   function saveWith(options: { redirect: boolean }): SaveJson {
     return async (jsonForDb) => {
       if (!onSave) return
-      await onSave(htmlFor(jsonForDb), jsonForDb, options)
+      const next = splitSale(jsonForDb, title)
+      // Contenu inchangé : la page enregistrée n'est pas réécrite.
+      if (onSaveSale && !unsaved && next.content === savedRef.current?.content) {
+        const same = JSON.stringify(next.sale) === JSON.stringify(savedRef.current.sale)
+        if (!same || options.redirect) await onSaveSale(same ? {} : next.sale, options)
+      } else {
+        await onSave(htmlFor(jsonForDb), jsonForDb, options)
+      }
+      savedRef.current = next
     }
   }
 

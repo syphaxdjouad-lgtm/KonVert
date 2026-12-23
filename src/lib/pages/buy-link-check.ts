@@ -1,5 +1,6 @@
 import { safeFetch } from '@/lib/security/safe-fetch'
 import { normalizeBuyUrl } from './buy-link'
+import { BUY_URL_PLACE } from './export-page'
 
 const TIMEOUT_MS = 4_000
 
@@ -15,7 +16,7 @@ export async function buyLinkWarning(page: { json_content: unknown }): Promise<s
     const res = await safeFetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })
     await res.body?.cancel().catch(() => {})
     if (res.status !== 404 && res.status !== 410) return null
-    return 'Page publiée, mais son lien d’achat mène à une page introuvable : le produit a peut-être été supprimé. Vérifie le lien dans l’éditeur (bouton Produit), puis publie de nouveau.'
+    return `Page publiée, mais son lien d’achat mène à une page introuvable : le produit a peut-être été supprimé. Vérifie-le ${BUY_URL_PLACE.replace(/,$/, '')}, puis publie de nouveau.`
   } catch {
     return null
   }

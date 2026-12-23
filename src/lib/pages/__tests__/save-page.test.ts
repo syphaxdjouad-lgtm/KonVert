@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { keepThisVersion, newPageTarget, PageConflictError, savePageRow } from '../save-page'
+import { keepThisVersion, newPageTarget, PageConflictError, savePageRow, saveSaleFields } from '../save-page'
 
 type Call = { op: 'insert' | 'update'; id?: string; row: Record<string, unknown> }
 
@@ -162,5 +162,23 @@ describe('page ouverte dans deux onglets', () => {
     await expect(savePageRow(db.client, target, row('B'), create)).rejects.toThrow('timeout')
     await savePageRow(db.client, target, row('C'), create)
     expect(db.state.row.title).toBe('C')
+  })
+
+  it('lien d’achat seul : ajouté à la version en base, sans masquer le conflit à venir', async () => {
+    const db = oneRowDb(stored)
+    const [one, two] = [open(db), open(db)]
+    await savePageRow(db.client, one, row('onglet 1'), create)
+    await saveSaleFields(db.client, two, { buy_url: 'https://a.fr/' })
+    expect(db.state.row).toMatchObject({ title: 'onglet 1', html_content: '<p>', json_content: { buy_url: 'https://a.fr/' } })
+    await expect(savePageRow(db.client, two, row('onglet 2'), create)).rejects.toBeInstanceOf(PageConflictError)
+  })
+
+  it('lien d’achat puis page entière dans le même onglet : aucun faux conflit', async () => {
+    const db = oneRowDb(stored)
+    const target = open(db)
+    await saveSaleFields(db.client, target, { buy_url: 'https://a.fr/' })
+    expect(db.state.row.json_content).toEqual({ ...stored.json_content, buy_url: 'https://a.fr/' })
+    await savePageRow(db.client, target, row('B'), create)
+    expect(db.state.row.title).toBe('B')
   })
 })

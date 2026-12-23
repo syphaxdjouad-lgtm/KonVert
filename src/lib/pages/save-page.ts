@@ -75,6 +75,12 @@ function written(target: PageTarget, row: PageRow, updatedAt: unknown): void {
  * date sans toucher au contenu : dans ce cas, on repart de sa nouvelle date.
  */
 async function refreshVersion(supabase: SupabaseClient, target: PageTarget, id: string, signal: AbortSignal): Promise<void> {
+  const data = await readRow(supabase, id, signal)
+  if (!target.known.includes(contentKey(data))) throw new PageConflictError()
+  target.version = data.updated_at
+}
+
+async function readRow(supabase: SupabaseClient, id: string, signal: AbortSignal): Promise<Content & { updated_at: string }> {
   const { data, error } = await supabase
     .from('pages')
     .select('title, html_content, json_content, updated_at')
@@ -83,11 +89,53 @@ async function refreshVersion(supabase: SupabaseClient, target: PageTarget, id: 
     .maybeSingle()
   if (error) throw new Error(`Sauvegarde échouée : ${error.message}`)
   if (!data) throw new Error(PAGE_GONE)
-  if (!target.known.includes(contentKey(data))) throw new PageConflictError()
-  target.version = data.updated_at
+  return data
 }
 
+// Chaque visite comptée change la date de la ligne : une page très visitée peut
+// demander plusieurs essais, sans qu'il y ait de conflit.
+const MAX_ATTEMPTS = 10
+const SAVE_BUSY = 'Sauvegarde échouée : la page est très sollicitée en ce moment. Réessaie dans un instant.'
 const PAGE_GONE = 'Sauvegarde échouée : cette page n’existe plus, ou ta session a expiré. Reconnecte-toi puis réessaie.'
+
+/** Réglages de vente, indépendants du contenu de la page. */
+export type SaleFields = { buy_url?: string }
+
+/**
+ * Enregistre les réglages de vente seuls : ils sont ajoutés aux données déjà en
+ * base, sans envoyer ni titre ni HTML. Le contenu de la page ne peut pas
+ * changer, même s'il a été modifié ailleurs entre-temps.
+ */
+export function saveSaleFields(supabase: SupabaseClient, target: PageTarget, fields: SaleFields, timeoutMs = SAVE_TIMEOUT_MS): Promise<void> {
+  const run = target.tail.catch(() => {}).then(() => writeSaleFields(supabase, target, fields, AbortSignal.timeout(timeoutMs)))
+  target.tail = run
+  run.catch(() => {})
+  return run
+}
+
+async function writeSaleFields(supabase: SupabaseClient, target: PageTarget, fields: SaleFields, signal: AbortSignal): Promise<void> {
+  const id = target.id
+  if (!id) throw new Error(PAGE_GONE)
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const current = await readRow(supabase, id, signal)
+    const stored = current.json_content
+    const json_content = { ...(stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {}), ...fields }
+    // Une version venue d'ailleurs reste inconnue de cet écran : son prochain
+    // enregistrement complet devra encore demander.
+    const seen = target.known.includes(contentKey(current))
+    if (seen) target.known.push(contentKey({ ...current, json_content }))
+    const byId = supabase.from('pages').update({ json_content }).eq('id', id)
+    const { data, error } = await (current.updated_at ? byId.eq('updated_at', current.updated_at) : byId)
+      .select('id, updated_at')
+      .abortSignal(signal)
+    if (error) throw new Error(`Sauvegarde échouée : ${error.message}`)
+    if (data?.length) {
+      if (seen && target.version) target.version = data[0]!.updated_at ?? null
+      return
+    }
+  }
+  throw new Error(SAVE_BUSY)
+}
 
 export function savePageRow(
   supabase: SupabaseClient,

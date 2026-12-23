@@ -24,7 +24,7 @@ import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
-import { newPageTarget, savePageRow } from '@/lib/pages/save-page'
+import { newPageTarget, savePageRow, saveSaleFields, type SaleFields } from '@/lib/pages/save-page'
 import { useSaveConflict } from '@/components/editor/useSaveConflict'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import { CURRENCY_OPTIONS } from '@/lib/price/currency'
@@ -644,6 +644,7 @@ function NewPageInner() {
           })
           setLandingData(json)
           setBuyUrl(json.buy_url || '')
+          savedLinkRef.current = json.buy_url || ''
           setCurrency(json.currency || '')
           if (json.images?.length) {
             setUploadedPhotos(json.images)
@@ -685,11 +686,16 @@ function NewPageInner() {
   // ── Publication vers store ──
   async function publishToStore(store: StoreOption) {
     if (!target.id || publishingRef.current) return
+    if (!NEW_EDITOR && buyUrlError(buyUrl)) {
+      setPublishError(buyUrlError(buyUrl))
+      return
+    }
     publishingRef.current = true
     setPublishing(store.id)
     setPublishError(null)
     setPublishSuccess(null)
     try {
+      if (!NEW_EDITOR) await saveLink()
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {
         method: 'POST',
@@ -815,6 +821,7 @@ function NewPageInner() {
     track.generateStarted('dashboard')
     const startedAt = Date.now()
     const safeBuyUrl = normalizeBuyUrl(buyUrl)
+    savedLinkRef.current = safeBuyUrl ?? ''
     // Nouvelle génération = nouvelle page, jamais celle ouverte avant.
     const newTarget = newPageTarget()
     setTarget(newTarget)
@@ -1191,6 +1198,28 @@ function NewPageInner() {
   // seulement si la ligne a été écrite.
   const { saveOrAsk, dialog: conflictDialog } = useSaveConflict(target)
 
+  // Lien d'achat déjà en base pour la page ouverte.
+  const savedLinkRef = useRef('')
+
+  /** Ancien éditeur : le lien part seul, la page n'est pas remplacée. */
+  async function saveLink(): Promise<void> {
+    const link = normalizeBuyUrl(buyUrl) ?? ''
+    if (!target.id || link === savedLinkRef.current) return
+    await saveSaleFields(createClient(), target, { buy_url: link })
+    savedLinkRef.current = link
+  }
+
+  async function saveSale(fields: SaleFields, { redirect }: { redirect: boolean }) {
+    setError(null)
+    try {
+      if (Object.keys(fields).length > 0) await saveSaleFields(createClient(), target, fields)
+      if (redirect) router.push('/dashboard/pages')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+      throw err
+    }
+  }
+
   async function savePage(savedHtml: string, options?: { redirect?: boolean }, editorJson?: object) {
     const { redirect = true } = options ?? {}
     setSaving(true)
@@ -1204,6 +1233,7 @@ function NewPageInner() {
       const json_content = buildPageJsonContent({ editorJson, landingData, templateSlug: pageStyle, soloAccent })
       const row = { title: title.trim() || 'Nouvelle page', html_content: savedHtml, json_content }
       const id = await saveOrAsk(() => savePageRow(createClient(), target, row, newPageFields))
+      savedLinkRef.current = normalizeBuyUrl(buyUrl) ?? ''
       setPageId(id)
       if (redirect) router.push('/dashboard/pages')
     } catch (err) {
@@ -1285,7 +1315,7 @@ function NewPageInner() {
             {/* Seul endroit où saisir le lien d'achat dans l'ancien éditeur. */}
               <input
                 type="url"
-                aria-label="Lien d'achat"
+                aria-label="Lien d’achat"
                 aria-invalid={!!buyUrlError(buyUrl)}
                 title={buyUrlError(buyUrl) ?? 'Page de ta boutique où mènent les boutons d’achat'}
                 value={buyUrl}
@@ -1293,7 +1323,9 @@ function NewPageInner() {
                   setBuyUrl(e.target.value)
                   setLandingData(d => ({ ...d, buy_url: normalizeBuyUrl(e.target.value) ?? '' } as LandingPageData))
                 }}
-                placeholder="Lien d'achat https://…"
+                onBlur={() => { if (!buyUrlError(buyUrl)) saveLink().catch(err => setError(err instanceof Error ? err.message : 'Erreur sauvegarde')) }}
+                autoFocus={searchParams.get('focus') === 'buy_url'}
+                placeholder="Lien d’achat https://…"
                 className="w-28 sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
                 style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : '#E3E3E8', color: '#1a1a2e' }}
               />
@@ -1361,6 +1393,7 @@ function NewPageInner() {
               onSave={async (savedHtml, jsonForDb, options) => {
                 await savePage(savedHtml, options, jsonForDb)
               }}
+              onSaveSale={saveSale}
               saving={saving}
               title={title}
               onTitleChange={setTitle}

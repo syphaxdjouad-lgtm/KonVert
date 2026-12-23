@@ -456,7 +456,7 @@ function PageActions({ page, title, onDelete }: { page: Page; title: string; onD
                 return
               }
               const focus = exported.code === 'BUY_URL_MISSING' ? 'buy_url' : 'price'
-              if (window.confirm(`${exported.message}\n\nOuvrir ce champ maintenant ?`)) {
+              if (window.confirm(`${exported.message}\n\nOuvrir l’éditeur maintenant ?`)) {
                 window.location.href = `/dashboard/new?page_id=${page.id}&focus=${focus}`
               }
               return

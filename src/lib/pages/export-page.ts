@@ -48,13 +48,20 @@ export function hasMissingPrice(html: string): boolean {
   return html.includes('data-kvt-price-missing') || html.includes(PRICE_MISSING_LABEL)
 }
 
-export const PRICE_MISSING_EXPORT_ERROR =
-  'Renseigne le prix du produit dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page.'
+// Les messages citent ce que l'éditeur affiché propose vraiment.
+const NEW_EDITOR = process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true'
+
+export const PRICE_MISSING_EXPORT_ERROR = NEW_EDITOR
+  ? 'Renseigne le prix du produit dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page.'
+  : 'Cette page n’a pas de prix. Écris-le directement dans la page, clique sur « Sauvegarder », puis exporte-la ou publie-la.'
+
+/** Où saisir le lien d'achat dans l'éditeur affiché. */
+export const BUY_URL_PLACE = NEW_EDITOR ? 'dans l’éditeur (bouton Produit)' : 'dans le champ « Lien d’achat », en haut de l’éditeur,'
 
 export const BUY_URL_MISSING_EXPORT_ERROR =
-  'Ajoute le lien d’achat dans l’éditeur (bouton Produit) avant d’exporter ou de publier cette page : sans lui, ses boutons d’achat ne mènent nulle part.'
+  `Ajoute le lien d’achat ${BUY_URL_PLACE} avant d’exporter ou de publier cette page : sans lui, ses boutons d’achat ne mènent nulle part.`
 
-export const PRICE_MISSING_FROZEN_ERROR =
+export const PRICE_MISSING_FROZEN_ERROR = !NEW_EDITOR ? PRICE_MISSING_EXPORT_ERROR :
   'Cette page n’affiche aucun prix, et son contenu ne peut plus être modifié ici. Génère-la de nouveau avant de l’exporter ou de la publier.'
 
 export const BUY_BUTTON_MISSING_ERROR =

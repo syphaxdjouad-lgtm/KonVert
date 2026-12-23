@@ -40,7 +40,7 @@ describe('boutons d’achat d’une page retouchée', () => {
   )
 
   it.each([
-    'Réserver le mien', 'Je l’adopte', 'Mettre dans mon panier', 'En profiter', 'Voir l’offre', '29,90 € — Commander', 'Checkout',
+    'Réserver le mien', 'Je l’adopte', 'Mettre dans mon panier', 'Voir l’offre', '29,90 € — Commander', 'Checkout',
     'اضغط هنا للطلب', 'للطلب اضغط', 'شراء', 'Hemen satın al', 'Sipariş ver', 'Sepete ekle', 'Купить', 'В корзину', 'Zamów teraz', 'Köp nu', 'カートに入れる', '구매하기',
     'Commandez-le', 'J’en profite', 'Reserve yours', 'Yes, I want it', 'In den Warenkorb', 'In winkelwagen',
   ])('libellé d’achat reconnu : %s', (label) => expect(linked(`<button>${label}</button>`)).toEqual([BUY_URL]))

@@ -95,14 +95,61 @@ describe('POST /api/woocommerce/connect', () => {
     expect(JSON.stringify(json)).not.toContain('169.254')
   })
 
-  it('only contacts the origin of the submitted URL', async () => {
+  it('only contacts the API of the submitted site', async () => {
     m.safeFetch.mockResolvedValueOnce(me({ publish_pages: true }))
     const res = await POST(req(VALID))
     expect(res.status).toBe(200)
     const called = m.safeFetch.mock.calls[0]![0] as URL
-    expect(called.toString()).toBe('https://shop.example.com/wp-json/wp/v2/users/me?context=edit')
+    expect(called.toString()).toBe('https://shop.example.com/some/path/wp-json/wp/v2/users/me?context=edit')
     const auth = (m.safeFetch.mock.calls[0]![1] as { headers: Record<string, string> }).headers.Authorization!
     expect(atob(auth.replace('Basic ', ''))).toBe('admin:abcd efgh ijkl')
+  })
+
+  const called = () => m.safeFetch.mock.calls.map((c) => (c[0] as URL).toString().replace('/wp-json/wp/v2/users/me?context=edit', ''))
+  const notFound = () => new Response('<html>404</html>', { status: 404 })
+
+  it.each(['https://shop.example.com/blog', 'https://shop.example.com/blog/', 'https://shop.example.com/blog/wp-admin/index.php', 'https://shop.example.com/blog/wp-login.php'])(
+    'WordPress in a subfolder: found there, and stored with its folder (%s)',
+    async (store_url) => {
+      m.safeFetch.mockResolvedValueOnce(me({ publish_pages: true }))
+      const res = await POST(req({ ...VALID, store_url }))
+      expect(res.status).toBe(200)
+      expect(called()).toEqual(['https://shop.example.com/blog'])
+      expect((await res.json()).data.store_url).toBe('https://shop.example.com/blog')
+    },
+  )
+
+  const redirect = (location: string) => new Response(null, { status: 302, headers: { location } })
+
+  it('https redirect from :8443 to the standard port: followed', async () => {
+    m.safeFetch.mockResolvedValueOnce(redirect('https://shop.example.com/wp-json/wp/v2/users/me?context=edit')).mockResolvedValueOnce(me({ publish_pages: true }))
+    expect((await POST(req({ ...VALID, store_url: 'https://shop.example.com:8443' }))).status).toBe(200)
+  })
+
+  it.each([
+    ['https://shop.example.com:9000/x', /autre port/],
+    ['http://shop.example.com/x', /non sécurisée/],
+  ])('redirect to %s: refused, with the real reason, login never sent there', async (location, reason) => {
+    m.safeFetch.mockResolvedValueOnce(redirect(location))
+    const res = await POST(req(VALID))
+    expect(res.status).toBe(422)
+    expect((await res.json()).error).toMatch(reason)
+    expect(m.safeFetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('address of a page of a WordPress at the root: falls back to the root', async () => {
+    m.safeFetch.mockResolvedValueOnce(notFound()).mockResolvedValueOnce(new Response('<html>', { status: 200 })).mockResolvedValueOnce(me({ publish_pages: true }))
+    const res = await POST(req({ ...VALID, store_url: 'https://shop.example.com/boutique/lampe?x=1' }))
+    expect(res.status).toBe(200)
+    expect(called()).toEqual(['https://shop.example.com/boutique/lampe', 'https://shop.example.com/boutique', 'https://shop.example.com'])
+    expect((await res.json()).data.store_url).toBe('https://shop.example.com')
+  })
+
+  it('wrong password in a subfolder: said at once, never tried elsewhere', async () => {
+    m.safeFetch.mockResolvedValueOnce(new Response('{}', { status: 401 }))
+    const res = await POST(req({ ...VALID, store_url: 'https://shop.example.com/blog' }))
+    expect(res.status).toBe(422)
+    expect(called()).toHaveLength(1)
   })
 
   it('does not echo the remote body to the client', async () => {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { WooCommerceClient, WooCommerceError, encryptCredentials, decryptCredentials, isLegacyWooKey } from '@/lib/woocommerce'
+import { WooCommerceClient, WooCommerceError, encryptCredentials, decryptCredentials, isLegacyWooKey, WooApiMissingError, wordpressBases } from '@/lib/woocommerce'
 import { createClient } from '@/lib/supabase/server'
 import { isPrivateHost } from '@/lib/security/private-host'
 import { addressTakenError } from '@/lib/utils/store-address'
@@ -56,9 +56,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Le store doit être en https:// pour être connecté' }, { status: 400 })
     }
 
-    // Vérifier l'accès avant de sauvegarder — on ne contacte que l'origine.
+    // Vérifier l'accès avant de sauvegarder. WordPress peut être dans un
+    // sous-dossier : l'adresse saisie d'abord, puis la racine du même site.
+    let storeUrl = parsedUrl.origin
     try {
-      await new WooCommerceClient(parsedUrl.origin, username, password).checkAccess()
+      const bases = wordpressBases(parsedUrl)
+      for (const [i, base] of bases.entries()) {
+        try {
+          await new WooCommerceClient(base, username, password).checkAccess()
+          storeUrl = base
+          break
+        } catch (err) {
+          if (!(err instanceof WooApiMissingError) || i === bases.length - 1) throw err
+        }
+      }
     } catch (err) {
       console.error('[woocommerce/connect] access', err)
       return NextResponse.json(
@@ -76,7 +87,7 @@ export async function POST(req: NextRequest) {
         .from('stores')
         .select('id, platform')
         .eq('user_id', user.id)
-        .eq('store_url', parsedUrl.origin)
+        .eq('store_url', storeUrl)
         .limit(10)
       if (findErr) throw findErr
       const existing = known?.find((row) => row.platform === 'woocommerce')
@@ -85,7 +96,7 @@ export async function POST(req: NextRequest) {
       return existing
         ? await supabase.from('stores').update({ access_token }).eq('id', existing.id).eq('user_id', user.id).select('id, name').single()
         : await supabase.from('stores').insert({
-            user_id: user.id, platform: 'woocommerce', store_url: parsedUrl.origin, name: parsedUrl.hostname, access_token,
+            user_id: user.id, platform: 'woocommerce', store_url: storeUrl, name: storeUrl.replace('https://', ''), access_token,
           }).select('id, name').single()
     }
     let saved = await save()
@@ -97,7 +108,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: { store_id: store.id, store_name: store.name, store_url: parsedUrl.origin },
+      data: { store_id: store.id, store_name: store.name, store_url: storeUrl },
     })
   } catch (err) {
     console.error('[woocommerce/connect]', err)

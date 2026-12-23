@@ -34,6 +34,21 @@ export class WooPageGoneError extends WooCommerceError {
   }
 }
 
+// No WordPress API at this address (it may live in another folder).
+export class WooApiMissingError extends WooCommerceError {
+  constructor(detail?: string) {
+    super('API WordPress introuvable — vérifie l\'adresse du store et que les permaliens ne sont pas en mode « Simple »', detail)
+    this.name = 'WooApiMissingError'
+  }
+}
+
+/** Folders where the WordPress behind this address may live, closest first. */
+export function wordpressBases(address: URL): string[] {
+  const path = address.pathname.replace(/\/(?:wp-admin|wp-json|wp-login\.php)(?:\/.*)?$/, '').replace(/\/+$/, '')
+  const first = path.split('/').slice(0, 2).join('/')
+  return [...new Set([path, first, ''])].map((folder) => address.origin + folder)
+}
+
 function isAbortError(err: unknown): boolean {
   return err instanceof Error && (err.name === 'AbortError' || err.name === 'TimeoutError')
 }
@@ -50,7 +65,7 @@ function sameSite(a: URL, b: URL): boolean {
 // Requête vers le store du client : chaque saut (URL initiale + redirections)
 // est revalidé (IP publique uniquement), la connexion passe par safeFetch
 // (contrôle de l'IP au moment du connect) et les redirections ne sortent
-// jamais du domaine du store, du https ni du port : les identifiants Basic Auth
+// jamais du domaine du store ni du https, ni vers un port inhabituel : les identifiants Basic Auth
 // partent à chaque saut, même en clair si le store redirige vers http.
 export async function storeFetch(url: string, init: RequestInit): Promise<Response> {
   let current = new URL(url)
@@ -72,10 +87,17 @@ export async function storeFetch(url: string, init: RequestInit): Promise<Respon
     await res.body?.cancel().catch(() => {})
     if (!location) return res
     const next = new URL(location, current)
-    if (next.protocol !== 'https:' || next.port !== origin.port) {
+    if (next.protocol !== 'https:') {
       throw new WooCommerceError(
         'Le store redirige vers une adresse non sécurisée — active le https sur tout le site, puis utilise son URL finale',
         `redirect to ${next.protocol}//${next.host}`,
+      )
+    }
+    // Port https standard, ou celui que le client a saisi.
+    if (next.port !== '' && next.port !== origin.port) {
+      throw new WooCommerceError(
+        'Le store redirige vers un autre port — utilise l\'URL finale du store',
+        `redirect to port ${next.port}`,
       )
     }
     if (!sameSite(origin, next)) {
@@ -132,14 +154,14 @@ export class WooCommerceClient {
     }
   }
 
-  private async read<T>(res: Response, failure: string): Promise<T> {
+  private async read<T>(res: Response, failure: string, unreadable = (detail: string) => new WooCommerceError(failure, detail)): Promise<T> {
     if (res.status === 401) throw new WooCommerceError(LOGIN_REFUSED, await remoteDetail(res))
     if (res.status === 403) throw new WooCommerceError(NO_PAGE_RIGHT, await remoteDetail(res))
     if (!res.ok) throw new WooCommerceError(failure, await remoteDetail(res))
     try {
       return JSON.parse(await readTextCapped(res)) as T
     } catch (err) {
-      throw new WooCommerceError(failure, errorMessage(err))
+      throw unreadable(errorMessage(err))
     }
   }
 
@@ -147,7 +169,7 @@ export class WooCommerceClient {
   async checkAccess(): Promise<void> {
     const res = await this.send('/users/me?context=edit', 'Timeout WordPress — store trop lent ou URL incorrecte')
     if (res.status === 404) {
-      throw new WooCommerceError('API WordPress introuvable — vérifie l\'adresse du store et que les permaliens ne sont pas en mode « Simple »')
+      throw new WooApiMissingError()
     }
     if (res.status === 401) {
       const detail = await remoteDetail(res)
@@ -158,7 +180,8 @@ export class WooCommerceClient {
         detail,
       )
     }
-    const me = await this.read<WpUser>(res, 'Erreur de l\'API WordPress')
+    // A web page instead of the API's answer: WordPress is not here.
+    const me = await this.read<WpUser>(res, 'Erreur de l\'API WordPress', (detail) => new WooApiMissingError(detail))
     if (me?.capabilities?.publish_pages !== true) throw new WooCommerceError(NO_PAGE_RIGHT)
   }
 

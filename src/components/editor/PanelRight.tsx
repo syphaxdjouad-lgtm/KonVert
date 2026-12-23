@@ -4,10 +4,10 @@ import { PRODUCT_PANEL_ID, useEditorStore } from './store'
 import { SectionEditor } from './SectionEditor'
 import { AutoSaveIndicator } from './AutoSaveIndicator'
 import { ProductPanel } from './ProductPanel'
-import type { ProductFieldId } from './editors/product'
+import type { ProductFocus } from './editors/product'
 import { SECTION_LABELS } from './section-labels'
 
-export function PanelRight({ productFocus }: { productFocus?: ProductFieldId | null }) {
+export function PanelRight({ productFocus }: { productFocus?: ProductFocus | null }) {
   const subPanelEditOpen = useEditorStore(s => s.subPanelEditOpen)
   const editingSectionId = useEditorStore(s => s.editingSectionId)
   const sectionOrder = useEditorStore(s => s.sectionOrder)

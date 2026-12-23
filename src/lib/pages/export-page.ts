@@ -1,7 +1,7 @@
 import { EDITOR_STYLE_ID } from '@/lib/templates/example-marker'
 import { PROMISE_STYLE_ID, PROMISE_SCRIPT_ID } from '@/lib/templates/promise-marker'
 import { PRICE_MISSING_LABEL, toAmount } from '@/lib/utils/price'
-import { applyBuyLink, countBuyButtons, markBuyButtons, normalizeBuyUrl } from './buy-link'
+import { applyBuyLink, countBuyButtons, listButtons, markBuyButtons, normalizeBuyUrl, readBuyChoice, unsureButtons } from './buy-link'
 import { isGrapesHtml, renderPage, type StoredPage } from './render-stored-page'
 
 // Sortie finale d'une page (export HTML, push Shopify / WooCommerce / YouCan,
@@ -65,12 +65,16 @@ export const PRICE_MISSING_FROZEN_ERROR = !NEW_EDITOR ? PRICE_MISSING_EXPORT_ERR
   'Cette page n’affiche aucun prix, et son contenu ne peut plus être modifié ici. Génère-la de nouveau avant de l’exporter ou de la publier.'
 
 export const BUY_BUTTON_MISSING_ERROR =
-  'Aucun bouton d’achat n’a été reconnu sur cette page : tes visiteurs ne pourraient pas commander. Renomme son bouton principal « Commander » dans l’éditeur, ou génère la page de nouveau.'
+  'Aucun bouton d’achat n’a été reconnu sur cette page : tes visiteurs ne pourraient pas commander. Génère la page de nouveau.'
 
-export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING' | 'BUY_BUTTON_MISSING'
+export const BUY_BUTTON_CHOICE_ERROR =
+  'Aucun bouton d’achat n’a été reconnu sur cette page. Ouvre-la dans l’éditeur et choisis-le dans la liste de ses boutons.'
+
+export type ExportBlockCode = 'PRICE_MISSING' | 'BUY_URL_MISSING' | 'BUY_BUTTON_MISSING' | 'BUY_BUTTON_CHOICE'
 
 export type ExportResult =
-  | { ok: true; html: string }
+  /** unsure : boutons d'achat probables non reliés, à montrer au client. */
+  | { ok: true; html: string; unsure: string[] }
   | { ok: false; code: ExportBlockCode; message: string }
 
 type SellableJson = {
@@ -78,6 +82,7 @@ type SellableJson = {
   currency?: string | null
   cta?: string
   buy_url?: unknown
+  buy_buttons?: unknown
   copy?: unknown
   product?: { price?: string | null }
 }
@@ -115,7 +120,12 @@ export function renderPageForExport(page: StoredPage): ExportResult {
     return { ok: false, code: 'PRICE_MISSING', message: frozen ? PRICE_MISSING_FROZEN_ERROR : PRICE_MISSING_EXPORT_ERROR }
   }
   // HTML conservé tel quel : boutons reconnus à leur libellé.
-  const html = rerendered ? rendered : markBuyButtons(rendered, json?.cta)
+  const choice = readBuyChoice(json?.buy_buttons)
+  const html = rerendered ? rendered : markBuyButtons(rendered, json?.cta, choice)
+  if (!rerendered) {
+    const { inert, linked } = countBuyButtons(html)
+    if (inert + linked === 0 && listButtons(html).length > 0) return { ok: false, code: 'BUY_BUTTON_CHOICE', message: BUY_BUTTON_CHOICE_ERROR }
+  }
   const buyUrl = normalizeBuyUrl(json?.buy_url)
   if (!buyUrl) {
     const { inert, linked } = countBuyButtons(html)
@@ -128,5 +138,5 @@ export function renderPageForExport(page: StoredPage): ExportResult {
   if (countBuyButtons(linkedHtml).linked === 0) {
     return { ok: false, code: 'BUY_BUTTON_MISSING', message: BUY_BUTTON_MISSING_ERROR }
   }
-  return { ok: true, html: stripEditorMarkup(linkedHtml) }
+  return { ok: true, html: stripEditorMarkup(linkedHtml), unsure: rerendered ? [] : unsureButtons(rendered, json?.cta, choice) }
 }

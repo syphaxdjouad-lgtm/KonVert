@@ -1,0 +1,66 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { listButtons, unsureButtons, type BuyButtonChoice } from '@/lib/pages/buy-link'
+
+interface Props {
+  /** HTML enregistré d'une page qui ne se recalcule plus. */
+  html: string
+  cta?: string | null
+  choice: BuyButtonChoice
+  onConfirm: (choice: BuyButtonChoice) => void
+  busy?: boolean
+}
+
+/** Le client désigne les boutons d'achat parmi ceux de sa page. */
+export function BuyButtonPicker({ html, cta, choice, onConfirm, busy }: Props) {
+  const { buttons, unsure } = useMemo(() => {
+    const unsure = new Set(unsureButtons(html, cta, choice))
+    // Ceux qui comptent d'abord : achats, puis doutes, puis le reste.
+    const rank = (b: { buy: boolean; label: string }) => (b.buy ? 0 : unsure.has(b.label) ? 1 : 2)
+    return { buttons: listButtons(html, cta, choice).sort((a, b) => rank(a) - rank(b)), unsure }
+  }, [html, cta, choice])
+  const [edits, setEdits] = useState<BuyButtonChoice>({})
+  const isBuy = (b: { key: string; buy: boolean }) => edits[b.key] ?? b.buy
+  const none = !buttons.some(isBuy)
+
+  if (buttons.length === 0) {
+    return <p style={{ fontSize: '13px', color: '#6F6A63', margin: 0 }}>Cette page ne contient aucun bouton ni lien.</p>
+  }
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onConfirm(Object.fromEntries(buttons.filter((b) => !b.locked).map((b) => [b.key, isBuy(b)])))
+      }}
+    >
+      <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
+        <legend style={{ fontSize: '12px', fontWeight: 600, marginBottom: '4px', padding: 0 }}>Boutons d’achat</legend>
+        <p style={{ fontSize: '12px', color: '#6F6A63', lineHeight: 1.45, margin: '0 0 8px' }}>
+          Coche les boutons qui doivent mener à ton lien d’achat. Le reste de la page ne change pas.
+        </p>
+        <div style={{ maxHeight: '260px', overflowY: 'auto', border: '1px solid #E0E0E0', borderRadius: '6px' }}>
+          {buttons.map((b) => (
+            <label key={b.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', fontSize: '13px', color: '#1A1A1A', borderBottom: '1px solid #F0F0F0' }}>
+              <input
+                type="checkbox"
+                checked={isBuy(b)}
+                disabled={b.locked}
+                onChange={(e) => setEdits((prev) => ({ ...prev, [b.key]: e.target.checked }))}
+              />
+              <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{b.label}</span>
+              {unsure.has(b.label) && <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#8A5A00', flexShrink: 0 }}>à vérifier</span>}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <button
+        type="submit"
+        disabled={none || busy}
+        style={{ marginTop: '10px', width: '100%', padding: '10px', borderRadius: '8px', border: 0, background: '#5B47F5', color: '#FFFFFF', fontSize: '13px', fontWeight: 600, opacity: none || busy ? 0.5 : 1, cursor: none || busy ? 'default' : 'pointer' }}
+      >
+        Valider ces boutons
+      </button>
+    </form>
+  )
+}

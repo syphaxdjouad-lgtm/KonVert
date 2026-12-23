@@ -6,6 +6,7 @@ import type { SaveJson } from './store'
 // Import statique : PreviewIframe embarque déjà les gabarits dans ce bundle.
 import { rerenderPage } from '@/lib/pages/render-stored-page'
 import type { SaleFields } from '@/lib/pages/save-page'
+import { unsureButtonsMessage } from '@/lib/pages/buy-link'
 import { renderPageForExport, type ExportBlockCode } from '@/lib/pages/export-page'
 import Fab from './Fab'
 import Panel from './Panel'
@@ -18,7 +19,7 @@ import KebabMenu from './KebabMenu'
 import { AutoSaveIndicator } from './AutoSaveIndicator'
 import { EditorBanner } from './EditorBanner'
 import { IconArrowLeft, IconSave, IconCheckCircle, IconKebab, IconEdit, IconSend, IconPlus } from './Icons'
-import type { ProductFieldId } from './editors/product'
+import type { ProductFocus } from './editors/product'
 import type { LandingPageData, Store } from '@/types'
 import type { SectionInstance, VisualSettings, GlobalStyles } from '@/types/editor'
 
@@ -79,13 +80,19 @@ interface Props {
   warning?: string | null
   onDismissWarning?: () => void
   /** Ouvre le panneau Produit sur ce champ (lien depuis « Mes pages »). */
-  initialFocus?: ProductFieldId | null
+  initialFocus?: ProductFocus | null
+}
+
+const FOCUS_BY_CODE: Partial<Record<ExportBlockCode, ProductFocus>> = {
+  PRICE_MISSING: 'price',
+  BUY_URL_MISSING: 'buy_url',
+  BUY_BUTTON_CHOICE: 'buy_buttons',
 }
 
 /** Contenu de la page (titre compris) d'un côté, réglages de vente de l'autre. */
 function splitSale(json: object, title: string | undefined): { content: string; sale: SaleFields } {
-  const { buy_url, ...content } = json as SaleFields
-  return { content: JSON.stringify([title, content]), sale: { buy_url: buy_url ?? '' } }
+  const { buy_url, buy_buttons, ...content } = json as SaleFields
+  return { content: JSON.stringify([title, content]), sale: { buy_url: buy_url ?? '', ...(buy_buttons ? { buy_buttons } : {}) } }
 }
 
 export default function EditorRoot({
@@ -129,9 +136,9 @@ export default function EditorRoot({
   // Champ à compléter avant de publier (prix ou lien d'achat manquant).
   const [blocked, setBlocked] = useState<{ code: ExportBlockCode; message: string } | null>(null)
   const [frozenSeen, setFrozenSeen] = useState(false)
-  const [productFocus, setProductFocus] = useState<ProductFieldId | null>(initialFocus)
+  const [productFocus, setProductFocus] = useState<ProductFocus | null>(initialFocus)
 
-  function openProduct(focus: ProductFieldId | null) {
+  function openProduct(focus: ProductFocus | null) {
     setProductFocus(focus)
     openProductPanel()
   }
@@ -298,6 +305,10 @@ export default function EditorRoot({
     const check = renderPageForExport({ html_content: keptHtml, json_content: json })
     if (!check.ok) {
       setBlocked({ code: check.code, message: check.message })
+      return
+    }
+    if (check.unsure.length > 0) {
+      setBlocked({ code: 'BUY_BUTTON_CHOICE', message: `${unsureButtonsMessage(check.unsure)} Vérifie la liste, puis publie.` })
       return
     }
     // La boutique reçoit la page enregistrée : sans succès ici, elle recevrait
@@ -582,7 +593,7 @@ export default function EditorRoot({
           {blocked && (
             <EditorBanner
               tone="error"
-              action={blocked.code === 'BUY_BUTTON_MISSING' ? undefined : { label: t.complete, onClick: () => { openProduct(blocked.code === 'PRICE_MISSING' ? 'price' : 'buy_url'); setBlocked(null) } }}
+              action={blocked.code === 'BUY_BUTTON_MISSING' ? undefined : { label: t.complete, onClick: () => { openProduct(FOCUS_BY_CODE[blocked.code] ?? null); setBlocked(null) } }}
               onClose={() => setBlocked(null)}
             >
               {blocked.message}

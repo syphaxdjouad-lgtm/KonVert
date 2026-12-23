@@ -202,6 +202,53 @@ describe('nouvel éditeur : lien d’achat', () => {
   }, LONG)
 })
 
+// Page retouchée dans l'ancien éditeur : son HTML n'est plus recalculé.
+describe.each([['ancien', false], ['nouvel', true]])('page retouchée, %s éditeur : choisir ses boutons d’achat', (_name, newEditor) => {
+  const touched = (body: string) => {
+    row().html_content = `<!DOCTYPE html><html><head><meta charset="UTF-8"/><style>a{}</style></head><body>${body}</body></html>`
+    row().json_content!.buy_url = BUY
+  }
+  const start = async () => {
+    await open(newEditor)
+    await (newEditor ? screen.findByTitle('Preview', {}, loaded) : screen.findByText('GRAPES', {}, loaded))
+    await wait()
+  }
+  const publish = async () => {
+    fireEvent.click(newEditor ? screen.getByRole('button', { name: 'Publier' }) : screen.getByText('Publier'))
+    fireEvent.click(newEditor ? await screen.findByRole('menuitem', { name: /Ma boutique/ }) : await screen.findByText('Ma boutique'))
+    await wait(300)
+  }
+
+  it.each([
+    ['aucun bouton reconnu', '<button>Vas-y</button><a href="#avis">Avis</a>', 'Vas-y', /Aucun bouton d’achat/],
+    ['un bouton reconnu, un douteux', '<button>Commander</button><button>Ma lampe à 29,90 €</button>', 'Ma lampe à 29,90 €', /ressemblent.*Ma lampe à 29,90 €/],
+  ])('%s : le client choisit, seul son choix est enregistré, puis la page part', async (_case, body, label, message) => {
+    touched(`<p>29,90 €</p>${body}`)
+    const before = structuredClone(row())
+    await start()
+    await publish()
+    expect(pushes()).toBe(0)
+    expect(screen.getByText(message)).toBeTruthy()
+    if (newEditor) fireEvent.click(screen.getByRole('button', { name: 'Compléter' }))
+    fireEvent.click(await screen.findByLabelText(new RegExp(label)))
+    fireEvent.click(screen.getByText('Valider ces boutons'))
+    await wait(200)
+    if (newEditor) await publish()
+    await waitFor(() => expect(pushes()).toBe(1))
+    expect(h.writes.map((w) => Object.keys(w))).toEqual([['json_content']])
+    expect(row().html_content).toBe(before.html_content)
+    const sent = renderPageForExport(row())
+    expect(sent.ok && sent.html.split(`href="${BUY}"`).length - 1).toBe(body.split('<button').length - 1)
+  }, LONG)
+
+  it('lien « vérifier les boutons » de Mes pages : la liste est ouverte', async () => {
+    touched('<p>29,90 €</p><button>Vas-y</button>')
+    h.query = 'page_id=p1&focus=buy_buttons'
+    await start()
+    expect(await screen.findByLabelText('Vas-y')).toBeTruthy()
+  }, LONG)
+})
+
 describe.each([['ancien', false], ['nouvel', true]])('devise, %s éditeur', (_name, newEditor) => {
   const lamp = { title: 'Lampe de chevet', description: 'd', images: ['https://a.example/a.jpg'], price: '49', currency: 'USD', currency_uncertain: true }
   const vase = { ...lamp, title: 'Vase bleu', price: '29.9', currency: 'EUR', currency_uncertain: false }

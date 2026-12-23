@@ -106,6 +106,9 @@ export interface LandingPageData {
   // Page où mènent tous les boutons d'achat (https). Obligatoire pour exporter
   // ou publier (cf lib/pages/export-page.ts), jamais prérempli avec la source.
   buy_url?: string
+  // Page retouchée (HTML gardé tel quel) : boutons d'achat choisis par le client,
+  // par libellé (cf lib/pages/buy-link.ts listButtons).
+  buy_buttons?: Record<string, boolean>
   // Code ISO 4217 (« USD »). Absent = page antérieure à ce champ → euros.
   currency?: string
   images?: string[]

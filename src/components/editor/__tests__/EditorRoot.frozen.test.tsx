@@ -90,7 +90,7 @@ describe.each(FROZEN)('%s', (_name, json, html) => {
   it('le client est prévenu, et l’aperçu montre sa page', async () => {
     open(json, html)
     await tick(500)
-    expect(screen.getByText(/titre et le lien d’achat/)).toBeTruthy()
+    expect(screen.getByText(/titre, son lien et ses boutons d’achat/)).toBeTruthy()
     expect(screen.getByTitle('Preview').getAttribute('srcdoc')).toContain('RETOUCHE CLIENT')
   })
 
@@ -113,7 +113,7 @@ describe('pages modifiables', () => {
   ])('%s : tous les champs restent proposés', async (_n, json, html) => {
     open(json, html)
     await tick(500)
-    expect(screen.queryByText(/titre et le lien d’achat/)).toBeNull()
+    expect(screen.queryByText(/titre, son lien et ses boutons d’achat/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
     expect(screen.getByLabelText('Nom du produit')).toBeTruthy()
   })

@@ -6,6 +6,9 @@ import { isV3Style } from '@/lib/pages/v3-page'
 export type ProductFieldId =
   | 'product_name' | 'headline' | 'subtitle' | 'price' | 'original_price' | 'currency' | 'cta' | 'buy_url'
 
+/** Champ mis en avant à l'ouverture du panneau. */
+export type ProductFocus = ProductFieldId | 'buy_buttons'
+
 export type ProductPaths = Record<ProductFieldId, string>
 
 export const PRODUCT_PATHS: ProductPaths = {

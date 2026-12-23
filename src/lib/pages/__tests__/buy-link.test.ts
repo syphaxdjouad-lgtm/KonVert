@@ -116,11 +116,7 @@ describe('pages de l’ancien éditeur (HTML non re-rendu)', () => {
   )
 
   it('aucun bouton d’achat reconnu : bloqué, pas exporté sans moyen d’acheter', () => {
-    expect(linked('<button>En savoir plus</button><a href="#avis">Commander des avis</a><form><button type="submit">Obtenir le guide</button></form>')).toBe('BUY_BUTTON_MISSING')
-  })
-
-  it('un bouton d’achat déjà reconnu : les autres libellés ne sont pas devinés', () => {
-    expect(linked(`<button>${CTA}</button><button>Je veux en savoir plus</button>`)).toEqual([BUY_URL])
+    expect(linked('<button>En savoir plus</button><a href="#avis">Commander des avis</a><form><button type="submit">Obtenir le guide</button></form>')).toBe('BUY_BUTTON_CHOICE')
   })
 
   it('respecte un bouton déjà relié à la main', () => {

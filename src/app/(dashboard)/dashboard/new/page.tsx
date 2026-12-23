@@ -31,7 +31,9 @@ import { CURRENCY_OPTIONS } from '@/lib/price/currency'
 import { resolveCurrency, type PriceSource } from '@/lib/price/currency-question'
 import { parsePrice } from '@/lib/price/parse-price'
 import { CurrencyQuestion } from './components/CurrencyQuestion'
-import { buyUrlError, normalizeBuyUrl, suggestBuyUrl } from '@/lib/pages/buy-link'
+import { buyUrlError, normalizeBuyUrl, suggestBuyUrl, readBuyChoice, unsureButtonsMessage } from '@/lib/pages/buy-link'
+import type { ExportResult } from '@/lib/pages/export-page'
+import { BuyButtonPicker } from '@/components/editor/BuyButtonPicker'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _Palette = Palette
@@ -477,6 +479,8 @@ function NewPageInner() {
   const [html,        setHtml]        = useState('')
   // HTML brut de la page ouverte : ce que l'éditeur doit garder à l'identique.
   const [storedHtml, setStoredHtml] = useState<string | null>(null)
+  // HTML de la dernière version enregistrée, celle que reçoit la boutique.
+  const pageHtmlRef = useRef<string | null>(null)
   // Page ouverte sans gabarit connu : ne pas lui attribuer celui du wizard.
   const [unknownStyle, setUnknownStyle] = useState(false)
   const pageStyle = unknownStyle ? null : selectedStyle
@@ -675,6 +679,8 @@ function NewPageInner() {
         if (data.title) setTitle(decodeHtmlEntities(data.title))
         if (data.html_content) {
           setStoredHtml(data.html_content)
+          pageHtmlRef.current = data.html_content
+          if (!NEW_EDITOR && searchParams.get('focus') === 'buy_buttons') setButtonChoice({ html: data.html_content, message: 'Vérifie les boutons d’achat de cette page.' })
           // Page existante : même rendu que l'export et la publication (moteur
           // actuel, ou HTML stocké mis à niveau) — pas l'HTML figé de l'époque.
           const stored = { html_content: data.html_content, json_content: data.json_content }
@@ -698,7 +704,29 @@ function NewPageInner() {
   }, [])
 
   // ── Publication vers store ──
-  async function publishToStore(store: StoreOption) {
+  // Ancien éditeur : boutons d'achat à choisir avant de publier ou d'exporter.
+  const [buttonChoice, setButtonChoice] = useState<{ html: string; store?: StoreOption; message?: string } | null>(null)
+
+  function askButtons(page: { html: string; store?: StoreOption }, exported: ExportResult): boolean {
+    if (exported.ok ? exported.unsure.length === 0 : exported.code !== 'BUY_BUTTON_CHOICE') return false
+    setButtonChoice({ ...page, message: exported.ok ? unsureButtonsMessage(exported.unsure) : undefined })
+    return true
+  }
+
+  async function confirmButtons(buy_buttons: Record<string, boolean>) {
+    const store = buttonChoice?.store
+    setLandingData(d => ({ ...d, buy_buttons } as LandingPageData))
+    try {
+      if (target.id) await saveSaleFields(createClient(), target, { buy_buttons })
+      setButtonChoice(null)
+      if (store) await publishToStore(store, true)
+    } catch (err) {
+      setButtonChoice(null)
+      setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+    }
+  }
+
+  async function publishToStore(store: StoreOption, buttonsChecked = false) {
     if (!target.id || publishingRef.current) return
     if (!NEW_EDITOR && buyUrlError(buyUrl)) {
       setPublishError(buyUrlError(buyUrl))
@@ -709,7 +737,14 @@ function NewPageInner() {
     setPublishError(null)
     setPublishSuccess(null)
     try {
-      if (!NEW_EDITOR) await saveLink()
+      if (!NEW_EDITOR) {
+        await saveLink()
+        if (!buttonsChecked && pageHtmlRef.current) {
+          const { renderPageForExport } = await import('@/lib/pages/export-page')
+          const page = { html_content: pageHtmlRef.current, json_content: landingData }
+          if (askButtons({ html: page.html_content, store }, renderPageForExport(page))) return
+        }
+      }
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {
         method: 'POST',
@@ -841,6 +876,7 @@ function NewPageInner() {
     setTarget(newTarget)
     setPageId(null)
     setStoredHtml(null)
+    pageHtmlRef.current = null
     setUnknownStyle(false)
     const productKey = inputMode === 'url' ? url : manual.product_name
     currencyForRef.current = productKey
@@ -1252,6 +1288,7 @@ function NewPageInner() {
       const row = { title: title.trim() || 'Nouvelle page', html_content: savedHtml, json_content }
       const id = await saveOrAsk(() => savePageRow(createClient(), target, row, newPageFields))
       savedLinkRef.current = normalizeBuyUrl(buyUrl) ?? ''
+      pageHtmlRef.current = savedHtml
       setPageId(id)
       if (redirect) router.push('/dashboard/pages')
     } catch (err) {
@@ -1267,6 +1304,7 @@ function NewPageInner() {
     const { renderPageForExport } = await import('@/lib/pages/export-page')
     const json_content = buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent })
     const exported = renderPageForExport({ html_content: rawHtml, json_content })
+    if (askButtons({ html: rawHtml }, exported)) return null
     if (exported.ok) return exported.html
     setError(exported.message)
     return null
@@ -1306,6 +1344,15 @@ function NewPageInner() {
     return (
       <div className="flex flex-col h-full">
         {conflictDialog}
+        {buttonChoice && (
+          <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: 'rgba(26,26,46,0.35)' }}>
+            <div role="dialog" aria-modal="true" aria-label="Boutons d’achat" className="w-full max-w-md bg-white rounded-2xl p-5">
+              <p className="text-[13px] mb-3" style={{ color: '#1a1a2e' }}>{buttonChoice.message ?? 'Aucun bouton d’achat n’a été reconnu sur cette page. Désigne-le ici.'}</p>
+              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} />
+              <button type="button" onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
+            </div>
+          </div>
+        )}
         {/* Le nouvel éditeur est plein écran : il porte lui-même titre,
             publication et messages. */}
         {!NEW_EDITOR && <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
@@ -1429,7 +1476,7 @@ function NewPageInner() {
               error={error}
               warning={partialWarning}
               onDismissWarning={() => setPartialWarning(null)}
-              initialFocus={searchParams.get('focus') === 'price' ? 'price' : searchParams.get('focus') === 'buy_url' ? 'buy_url' : null}
+              initialFocus={(['price', 'buy_url', 'buy_buttons'] as const).find(f => f === searchParams.get('focus')) ?? null}
             />
           ) : (
             <BuilderLoader html={html} onSave={savePage} prepareExport={prepareExport} />

@@ -99,7 +99,7 @@ const SAVE_BUSY = 'Sauvegarde échouée : la page est très sollicitée en ce mo
 const PAGE_GONE = 'Sauvegarde échouée : cette page n’existe plus, ou ta session a expiré. Reconnecte-toi puis réessaie.'
 
 /** Réglages de vente, indépendants du contenu de la page. */
-export type SaleFields = { buy_url?: string }
+export type SaleFields = { buy_url?: string; buy_buttons?: Record<string, boolean> }
 
 /**
  * Enregistre les réglages de vente seuls : ils sont ajoutés aux données déjà en

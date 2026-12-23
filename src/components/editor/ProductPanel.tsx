@@ -2,16 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getNestedValue, PRODUCT_PANEL_ID, useEditorStore } from './store'
-import { productPaths, type ProductFieldId } from './editors/product'
+import { productPaths, type ProductFieldId, type ProductFocus } from './editors/product'
 import { textFieldActs } from './editors/effective-fields'
+import { BuyButtonPicker } from './BuyButtonPicker'
 import { TextField, TextAreaField, SelectField } from './fields'
-import { buyUrlError, normalizeBuyUrl } from '@/lib/pages/buy-link'
+import { buyUrlError, normalizeBuyUrl, readBuyChoice } from '@/lib/pages/buy-link'
 import { CURRENCY_OPTIONS, currencyDecimals, currencyFits, normalizeCurrency } from '@/lib/price/currency'
 import { parsePrice } from '@/lib/price/parse-price'
 import { toAmount } from '@/lib/utils/price'
 
 export const FROZEN_NOTICE =
-  'Cette page a été retouchée ou vient d’une ancienne version. Pour ne rien perdre, son contenu reste tel quel : seuls son titre et le lien d’achat se modifient ici. Pour changer le reste, génère-la de nouveau.'
+  'Cette page a été retouchée ou vient d’une ancienne version. Pour ne rien perdre, son contenu reste tel quel : seuls son titre, son lien et ses boutons d’achat se règlent ici. Pour changer le reste, génère-la de nouveau.'
 
 interface DraftFieldProps {
   label: string
@@ -68,12 +69,15 @@ const priceError = (currency: string) => (draft: string): string | null => {
 const acceptedPrice = (draft: string, currency: string) => (priceError(currency)(draft) ? '' : parsePrice(draft, currency) ?? '')
 
 /** Nom, accroche, prix, bouton et lien d'achat : ce qu'aucune section ne porte. */
-export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
+export function ProductPanel({ focus }: { focus?: ProductFocus | null }) {
   const templateId = useEditorStore(s => s.templateId)
   const landingData = useEditorStore(s => s.landingData)
   const edits = useEditorStore(s => s.sectionData[PRODUCT_PANEL_ID])
   const updateSectionField = useEditorStore(s => s.updateSectionField)
   const frozen = useEditorStore(s => s.frozen)
+  const staticHtml = useEditorStore(s => s.staticHtml)
+  const storedChoice = edits?.buy_buttons ?? landingData.buy_buttons
+  const choice = useMemo(() => readBuyChoice(storedChoice), [storedChoice])
   const paths = productPaths(templateId)
 
   const read = (id: ProductFieldId): string => {
@@ -137,6 +141,14 @@ export function ProductPanel({ focus }: { focus?: ProductFieldId | null }) {
           {FROZEN_NOTICE}
         </p>
         {buyUrlField}
+        {staticHtml && (
+          <BuyButtonPicker
+            html={staticHtml}
+            cta={landingData.cta}
+            choice={choice}
+            onConfirm={next => updateSectionField(PRODUCT_PANEL_ID, 'buy_buttons', next)}
+          />
+        )}
       </div>
     )
   }

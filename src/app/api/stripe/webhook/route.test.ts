@@ -327,3 +327,29 @@ describe('webhook — outages and replays', () => {
     expect(user().plan).toBe('free')
   })
 })
+
+describe('webhook — refunds and disputes', () => {
+  const alerts = () => m.captureMessage.mock.calls.filter(c => /refund|dispute/i.test(c[0] as string))
+
+  it('full refund: alert only, the subscription is untouched', async () => {
+    const s = stripeSub('sub_1', 'pro'); m.subs = [s]
+    await deliver(completed(s))
+    const before = structuredClone([user(), row()])
+    const event = ev('charge.refunded', { id: 'ch_1', refunded: true, amount_refunded: 7900, currency: 'eur', customer: 'cus_1' }, 'evt_ref')
+    expect((await deliver(event)).status).toBe(200)
+    await deliver(event)
+    expect(alerts()).toHaveLength(1)
+    expect(alerts()[0]![1]).toMatchObject({ level: 'error', extra: { chargeId: 'ch_1', customerId: 'cus_1' } })
+    expect([user(), row()]).toEqual(before)
+  })
+
+  it('partial refund: no alert', async () => {
+    await deliver(ev('charge.refunded', { id: 'ch_1', refunded: false, amount_refunded: 100, customer: 'cus_1' }))
+    expect(alerts()).toHaveLength(0)
+  })
+
+  it('dispute: alert', async () => {
+    await deliver(ev('charge.dispute.created', { id: 'dp_1', charge: 'ch_1', amount: 7900, currency: 'eur', reason: 'fraudulent' }))
+    expect(alerts()[0]![1]).toMatchObject({ extra: { chargeId: 'ch_1', disputeId: 'dp_1' } })
+  })
+})

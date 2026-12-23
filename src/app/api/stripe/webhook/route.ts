@@ -215,6 +215,29 @@ async function applyEvent(event: Stripe.Event, ph: PostHog | null): Promise<(() 
       }
     }
 
+    // Refund or dispute: a human decides whether to cancel the subscription,
+    // nothing is canceled automatically.
+    case 'charge.refunded': {
+      const charge = event.data.object
+      if (!charge.refunded) return null // partial refund
+      return () => {
+        Sentry.captureMessage('[stripe] full refund: check whether the subscription must be canceled', {
+          level: 'error',
+          extra: { chargeId: charge.id, customerId: stripeId(charge.customer), amount: charge.amount_refunded, currency: charge.currency },
+        })
+      }
+    }
+
+    case 'charge.dispute.created': {
+      const dispute = event.data.object
+      return () => {
+        Sentry.captureMessage('[stripe] dispute opened: answer it and check the subscription', {
+          level: 'error',
+          extra: { disputeId: dispute.id, chargeId: stripeId(dispute.charge), reason: dispute.reason, amount: dispute.amount, currency: dispute.currency },
+        })
+      }
+    }
+
     default:
       return null
   }

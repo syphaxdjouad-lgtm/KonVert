@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { WooCommerceClient, WooCommerceError, encryptCredentials, decryptCredentials, isLegacyWooKey } from '@/lib/woocommerce'
 import { createClient } from '@/lib/supabase/server'
 import { isPrivateHost } from '@/lib/security/private-host'
+import { addressTakenError } from '@/lib/utils/store-address'
 
 // POST /api/woocommerce/connect
 // Body: { store_url, username, application_password }
@@ -66,25 +67,32 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // No unique constraint on (user_id, store_url): look the row up instead of
-    // upserting, so reconnecting keeps the store id its pages point to.
-    const { data: known, error: findErr } = await supabase
-      .from('stores')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('platform', 'woocommerce')
-      .eq('store_url', parsedUrl.origin)
-      .limit(1)
-    if (findErr) throw findErr
-
+    // One store per user and address (unique index). Look the row up instead
+    // of upserting: reconnecting keeps the store id its pages point to, and
+    // never replaces a store of another platform.
     const access_token = encryptCredentials(username, password)
-    const existing = known?.[0]
-    const { data: store, error } = existing
-      ? await supabase.from('stores').update({ access_token }).eq('id', existing.id).eq('user_id', user.id).select('id, name').single()
-      : await supabase.from('stores').insert({
-          user_id: user.id, platform: 'woocommerce', store_url: parsedUrl.origin, name: parsedUrl.hostname, access_token,
-        }).select('id, name').single()
-
+    const save = async () => {
+      const { data: known, error: findErr } = await supabase
+        .from('stores')
+        .select('id, platform')
+        .eq('user_id', user.id)
+        .eq('store_url', parsedUrl.origin)
+        .limit(10)
+      if (findErr) throw findErr
+      const existing = known?.find((row) => row.platform === 'woocommerce')
+      const other = known?.find((row) => row.platform !== 'woocommerce')
+      if (!existing && other) return { taken: other.platform as string }
+      return existing
+        ? await supabase.from('stores').update({ access_token }).eq('id', existing.id).eq('user_id', user.id).select('id, name').single()
+        : await supabase.from('stores').insert({
+            user_id: user.id, platform: 'woocommerce', store_url: parsedUrl.origin, name: parsedUrl.hostname, access_token,
+          }).select('id, name').single()
+    }
+    let saved = await save()
+    // Added by another request in between: that row is now the one to update.
+    if ('error' in saved && saved.error?.code === '23505') saved = await save()
+    if ('taken' in saved) return NextResponse.json({ error: addressTakenError(saved.taken) }, { status: 409 })
+    const { data: store, error } = saved
     if (error) throw error
 
     return NextResponse.json({

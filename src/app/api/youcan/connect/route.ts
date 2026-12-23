@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { YouCanClient, encryptYouCanToken } from '@/lib/youcan'
 import { createClient } from '@/lib/supabase/server'
+import { addressTakenError } from '@/lib/utils/store-address'
 
 // POST /api/youcan/connect
 // Body: { api_token, store_name? }
@@ -31,6 +32,17 @@ export async function POST(req: NextRequest) {
     const encryptedToken = encryptYouCanToken(api_token)
     const resolvedName   = store_name || storeInfo.name || 'Ma boutique YouCan'
     const resolvedUrl    = storeInfo.url || `youcan-store-${storeInfo.id}`
+
+    // L'upsert remplacerait la boutique d'une autre plateforme à cette adresse.
+    const { data: others, error: findErr } = await supabase
+      .from('stores')
+      .select('platform')
+      .eq('user_id', user.id)
+      .eq('store_url', resolvedUrl)
+      .neq('platform', 'youcan')
+      .limit(1)
+    if (findErr) throw findErr
+    if (others?.[0]) return NextResponse.json({ error: addressTakenError(others[0].platform) }, { status: 409 })
 
     const { data: store, error } = await supabase
       .from('stores')

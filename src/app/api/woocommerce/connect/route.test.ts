@@ -4,7 +4,8 @@ import { NextRequest } from 'next/server'
 const m = vi.hoisted(() => ({
   getUser: vi.fn(),
   safeFetch: vi.fn(),
-  rows: [] as { id: string; access_token?: string }[],
+  rows: [] as { id: string; platform?: string; access_token?: string }[],
+  insertError: null as null | (() => { code: string }),
   writes: [] as { op: string; row: Record<string, unknown> }[],
 }))
 
@@ -12,13 +13,14 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: m.getUser },
     from: () => {
+      let failed: { code: string } | null = null
       const chain: Record<string, unknown> = {
         select: () => chain, eq: () => chain, limit: () => chain,
-        insert: (row: Record<string, unknown>) => { m.writes.push({ op: 'insert', row }); return chain },
+        insert: (row: Record<string, unknown>) => { m.writes.push({ op: 'insert', row }); failed = m.insertError?.() ?? null; return chain },
         update: (row: Record<string, unknown>) => { m.writes.push({ op: 'update', row }); return chain },
-        // As in production: no unique constraint on (user_id, store_url).
+        // The unique index on (user_id, store_url) may not be in the database yet.
         upsert: () => { throw new Error('42P10 no unique constraint matching ON CONFLICT') },
-        single: async () => ({ data: { id: m.rows[0]?.id ?? 'store-1', name: 'shop.example.com' }, error: null }),
+        single: async () => failed ? { data: null, error: failed } : ({ data: { id: m.rows[0]?.id ?? 'store-1', name: 'shop.example.com' }, error: null }),
         then: (res: (v: unknown) => unknown) => Promise.resolve({ data: m.rows, error: null }).then(res),
       }
       return chain
@@ -60,6 +62,7 @@ beforeEach(() => {
   m.getUser.mockReset()
   m.safeFetch.mockReset()
   m.rows = []
+  m.insertError = null
   m.writes = []
   m.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
 })
@@ -139,11 +142,38 @@ describe('POST /api/woocommerce/connect', () => {
   })
 
   it('reconnecting updates the known store instead of adding a second one', async () => {
-    m.rows = [{ id: 'store-7' }]
+    m.rows = [{ id: 'store-7', platform: 'woocommerce' }]
     m.safeFetch.mockResolvedValueOnce(me({ publish_pages: true }))
     const res = await POST(req(VALID))
     expect((await res.json()).data.store_id).toBe('store-7')
     expect(m.writes).toEqual([{ op: 'update', row: { access_token: 'enc:admin::abcd efgh ijkl' } }])
+  })
+})
+
+describe('POST /api/woocommerce/connect: one store per address', () => {
+  beforeEach(() => m.safeFetch.mockImplementation(async () => me({ publish_pages: true })))
+
+  it('address already connected on another platform: clear message, nothing overwritten', async () => {
+    m.rows = [{ id: 'store-7', platform: 'youcan' }]
+    const res = await POST(req(VALID))
+    expect(res.status).toBe(409)
+    expect((await res.json()).error).toMatch(/déjà connectée.*YouCan/)
+    expect(m.writes).toEqual([])
+  })
+
+  it('second connection sent at the same time: ends on the same store', async () => {
+    m.insertError = () => { m.rows = [{ id: 'store-7', platform: 'woocommerce' }]; return { code: '23505' } }
+    const res = await POST(req(VALID))
+    expect(res.status).toBe(200)
+    expect((await res.json()).data.store_id).toBe('store-7')
+    expect(m.writes.map((w) => w.op)).toEqual(['insert', 'update'])
+  })
+
+  it('address taken meanwhile by another platform: clear message', async () => {
+    m.insertError = () => { m.rows = [{ id: 'store-7', platform: 'shopify' }]; return { code: '23505' } }
+    const res = await POST(req(VALID))
+    expect(res.status).toBe(409)
+    expect((await res.json()).error).toMatch(/Shopify/)
   })
 })
 
@@ -206,5 +236,19 @@ describe('WooCommerceClient.updatePage', () => {
   it('accepts a published page', async () => {
     m.safeFetch.mockResolvedValueOnce(new Response(JSON.stringify({ id: 12, status: 'publish' }), { status: 200 }))
     await expect(update()).resolves.toBeUndefined()
+  })
+
+  it('puts a page back online when it had been set to draft', async () => {
+    m.safeFetch
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 12, status: 'draft' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 12, status: 'publish' }), { status: 200 }))
+    await expect(update()).resolves.toBeUndefined()
+    expect(m.safeFetch).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(m.safeFetch.mock.calls[1][1].body)).toEqual({ status: 'publish' })
+  })
+
+  it('never announces a page WordPress keeps hidden', async () => {
+    m.safeFetch.mockImplementation(async () => new Response(JSON.stringify({ id: 12, status: 'pending' }), { status: 200 }))
+    await expect(update()).rejects.toThrow(/pas visible/)
   })
 })

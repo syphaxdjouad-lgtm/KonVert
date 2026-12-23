@@ -175,6 +175,16 @@ export class WooCommerceClient {
     if (res.status === 404 || res.status === 410) throw new WooPageGoneError(await remoteDetail(res))
     const page = await this.read<WpPage>(res, 'Mise à jour de la page WordPress échouée')
     if (page?.status === 'trash') throw new WooPageGoneError('trash')
+    if (!page?.status || page.status === 'publish') return
+    // Set back to draft in WordPress. Asked for separately: sent with the
+    // content, it would also take a page out of the bin, with a broken address.
+    const online = await this.read<WpPage>(
+      await this.send(`/pages/${pageId}`, 'Timeout mise à jour page WordPress', 'PUT', { status: 'publish' }),
+      'Mise en ligne de la page WordPress échouée',
+    )
+    if (online?.status !== 'publish') {
+      throw new WooCommerceError('La page est à jour dans WordPress mais pas visible : publie-la depuis ton tableau de bord WordPress.')
+    }
   }
 }
 

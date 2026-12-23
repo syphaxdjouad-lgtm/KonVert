@@ -417,6 +417,16 @@ function NewPageInner() {
   // Devise du prix. '' = automatique : celle de la page source ou du prix
   // saisi (« 49 $ »), sinon l'euro. Le montant n'est jamais converti.
   const [currency, setCurrency] = useState('')
+  // Produit auquel cette devise appartient (URL ou nom). null : choisie pour le
+  // prochain produit ; '' : produit dont la saisie manuelle reste à compléter.
+  const currencyForRef = useRef<string | null>(null)
+  /** Changement de produit : sa devise n'est pas celle du précédent. */
+  function forgetCurrency(product?: string) {
+    if (currencyForRef.current === null || currencyForRef.current === product) return
+    if (currencyForRef.current === '' && product !== undefined && inputMode === 'manual') return
+    currencyForRef.current = null
+    setCurrency('')
+  }
 
   // Step 2 — Photos produit
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([])
@@ -542,7 +552,10 @@ function NewPageInner() {
       if (typeof d.url === 'string') setUrl(d.url)
       if (d.manual) setManual(d.manual)
       if (typeof d.buyUrl === 'string') setBuyUrl(d.buyUrl)
-      if (typeof d.currency === 'string') setCurrency(d.currency)
+      if (d.currency) {
+        setCurrency(d.currency)
+        currencyForRef.current = (d.inputMode === 'manual' ? d.manual?.product_name : d.url) ?? ''
+      }
       if (Array.isArray(d.uploadedPhotos)) setUploadedPhotos(d.uploadedPhotos)
       if (Array.isArray(d.ugcVideos)) setUgcVideos(d.ugcVideos)
       if (Array.isArray(d.ugcLinks)) setUgcLinks(d.ugcLinks)
@@ -646,6 +659,7 @@ function NewPageInner() {
           setBuyUrl(json.buy_url || '')
           savedLinkRef.current = json.buy_url || ''
           setCurrency(json.currency || '')
+          currencyForRef.current = data.product_url || json.product_name || ''
           if (json.images?.length) {
             setUploadedPhotos(json.images)
             usedPhotosRef.current = { product: data.product_url || json.product_name || '', photos: json.images }
@@ -829,6 +843,7 @@ function NewPageInner() {
     setStoredHtml(null)
     setUnknownStyle(false)
     const productKey = inputMode === 'url' ? url : manual.product_name
+    currencyForRef.current = productKey
     const used = usedPhotosRef.current
     const photos = used && used.product !== productKey
       ? uploadedPhotos.filter(photo => !used.photos.includes(photo))
@@ -859,6 +874,7 @@ function NewPageInner() {
 
         if (!scrapeRes.ok) {
           // Erreur scrape (401, 403, 500…) → bascule manuel avec message clair
+          currencyForRef.current = ''
           setInputMode('manual')
           setStep(1)
           setMode('wizard')
@@ -883,6 +899,7 @@ function NewPageInner() {
         const titleOk  = !!scraped.title && scraped.title.trim().length >= 3
         const imagesOk = Array.isArray(scraped.images) && scraped.images.length >= 1
         if (!titleOk || !imagesOk) {
+          currencyForRef.current = ''
           setInputMode('manual')
           // Texte décodé et sans widget/menu (cas prod 04/12 : « I'm shopping for... »).
           const prefill = manualPrefillFromScrape(scraped)
@@ -1006,6 +1023,7 @@ function NewPageInner() {
       // saisie manuelle pré-remplie au lieu de lui balancer une erreur sèche.
       if (!res.ok && res.status === 422 && json.needsManualInput) {
         const partial = json.partialData || {}
+        currencyForRef.current = ''
         setInputMode('manual')
         const prefill = manualPrefillFromScrape(partial)
         setManual(prev => ({
@@ -1588,7 +1606,7 @@ function NewPageInner() {
               ].map(({ id, label, icon: Icon, desc }) => (
                 <button
                   key={id}
-                  onClick={() => setInputMode(id as InputMode)}
+                  onClick={() => { if (id !== inputMode) forgetCurrency(); setInputMode(id as InputMode) }}
                   className="flex-1 p-4 rounded-xl text-left border-2 transition-all"
                   style={inputMode === id
                     ? { borderColor: '#7c3aed', background: '#faf9ff' }
@@ -1610,7 +1628,7 @@ function NewPageInner() {
                 <input
                   type="url"
                   value={url}
-                  onChange={e => setUrl(e.target.value)}
+                  onChange={e => { setUrl(e.target.value); forgetCurrency(e.target.value) }}
                   placeholder="https://aliexpress.com/item/... ou ton-store.myshopify.com/products/..."
                   className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none transition-all"
                   style={{ borderColor: url ? '#7c3aed' : '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
@@ -1631,7 +1649,7 @@ function NewPageInner() {
                     <label className="block text-[13px] font-bold mb-1" style={{ color: '#1a1a2e' }}>{label}</label>
                     <input
                       value={manual[key as keyof typeof manual]}
-                      onChange={e => setManual({ ...manual, [key]: e.target.value })}
+                      onChange={e => { setManual({ ...manual, [key]: e.target.value }); if (key === 'product_name') forgetCurrency(e.target.value) }}
                       placeholder={placeholder}
                       className="w-full border rounded-xl px-4 py-2.5 text-[13px] outline-none transition-all"
                       style={{ borderColor: '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
@@ -1648,7 +1666,7 @@ function NewPageInner() {
               <select
                 id="wizard-currency"
                 value={currency}
-                onChange={e => setCurrency(e.target.value)}
+                onChange={e => { setCurrency(e.target.value); currencyForRef.current = null }}
                 className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none"
                 style={{ borderColor: '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
               >

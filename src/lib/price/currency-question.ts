@@ -18,6 +18,8 @@ export type CurrencyAnswer =
 export function resolveCurrency({ price, chosen, scraped }: PriceSource): CurrencyAnswer {
   const mine = normalizeCurrency(chosen)
   if (!price?.trim()) return { ask: false, currency: mine }
+  const read = scraped && !scraped.currency_uncertain ? normalizeCurrency(scraped.currency) : undefined
+  if (mine && read && read !== mine) return { ask: true, suggestion: read }
   if (mine) return currencyFits(price, mine) ? { ask: false, currency: mine } : { ask: true, suggestion: readCurrency(price).code ?? mine }
   if (scraped) {
     const code = normalizeCurrency(scraped.currency)

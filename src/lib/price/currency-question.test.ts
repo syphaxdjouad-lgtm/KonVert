@@ -19,6 +19,9 @@ describe('resolveCurrency — jamais de devise devinée', () => {
     expect(resolveCurrency({ price: '49', scraped: { currency: 'USD', currency_uncertain: false } })).toEqual({ ask: false, currency: 'USD' })
     expect(resolveCurrency({ price: '49', scraped: {} })).toEqual({ ask: true })
     expect(resolveCurrency({ price: '49', chosen: 'GBP', scraped: { currency: 'USD', currency_uncertain: true } })).toEqual({ ask: false, currency: 'GBP' })
+    // Page sûre de sa devise, client d'un autre avis : ni l'un ni l'autre en silence.
+    expect(resolveCurrency({ price: '49', chosen: 'CAD', scraped: { currency: 'EUR', currency_uncertain: false } })).toEqual({ ask: true, suggestion: 'EUR' })
+    expect(resolveCurrency({ price: '49', chosen: 'EUR', scraped: { currency: 'EUR', currency_uncertain: false } })).toEqual({ ask: false, currency: 'EUR' })
   })
 })
 

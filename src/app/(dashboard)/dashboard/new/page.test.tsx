@@ -201,3 +201,75 @@ describe('nouvel éditeur : lien d’achat', () => {
     expect(pushes()).toBe(0)
   }, LONG)
 })
+
+describe.each([['ancien', false], ['nouvel', true]])('devise, %s éditeur', (_name, newEditor) => {
+  const lamp = { title: 'Lampe de chevet', description: 'd', images: ['https://a.example/a.jpg'], price: '49', currency: 'USD', currency_uncertain: true }
+  const vase = { ...lamp, title: 'Vase bleu', price: '29.9', currency: 'EUR', currency_uncertain: false }
+
+  async function generate(url: string, answer?: string) {
+    while (screen.queryByText('Précédent')) fireEvent.click(screen.getByText('Précédent'))
+    fireEvent.change(screen.getByPlaceholderText(/aliexpress.com\/item/), { target: { value: url } })
+    await launch(answer)
+  }
+  async function launch(answer?: string) {
+    while (screen.queryByText('Suivant')) fireEvent.click(screen.getByText('Suivant'))
+    fireEvent.click(screen.getByText(/Générer ma page/))
+    await wait(150)
+    if (answer) {
+      fireEvent.change(await screen.findByLabelText('Devise'), { target: { value: answer } })
+      fireEvent.click(screen.getByText('Continuer'))
+      await wait(150)
+    }
+    expect(screen.queryByText('Continuer')).toBeNull() // aucune autre question
+  }
+  const sent = () => calls().filter(([url]) => url === '/api/generate').map(([, b]) => [b.product?.title ?? b.product?.product_name, b.product?.currency])
+
+  beforeEach(async () => { h.query = ''; await open(newEditor); await wait() }, LONG)
+
+  it('après un échec : la réponse ne passe pas au produit suivant', async () => {
+    h.scrapes = [lamp, vase]
+    h.failGeneration = true
+    await generate('https://a.example/1', 'CAD')
+    await screen.findByText('En panne')
+    await generate('https://a.example/2')
+    expect(sent()).toEqual([['Lampe de chevet', 'CAD'], ['Vase bleu', 'EUR']])
+  }, LONG)
+
+  it('nouvel essai du même produit : pas de seconde question', async () => {
+    h.scrapes = [lamp, lamp]
+    h.failGeneration = true
+    await generate('https://a.example/1', 'CAD')
+    await screen.findByText('En panne')
+    await generate('https://a.example/1')
+    expect(sent()).toEqual([['Lampe de chevet', 'CAD'], ['Lampe de chevet', 'CAD']])
+  }, LONG)
+
+  it('devise choisie à la main, page sûre d’une autre devise : la question est posée', async () => {
+    h.scrapes = [vase]
+    fireEvent.change(screen.getByDisplayValue(/Automatique/), { target: { value: 'CAD' } })
+    await generate('https://a.example/2', 'EUR')
+    expect(sent()).toEqual([['Vase bleu', 'EUR']])
+  }, LONG)
+
+  it('produit saisi à la main après un autre : la devise repart à zéro', async () => {
+    h.scrapes = [lamp]
+    h.failGeneration = true
+    await generate('https://a.example/1', 'CAD')
+    await screen.findByText('En panne')
+    while (screen.queryByText('Précédent')) fireEvent.click(screen.getByText('Précédent'))
+    fireEvent.click(screen.getByText(/Saisie manuelle/))
+    fireEvent.change(screen.getByPlaceholderText(/Montre connectée/), { target: { value: 'Tapis berbère' } })
+    fireEvent.change(screen.getByPlaceholderText('49,99€'), { target: { value: '29,90' } })
+    await launch('EUR')
+    expect(sent().at(-1)).toEqual(['Tapis berbère', 'EUR'])
+  }, LONG)
+
+  if (!newEditor) it('après un succès (bouton Retour) : la réponse ne passe pas au produit suivant', async () => {
+    h.scrapes = [lamp, vase]
+    await generate('https://a.example/1', 'CAD')
+    await screen.findByText('GRAPES', {}, loaded)
+    fireEvent.click(screen.getByText('Retour'))
+    await generate('https://a.example/2')
+    expect(sent()).toEqual([['Lampe de chevet', 'CAD'], ['Vase bleu', 'EUR']])
+  }, LONG)
+})

@@ -97,7 +97,10 @@ const BUY_RE = anyOf(
 const LEAD_RE = /^(?:oui|yes|si|نعم)[\s,!.]+/u
 const PRICE = '(?:\\p{Sc}\\s*\\d[\\d\\s.,]*|\\d[\\d\\s.,]*\\s*(?:\\p{Sc}|eur|euros?|usd|mad|dzd|tnd|dhs?|dt|da|درهم|دينار|ريال)(?!\\p{L}))'
 const PRICE_AROUND_RE = new RegExp(`^${PRICE}[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]*(?:\\s(?:a|pour|for|por|ب))?[^\\p{L}\\p{N}]*${PRICE}$`, 'gu')
-const COD_RE = /[\s,–—-]*و?الدفع عند الاستلام[\s,–—-]*/u
+// « Payer à la livraison » : le verbe est un achat, le nom un mode de paiement.
+const ON_DELIVERY = '(?:a la (?:livraison|reception)|(?:up)?on delivery|al recibir(?:lo)?|contra ?(?:entrega|reembolso)|عند الاستلام)'
+const PAY_ON_DELIVERY_RE = new RegExp(`^(?:je )?(?:pay(?:er|ez|e)?|pagar?|ادفع) ${ON_DELIVERY}$`, 'u')
+const COD_RE = new RegExp(`[\\s,–—-]*(?:\\b(?:et |and |y )?(?:pay(?:er|ez|e)?|paiement|payment|cash|pagar?|pago)|و?(?:الدفع|ادفع)) ${ON_DELIVERY}(?!\\p{L})[\\s,–—-]*`, 'u')
 const NOW_RE = /[\s,–—-]+(?:maintenant|aujourd'hui|vite|ici|avant minuit|en (?:1|un) clic|now|today|here|ahora|ya|hoy|aqui|الان|فورا|اليوم)$/u
 
 // ─── Autre intention ────────────────────────────────────────────────────────
@@ -133,6 +136,10 @@ const MAYBE_RE = anyOf(
   "\\badopt|\\bcraqu|\\boffr|\\bprofit|\\bobten|\\brecev|\\bprend|\\breserv|\\bessay|\\bfinalis|\\bvalid|\\bregle|\\bje (?:le |la |les )?(?:veux|prends)|\\bl'offre|\\boffre\\b",
   "\\btry\\b|\\bget\\b|\\bgrab|\\bclaim|\\bsnag|\\bsecure\\b|\\bbring it|\\bmake it|\\btake it|\\bmine\\b|\\byours\\b|\\bi (?:want|need)\\b|^start\\b|\\bdeal\\b",
   "\\bpedi|\\bpid[eo]|\\bquiero|\\bconsig|\\baprovech|\\bllev|\\breserva|\\bobten|\\boferta",
+  "\\bje (?:fonce|craque|me lance|l[ea]s? (?:garde|prends|veux|adopte))|saute le pas|laisse[rz]? tenter|fai(?:s|tes)[- ](?:toi|vous) plaisir|\\ben avoir une?\\b|\\bsuccomb|\\bchoisi\\p{L}* (?:l[ea]|ce|cette|mon|votre|un) (?:pack|lot|coffret|offre|formule)",
+  "\\btreat (?:yourself|myself)|\\bsend me (?:one|mine|two|a)\\b|\\bi'?m in\\b|\\bcount me in|\\b(?:choose|pick|select) (?:your|my|a|the|this) (?:pack|bundle|deal)|\\bbag\\b",
+  "\\bencarg|\\bme l[oa]s? (?:quedo|llevo|pido)|\\bl[oa] quiero|\\bdate un capricho|\\bhazte con|\\beleg\\p{L}* (?:el|la|mi|tu|este|un) (?:pack|lote|oferta)",
+  "استفد|استفيد|اغتنم|امتلك|ارسل لي|اختر (?:العرض|الباقة|عرض)",
   "اطلب|للطلب|بالطلب|الطلب|اريد|احصل|احجز|خذ|سارع|تسوق",
   `${PRICE}|\\d\\s*%`,
 )
@@ -150,8 +157,9 @@ export function readBuyLabel(raw: string, prominent = false): LabelMeaning {
   const shown = plain(raw.toLowerCase()).replace(/\s+/g, ' ').trim()
   const text = plain(label)
   if (NEVER_RE.test(text)) return 'other'
-  const info = INFO_RE.test(text)
+  const info = INFO_RE.test(text.replace(COD_RE, ' '))
   if (/[?؟]/u.test(shown)) return STRONG_RE.test(text) && !QUESTION_RE.test(text) ? 'maybe' : 'other'
+  if (PAY_ON_DELIVERY_RE.test(text)) return prominent ? 'buy' : 'maybe' // simple lien : peut-être une page d'information
   if (!info && label.length <= MAX_LABEL) {
     const core = normalizeLabel(shown.replace(COD_RE, ' ').trim().replace(PRICE_AROUND_RE, '')).replace(LEAD_RE, '').replace(NOW_RE, '')
     if (core && (BUY_RE.test(core) || BUY_RE.test(text))) return 'buy'

@@ -1,6 +1,7 @@
 // Textes de boutons en français, anglais, espagnol et arabe. « reference » a
 // servi à écrire les règles ; « control » a été écrit avant elles et sert à
-// mesurer sur des textes qu'elles n'ont pas vus.
+// mesurer sur des textes qu'elles n'ont pas vus. « review » vient d'une relecture ;
+// « unseen » est le témoin des règles suivantes : ne pas les écrire d'après lui.
 import { describe, it, expect } from 'vitest'
 import { UI_LABELS } from '@/lib/i18n/ui-labels'
 import { TEMPLATES } from '@/lib/templates'
@@ -52,6 +53,36 @@ describe.each(['fr', 'en', 'es', 'de', 'it', 'pt', 'ar', 'zh'])('pages de gabari
       expect([id, res.ok && res.unsure]).toEqual([id, []])
     }
   }, 60_000)
+})
+
+describe('même texte sur un simple lien, sans fond de bouton', () => {
+  const link = (label: string) => {
+    const html = `<a href="#">${label}</a>`
+    return listButtons(html)[0]?.buy ? 'linked' : unsureButtons(html).length ? 'asked' : 'left'
+  }
+
+  it.each(['reference', 'control', 'review'] as const)('%s : aucun achat passé sous silence', (group) => {
+    expect(fixture[group].buy.filter((l) => link(l) === 'left')).toEqual([])
+    expect(fixture[group].buy.filter((l) => outcome(l) === 'left')).toEqual([])
+  })
+
+  it.each(['reference', 'control', 'review', 'unseen'] as const)('%s : aucun lien d’achat à tort', (group) => {
+    const { other, ambiguous = [] }: { other: string[]; ambiguous?: string[] } = fixture[group]
+    expect([...other, ...ambiguous].filter((l) => link(l) === 'linked' || outcome(l) === 'linked')).toEqual([])
+  })
+})
+
+describe('payer à la livraison', () => {
+  it.each([
+    ['Payer à la livraison', 'linked'], ['Pagar al recibir', 'linked'], ['Pay on delivery', 'linked'], ['ادفع عند الاستلام', 'linked'],
+    ['Commander, paiement à la livraison', 'linked'], ['Order now – cash on delivery', 'linked'], ['Comprar ahora, pago contra entrega', 'linked'],
+    ['Paiement à la livraison', 'asked'], ['الدفع عند الاستلام', 'asked'],
+    ['Comment payer à la livraison ?', 'left'], ['Conditions du paiement à la livraison', 'left'], ['Livraison gratuite', 'left'], ['Cash on delivery terms', 'left'],
+  ])('%s : %s', (label, want) => expect(outcome(label)).toBe(want))
+
+  it('sur un simple lien, ce peut être une page d’information : on demande', () => {
+    expect(unsureButtons('<a href="#">Payer à la livraison</a>')).toEqual(['Payer à la livraison'])
+  })
 })
 
 describe('textes qui se ressemblent', () => {

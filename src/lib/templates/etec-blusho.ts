@@ -1,6 +1,6 @@
 import type { LandingPageData } from '@/types'
 import { resolveDisplayPrices, priceHtml } from '@/lib/utils/price'
-import { EXAMPLE_ATTR } from './example-marker'
+import { EXAMPLE_ATTR, exampleAttr } from './example-marker'
 
 import {
   renderRichSections,

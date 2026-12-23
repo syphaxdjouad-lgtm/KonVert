@@ -6,7 +6,6 @@
 import { describe, it, expect } from 'vitest'
 import { TEMPLATES } from '..'
 import { STYLE_IDS } from '@/lib/styles'
-import { DEFAULT_SECTION_ORDER_V3 } from '@/lib/sections-v3'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { mockLandingDataFull } from '../__fixtures__/mock-landing-data-full'
 
@@ -42,7 +41,7 @@ describe('remise jamais inventée', () => {
     expect(discounts({
       styleId: slug, tone: 'friendly', language: 'fr', buy_url: base.buy_url, _template_slug: slug, images: base.images,
       product: { title: 'Lampe', description: 'd', price: '29.90' }, copy: { hero: { tagline: 't', subtagline: '' } },
-      _editor_state: { sectionOrder: DEFAULT_SECTION_ORDER_V3.map((key) => ({ id: key, key, visible: true })) },
+      _editor_state: { sectionOrder: ['hero', 'brand_manifesto', 'faq'].map((key) => ({ id: key, key, visible: true })) },
     })).toEqual([])
   })
 

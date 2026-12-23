@@ -107,6 +107,7 @@ const NO_FILL_RE = /^(?:none|initial|inherit|unset|revert|transparent|(?:rgba|hs
 /** Liens et boutons du HTML, par position de leur balise ouvrante. */
 export function readScreen(html: string): Map<number, ScreenInfo> {
   const rules: Rule[] = []
+  const scripted = /<script\b/i.test(html)
   for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) parseCss(m[1]!.replace(/\/\*[\s\S]*?\*\//g, ''), rules)
   // Règles rangées par ce que vise leur dernière partie : sans cela, une grosse
   // page se lit en plusieurs secondes.
@@ -153,8 +154,8 @@ export function readScreen(html: string): Map<number, ScreenInfo> {
       filled ||= ['background', 'background-color', 'background-image'].some((name) => style(name) !== '' && !NO_FILL_RE.test(style(name)))
       return !!parent?.hidden[i] || attr(raw, 'hidden') !== null || tag === 'noscript' || tag === 'template' || SCRIPTED_IDS.has(el.id ?? '') ||
         style('display') === 'none' || style('visibility') === 'hidden' || style('pointer-events') === 'none' ||
-        // Transparent, sauf si une animation le fait apparaître.
-        (/^0?\.?0+%?$/.test(style('opacity')) && !/[a-z]/.test((style('animation-name') || style('animation')).replace(/\b(?:none|initial)\b/g, '')))
+        // Transparent, sauf si une animation ou un script gardé le fait apparaître.
+        (!scripted && /^0?\.?0+%?$/.test(style('opacity')) && !/[a-z]/.test((style('animation-name') || style('animation')).replace(/\b(?:none|initial)\b/g, '')))
     })
     if (tag === 'a' || tag === 'button') found.set(m.index, { visible: el.hidden.map((h) => !h), filled })
     if (!VOID.has(tag) && !raw.trimEnd().endsWith('/')) stack.push(el)

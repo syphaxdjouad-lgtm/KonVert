@@ -36,6 +36,7 @@ describe('bouton d’achat que le visiteur voit', () => {
 
   it.each([
     ['apparition animée', '<button class="f">Commander</button>', '.f{opacity:0;animation:up .6s forwards}'],
+    ['apparition par script gardé', '<button class="s">Commander</button><script>show()</script>', '.s{opacity:0}'],
     ['état de survol', '<button class="h">Commander</button>', '.h:hover{opacity:0}'],
     ['règle annulée ensuite', '<button class="r">Commander</button>', '.r{display:none}.r{display:flex}'],
     ['un par écran', '<button class="d">Commander</button><button class="m">Commander</button>', '@media (max-width:640px){.d{display:none}}@media (min-width:641px){.m{display:none}}'],

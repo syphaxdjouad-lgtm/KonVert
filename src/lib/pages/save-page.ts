@@ -1,10 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { v4 as uuidv4 } from 'uuid'
 
-// Enregistrement d'une page depuis le navigateur (RLS). Deux garanties :
+// Enregistrement d'une page depuis le navigateur (RLS). Trois garanties :
 // - une destination par page ouverte (PageTarget), jamais l'identifiant courant
 //   de l'écran : un enregistrement tardif de A ne peut pas viser B ;
-// - succès seulement si une ligne a vraiment été écrite.
+// - succès seulement si une ligne a vraiment été écrite ;
+// - une version enregistrée ailleurs (autre onglet) n'est jamais écrasée sans
+//   l'accord du client : PageConflictError.
 
 export interface PageTarget {
   id: string | null
@@ -13,6 +15,17 @@ export interface PageTarget {
   newId: string
   /** Écritures en file : une seule à la fois, dans l'ordre demandé. */
   tail: Promise<unknown>
+  /** `updated_at` de la version connue de cet écran ; null : pas de contrôle. */
+  version: string | null
+  /** Contenus lus ou envoyés par cet écran, dont ceux sans réponse reçue. */
+  known: string[]
+}
+
+export class PageConflictError extends Error {
+  constructor() {
+    super('Cette page a été modifiée dans un autre onglet. Rien n’a été écrasé.')
+    this.name = 'PageConflictError'
+  }
 }
 
 export interface PageRow {
@@ -25,9 +38,56 @@ export type NewPageFields = { user_id: string; product_url: string | null }
 
 export const SAVE_TIMEOUT_MS = 20_000
 
-export function newPageTarget(id: string | null = null): PageTarget {
-  return { id, newId: uuidv4(), tail: Promise.resolve() }
+/** `opened` : ligne telle que lue à l'ouverture de la page. */
+export function newPageTarget(id: string | null = null, opened?: Content & { updated_at?: string | null }): PageTarget {
+  return {
+    id,
+    newId: uuidv4(),
+    tail: Promise.resolve(),
+    version: opened?.updated_at ?? null,
+    known: opened ? [contentKey(opened)] : [],
+  }
 }
+
+/** Le client choisit la version de cet écran : elle remplacera l'autre. */
+export function keepThisVersion(target: PageTarget): void {
+  target.version = null
+}
+
+type Content = { title: string | null; html_content: string | null; json_content: unknown }
+
+// Postgres rend les clés JSON dans un autre ordre que celui envoyé.
+function contentKey({ title, html_content, json_content }: Content): string {
+  const sorted = (_: string, value: unknown) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : value
+  return JSON.stringify([title, html_content, json_content ?? null], sorted)
+}
+
+function written(target: PageTarget, row: PageRow, updatedAt: unknown): void {
+  target.version = typeof updatedAt === 'string' ? updatedAt : null
+  target.known = [contentKey(row)]
+}
+
+/**
+ * La ligne a changé depuis `version`. Une publication ou une visite change sa
+ * date sans toucher au contenu : dans ce cas, on repart de sa nouvelle date.
+ */
+async function refreshVersion(supabase: SupabaseClient, target: PageTarget, id: string, signal: AbortSignal): Promise<void> {
+  const { data, error } = await supabase
+    .from('pages')
+    .select('title, html_content, json_content, updated_at')
+    .eq('id', id)
+    .abortSignal(signal)
+    .maybeSingle()
+  if (error) throw new Error(`Sauvegarde échouée : ${error.message}`)
+  if (!data) throw new Error(PAGE_GONE)
+  if (!target.known.includes(contentKey(data))) throw new PageConflictError()
+  target.version = data.updated_at
+}
+
+const PAGE_GONE = 'Sauvegarde échouée : cette page n’existe plus, ou ta session a expiré. Reconnecte-toi puis réessaie.'
 
 export function savePageRow(
   supabase: SupabaseClient,
@@ -46,23 +106,36 @@ export function savePageRow(
 async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow, create: NewPageFields, timeoutMs: number): Promise<string> {
   const signal = AbortSignal.timeout(timeoutMs)
   if (target.id) {
-    const { data, error } = await supabase
-      .from('pages')
-      .update(row)
-      .eq('id', target.id)
-      .select('id')
-      .abortSignal(signal)
-    if (error) throw new Error(`Sauvegarde échouée : ${error.message}`)
-    // 0 ligne = page supprimée ailleurs ou session expirée : rien n'est écrit.
-    if (!data || data.length === 0) {
-      throw new Error('Sauvegarde échouée : cette page n’existe plus, ou ta session a expiré. Reconnecte-toi puis réessaie.')
+    const id = target.id
+    const key = contentKey(row)
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const byId = supabase.from('pages').update(row).eq('id', id)
+      const { data, error } = await (target.version ? byId.eq('updated_at', target.version) : byId)
+        .select('id, updated_at')
+        .abortSignal(signal)
+        .then((res) => res, (err) => {
+          target.known.push(key) // peut-être écrit malgré l'absence de réponse
+          throw err
+        })
+      if (error) {
+        target.known.push(key)
+        throw new Error(`Sauvegarde échouée : ${error.message}`)
+      }
+      if (data?.length) {
+        written(target, row, data[0]!.updated_at)
+        return id
+      }
+      // 0 ligne = modifiée entre-temps, supprimée ailleurs ou session expirée :
+      // rien n'est écrit.
+      if (!target.version) throw new Error(PAGE_GONE)
+      await refreshVersion(supabase, target, id, signal)
     }
-    return target.id
+    throw new PageConflictError()
   }
   const { data, error } = await supabase
     .from('pages')
     .insert({ ...row, ...create, id: target.newId, status: 'draft' })
-    .select('id')
+    .select('id, updated_at')
     .abortSignal(signal)
     .single()
   if (error?.code === '23505') {
@@ -72,5 +145,6 @@ async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow,
   }
   if (error || !data?.id) throw new Error(`Sauvegarde échouée : ${error?.message ?? 'aucune ligne créée'}`)
   target.id = data.id as string
+  written(target, row, data.updated_at)
   return target.id
 }

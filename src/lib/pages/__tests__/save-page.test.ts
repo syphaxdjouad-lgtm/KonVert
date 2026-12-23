@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { newPageTarget, savePageRow } from '../save-page'
+import { keepThisVersion, newPageTarget, PageConflictError, savePageRow } from '../save-page'
 
 type Call = { op: 'insert' | 'update'; id?: string; row: Record<string, unknown> }
 
@@ -87,5 +87,80 @@ describe('savePageRow', () => {
     const b = newPageTarget('B')
     await Promise.all([savePageRow(client, b, row('B'), create), savePageRow(client, a, row('A'), create)])
     expect(new Set(calls.map(c => `${c.id}:${c.row.title}`))).toEqual(new Set(['A:A', 'B:B']))
+  })
+})
+
+/** Une ligne en base, avec `updated_at` changé à chaque écriture. */
+function oneRowDb(initial: Record<string, unknown>) {
+  const state = { row: { id: 'p1', updated_at: 't0', ...initial } as Record<string, unknown>, clock: 0, loseNextAnswer: false }
+  const touch = (patch: Record<string, unknown>) => { state.row = { ...state.row, ...patch, updated_at: `t${++state.clock}` } }
+  const from = () => ({
+    select: () => ({ eq: () => ({ abortSignal: () => ({ maybeSingle: async () => ({ data: { ...state.row }, error: null }) }) }) }),
+    update: (patch: Record<string, unknown>) => {
+      const filters: [string, unknown][] = []
+      const chain = {
+        eq: (k: string, v: unknown) => { filters.push([k, v]); return chain },
+        select: () => ({
+          abortSignal: async () => {
+            if (!filters.every(([k, v]) => state.row[k] === v)) return { data: [], error: null }
+            touch(patch)
+            if (state.loseNextAnswer) { state.loseNextAnswer = false; throw new Error('timeout') }
+            return { data: [{ id: 'p1', updated_at: state.row.updated_at }], error: null }
+          },
+        }),
+      }
+      return chain
+    },
+  })
+  return { client: { from } as unknown as SupabaseClient, state, touch }
+}
+
+describe('page ouverte dans deux onglets', () => {
+  const stored = { title: 'A', html_content: '<p>', json_content: { b: 1, a: { d: 2, c: 3 } } }
+  const open = (db: ReturnType<typeof oneRowDb>) => newPageTarget('p1', structuredClone(db.state.row) as never)
+
+  it('le second onglet est averti, rien n’est écrasé', async () => {
+    const db = oneRowDb(stored)
+    const [one, two] = [open(db), open(db)]
+    await savePageRow(db.client, one, row('onglet 1'), create)
+    await expect(savePageRow(db.client, two, row('onglet 2'), create)).rejects.toBeInstanceOf(PageConflictError)
+    await expect(savePageRow(db.client, two, row('onglet 2 encore'), create)).rejects.toBeInstanceOf(PageConflictError)
+    expect(db.state.row.title).toBe('onglet 1')
+  })
+
+  it('choix du client : garder la version de cet onglet', async () => {
+    const db = oneRowDb(stored)
+    const [one, two] = [open(db), open(db)]
+    await savePageRow(db.client, one, row('onglet 1'), create)
+    await savePageRow(db.client, two, row('onglet 2'), create).catch(() => {})
+    keepThisVersion(two)
+    await savePageRow(db.client, two, row('onglet 2'), create)
+    expect(db.state.row.title).toBe('onglet 2')
+    // L'autre onglet est averti à son tour.
+    await expect(savePageRow(db.client, one, row('onglet 1 bis'), create)).rejects.toBeInstanceOf(PageConflictError)
+  })
+
+  it('enregistrements à la suite dans le même onglet : aucun faux conflit', async () => {
+    const db = oneRowDb(stored)
+    const target = open(db)
+    for (const title of ['1', '2', '3']) await savePageRow(db.client, target, row(title), create)
+    expect(db.state.row.title).toBe('3')
+  })
+
+  it('publication ou visite entre-temps (contenu inchangé) : aucun faux conflit', async () => {
+    const db = oneRowDb(stored)
+    const target = open(db)
+    db.touch({ views: 12, status: 'published', json_content: { a: { c: 3, d: 2 }, b: 1 } })
+    await savePageRow(db.client, target, row('B'), create)
+    expect(db.state.row).toMatchObject({ title: 'B', views: 12, status: 'published' })
+  })
+
+  it('réponse perdue après une écriture réussie : l’essai suivant n’est pas un conflit', async () => {
+    const db = oneRowDb(stored)
+    const target = open(db)
+    db.state.loseNextAnswer = true
+    await expect(savePageRow(db.client, target, row('B'), create)).rejects.toThrow('timeout')
+    await savePageRow(db.client, target, row('C'), create)
+    expect(db.state.row.title).toBe('C')
   })
 })

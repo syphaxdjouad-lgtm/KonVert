@@ -25,6 +25,7 @@ import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
 import { newPageTarget, savePageRow } from '@/lib/pages/save-page'
+import { useSaveConflict } from '@/components/editor/useSaveConflict'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import { CURRENCY_OPTIONS } from '@/lib/price/currency'
 import { resolveCurrency, type PriceSource } from '@/lib/price/currency-question'
@@ -619,14 +620,14 @@ function NewPageInner() {
     const supabase = createClient()
     supabase
       .from('pages')
-      .select('id, title, product_url, html_content, json_content, template_id')
+      .select('id, title, product_url, html_content, json_content, template_id, updated_at')
       .eq('id', id)
       .single()
       .then(({ data, error }) => {
         // Écran bloquant : un wizard vide ici remplaçait la page à la 1re sauvegarde.
         if (error || !data) { setLoadError(true); setLoadingPage(false); return }
         setPageId(data.id)
-        setTarget(newPageTarget(data.id))
+        setTarget(newPageTarget(data.id, data))
         const json = data.json_content as LandingPageData | null
         if (data.product_url) {
           setInputMode('url')
@@ -1188,6 +1189,8 @@ function NewPageInner() {
   // silencieux (redirect:false) qui ne doit jamais faire naviguer l'user hors
   // de l'éditeur. Lève en cas d'échec : l'éditeur affiche « Sauvegardé »
   // seulement si la ligne a été écrite.
+  const { saveOrAsk, dialog: conflictDialog } = useSaveConflict(target)
+
   async function savePage(savedHtml: string, options?: { redirect?: boolean }, editorJson?: object) {
     const { redirect = true } = options ?? {}
     setSaving(true)
@@ -1199,12 +1202,8 @@ function NewPageInner() {
       // editorJson (éditeur sections) porte _editor_state : sections masquées,
       // ordre, réglages. Sans lui, le rechargement les perdait.
       const json_content = buildPageJsonContent({ editorJson, landingData, templateSlug: pageStyle, soloAccent })
-      const id = await savePageRow(
-        createClient(),
-        target,
-        { title: title.trim() || 'Nouvelle page', html_content: savedHtml, json_content },
-        newPageFields,
-      )
+      const row = { title: title.trim() || 'Nouvelle page', html_content: savedHtml, json_content }
+      const id = await saveOrAsk(() => savePageRow(createClient(), target, row, newPageFields))
       setPageId(id)
       if (redirect) router.push('/dashboard/pages')
     } catch (err) {
@@ -1258,6 +1257,7 @@ function NewPageInner() {
   if (mode === 'editor') {
     return (
       <div className="flex flex-col h-full">
+        {conflictDialog}
         {/* Le nouvel éditeur est plein écran : il porte lui-même titre,
             publication et messages. */}
         {!NEW_EDITOR && <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>

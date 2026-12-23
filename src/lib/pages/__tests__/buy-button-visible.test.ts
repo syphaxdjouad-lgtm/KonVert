@@ -36,7 +36,6 @@ describe('bouton d’achat que le visiteur voit', () => {
 
   it.each([
     ['apparition animée', '<button class="f">Commander</button>', '.f{opacity:0;animation:up .6s forwards}'],
-    ['apparition par script gardé', '<button class="s">Commander</button><script>show()</script>', '.s{opacity:0}'],
     ['état de survol', '<button class="h">Commander</button>', '.h:hover{opacity:0}'],
     ['règle annulée ensuite', '<button class="r">Commander</button>', '.r{display:none}.r{display:flex}'],
     ['un par écran', '<button class="d">Commander</button><button class="m">Commander</button>', '@media (max-width:640px){.d{display:none}}@media (min-width:641px){.m{display:none}}'],
@@ -65,6 +64,13 @@ describe('bouton d’achat que le visiteur voit', () => {
       { key: 'lampe pour moi', label: 'Lampe pour moi', buy: false, locked: false, visible: true },
       { key: 'commander', label: 'Commander', buy: true, locked: false, visible: false },
     ])
+  })
+
+  it('bouton transparent : visible seulement si un script gardé peut le faire apparaître', () => {
+    const html = '<style>.s{opacity:0}</style><button class="s">Commander</button>'
+    const seen = (h: string) => [...readScreen(h).values()][0]!.visible
+    expect(seen(html)).toEqual([false, false])
+    expect(seen(`${html}<script>show()</script>`)).toEqual([true, true])
   })
 
   it('page de 400 Ko : lecture en moins de deux secondes', () => {

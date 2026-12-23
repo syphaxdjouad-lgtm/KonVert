@@ -27,6 +27,9 @@ import { buildPageJsonContent } from '@/lib/pages/json-content'
 import { newPageTarget, savePageRow } from '@/lib/pages/save-page'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import { CURRENCY_OPTIONS } from '@/lib/price/currency'
+import { resolveCurrency, type PriceSource } from '@/lib/price/currency-question'
+import { parsePrice } from '@/lib/price/parse-price'
+import { CurrencyQuestion } from './components/CurrencyQuestion'
 import { buyUrlError, normalizeBuyUrl, suggestBuyUrl } from '@/lib/pages/buy-link'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -776,12 +779,32 @@ function NewPageInner() {
     }
   }
 
+  // Devise du prix, demandée au client si elle n'est pas sûre. null = annulé.
+  const [currencyQuestion, setCurrencyQuestion] = useState<{ price: string; suggestion?: string; answer: (c: string | null) => void } | null>(null)
+  async function askCurrency(source: PriceSource): Promise<string | undefined | null> {
+    const answer = resolveCurrency(source)
+    if (!answer.ask) return answer.currency
+    const chosen = await new Promise<string | null>(resolve => {
+      setCurrencyQuestion({ price: source.price ?? '', suggestion: answer.suggestion, answer: resolve })
+    })
+    setCurrencyQuestion(null)
+    if (chosen) setCurrency(chosen)
+    return chosen
+  }
+
   // ── Génération ──
   async function generate() {
     if (mode !== 'wizard') return // garde-fou anti double-clic
 
     if (inputMode === 'url' && !isValidHttpUrl(url)) {
       setError('URL invalide. Colle un lien produit complet commençant par https:// (ex: https://www.aliexpress.com/item/...).')
+      return
+    }
+
+    const badPrice = inputMode === 'manual' && [manual.price, manual.original_price].find(p => p.trim() && parsePrice(p) == null)
+    if (badPrice) {
+      setError(`Prix non reconnu : « ${badPrice} ». Écris le prix d’un seul exemplaire, par exemple 29,90 €.`)
+      setStep(1)
       return
     }
 
@@ -841,6 +864,7 @@ function NewPageInner() {
           price?: string | null
           original_price?: string | null
           currency?: string
+          currency_uncertain?: boolean
           images?: string[]
           rating?: number | null
           reviews_count?: number | null
@@ -860,7 +884,7 @@ function NewPageInner() {
             subtitle:     prefill.subtitle || prev.subtitle,
             price:        prefill.price || prev.price,
           }))
-          if (!currency && scraped.currency) setCurrency(scraped.currency)
+          if (!currency && scraped.currency && !scraped.currency_uncertain) setCurrency(scraped.currency)
           if (Array.isArray(scraped.images) && scraped.images.length > 0) {
             setUploadedPhotos(prev => [...scraped.images!, ...prev])
           }
@@ -886,10 +910,13 @@ function NewPageInner() {
           effectiveAccent = urlSuggestion?.accent ?? null
         }
 
+        const pageCurrency = await askCurrency({ price: scraped.price, chosen: currency, scraped })
+        if (pageCurrency === null) { setMode('wizard'); return }
+
         // Phase 2 — generate avec le product déjà scrapé.
         // /api/generate accepte body.product (skip scrape côté serveur).
         body = {
-          product: { ...scraped, tone: selectedTone, currency: currency || scraped.currency },
+          product: { ...scraped, tone: selectedTone, currency: pageCurrency, currency_uncertain: false },
           style: effectiveStyle,
           ugcVideos: ugcVideos.length > 0 ? '[vidéos uploadées]' : ugcLinks.filter(l => l.trim()),
           beforeAfter: beforePhotos.length > 0 && afterPhotos.length > 0,
@@ -915,10 +942,14 @@ function NewPageInner() {
           effectiveAccent = manualSuggestion?.accent ?? null
         }
 
+        const pageCurrency = await askCurrency({ price: manual.price || manual.original_price, chosen: currency })
+        if (pageCurrency === null) { setMode('wizard'); return }
+
         body = {
           product: {
             ...manual,
-            currency: currency || undefined,
+            currency: pageCurrency,
+            currency_uncertain: false,
             benefits: [],
             faq: [],
             urgency: '',
@@ -975,7 +1006,7 @@ function NewPageInner() {
           subtitle:     prefill.subtitle || prev.subtitle,
           price:        prefill.price || prev.price,
         }))
-        if (!currency && partial.currency) setCurrency(partial.currency)
+        if (!currency && partial.currency && !partial.currency_uncertain) setCurrency(partial.currency)
         if (Array.isArray(partial.images) && partial.images.length > 0) {
           setUploadedPhotos(prev => [...partial.images, ...prev])
         }
@@ -1068,8 +1099,6 @@ function NewPageInner() {
             ? `Scrape partiel : ${json.warning}. Vérifie le titre, le prix et les images avant de publier.`
             : 'Scrape partiel — vérifie le titre, le prix et les images avant de publier.'
         )
-      } else if (data.price && !data.currency && inputMode === 'url') {
-        setPartialWarning('Devise du prix non trouvée sur la page du produit : elle est affichée en euros. Vérifie-la avant de publier.')
       } else {
         setPartialWarning(null)
       }
@@ -1426,6 +1455,10 @@ function NewPageInner() {
   }
 
   // ── Vue génération ──
+  if (currencyQuestion) {
+    return <CurrencyQuestion price={currencyQuestion.price} suggestion={currencyQuestion.suggestion} onAnswer={currencyQuestion.answer} />
+  }
+
   if (mode === 'generating') {
     return (
       <div className="flex items-center justify-center h-full">
@@ -1586,7 +1619,7 @@ function NewPageInner() {
                 className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none"
                 style={{ borderColor: '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
               >
-                <option value="">Automatique (celle du produit, sinon €)</option>
+                <option value="">Automatique (lue avec le prix, sinon demandée)</option>
                 {CURRENCY_OPTIONS.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
               <p className="text-[12px] mt-1.5" style={{ color: '#8b8b9e' }}>Le montant n&apos;est pas converti : vérifie le prix si tu changes de devise.</p>

@@ -72,6 +72,7 @@ export async function scrapeViaScrapingBee(
         price:          parsed.price,
         original_price: parsed.original_price,
         currency:       parsed.currency,
+        currency_uncertain: parsed.currency_uncertain,
         variants:       [],
         rating:         parsed.rating,
         reviews_count:  parsed.reviews_count,

@@ -9,7 +9,7 @@ import { scrapeViaShopifyJson, shopifyProductHandle } from './providers/shopify'
 import { fetchShopifyVariants } from './shopify-variants'
 import { sanitizeSocialLinks } from './social-links'
 import { parsePrice } from '@/lib/price/parse-price'
-import { detectCurrency, normalizeCurrency } from '@/lib/price/currency'
+import { detectCurrency, normalizeCurrency, readCurrency } from '@/lib/price/currency'
 import { normalizeProductImages } from './images'
 import { assessScrapedProduct, stripJunk } from './quality'
 
@@ -368,7 +368,10 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
   const safeImages = Array.isArray(product.images) ? product.images : []
 
   // Devise donnée par la page ou le client, sinon lue dans le prix (« 49 $ »).
-  const currency = normalizeCurrency(product.currency) ?? detectCurrency(product.price) ?? detectCurrency(product.original_price)
+  const given = normalizeCurrency(product.currency)
+  const read = readCurrency(product.price)
+  const currency = given ?? read.code ?? detectCurrency(product.original_price)
+  const price = parsePrice(product.price, currency)
 
   const cleanImages = normalizeProductImages(safeImages
     .map((img) => safeImageUrl(img))
@@ -391,9 +394,10 @@ export function cleanProduct(product: ScrapedProduct): ScrapedProduct {
     title: escapeHtmlText(decodeHtmlEntities(safeTitle).replace(/\s+/g, ' ').trim().slice(0, 200)),
     description: escapeHtmlText(decodeHtmlEntities(safeDescription).replace(/\s+/g, ' ').trim().slice(0, 1000)),
     images: cleanImages,
-    price: parsePrice(product.price, currency),
+    price,
     original_price: parsePrice(product.original_price, currency),
     currency,
+    currency_uncertain: price != null && (given ? product.currency_uncertain === true : !read.certain),
     variants: Array.isArray(product.variants)
       ? product.variants.map(v => ({
           name: escapeHtmlText(decodeHtmlEntities(v?.name ?? '')),

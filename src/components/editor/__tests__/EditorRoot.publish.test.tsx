@@ -160,6 +160,39 @@ describe('panneau Produit (G-03)', () => {
   })
 })
 
+describe('devise tapée avec le prix', () => {
+  const field = () => screen.getByLabelText(/^Prix/, { selector: '[placeholder="29,90"]' }) as HTMLInputElement
+  const last = (fn: { mock: { calls: unknown[][] } }) => savedJson(fn, fn.mock.calls.length - 1)
+
+  it.each(['12 000 DA', '49 $', 'Rs. 1,299.00'])('« %s » sur une page en euros : signalé, jamais enregistré en euros', async (typed) => {
+    const { onSave } = open({ initialFocus: 'price' })
+    await tick(0)
+    fireEvent.change(field(), { target: { value: typed } })
+    expect(field().getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText(/autre devise/)).toBeTruthy()
+    await tick(3100)
+    expect(last(onSave).price).toBe('')
+  })
+
+  it('devise corrigée ensuite : le montant tapé est repris', async () => {
+    const { onSave } = open({ initialFocus: 'price' })
+    await tick(0)
+    fireEvent.change(field(), { target: { value: '12 000 DA' } })
+    fireEvent.change(screen.getByLabelText(/^Devise/), { target: { value: 'DZD' } })
+    expect(field().value).toBe('12 000 DA')
+    expect(field().getAttribute('aria-invalid')).toBe('false')
+    await tick(3100)
+    expect(last(onSave)).toMatchObject({ price: '12000', currency: 'DZD' })
+  })
+
+  it('« 3 x 29,90 € » n’est pas un prix', async () => {
+    open({ initialFocus: 'price' })
+    await tick(0)
+    fireEvent.change(field(), { target: { value: '3 x 29,90 €' } })
+    expect(field().getAttribute('aria-invalid')).toBe('true')
+  })
+})
+
 describe('enregistrement (G-04, G-05, G-07, G-26)', () => {
   it('final_pitch modifié : enregistré avec le reste, sans exception', async () => {
     const { onSave } = open()

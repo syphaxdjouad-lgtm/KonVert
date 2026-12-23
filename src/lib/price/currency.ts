@@ -40,6 +40,25 @@ export const CURRENCY_OPTIONS: readonly CurrencyOption[] = [
   { code: 'INR', label: 'Roupie indienne (INR)' },
   { code: 'BRL', label: 'Réal brésilien (BRL)' },
   { code: 'MXN', label: 'Peso mexicain (MXN)' },
+  { code: 'ARS', label: 'Peso argentin (ARS)' },
+  { code: 'CLP', label: 'Peso chilien (CLP)' },
+  { code: 'COP', label: 'Peso colombien (COP)' },
+  { code: 'NZD', label: 'Dollar néo-zélandais (NZD)' },
+  { code: 'SGD', label: 'Dollar de Singapour (SGD)' },
+  { code: 'HKD', label: 'Dollar de Hong Kong (HKD)' },
+  { code: 'TWD', label: 'Dollar de Taïwan (TWD)' },
+  { code: 'ILS', label: 'Shekel israélien (ILS)' },
+  { code: 'PKR', label: 'Roupie pakistanaise (PKR)' },
+  { code: 'LKR', label: 'Roupie srilankaise (LKR)' },
+  { code: 'THB', label: 'Baht thaïlandais (THB)' },
+  { code: 'IDR', label: 'Roupie indonésienne (IDR)' },
+  { code: 'MYR', label: 'Ringgit malaisien (MYR)' },
+  { code: 'PHP', label: 'Peso philippin (PHP)' },
+  { code: 'VND', label: 'Dong vietnamien (VND)' },
+  { code: 'ZAR', label: 'Rand sud-africain (ZAR)' },
+  { code: 'NGN', label: 'Naira nigérian (NGN)' },
+  { code: 'GHS', label: 'Cedi ghanéen (GHS)' },
+  { code: 'KES', label: 'Shilling kényan (KES)' },
 ]
 
 const LISTED = new Set(CURRENCY_OPTIONS.map((c) => c.code))
@@ -60,28 +79,117 @@ export function normalizeCurrency(input: unknown): string | undefined {
   return /^[A-Z]{3}$/.test(code) && isIsoCurrency(code) ? code : undefined
 }
 
-// Symboles et abréviations locales, du plus précis au plus général. Un « $ »
-// ou un « ¥ » seul est ambigu : dollar américain et yen par défaut, le client
-// peut corriger dans l'éditeur.
-const SYMBOLS: readonly [RegExp, string][] = [
-  [/€/, 'EUR'], [/£/, 'GBP'],
-  [/(?:CA|C)\$|\$\s?CA/i, 'CAD'], [/(?:AU|A)\$/i, 'AUD'], [/R\$/, 'BRL'], [/MX\$/i, 'MXN'],
-  [/(?:US)?\$/i, 'USD'],
-  [/元|CN¥|RMB/i, 'CNY'], [/[¥￥円]/, 'JPY'], [/₩/, 'KRW'], [/₹/, 'INR'], [/₽/, 'RUB'], [/₺/, 'TRY'], [/zł/i, 'PLN'],
-  [/د\.?\s?م\.?|درهم مغربي/, 'MAD'], [/د\.?\s?إ|درهم/, 'AED'], [/ر\.?\s?س|ريال سعودي/, 'SAR'],
-  [/د\.?\s?ك/, 'KWD'], [/ر\.?\s?ق/, 'QAR'], [/د\.?\s?ج/, 'DZD'], [/د\.?\s?ت/, 'TND'], [/ج\.?\s?م/, 'EGP'],
-  [/\b(?:DHS?)\b/i, 'MAD'], [/\bF\s?CFA\b/i, 'XOF'],
+// Marques de devise lues dans un texte de prix. Un seul code = certain.
+// Plusieurs = ambigu (« $ » vaut une dizaine de dollars) : le premier n'est
+// qu'une proposition, le client confirme. Aucun = inconnu, jamais deviné.
+// `glued` : abréviation lue seulement contre un montant (« 12 000 DA »).
+interface CurrencyMark { source: string; codes: readonly string[]; glued?: boolean }
+
+const DOLLARS = ['USD', 'CAD', 'AUD', 'SGD', 'HKD', 'NZD', 'MXN', 'CLP', 'COP', 'ARS'] as const
+
+// Mots courants en majuscules à côté d'un nombre (« 49 TOP qualité », « 50 GEL »).
+const WORDS = new Set(['TOP', 'ALL', 'CUP', 'GEL', 'BAM', 'PEN', 'SOS', 'MOP'])
+
+function isoCodes(): string[] {
+  try {
+    return [...new Set([...LISTED, ...Intl.supportedValuesOf('currency')])].filter((code) => !WORDS.has(code))
+  } catch {
+    return [...LISTED]
+  }
+}
+
+const MARKS: readonly CurrencyMark[] = [
+  { source: 'US ?\\$|\\$ ?US(?![A-Za-z])', codes: ['USD'] },
+  { source: 'CA ?\\$|C\\$|\\$ ?CA(?![A-Za-z])', codes: ['CAD'] },
+  { source: 'AU ?\\$|A\\$', codes: ['AUD'] },
+  { source: 'HK ?\\$', codes: ['HKD'] },
+  { source: 'SG ?\\$|S\\$', codes: ['SGD'] },
+  { source: 'NZ ?\\$', codes: ['NZD'] },
+  { source: 'NT ?\\$', codes: ['TWD'] },
+  { source: 'MX ?\\$', codes: ['MXN'] },
+  { source: 'R\\$', codes: ['BRL'] },
+  { source: '[A-Za-z]{1,3}\\$', codes: [] },
+  { source: '\\$', codes: DOLLARS },
+  { source: 'E£', codes: ['EGP'] },
+  { source: '€', codes: ['EUR'] }, { source: '£', codes: ['GBP'] },
+  { source: 'CN¥|RMB|元', codes: ['CNY'] }, { source: '円', codes: ['JPY'] }, { source: '[¥￥]', codes: ['JPY', 'CNY'] },
+  { source: '₩', codes: ['KRW'] }, { source: '₹', codes: ['INR'] }, { source: '₽|руб\\.?', codes: ['RUB'] }, { source: '₺', codes: ['TRY'] },
+  { source: '₪', codes: ['ILS'] }, { source: '฿', codes: ['THB'] }, { source: '₫', codes: ['VND'] }, { source: '₱', codes: ['PHP'] },
+  { source: '₦', codes: ['NGN'] }, { source: '₵', codes: ['GHS'] }, { source: '₴', codes: ['UAH'] }, { source: '₸', codes: ['KZT'] },
+  { source: '[zZ]ł', codes: ['PLN'] }, { source: 'K[čČ]', codes: ['CZK'] },
+  { source: '[\u20a0-\u20cf]', codes: [] },
+  { source: 'DA', codes: ['DZD'], glued: true }, { source: 'DT', codes: ['TND'], glued: true },
+  { source: 'D[Hh]|dh', codes: ['MAD'], glued: true }, { source: 'D[Hh][Ss]\\.?|dhs\\.?', codes: ['MAD', 'AED'], glued: true },
+  { source: 'KD', codes: ['KWD'], glued: true }, { source: 'JD', codes: ['JOD'], glued: true }, { source: 'TL', codes: ['TRY'], glued: true },
+  { source: 'R[Ss]\\.?|rs\\.?', codes: ['INR', 'PKR', 'LKR', 'NPR', 'MUR'], glued: true },
+  { source: 'Rp\\.?', codes: ['IDR'], glued: true }, { source: 'RM', codes: ['MYR'], glued: true },
+  { source: '[Kk][Rr]\\.?', codes: ['SEK', 'NOK', 'DKK', 'ISK'], glued: true },
+  { source: 'Ft', codes: ['HUF'], glued: true }, { source: '[Ll]ei|LEI', codes: ['RON'], glued: true },
+  { source: 'F ?CFA|CFA', codes: ['XOF', 'XAF'], glued: true },
+  { source: 'د\\.? ?م\\.?|درهم مغربي', codes: ['MAD'], glued: true }, { source: 'د\\.? ?إ\\.?|درهم إماراتي', codes: ['AED'], glued: true },
+  { source: 'درهم', codes: ['AED', 'MAD'], glued: true },
+  { source: 'ر\\.? ?س\\.?|ريال سعودي', codes: ['SAR'], glued: true }, { source: 'ر\\.? ?ق\\.?|ريال قطري', codes: ['QAR'], glued: true },
+  { source: 'ريال', codes: ['SAR', 'QAR', 'OMR', 'YER'], glued: true },
+  { source: 'د\\.? ?ك\\.?|دينار كويتي', codes: ['KWD'], glued: true }, { source: 'د\\.? ?ج\\.?|دينار جزائري', codes: ['DZD'], glued: true },
+  { source: 'د\\.? ?ت\\.?|دينار تونسي', codes: ['TND'], glued: true },
+  { source: 'دينار', codes: ['KWD', 'DZD', 'TND', 'JOD', 'BHD', 'IQD', 'LYD'], glued: true },
+  { source: 'ج\\.? ?م\\.?|جنيه مصري', codes: ['EGP'], glued: true }, { source: 'جنيه', codes: ['EGP', 'SDG'], glued: true },
+  ...isoCodes().map((code) => ({ source: code, codes: [code], glued: true })),
 ]
 
-/** Devise lue dans un texte de prix (« 49 $ », « 299 MAD », « ¥4980 »). */
-export function detectCurrency(text: unknown): string | undefined {
-  if (typeof text !== 'string') return undefined
-  for (const m of text.matchAll(/(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])/g)) {
-    // Codes du menu seulement : « TOP », « ALL » ou « CUP » sont aussi des codes.
-    const code = m[0].toUpperCase()
-    if (LISTED.has(code)) return code
+const DIGIT = '[\\d\\u0660-\\u0669\\u06f0-\\u06f9]'
+const LETTER = 'A-Za-z\\u0621-\\u064a'
+const bounded = (source: string) => `(?<![${LETTER}])(?:${source})(?![${LETTER}])`
+
+/** Toute marque de devise, à chercher contre un montant (sans groupe capturant). */
+export const CURRENCY_MARK = MARKS.map(({ source, glued }) => (glued ? bounded(source) : `(?<![A-Za-z])(?:${source})`)).join('|')
+
+const MARK_RES = MARKS.map(({ source, codes, glued }) => ({
+  codes,
+  re: new RegExp(glued ? `${bounded(source)}(?=\\s*${DIGIT})|(?<=${DIGIT}\\s*)${bounded(source)}` : `(?<![A-Za-z])(?:${source})`),
+}))
+
+export interface CurrencyReading {
+  /** Une marque de devise a été lue. */
+  found: boolean
+  /** Une seule devise possible : rien à demander. */
+  certain: boolean
+  /** Devise, ou proposition si elle n'est pas certaine. */
+  code?: string
+}
+
+/** Lit la devise d'un texte de prix (« 49 DT », « HK$ 120 », « Rs. 1,299 »). */
+export function readCurrency(text: unknown): CurrencyReading {
+  if (typeof text !== 'string') return { found: false, certain: false }
+  // Code du menu écrit seul (« Devise : MAD ») : reconnu même loin du montant.
+  for (const [code] of text.matchAll(/(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g)) {
+    if (LISTED.has(code)) return { found: true, certain: true, code }
   }
-  return SYMBOLS.find(([re]) => re.test(text))?.[1]
+  let first: { index: number; codes: readonly string[] } | null = null
+  for (const { re, codes } of MARK_RES) {
+    const index = text.search(re)
+    if (index !== -1 && (!first || index < first.index)) first = { index, codes }
+  }
+  if (!first) {
+    const lower = /(?<![A-Za-z])[a-z]{3}(?![A-Za-z])/i.exec(text)?.[0].toUpperCase()
+    return lower && lower !== 'TRY' && LISTED.has(lower) ? { found: true, certain: true, code: lower } : { found: false, certain: false }
+  }
+  const [code] = first.codes
+  return { found: true, certain: first.codes.length === 1, ...(code ? { code } : {}) }
+}
+
+/** Devises possibles d'une marque ambiguë, pour accepter celle déjà choisie. */
+export function currencyFits(text: string, currency: string): boolean {
+  const reading = readCurrency(text)
+  if (!reading.found) return true
+  if (reading.certain) return reading.code === currency
+  return MARK_RES.some(({ re, codes }) => codes.length > 1 && codes.includes(currency) && re.test(text))
+}
+
+/** Devise lue dans un texte de prix, sinon undefined. Peut n'être qu'une
+ *  proposition : voir `certain` dans readCurrency avant de l'appliquer. */
+export function detectCurrency(text: unknown): string | undefined {
+  return readCurrency(text).code
 }
 
 /** Nombre de décimales d'une devise : 0 (JPY), 2 (EUR), 3 (KWD). */

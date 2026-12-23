@@ -356,6 +356,9 @@ export interface ScrapedProduct {
   original_price: string | null
   /** Code ISO 4217 lu sur la page source ou choisi par le client. */
   currency?: string
+  /** Devise absente, inconnue ou ambiguë (« 49 $ ») : `currency` n'est au mieux
+   *  qu'une proposition, à faire confirmer par le client. */
+  currency_uncertain?: boolean
   variants: { name: string; values: string[] }[]
   rating: number | null
   reviews_count: number | null

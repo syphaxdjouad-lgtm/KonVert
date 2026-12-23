@@ -1,4 +1,4 @@
-import { detectCurrency } from '@/lib/price/currency'
+import { readCurrency } from '@/lib/price/currency'
 import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import {
@@ -84,6 +84,10 @@ Return: title, description, price, original_price (if discount visible), images 
 
   // 1. LLM extraction OK avec title non-générique
   if (item?.title && !isGenericDomainTitle(item.title)) {
+    // Devise des données structurées si le LLM l'a oubliée ou laissée ambiguë.
+    const read = readCurrency(item.price?.toString())
+    const structured = !read.certain && html ? parseProductFromHtml(html, url) : null
+    const known = !!structured?.currency && !structured.currency_uncertain
     const llmImages: string[] = Array.isArray(item.images) ? item.images.filter((i: unknown): i is string => typeof i === 'string') : []
     return {
       title:          item.title || '',
@@ -92,8 +96,8 @@ Return: title, description, price, original_price (if discount visible), images 
       images:         html ? extractGalleryImages(html, { primary: llmImages, baseUrl: url }) : llmImages.slice(0, 8),
       price:          item.price?.toString() || null,
       original_price: item.original_price?.toString() || null,
-      // Le LLM oublie parfois le symbole : devise des données structurées.
-      currency:       detectCurrency(item.price?.toString()) ?? (html ? parseProductFromHtml(html, url)?.currency : undefined),
+      currency:       known ? structured.currency : read.code ?? structured?.currency,
+      currency_uncertain: !read.certain && !known,
       variants:       [],
       rating:         item.rating || null,
       reviews_count:  item.reviews_count || null,
@@ -131,6 +135,7 @@ Return: title, description, price, original_price (if discount visible), images 
     original_price: item?.original_price?.toString() || fromHtml?.original_price || null,
     // Celle du prix retenu ci-dessus ; cleanProduct la lit dans le texte du LLM.
     currency:       item?.price ? undefined : fromHtml?.price ? fromHtml.currency : fromMd?.currency,
+    currency_uncertain: item?.price ? undefined : fromHtml?.price ? fromHtml.currency_uncertain : fromMd?.currency_uncertain,
     variants:       [],
     rating:         item?.rating || fromHtml?.rating || null,
     reviews_count:  item?.reviews_count || fromHtml?.reviews_count || null,

@@ -116,7 +116,7 @@ async function applyEvent(event: Stripe.Event, ph: PostHog | null): Promise<(() 
       const plan   = session.metadata?.plan
       if (session.mode !== 'subscription' || !userId || !plan) return null
 
-      await syncUserSubscription(userId, stripeId(session.customer))
+      await syncUserSubscription(userId, stripeId(session.customer), { expectSubscription: true })
 
       return async () => {
         const value = (session.amount_total ?? 0) / 100

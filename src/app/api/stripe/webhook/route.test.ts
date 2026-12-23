@@ -113,6 +113,7 @@ const invoice = (type: string, subId: string) => ev(type, { customer: 'cus_1', p
 
 const user = () => m.db.users![0]!
 const row = () => m.db.subscriptions![0]!
+const alerts = (text: RegExp) => m.captureMessage.mock.calls.filter(c => text.test(c[0] as string))
 const captured = (name: string) => m.capture.mock.calls.filter(c => c[0].event === name)
 
 beforeEach(() => {
@@ -188,14 +189,63 @@ describe('webhook — current state', () => {
     expect(user().plan).toBe('free')
   })
 
-  it('unknown live price: leaves the account as is and alerts', async () => {
+  // Checkout always writes `plan` in the metadata, and a plan change made in the
+  // portal does not update it: it must never decide the plan.
+  it('unknown price after a plan change: alerts every time, keeps the plan in the database', async () => {
+    const s = stripeSub('sub_1', 'starter'); m.subs = [s]
+    await deliver(completed(s))
+    s.items = { data: [{ price: { id: 'price_agency' }, current_period_end: END }] }
+    await deliver(updated(s))
+    expect(user().plan).toBe('agency')
+    expect(alerts(/priceId/)).toHaveLength(0)
+
+    s.items = { data: [{ price: { id: 'price_other' }, current_period_end: END + 100 }] }
+    await deliver(updated(s))
+    await deliver(updated(s))
+    expect(user().plan).toBe('agency')
+    expect(row()).toMatchObject({ plan: 'agency', status: 'active', current_period_end: new Date((END + 100) * 1000).toISOString() })
+    expect(alerts(/priceId/)).toHaveLength(2)
+  })
+
+  it('unknown price: a late payment is recorded, the end of the subscription still downgrades', async () => {
     const s = stripeSub('sub_1', 'pro'); m.subs = [s]
     await deliver(completed(s))
     s.items = { data: [{ price: { id: 'price_other' } }] }
-    s.metadata = { supabase_user_id: 'u1' }
+    s.status = 'past_due'
     await deliver(updated(s))
     expect(user().plan).toBe('pro')
-    expect(m.captureMessage).toHaveBeenCalled()
+    expect(row()).toMatchObject({ plan: 'pro', status: 'past_due' })
+    s.status = 'canceled'
+    await deliver(deleted(s))
+    expect(user().plan).toBe('free')
+    expect(row()).toMatchObject({ plan: 'free', status: 'canceled' })
+  })
+
+  it('unknown price next to a known one: the plan in the database is not lowered', async () => {
+    const agency = stripeSub('sub_A', 'agency'), starter = stripeSub('sub_S', 'starter')
+    m.subs = [agency]
+    await deliver(completed(agency))
+    agency.items = { data: [{ price: { id: 'price_other' } }] }
+    m.subs = [agency, starter]
+    await deliver(updated(starter))
+    expect(user().plan).toBe('agency')
+    expect(alerts(/priceId/)).toHaveLength(1)
+  })
+
+  it('checkout completed but no subscription found: 500, nothing changed, then applied on retry', async () => {
+    const s = stripeSub('sub_1', 'pro')
+    const event = completed(s, 'evt_pay')
+    expect((await deliver(event)).status).toBe(500)
+    expect(m.db.processed_stripe_events).toEqual([])
+    expect(m.sendConversion).not.toHaveBeenCalled()
+    m.subs = [s]
+    expect((await deliver(event)).status).toBe(200)
+    expect(user().plan).toBe('pro')
+  })
+
+  it('checkout completed for a deleted account without subscription: 200, no endless retry', async () => {
+    m.db.users = []
+    expect((await deliver(completed(stripeSub('sub_1', 'pro')))).status).toBe(200)
   })
 
   it('event for a deleted account: 200, nothing recreated', async () => {
@@ -221,6 +271,17 @@ describe('webhook — several subscriptions', () => {
     expect(user()).toMatchObject({ plan: 'pro' })
     expect(row()).toMatchObject({ stripe_subscription_id: 'sub_P', status: 'active', plan: 'pro' })
     expect(captured('subscription_cancelled')).toHaveLength(0)
+  })
+
+  it('alerts when two subscriptions are billed at once, not when only one is live', async () => {
+    const starter = stripeSub('sub_S', 'starter'), pro = stripeSub('sub_P', 'pro')
+    m.subs = [starter, pro]
+    await deliver(completed(pro))
+    expect(alerts(/several live/)).toHaveLength(1)
+    expect(alerts(/several live/)[0]![1]).toMatchObject({ level: 'error', extra: { userId: 'u1', subscriptionIds: ['sub_S', 'sub_P'] } })
+    starter.status = 'canceled'
+    await deliver(updated(pro))
+    expect(alerts(/several live/)).toHaveLength(1)
   })
 
   it('same when the two subscriptions belong to two customers', async () => {
@@ -329,7 +390,7 @@ describe('webhook — outages and replays', () => {
 })
 
 describe('webhook — refunds and disputes', () => {
-  const alerts = () => m.captureMessage.mock.calls.filter(c => /refund|dispute/i.test(c[0] as string))
+  const riskAlerts = () => alerts(/refund|dispute/i)
 
   it('full refund: alert only, the subscription is untouched', async () => {
     const s = stripeSub('sub_1', 'pro'); m.subs = [s]
@@ -338,18 +399,18 @@ describe('webhook — refunds and disputes', () => {
     const event = ev('charge.refunded', { id: 'ch_1', refunded: true, amount_refunded: 7900, currency: 'eur', customer: 'cus_1' }, 'evt_ref')
     expect((await deliver(event)).status).toBe(200)
     await deliver(event)
-    expect(alerts()).toHaveLength(1)
-    expect(alerts()[0]![1]).toMatchObject({ level: 'error', extra: { chargeId: 'ch_1', customerId: 'cus_1' } })
+    expect(riskAlerts()).toHaveLength(1)
+    expect(riskAlerts()[0]![1]).toMatchObject({ level: 'error', extra: { chargeId: 'ch_1', customerId: 'cus_1' } })
     expect([user(), row()]).toEqual(before)
   })
 
   it('partial refund: no alert', async () => {
     await deliver(ev('charge.refunded', { id: 'ch_1', refunded: false, amount_refunded: 100, customer: 'cus_1' }))
-    expect(alerts()).toHaveLength(0)
+    expect(riskAlerts()).toHaveLength(0)
   })
 
   it('dispute: alert', async () => {
     await deliver(ev('charge.dispute.created', { id: 'dp_1', charge: 'ch_1', amount: 7900, currency: 'eur', reason: 'fraudulent' }))
-    expect(alerts()[0]![1]).toMatchObject({ extra: { chargeId: 'ch_1', disputeId: 'dp_1' } })
+    expect(riskAlerts()[0]![1]).toMatchObject({ extra: { chargeId: 'ch_1', disputeId: 'dp_1' } })
   })
 })

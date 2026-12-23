@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Editor as GrapesEditorInstance } from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
+import { enableButtonSpaces } from './button-space'
 import Leadmeter from '@/components/dashboard/Leadmeter'
 
 interface Props {
@@ -67,6 +68,7 @@ export default function GrapesEditor({ html, onSave, prepareExport }: Props) {
       })
 
       gjsRef.current = editor
+      enableButtonSpaces(editor)
 
       /* ─── Leadmeter : écoute des events GrapesJS ─── */
       const scheduleUpdate = () => {

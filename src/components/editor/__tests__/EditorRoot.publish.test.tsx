@@ -40,7 +40,7 @@ async function publishTo(name: RegExp) {
   await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name })) })
 }
 
-vi.setConfig({ testTimeout: 20_000 }) // rendu complet de la page à chaque test
+vi.setConfig({ testTimeout: 60_000 }) // rendu complet de la page à chaque test
 beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
 

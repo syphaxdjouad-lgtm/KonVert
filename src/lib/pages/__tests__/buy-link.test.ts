@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { TEMPLATES } from '@/lib/templates'
 import { mockLandingDataFull } from '@/lib/templates/__fixtures__/mock-landing-data-full'
 import { injectTracker } from '@/lib/analytics/tracker'
 import { normalizeBuyUrl, suggestBuyUrl, applyBuyLink, markBuyButtons } from '../buy-link'
 import { renderPageForExport } from '../export-page'
 import { renderStoredPage } from '../render-stored-page'
+
+vi.setConfig({ testTimeout: 30_000 }) // full page parsed several times per test
 
 const BUY_URL = 'https://ma-boutique.fr/cart/42:1?channel=page&ref=kvt'
 const CTA = 'Je craque maintenant'

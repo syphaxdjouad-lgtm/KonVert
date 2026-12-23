@@ -1715,7 +1715,7 @@ const TEMPLATES = [
 // ---------------------------------------------------------------------------
 
 function TemplateModal({ t, onClose }: { t: typeof TEMPLATES[0]; onClose: () => void }) {
-  const html = t.fn(t.sample)
+  const html = t.fn({ ...t.sample, _gallery_demo: true })
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }

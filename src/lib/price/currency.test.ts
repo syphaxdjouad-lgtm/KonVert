@@ -92,7 +92,7 @@ describe('affichage', () => {
 
   it('économie au millième pour une devise à 3 décimales', () => {
     expect(computeSavings('1.250', '2.375', 'KWD')?.amount).toBe(1.125)
-    expect(flat(resolveDisplayPrices('12.5', '20', undefined, 'fr', 'KWD').originalPrice)).toBe('20,000 KWD')
+    expect(flat(resolveDisplayPrices('12.5', '20', 'fr', 'KWD').originalPrice)).toBe('20,000 KWD')
   })
 })
 

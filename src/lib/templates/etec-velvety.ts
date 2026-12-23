@@ -78,7 +78,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
     ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length])
     : FALLBACK_IMGS
 
-  const prices        = resolveDisplayPrices(data.price, data.original_price, undefined, lang, data.currency)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
   const price         = priceHtml(prices)
   const savePct       = prices.percent
 
@@ -579,7 +579,7 @@ ${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
 <section style="background:${C.accentDark};border-top:1px solid rgba(74,124,89,.3);padding:72px 32px;text-align:center;">
   <div style="max-width:560px;margin:0 auto;">
     <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(214,232,217,.6);font-family:'DM Sans',sans-serif;margin-bottom:12px;">Stay in touch</p>
-    <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;color:#fff;margin-bottom:10px;line-height:1.25;">Subscribe to get 10% off your first order</h3>
+    <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;color:#fff;margin-bottom:10px;line-height:1.25;">${data._gallery_demo ? 'Subscribe to get 10% off your first order' : 'Subscribe to our newsletter'}</h3>
     <p style="font-size:14px;color:rgba(255,255,255,.55);margin-bottom:32px;font-family:'DM Sans',sans-serif;">Join our community of skin-conscious shoppers. No spam, ever.</p>
 
     <!-- Form -->

@@ -97,7 +97,7 @@ export function templateEtecPulse(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'La technologie qui change tout'
   const ctaText       = data.cta || trans(lang, 'cta.orderNow')
   const urgency       = data.urgency        || 'Offre de lancement — Stock limité à 300 unités'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '149', lang, data.currency)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   // Pas de bénéfices / FAQ de démo : ils décrivaient un gadget électronique
   // (« Puce IA embarquée », « compatible iOS 15+ »). Liste vide → bloc masqué.
@@ -1146,7 +1146,7 @@ button{font-family:inherit}
     <p class="fpls-hero-sub">${subtitle}</p>
     <div class="fpls-price-row">
       <span class="fpls-price-main">${priceHtml(prices)}</span>
-      ${prices.originalPrice ? `<span class="fpls-price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+      ${prices.originalPrice ? `<span class="fpls-price-orig">${prices.originalPrice}</span>` : ''}
       ${prices.percent > 0 ? `<span class="fpls-price-badge">-${prices.percent}%</span>` : ''}
     </div>
     ${benefitsList.length > 0 ? `<ul class="fpls-hero-benefits">${benefitsHTML}</ul>` : ''}

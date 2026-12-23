@@ -109,8 +109,8 @@ export function templateEtecPrime(data: LandingPageData): string {
   const headline      = data.headline       || 'Feel extraordinary. Every single day.'
   const subtitle      = data.subtitle       || '75 science-backed nutrients in one daily supplement. No guesswork, no compromise — just everything your body needs to thrive.'
   const ctaText       = data.cta            || 'Start Your Transformation →'
-  const urgency       = data.urgency        || '🔥 Save 20% on first order · Cancel anytime'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '99', lang, data.currency)
+  const urgency       = data.urgency        || '🔥 Cancel anytime'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
   // Valeurs injectées dans le script du sélecteur de formule (échappées pour <script>).
   const jsHtml = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c')
   const benefits      = data.benefits       || []
@@ -575,7 +575,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 
       <div class="price-row">
         <span class="price-main" id="price-main">${priceHtml(prices)}</span>
-        <span class="price-orig" id="price-orig"${exampleAttr(prices.originalIsDefault)}${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
+        <span class="price-orig" id="price-orig"${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
       </div>
       <p class="price-note" id="price-note">Billed monthly · Cancel anytime</p>
 

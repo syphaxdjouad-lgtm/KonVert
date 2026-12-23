@@ -735,7 +735,7 @@ export function renderValueStack(d: LandingPageData, t: SectionTheme = DEFAULT_T
   // le montant écrit par l’IA (QA prod 06/12 : hero sans prix, récap à 199 €).
   // L’économie est recalculée sur ce prix ; sans prix ou sans total lisible,
   // elle n’est pas affichée.
-  const display = resolveDisplayPrices(d.price, d.original_price, undefined, lang, d.currency)
+  const display = resolveDisplayPrices(d.price, d.original_price, lang, d.currency)
   const total = toAmount(vs.total, d.currency)
   const price = toAmount(d.price, d.currency)
   const savings = total != null && price != null && total > price ? formatPrice(total - price, lang, d.currency) : ''

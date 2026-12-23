@@ -21,7 +21,7 @@ const data = {
   },
 }
 
-const heroPrice = resolveDisplayPrices(data.price, data.original_price, undefined, 'fr').price
+const heroPrice = resolveDisplayPrices(data.price, data.original_price, 'fr').price
 
 describe('renderValueStack — même prix que le hero', () => {
   it('« Vous payez » affiche le prix réel, pas le montant IA', () => {

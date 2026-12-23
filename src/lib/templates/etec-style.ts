@@ -80,7 +80,7 @@ export function templateEtecStyle(data: LandingPageData): string {
   const ctaText   = data.cta         || trans(lang, 'style.nav_cta')
   // Prix réel formaté (QA 05/12 : « à partir de 35 / unité » sans devise, prix
   // barré source ignoré). Pas de prix → pas de pastille.
-  const prices    = resolveDisplayPrices(data.price, data.original_price, undefined, lang, data.currency)
+  const prices    = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   // ── Social proof : nombre de clients depuis social_proof.customers ────────
   const membersCount = data.social_proof?.customers ?? null

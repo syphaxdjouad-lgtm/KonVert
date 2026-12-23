@@ -90,33 +90,27 @@ export interface DisplayPrices {
   originalPrice: string
   /** Remise calculée sur les deux prix réellement affichés, 0 sinon. */
   percent: number
-  /** true si le prix barré affiché vient du défaut du template (pas de l'IA/scrape). */
-  originalIsDefault: boolean
 }
 
 /**
  * Source unique des prix affichés par un template (prod 05/12 : 89 € en haut,
- * 199 € plus bas, remise calculée sur un prix non affiché). Le prix n'a jamais
- * de valeur par défaut ; le prix barré par défaut du template est conservé
- * (décision founder) mais masqué s'il ne dépasse pas le prix réel.
+ * 199 € plus bas, remise calculée sur un prix non affiché). Ni le prix ni le
+ * prix barré n'ont de valeur par défaut : une remise inventée est trompeuse.
  */
 export function resolveDisplayPrices(
   price: string | number | null | undefined,
   originalPrice: string | number | null | undefined,
-  defaultOriginal?: string,
   lang?: string,
   currency?: string | null,
 ): DisplayPrices {
   const fmt = priceFormatter(lang, currency)
   const p = toAmount(price, currency)
-  const realOrig = toAmount(originalPrice, currency)
-  const o = realOrig ?? toAmount(defaultOriginal)
+  const o = toAmount(originalPrice, currency)
   const showOrig = o != null && o > 0 && (p == null || o > p)
   const savings = showOrig ? computeSavings(p, o, currency) : null
   return {
     price: p == null ? '' : fmt.format(p),
     originalPrice: showOrig && o != null ? fmt.format(o) : '',
     percent: savings?.percent ?? 0,
-    originalIsDefault: showOrig && realOrig == null,
   }
 }

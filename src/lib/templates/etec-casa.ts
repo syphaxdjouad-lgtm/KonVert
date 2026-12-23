@@ -91,7 +91,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'Handcrafted from sustainably sourced oak. Designed to last a lifetime — and look better with every year that passes.'
   const ctaText       = data.cta            || 'Shop Now'
   const urgency       = data.urgency        || '🌿 Limited batch — Handcrafted in small quantities'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '249', lang, data.currency)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
@@ -362,7 +362,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <div class="hero-chip">
       <div class="hero-chip-name">${productName}</div>
       <div class="hero-chip-price">${priceHtml(prices)}</div>
-      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
+      ${prices.originalPrice ? `<div class="hero-chip-orig">${prices.originalPrice}</div>` : ''}
       ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
@@ -395,7 +395,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
       </div>
       <div class="price-row">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Shipping and return terms at checkout</p>
@@ -448,7 +448,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div class="bundle-desc">Single piece · Ready to ship</div>
         <div>
           <span class="bundle-price">${priceHtml(prices)}</span>
-          ${prices.originalPrice ? `<span class="bundle-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+          ${prices.originalPrice ? `<span class="bundle-orig">${prices.originalPrice}</span>` : ''}
         </div>
         <button data-cta class="bundle-btn outline">Add to Cart</button>
       </div>

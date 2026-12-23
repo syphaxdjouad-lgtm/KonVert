@@ -62,11 +62,9 @@ describe('templates — blocs d’exemple marqués, aucun badge à l’export', 
     })
   }
 
-  it('prix barré réel : pas marqué comme exemple', () => {
-    const real = renderTemplate('etec-pulse', { ...data, original_price: '29.90' })
-    expect(real).not.toMatch(/fpls-price-orig" data-kvt-example/)
-    const byDefault = renderTemplate('etec-pulse', data)
-    expect(byDefault).toMatch(/fpls-price-orig" data-kvt-example="true"/)
+  it('prix barré : celui du client ou rien', () => {
+    expect(renderTemplate('etec-pulse', { ...data, original_price: '29.90' })).toMatch(/fpls-price-orig">29,90/)
+    expect(renderTemplate('etec-pulse', data)).not.toContain('class="fpls-price-orig"')
   })
 
   it('urgence fournie : pas marquée comme exemple', () => {

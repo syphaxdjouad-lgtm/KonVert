@@ -97,7 +97,7 @@ export function renderHero(data: V3PageData, tokens: StyleTokens): string {
   const lang = resolveLanguage(data.language)
   const { product, images, copy } = data
   const heroImage = images[0] ?? ''
-  const prices = resolveDisplayPrices(product.price, product.original_price, undefined, lang, data.currency)
+  const prices = resolveDisplayPrices(product.price, product.original_price, lang, data.currency)
 
   // P0-1 : H1 = hook émotionnel LLM (copy.hero.tagline), pas le titre AliExpress brut.
   // Le titre produit brut est rétrogradé en référence secondaire sous le H1.

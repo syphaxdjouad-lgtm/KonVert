@@ -95,7 +95,7 @@ export function addCurrencyToBarePrices(
   return html.replace(PRICE_NODE, (match, tag: string, pre: string, raw: string, post: string) => {
     const amount = toAmount(raw, currency)
     if (amount == null || !known.has(amount)) return match
-    const formatted = resolveDisplayPrices(amount, null, undefined, lang, currency).price
+    const formatted = resolveDisplayPrices(amount, null, lang, currency).price
     return formatted ? `${tag}${pre}${formatted}${post}<` : match
   })
 }

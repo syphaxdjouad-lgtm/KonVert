@@ -92,6 +92,8 @@ export interface Template {
 // ─── IA — GENERATED CONTENT ──────────────────────────────────────────────────
 
 export interface LandingPageData {
+  /** Galerie publique de modèles uniquement : montre les textes d'offre d'exemple. Jamais enregistré. */
+  _gallery_demo?: boolean
   headline: string
   subtitle: string
   benefits: string[]

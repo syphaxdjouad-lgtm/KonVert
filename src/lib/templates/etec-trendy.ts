@@ -91,9 +91,9 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 <body>
 
 <!-- PROMO BAR — GRADIENT -->
-<div style="background:linear-gradient(90deg,#43cea2,#185b9d);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.06em;">
-  ${data.urgency || 'FLASH SALE — Jusqu\'a -50% sur toute la collection'}
-</div>
+${data.urgency ? `<div style="background:linear-gradient(90deg,#43cea2,#185b9d);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.06em;">
+  ${data.urgency}
+</div>` : ''}
 
 <!-- BREADCRUMB -->
 <nav style="background:#fff;border-bottom:1px solid #EBEBEB;padding:14px 24px;">

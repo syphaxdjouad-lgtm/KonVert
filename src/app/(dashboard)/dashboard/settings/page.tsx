@@ -145,7 +145,7 @@ export default async function SettingsPage() {
           </div>
 
           {/* Gestion abonnement Stripe — uniquement si l'user a un sub actif */}
-          {sub?.stripe_customer_id && (
+          {sub?.stripe_customer_id && sub.stripe_subscription_id && (
             <div className="mt-4 pt-4 border-t" style={{ borderColor: '#E4E2EE' }}>
               <div className="flex items-center justify-between">
                 <div>

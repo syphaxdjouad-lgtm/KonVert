@@ -91,7 +91,7 @@ export function templateEtecLuxe(data: LandingPageData): string {
       <span style="color:${C.accent};font-size:13px;letter-spacing:4px;display:block;margin-bottom:18px;">★★★★★</span>
       <p style="font-size:16px;color:${C.muted};line-height:1.9;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;margin-bottom:24px;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:34px;height:34px;border:1px solid ${C.border};color:${C.accent};font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;">${r.name[0]}</div>
+        <div style="width:34px;height:34px;border:1px solid ${C.border};color:${C.accent};font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:500;color:${C.text};font-family:'Inter',sans-serif;letter-spacing:.04em;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Inter',sans-serif;">${r.date}</p>
@@ -186,7 +186,7 @@ ${marqueeText ? `<div style="background:${C.accent};overflow:hidden;padding:10px
       <h1 class="h1-lx" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:80px;font-weight:300;line-height:1.05;letter-spacing:-.01em;color:${C.text};margin-bottom:20px;">Crafted for the<br/><em style="font-style:italic;color:${C.accent};">Exceptional</em></h1>
       <p style="font-size:16px;font-weight:300;color:${C.muted};max-width:520px;margin:0 auto 36px;font-family:'Inter',sans-serif;line-height:1.75;letter-spacing:.02em;">${data.subtitle || 'Where centuries of savoir-faire meet the pursuit of absolute perfection. Each creation, a singular testament to excellence.'}</p>
       <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-        <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accent};color:${C.bg};padding:16px 40px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;display:inline-block;transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">${data.cta || 'Discover the Collection'}</a>
+        <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accent};color:${C.bg};padding:16px 40px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;display:inline-block;transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">${data.cta || 'Discover the Collection'}</a>
         <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:transparent;color:${C.accent};padding:16px 40px;font-size:12px;font-weight:400;font-family:'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid ${C.accent};display:inline-block;transition:all .2s;" onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${trans(lang, 'bespoke.nav.ourStory')}</a>
       </div>
     </div>
@@ -230,14 +230,14 @@ ${marqueeText ? `<div style="background:${C.accent};overflow:hidden;padding:10px
         </div>
         <div style="margin-bottom:24px;padding:22px 24px;border:1px solid ${C.border};background:${C.bgAlt};">
           <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-            ${data.price ? `<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:${C.accent};line-height:1;">${formatPrice(data.price, data.language)}</span>` : ''}
-            ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+            ${data.price ? `<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600;color:${C.accent};line-height:1;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+            ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
             ${savePct > 0 ? `<span style="border:1px solid ${C.accent};color:${C.accent};padding:4px 12px;font-size:11px;font-weight:500;font-family:'Inter',sans-serif;letter-spacing:.08em;">-${savePct}%</span>` : ''}
           </div>
         </div>
         <p style="font-size:14px;color:${C.muted};line-height:1.9;margin-bottom:22px;font-family:'Inter',sans-serif;font-weight:300;">${data.subtitle || 'An object of rare beauty, meticulously crafted to endure through generations.'}</p>
         <ul style="list-style:none;margin-bottom:32px;">${benefitsHTML}</ul>
-        <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:${C.bg};padding:18px 32px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">${data.cta || 'Acquire this piece'}</a>
+        <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:${C.bg};padding:18px 32px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">${data.cta || 'Acquire this piece'}</a>
         <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.accent};padding:16px 32px;font-size:12px;font-weight:400;font-family:'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid ${C.border};margin-bottom:24px;transition:border-color .2s;" onmouseover="this.style.borderColor='${C.accent}'" onmouseout="this.style.borderColor='${C.border}'">Add to Private Wishlist</a>
         ${data.urgency ? `<div style="display:flex;align-items:center;gap:10px;border:1px solid ${C.border};padding:13px 16px;margin-bottom:24px;"><span style="color:${C.accent};">◆</span><p style="font-size:12px;color:${C.accent};font-weight:500;font-family:'Inter',sans-serif;letter-spacing:.04em;">${data.urgency}</p></div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};">
@@ -331,7 +331,7 @@ ${renderRichSections(data, withNativeFaq(LUXE_THEME, data))}
   <div style="width:40px;height:1px;background:rgba(201,168,76,.3);margin:0 auto 26px;"></div>
   <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:52px;font-weight:400;color:${C.text};letter-spacing:-.01em;margin-bottom:18px;line-height:1.1;">${data.product_name}</h2>
   <p style="color:${C.muted};font-size:15px;margin-bottom:40px;max-width:460px;margin-left:auto;margin-right:auto;font-family:'Inter',sans-serif;font-weight:300;line-height:1.85;">${data.subtitle || 'Excellence merits your attention.'}</p>
-  <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:transparent;color:${C.accent};padding:18px 56px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1px solid ${C.accent};transition:all .25s;" onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${data.cta || 'Acquire this piece'} →</a>
+  <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:transparent;color:${C.accent};padding:18px 56px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;border:1px solid ${C.accent};transition:all .25s;" onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}'" onmouseout="this.style.background='transparent';this.style.color='${C.accent}'">${data.cta || 'Acquire this piece'} →</a>
   <p style="margin-top:24px;font-size:12px;color:${C.muted};font-family:'Inter',sans-serif;letter-spacing:.04em;">Secure payment · Legal warranty · Return terms at checkout</p>
 </section>
 

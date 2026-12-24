@@ -120,8 +120,8 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
       <p style="font-size:14px;color:#868686;line-height:1.8;margin-bottom:32px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:16px;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid rgba(163,114,73,0.15);">
-        ${data.price ? `<span style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#ddab6a;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#ddab6a;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#555;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:12px;">
@@ -133,8 +133,8 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
       </ul>
 
       <div style="display:flex;gap:12px;">
-        <button class="jw-btn" style="flex:1;text-align:center;">${data.cta || 'Acquérir'}</button>
-        <button class="jw-btn-outline" style="flex:1;text-align:center;">Offrir</button>
+        <button data-cta class="jw-btn" style="flex:1;text-align:center;">${data.cta || 'Acquérir'}</button>
+        <button data-cta class="jw-btn-outline" style="flex:1;text-align:center;">Offrir</button>
       </div>
 
       <div style="display:flex;gap:24px;margin-top:28px;padding-top:20px;border-top:1px solid rgba(163,114,73,0.15);">
@@ -217,7 +217,7 @@ body{font-family:'Poppins',sans-serif;background:#000;color:#e3e3e3;}
         <div style="color:#ddab6a;font-size:12px;letter-spacing:3px;margin-bottom:16px;">★★★★★</div>
         <p style="font-size:13px;color:#999;line-height:1.8;margin-bottom:24px;font-style:italic;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid rgba(163,114,73,0.1);">
-          <div style="width:36px;height:36px;background:#a37249;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;background:#a37249;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:12px;font-weight:500;color:#e3e3e3;">${r.name}</p>
             <p style="font-size:10px;color:#666;">Il y a ${r.date}</p>
@@ -246,8 +246,8 @@ ${renderRichSections(data, withNativeFaq(JEWEL_THEME, data))}
     <p style="font-family:'Bodoni Moda',serif;font-size:13px;letter-spacing:0.2em;color:#a37249;text-transform:uppercase;margin-bottom:20px;">Pièce d'exception</p>
     <h2 style="font-family:'Bodoni Moda',serif;font-size:42px;font-weight:400;color:#e3e3e3;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:14px;color:#666;margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Bodoni Moda',serif;font-size:52px;font-weight:400;color:#ddab6a;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button class="jw-btn" style="font-size:13px;padding:20px 56px;">${data.cta || 'Acquérir cette pièce'}</button>
+    ${data.price ? `<p style="font-family:'Bodoni Moda',serif;font-size:52px;font-weight:400;color:#ddab6a;margin-bottom:36px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
+    <button data-cta class="jw-btn" style="font-size:13px;padding:20px 56px;">${data.cta || 'Acquérir cette pièce'}</button>
     <p style="font-size:10px;color:#444;margin-top:24px;letter-spacing:0.1em;text-transform:uppercase;">${[trans(lang, 'trust.certificateOfAuthenticity'), trans(lang, 'trust.giftBoxOffered'), trans(lang, 'trust.secureShipping')].join(' · ')}</p>
   </div>
 </section>

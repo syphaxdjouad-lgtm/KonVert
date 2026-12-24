@@ -130,9 +130,9 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
       <!-- PRICE -->
       <div style="background:#FFF0F2;border-radius:15px;padding:16px 24px;display:inline-flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:36px;font-weight:800;color:#EF4A65;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
-        ${savePct > 0 ? `<span style="font-size:12px;font-weight:700;color:#EF4A65;">Économisez ${formatPrice(+data.original_price! - +data.price!, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:36px;font-weight:800;color:#EF4A65;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#CCC;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
+        ${savePct > 0 ? `<span style="font-size:12px;font-weight:700;color:#EF4A65;">Économisez ${formatPrice(+data.original_price! - +data.price!, data.language, data.currency)}</span>` : ''}
       </div>
 
       <!-- BENEFITS TAGS -->
@@ -146,10 +146,10 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
 
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="gl-btn" style="width:100%;text-align:center;font-size:16px;padding:18px;">
+        <button data-cta class="gl-btn" style="width:100%;text-align:center;font-size:16px;padding:18px;">
           ${data.cta || trans(lang, 'cta.addToCart')} ✨
         </button>
-        <button class="gl-btn-soft" style="width:100%;text-align:center;">
+        <button data-cta class="gl-btn-soft" style="width:100%;text-align:center;">
           Offrir en cadeau
         </button>
       </div>
@@ -222,7 +222,7 @@ body{font-family:'Nunito Sans',sans-serif;background:#FFF9F5;color:#111;}
         </div>
         <p style="font-size:14px;color:#555;line-height:1.75;margin-bottom:20px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EF4A65,#D63953);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EF4A65,#D63953);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:700;color:#111;">${r.name}</p>
             <p style="font-size:11px;color:#BBB;">Il y a ${r.date} · ${trans(lang, 'reviews.verifiedPurchase')}</p>
@@ -253,8 +253,8 @@ ${renderRichSections(data, withNativeFaq(GLOW_THEME, data))}
   <div style="max-width:700px;margin:0 auto;text-align:center;position:relative;z-index:1;">
     <h2 style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.75);margin-bottom:36px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#fff;color:#EF4A65;border:none;border-radius:15px;padding:20px 56px;font-family:'Nunito Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${data.cta || 'Révéler mon éclat'} ✨</button>
+    ${data.price ? `<p style="font-size:52px;font-weight:800;color:#fff;margin-bottom:36px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
+    <button data-cta style="background:#fff;color:#EF4A65;border:none;border-radius:15px;padding:20px 56px;font-family:'Nunito Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${data.cta || 'Révéler mon éclat'} ✨</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">Clean beauty · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>
 </section>

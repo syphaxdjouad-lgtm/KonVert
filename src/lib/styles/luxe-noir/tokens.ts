@@ -24,8 +24,8 @@ export const luxeNoirTokens: StyleTokens = {
     star:    '#FBBF24',   // or clair, cohérent avec accent or #C9A84C
   },
   fonts: {
-    heading: '"Playfair Display", "Times New Roman", serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'Playfair Display', 'Times New Roman', serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '140px', sectionMobile: '72px', card: '32px', gap: '24px' },
   radius:  { card: '2px', button: '0px', image: '2px' },

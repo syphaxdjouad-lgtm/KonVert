@@ -180,7 +180,7 @@ export function templateEtecShopz(data: LandingPageData): string {
   const productName   = data.product_name   || 'Premium Product'
   const subtitle      = data.subtitle       || 'A carefully crafted product designed for quality and everyday comfort.'
   // Prix réel uniquement (QA 05/12 : « 35 » sans devise, « $122 » en dur).
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '156', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
   const ctaText       = data.cta            || 'Add to Cart'
 
   const rawTestimonials = data.faq?.slice(0, 5) || []
@@ -434,7 +434,7 @@ export function templateEtecShopz(data: LandingPageData): string {
 </head>
 <body>
 
-  <div class="promo-bar">${t('promo_bar', lang)}</div>
+  ${data._gallery_demo ? `<div class="promo-bar">${t('promo_bar', lang)}</div>` : ''}
 
   <nav class="nav">
     <a href="javascript:void(0)" onclick="event.preventDefault()" class="nav-logo">Shopz</a>
@@ -483,7 +483,7 @@ export function templateEtecShopz(data: LandingPageData): string {
       <div class="divider"></div>
       <div class="price-row">
         <span class="price-current">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
 
@@ -504,8 +504,8 @@ export function templateEtecShopz(data: LandingPageData): string {
         <button class="size-btn" onclick="selectSize(this,'${t('size_xxlarge', lang)}')">${t('size_xxl', lang)}</button>
       </div>
 
-      <button class="btn-cart" onclick="addToCart(this)">${ICON_PLUS} ${ctaText}</button>
-      <button class="btn-buy">${t('btn_buy', lang)}</button>
+      <button data-cta class="btn-cart" onclick="addToCart(this)">${ICON_PLUS} ${ctaText}</button>
+      <button data-cta class="btn-buy">${t('btn_buy', lang)}</button>
 
       <div class="product-actions">
         <button class="action-btn">${ICON_CHAT}<span>${t('btn_chat', lang)}</span></button>

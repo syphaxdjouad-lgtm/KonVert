@@ -4,18 +4,19 @@ import { NextRequest } from 'next/server'
 const m = vi.hoisted(() => ({
   page: null as Record<string, unknown> | null,
   updates: [] as unknown[],
+  username: 'admin',
   saveError: null as null | { message: string },
   wpUpdate: vi.fn(async () => {}),
   wpCreate: vi.fn(async () => ({ id: 900, url: 'https://shop-b.test/landing' })),
 }))
 
-vi.mock('@/lib/woocommerce', () => ({
+vi.mock('@/lib/woocommerce', async (orig) => ({
+  ...(await orig<typeof import('@/lib/woocommerce')>()),
   WooCommerceClient: class {
     updatePage = m.wpUpdate
     createPage = m.wpCreate
   },
-  WooCommerceError: class extends Error { publicMessage = 'x' },
-  decryptCredentials: () => ({ consumerKey: 'k', consumerSecret: 's' }),
+  decryptCredentials: () => ({ username: m.username, applicationPassword: 's' }),
 }))
 vi.mock('@/lib/pages/export-page', () => ({ renderPageForExport: () => ({ ok: true, html: '<p>x</p>' }) }))
 vi.mock('@/lib/analytics/tracker', () => ({ injectTracker: (h: string) => h }))
@@ -51,6 +52,7 @@ function req(storeId: string) {
 beforeEach(() => {
   m.updates = []
   m.saveError = null
+  m.username = 'admin'
   m.wpUpdate.mockClear()
   m.wpCreate.mockClear()
 })
@@ -94,5 +96,14 @@ describe('POST /api/woocommerce/push', () => {
     expect(res.status).toBe(200)
     expect(m.wpUpdate).toHaveBeenCalledWith(12, 'T', '<p>x</p>')
     expect(m.updates[0]).toMatchObject({ published_id: '12' })
+  })
+
+  it('asks to reconnect a store linked with WooCommerce keys', async () => {
+    m.username = 'ck_123'
+    m.page = { id: 'p1', title: 'T', html_content: '<p/>', store_id: null, published_id: null }
+    const res = await POST(req('store-b'))
+    expect(res.status).toBe(409)
+    expect((await res.json()).error).toMatch(/Reconnecte-la dans « Boutiques »/)
+    expect(m.wpCreate).not.toHaveBeenCalled()
   })
 })

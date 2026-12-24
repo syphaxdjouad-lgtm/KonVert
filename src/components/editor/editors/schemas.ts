@@ -3,11 +3,12 @@
 // éditables dans le PanelRight.
 //
 // Conventions :
-// - field.key supporte les nested paths : "story.hero_title", "features.0.title"
+// - field.key supporte les nested paths : "story.problem", "features.0.title"
 // - field.target='data' → mute landingData via updateSectionField
 // - field.target='visualSettings' → mute visualSettings via updateVisualSetting
 
 import type { SectionKey } from '@/lib/templates/sections'
+import type { V3SectionKey } from '@/types/v3'
 
 export type FieldType =
   | 'text'
@@ -17,6 +18,7 @@ export type FieldType =
   | 'toggle'
   | 'select'
   | 'density'
+  | 'multi'
 
 export type FieldTarget = 'data' | 'visualSettings'
 
@@ -34,6 +36,8 @@ export interface FieldDef {
   options?: SelectOption[]
   defaultValue?: unknown
   rows?: number
+  /** Type stocké quand ce n'est pas du texte (note d'un avis). */
+  valueType?: 'number'
 }
 
 export interface GroupDef {
@@ -42,6 +46,6 @@ export interface GroupDef {
 }
 
 export interface SectionSchema {
-  sectionKey: SectionKey
+  sectionKey: SectionKey | V3SectionKey
   groups: GroupDef[]
 }

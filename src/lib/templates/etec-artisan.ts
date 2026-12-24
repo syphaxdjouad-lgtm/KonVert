@@ -116,13 +116,13 @@ body{font-family:'Jost',sans-serif;background:#FBF3ED;color:#111;}
     </div>
 
     <div style="width:45%;padding:52px 48px;display:flex;flex-direction:column;justify-content:center;" class="ar-hero-info">
-      <p style="font-size:12px;font-weight:500;letter-spacing:0.1em;color:#FF871D;text-transform:uppercase;margin-bottom:12px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium & Naturel'}</p>
+      <p style="font-size:12px;font-weight:500;letter-spacing:0.1em;color:#FF871D;text-transform:uppercase;margin-bottom:12px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium & Naturel'}</p>
       <h1 style="font-family:'Crimson Text',serif;font-size:42px;font-weight:700;color:#111;line-height:1.15;margin-bottom:14px;">${data.headline}</h1>
       <p style="font-size:15px;color:#888;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-family:'Crimson Text',serif;font-size:36px;font-weight:700;color:#111;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-family:'Crimson Text',serif;font-size:36px;font-weight:700;color:#111;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#BBB;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">
@@ -134,8 +134,8 @@ body{font-family:'Jost',sans-serif;background:#FBF3ED;color:#111;}
       </ul>
 
       <div style="display:flex;gap:12px;">
-        <button class="ar-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
-        <button class="ar-btn-outline" style="flex:1;text-align:center;">Offrir</button>
+        <button data-cta class="ar-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
+        <button data-cta class="ar-btn-outline" style="flex:1;text-align:center;">Offrir</button>
       </div>
 
       <div style="display:flex;gap:20px;margin-top:24px;padding-top:18px;border-top:1px solid #EDE6DC;">
@@ -214,7 +214,7 @@ body{font-family:'Jost',sans-serif;background:#FBF3ED;color:#111;}
         <div style="color:#FF871D;font-size:13px;letter-spacing:2px;margin-bottom:14px;">★★★★★</div>
         <p style="font-size:14px;color:#555;line-height:1.75;margin-bottom:20px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:#FF871D;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;border-radius:50%;background:#FF871D;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:600;color:#111;">${r.name}</p>
             <p style="font-size:11px;color:#AAA;">Il y a ${r.date} · ${trans(lang, 'reviews.verifiedPurchase')}</p>
@@ -240,11 +240,11 @@ ${renderRichSections(data, withNativeFaq(ARTISAN_THEME, data))}
 <!-- CTA FINAL -->
 <section style="padding:100px 24px;background:#111;">
   <div style="max-width:700px;margin:0 auto;text-align:center;">
-    <p style="font-size:12px;font-weight:500;letter-spacing:0.1em;color:#FF871D;text-transform:uppercase;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium & Naturel'}</p>
+    <p style="font-size:12px;font-weight:500;letter-spacing:0.1em;color:#FF871D;text-transform:uppercase;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium & Naturel'}</p>
     <h2 style="font-family:'Crimson Text',serif;font-size:40px;font-weight:700;color:#FBF3ED;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(251,243,237,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Crimson Text',serif;font-size:48px;font-weight:700;color:#FF871D;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button class="ar-btn" style="font-size:15px;padding:18px 52px;">${data.cta || 'Adopter maintenant'}</button>
+    ${data.price ? `<p style="font-family:'Crimson Text',serif;font-size:48px;font-weight:700;color:#FF871D;margin-bottom:36px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
+    <button data-cta class="ar-btn" style="font-size:15px;padding:18px 52px;">${data.cta || 'Adopter maintenant'}</button>
     <p style="font-size:12px;color:rgba(251,243,237,0.3);margin-top:20px;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered')].join(' · ')}</p>
   </div>
 </section>

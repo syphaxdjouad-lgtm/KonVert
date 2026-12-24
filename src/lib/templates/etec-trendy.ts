@@ -91,9 +91,9 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 <body>
 
 <!-- PROMO BAR — GRADIENT -->
-<div style="background:linear-gradient(90deg,#43cea2,#185b9d);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.06em;">
-  ${data.urgency || 'FLASH SALE — Jusqu\'a -50% sur toute la collection'}
-</div>
+${data.urgency ? `<div style="background:linear-gradient(90deg,#43cea2,#185b9d);color:#fff;text-align:center;padding:11px 20px;font-size:12px;font-weight:500;letter-spacing:0.06em;">
+  ${data.urgency}
+</div>` : ''}
 
 <!-- BREADCRUMB -->
 <nav style="background:#fff;border-bottom:1px solid #EBEBEB;padding:14px 24px;">
@@ -131,8 +131,8 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:24px;">
-        ${data.price ? `<span style="font-family:'Oswald',sans-serif;font-size:38px;font-weight:700;color:#222;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-family:'Oswald',sans-serif;font-size:38px;font-weight:700;color:#222;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:#f50381;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:3px;">SAVE ${savePct}%</span>` : ''}
       </div>
 
@@ -147,10 +147,10 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
 
       <!-- CTAs -->
       <div style="display:flex;gap:12px;margin-bottom:12px;">
-        <button class="tr-btn" style="flex:1;text-align:center;">
+        <button data-cta class="tr-btn" style="flex:1;text-align:center;">
           ${data.cta || trans(lang, 'cta.addToCart')}
         </button>
-        <button class="tr-btn-alt" style="flex:1;text-align:center;">
+        <button data-cta class="tr-btn-alt" style="flex:1;text-align:center;">
           Acheter now
         </button>
       </div>
@@ -230,7 +230,7 @@ body{font-family:'Rubik',sans-serif;background:#fff;color:#222;}
         <div style="color:#f50381;font-size:13px;letter-spacing:2px;margin-bottom:14px;">★★★★★</div>
         <p style="font-size:14px;color:#444;line-height:1.75;margin-bottom:20px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;background:linear-gradient(135deg,#204a80,#319da0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-radius:50%;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#204a80,#319da0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-radius:50%;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:600;color:#222;">${r.name}</p>
             <p style="font-size:11px;color:#999;">Il y a ${r.date}</p>
@@ -259,8 +259,8 @@ ${renderRichSections(data, withNativeFaq(TRENDY_THEME, data))}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-family:'Oswald',sans-serif;font-size:40px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.7);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#f50381;color:#fff;border:none;border-radius:4px;padding:18px 52px;font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || 'Shopper maintenant'}</button>
+    ${data.price ? `<p style="font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
+    <button data-cta style="background:#f50381;color:#fff;border:none;border-radius:4px;padding:18px 52px;font-family:'Rubik',sans-serif;font-size:15px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || 'Shopper maintenant'}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:20px;">${[trans(lang, 'trust.expressHours'), trans(lang, 'trust.freeReturn'), trans(lang, 'hero.securePayment')].join(' · ')}</p>
   </div>
 </section>

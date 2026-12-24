@@ -97,7 +97,7 @@ export function templateEtecPulse(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'La technologie qui change tout'
   const ctaText       = data.cta || trans(lang, 'cta.orderNow')
   const urgency       = data.urgency        || 'Offre de lancement — Stock limité à 300 unités'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '149', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   // Pas de bénéfices / FAQ de démo : ils décrivaient un gadget électronique
   // (« Puce IA embarquée », « compatible iOS 15+ »). Liste vide → bloc masqué.
@@ -116,7 +116,7 @@ export function templateEtecPulse(data: LandingPageData): string {
   const reviewsHTML = REVIEWS.map((r, i) => `
     <div class="fpls-review-card fils-review-${i}">
       <div class="fpls-review-head">
-        <div class="fpls-review-av" style="background:${['#00D4FF','#7B2FBE','#0891b2','#6d28d9'][i % 4]};color:#fff">${r.name[0]}</div>
+        <div class="fpls-review-av" style="background:${['#00D4FF','#7B2FBE','#0891b2','#6d28d9'][i % 4]};color:#fff">${r.name[0] ?? ''}</div>
         <div>
           <div class="fpls-review-name">${r.name}</div>
           <div class="fpls-review-stars">${stars(r.rating)}</div>
@@ -1119,7 +1119,7 @@ button{font-family:inherit}
     <a class="fpls-nav-link" href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'legacy.competitorComparison.eyebrow')}</a>
     <a class="fpls-nav-link" href="javascript:void(0)" onclick="event.preventDefault()">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
   </div>
-  <a class="fpls-nav-cta" href="javascript:void(0)" onclick="event.preventDefault()">Commander</a>
+  <a data-cta class="fpls-nav-cta" href="javascript:void(0)" onclick="event.preventDefault()">Commander</a>
 </nav>
 
 <!-- HERO -->
@@ -1146,11 +1146,11 @@ button{font-family:inherit}
     <p class="fpls-hero-sub">${subtitle}</p>
     <div class="fpls-price-row">
       <span class="fpls-price-main">${priceHtml(prices)}</span>
-      ${prices.originalPrice ? `<span class="fpls-price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+      ${prices.originalPrice ? `<span class="fpls-price-orig">${prices.originalPrice}</span>` : ''}
       ${prices.percent > 0 ? `<span class="fpls-price-badge">-${prices.percent}%</span>` : ''}
     </div>
     ${benefitsList.length > 0 ? `<ul class="fpls-hero-benefits">${benefitsHTML}</ul>` : ''}
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn">
       ${ICON_BOLT} ${ctaText}
     </a>
     <div class="fpls-urgency"${exampleAttr(!data.urgency)}>
@@ -1247,7 +1247,7 @@ ${faqs.length > 0 ? `<!-- FAQ ACCORDION -->
   <div class="fpls-final-cta-inner fpls-fade">
     <h2>Prêt à passer au niveau supérieur ?</h2>
     <p>${trans(lang, 'bespoke.pulse.finalTrustSentence')}</p>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn" style="margin:0 auto">
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="fpls-cta-btn" style="margin:0 auto">
       ${ICON_BOLT} ${ctaText}
     </a>
     <div class="fpls-final-trust">

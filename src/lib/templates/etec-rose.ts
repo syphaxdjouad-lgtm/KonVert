@@ -72,7 +72,7 @@ export function templateEtecRose(data: LandingPageData): string {
   // ── Features alternées ──
   const featData = [
     {
-      label: data.features?.[0]?.title || data.unique_mechanism || 'Formule',
+      label: data.features?.[0]?.title || data.unique_mechanism?.name || 'Formule',
       title: data.benefits[0] || `${data.product_name} — Des résultats visibles`,
       desc:  data.subtitle || `Chaque composant de ${data.product_name} a été soigneusement sélectionné pour maximiser les résultats visibles dès les premières utilisations.`,
       img:   imgs[0],
@@ -133,7 +133,7 @@ export function templateEtecRose(data: LandingPageData): string {
       </div>
       <p style="font-size:14px;color:${C.muted};line-height:1.85;margin-bottom:20px;font-family:'Inter',sans-serif;font-style:italic;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:34px;height:34px;border-radius:50%;background:${C.accentLight};color:${C.accent};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;">${r.name[0]}</div>
+        <div style="width:34px;height:34px;border-radius:50%;background:${C.accentLight};color:${C.accent};font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:700;color:${C.text};font-family:'Inter',sans-serif;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Inter',sans-serif;">${r.date}</p>
@@ -207,7 +207,7 @@ export function templateEtecRose(data: LandingPageData): string {
     <!-- Info droite -->
     <div>
       <!-- Label niche -->
-      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};margin-bottom:14px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</p>
+      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.accent};margin-bottom:14px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium'}</p>
 
       <!-- H1 Cormorant Garamond -->
       <h1 class="h1-rose" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:42px;font-weight:600;line-height:1.1;letter-spacing:-.01em;color:${C.text};margin-bottom:10px;">${data.product_name}</h1>
@@ -223,8 +223,8 @@ export function templateEtecRose(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;padding:22px 24px;background:${C.accentLight};border-radius:16px;border:1px solid ${C.border};">
-        ${data.price ? `<span style="font-size:44px;font-weight:700;letter-spacing:-.03em;color:${C.text};font-family:'Cormorant Garamond',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:22px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:44px;font-weight:700;letter-spacing:-.03em;color:${C.text};font-family:'Cormorant Garamond',Georgia,serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:22px;color:${C.muted};text-decoration:line-through;font-family:'Inter',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700;font-family:'Inter',sans-serif;">-${savePct}%</span>` : ''}
       </div>
 
@@ -237,7 +237,7 @@ export function templateEtecRose(data: LandingPageData): string {
       </ul>
 
       <!-- CTA principal -->
-      <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:17px 32px;border-radius:100px;font-size:15px;font-weight:700;text-decoration:none;margin-bottom:12px;letter-spacing:.01em;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(214,51,112,0.35);transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:17px 32px;border-radius:100px;font-size:15px;font-weight:700;text-decoration:none;margin-bottom:12px;letter-spacing:.01em;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(214,51,112,0.35);transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
         ${data.cta || trans(lang, 'cta.addToCart')} →
       </a>
 
@@ -376,7 +376,7 @@ ${renderRichSections(data, withNativeFaq(ROSE_THEME, data))}
   <h2 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:42px;font-weight:600;color:#fff;letter-spacing:-.01em;margin-bottom:16px;line-height:1.15;">${data.headline || 'Sublimez votre beauté dès aujourd\'hui'}</h2>
   <p style="color:rgba(255,255,255,.8);font-size:16px;margin-bottom:14px;max-width:480px;margin-left:auto;margin-right:auto;font-family:'Inter',sans-serif;line-height:1.75;">${data.subtitle || ''}</p>
   ${data.urgency ? `<p style="color:rgba(255,255,255,.95);font-size:14px;font-weight:600;margin-bottom:36px;font-family:'Inter',sans-serif;">${data.urgency}</p>` : '<div style="margin-bottom:36px;"></div>'}
-  <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:18px 52px;border-radius:100px;font-size:16px;font-weight:700;text-decoration:none;font-family:'Inter',sans-serif;letter-spacing:.01em;box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:transform .2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+  <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:18px 52px;border-radius:100px;font-size:16px;font-weight:700;text-decoration:none;font-family:'Inter',sans-serif;letter-spacing:.01em;box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:transform .2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || trans(lang, 'cta.orderNow')} →
   </a>
   <p style="margin-top:22px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Inter',sans-serif;">${[trans(lang, 'hero.securePayment'), trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.returnsAccepted'), trans(lang, 'trust.satisfiedOrRefundedFem')].join(' · ')}</p>

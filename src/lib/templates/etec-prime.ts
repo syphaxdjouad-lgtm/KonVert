@@ -109,8 +109,8 @@ export function templateEtecPrime(data: LandingPageData): string {
   const headline      = data.headline       || 'Feel extraordinary. Every single day.'
   const subtitle      = data.subtitle       || '75 science-backed nutrients in one daily supplement. No guesswork, no compromise — just everything your body needs to thrive.'
   const ctaText       = data.cta            || 'Start Your Transformation →'
-  const urgency       = data.urgency        || '🔥 Save 20% on first order · Cancel anytime'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '99', lang)
+  const urgency       = data.urgency        || '🔥 Cancel anytime'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
   // Valeurs injectées dans le script du sélecteur de formule (échappées pour <script>).
   const jsHtml = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c')
   const benefits      = data.benefits       || []
@@ -471,7 +471,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.faqShort')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Get Started →</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Get Started →</a>
 </nav>
 
 <!-- TICKER -->
@@ -502,7 +502,7 @@ export function templateEtecPrime(data: LandingPageData): string {
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div style="height:16px"></div>
     <div class="hero-cta">
-      <a href="javascript:void(0)" class="hero-btn">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" class="hero-btn">${ctaText}</a>
       <p class="hero-sub">Secure checkout · Cancel anytime · Legal warranty</p>
     </div>
   </div>
@@ -575,7 +575,7 @@ export function templateEtecPrime(data: LandingPageData): string {
 
       <div class="price-row">
         <span class="price-main" id="price-main">${priceHtml(prices)}</span>
-        <span class="price-orig" id="price-orig"${exampleAttr(prices.originalIsDefault)}${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
+        <span class="price-orig" id="price-orig"${prices.originalPrice ? '' : ' style="display:none"'}>${prices.originalPrice}</span>
       </div>
       <p class="price-note" id="price-note">Billed monthly · Cancel anytime</p>
 
@@ -588,7 +588,7 @@ export function templateEtecPrime(data: LandingPageData): string {
         </div>
       </div>
 
-      <button class="add-btn">Add to Cart${prices.price ? ` — ${prices.price}` : ''}</button>
+      <button data-cta class="add-btn">Add to Cart${prices.price ? ` — ${prices.price}` : ''}</button>
       <button class="wishlist-btn">${ICON_HEART} Save to Wishlist</button>
 
       <div class="trust-row">
@@ -674,7 +674,7 @@ ${faqItems.length > 0 ? `<section class="faq-section">
   <div class="final-inner">
     <h2 class="final-title">Ready to feel <span>extraordinary?</span></h2>
     <p class="final-sub">${data.final_pitch || `Rejoignez des milliers de personnes qui ont fait de ${productName} leur routine quotidienne. Votre meilleur vous commence ici.`}</p>
-    <a href="javascript:void(0)" class="final-btn">${ctaText}</a>
+    <a data-cta href="javascript:void(0)" class="final-btn">${ctaText}</a>
     <p class="final-note">Secure checkout · Legal warranty · Cancel anytime</p>
   </div>
 </section>

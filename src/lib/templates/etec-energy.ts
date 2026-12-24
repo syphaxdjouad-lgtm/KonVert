@@ -137,7 +137,7 @@ export function templateEtecEnergy(data: LandingPageData): string {
       </div>
       <p style="font-size:14px;color:${C.muted};line-height:1.8;margin-bottom:20px;font-family:'Barlow',sans-serif;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:34px;height:34px;background:${C.accentLight};color:${C.accent};font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;">${r.name[0]}</div>
+        <div style="width:34px;height:34px;background:${C.accentLight};color:${C.accent};font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:700;color:${C.text};font-family:'Barlow',sans-serif;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Barlow',sans-serif;">${r.date}</p>
@@ -230,8 +230,8 @@ export function templateEtecEnergy(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;padding:18px 20px;background:${C.accentLight};border-left:4px solid ${C.accent};">
-        ${data.price ? `<span style="font-size:40px;font-weight:900;letter-spacing:-.025em;color:${C.text};font-family:'Barlow Condensed',sans-serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Barlow',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:40px;font-weight:900;letter-spacing:-.025em;color:${C.text};font-family:'Barlow Condensed',sans-serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Barlow',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="background:${C.accent};color:#fff;padding:5px 12px;font-size:13px;font-weight:900;font-family:'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;">SAVE ${savePct}%</span>` : ''}
       </div>
 
@@ -244,12 +244,12 @@ export function templateEtecEnergy(data: LandingPageData): string {
       </ul>
 
       <!-- CTA principal — Barlow Condensed UPPERCASE bold -->
-      <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:18px 32px;border-radius:100px;font-size:16px;font-weight:900;text-decoration:none;margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;box-shadow:0 4px 20px rgba(230,48,0,0.40);transition:opacity .15s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:18px 32px;border-radius:100px;font-size:16px;font-weight:900;text-decoration:none;margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;box-shadow:0 4px 20px rgba(230,48,0,0.40);transition:opacity .15s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
         ${data.cta || 'COMMANDER MAINTENANT'} →
       </a>
 
       <!-- CTA secondaire -->
-      <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.text};padding:14px 32px;border-radius:100px;font-size:14px;font-weight:600;text-decoration:none;border:2px solid ${C.border};margin-bottom:20px;font-family:'Barlow',sans-serif;transition:border-color .15s;" onmouseover="this.style.borderColor='${C.accent}';this.style.color='${C.accent}';" onmouseout="this.style.borderColor='${C.border}';this.style.color='${C.text}';">
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.text};padding:14px 32px;border-radius:100px;font-size:14px;font-weight:600;text-decoration:none;border:2px solid ${C.border};margin-bottom:20px;font-family:'Barlow',sans-serif;transition:border-color .15s;" onmouseover="this.style.borderColor='${C.accent}';this.style.color='${C.accent}';" onmouseout="this.style.borderColor='${C.border}';this.style.color='${C.text}';">
         ${trans(lang, 'cta.addToCart')}
       </a>
 
@@ -401,7 +401,7 @@ ${renderRichSections(data, withNativeFaq(ENERGY_THEME, data))}
   <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:#fff;letter-spacing:-.01em;text-transform:uppercase;margin-bottom:16px;line-height:1.05;">${data.headline || 'PRÊT À PASSER AU NIVEAU SUPÉRIEUR ?'}</h2>
   <p style="color:rgba(255,255,255,.85);font-size:16px;margin-bottom:14px;max-width:480px;margin-left:auto;margin-right:auto;font-family:'Barlow',sans-serif;line-height:1.75;">${data.subtitle || ''}</p>
   ${data.urgency ? `<p style="color:rgba(255,255,255,.95);font-size:14px;font-weight:700;margin-bottom:36px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;">${data.urgency}</p>` : '<div style="margin-bottom:36px;"></div>'}
-  <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:20px 56px;border-radius:100px;font-size:18px;font-weight:900;text-decoration:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 32px rgba(0,0,0,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+  <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accent};padding:20px 56px;border-radius:100px;font-size:18px;font-weight:900;text-decoration:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 32px rgba(0,0,0,0.25);transition:transform .15s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || 'COMMANDER MAINTENANT'} →
   </a>
   <p style="margin-top:24px;font-size:13px;color:rgba(255,255,255,.5);font-family:'Barlow',sans-serif;">${trans(lang, 'hero.securePayment')} · ${trans(lang, 'trust.expressShipping')} · ${trans(lang, 'trust.returnsAccepted')}</p>

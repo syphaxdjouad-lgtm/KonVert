@@ -9,6 +9,7 @@ import { validateScrapeUrlWithShopify } from '@/lib/security/url-allow'
 import { verifyTurnstile } from '@/lib/security/turnstile'
 import { sanitizeDeep } from '@/lib/security/sanitize'
 import { rateLimitAsync } from '@/lib/security/ratelimit'
+import { withoutUncertainPrice } from '@/lib/price/currency-question'
 import type { ScrapedProduct } from '@/types'
 
 // Limite anti-abus sur productInput manuel : DeepSeek se fait facturer au token,
@@ -112,7 +113,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: check.error }, { status: check.status })
       }
       const raw = await scrapeProduct(check.parsed.toString(), { budgetMs: SCRAPE_BUDGET_WITH_GENERATION_MS })
-      product = cleanProduct(raw)
+      product = withoutUncertainPrice(cleanProduct(raw))
     } else if (productInput) {
       // Garde-fou taille : un productInput >16KB est forcément un abus
       // (titre + description normaux = quelques centaines d'octets max).
@@ -127,7 +128,7 @@ export async function POST(req: NextRequest) {
       // d'images qui ne sont pas http(s) — sans ça, productInput.title peut
       // contenir <script> et finir réinjecté tel quel dans le HTML servi à
       // /preview/[id] (template fait du string-concat sans escape).
-      product = cleanProduct(productInput as ScrapedProduct)
+      product = withoutUncertainPrice(cleanProduct(productInput as ScrapedProduct))
       // Fallback image générique si la saisie manuelle n'a pas fourni d'URL
       // image. Le template + le LLM ont besoin d'au moins une image pour
       // produire un visuel cohérent — l'user pourra remplacer dans l'éditeur.

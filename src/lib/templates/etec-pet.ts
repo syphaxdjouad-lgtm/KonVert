@@ -91,7 +91,7 @@ export function templateEtecPet(data: LandingPageData): string {
   const subtitle      = data.subtitle       || '100% natural materials, vet-approved, built to last. The toy your dog or cat won\'t be able to put down.'
   const ctaText       = data.cta            || 'Get Yours 🐾'
   const urgency       = data.urgency        || '🐾 Secure checkout · Shipping and return terms at checkout'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '49', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
@@ -126,7 +126,7 @@ export function templateEtecPet(data: LandingPageData): string {
   const reviewsHTML = REVIEWS_DATA.map((r,i) => `
     <div class="review-card">
       <div class="review-top">
-        <div class="review-av" style="background:${['#E8722A','#F0A500','#7A6355','#1A0F05','#C85D1A'][i%5]}">${r.name[0]}</div>
+        <div class="review-av" style="background:${['#E8722A','#F0A500','#7A6355','#1A0F05','#C85D1A'][i%5]}">${r.name[0] ?? ''}</div>
         <div>
           <div class="review-name">${r.name}</div>
           <div class="review-pet">${r.pet}</div>
@@ -351,7 +351,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
     <a class="nav-link" href="javascript:void(0)">Sizes</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.faqShort')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Shop Now 🐾</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Shop Now 🐾</a>
 </nav>
 
 <div class="announce">
@@ -369,7 +369,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <span class="hero-rating-text" ${EXAMPLE_ATTR}><strong>4.9/5</strong> · 12,000+ happy pets</span>
     </div>
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
-    <a href="javascript:void(0)" class="hero-cta">${ctaText}</a>
+    <a data-cta href="javascript:void(0)" class="hero-cta">${ctaText}</a>
   </div>
   <div class="hero-right">
     <img id="kvt-hero-img-etec-pet" src="${img(0)}" alt="${productName}" class="hero-img">
@@ -418,7 +418,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
       <div class="sizes">${sizesHTML}</div>
       <div class="price-row">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Shipping and return terms at checkout</p>
@@ -430,7 +430,7 @@ body{font-family:-apple-system,'Inter','Helvetica Neue',sans-serif;background:${
           <button class="qty-btn" onclick="changeQty(1)">${ICON_PLUS}</button>
         </div>
       </div>
-      <button class="add-btn">${ctaText}</button>
+      <button data-cta class="add-btn">${ctaText}</button>
       <button class="wish-btn">${ICON_HEART} Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
@@ -485,7 +485,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 <div class="cta-section">
   <h2 class="cta-title">Your pet is waiting. 🐾</h2>
   <p class="cta-sub">Join 12,000+ pet parents who made the switch.</p>
-  <a href="javascript:void(0)" class="cta-btn">${ctaText}</a>
+  <a data-cta href="javascript:void(0)" class="cta-btn">${ctaText}</a>
 </div>
 
 <footer class="footer">

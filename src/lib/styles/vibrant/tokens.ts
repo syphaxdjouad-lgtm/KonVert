@@ -18,8 +18,8 @@ export const vibrantTokens: StyleTokens = {
   fonts: {
     // Clash Display (Fontshare) = self-host à terme — pour Phase 4, swap par
     // Space Grotesk (Google Fonts) qui a le même feeling display moderne.
-    heading: '"Space Grotesk", "Inter", sans-serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'Space Grotesk', 'Inter', sans-serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '120px', sectionMobile: '60px', card: '32px', gap: '24px' },
   radius:  { card: '16px', button: '999px', image: '16px' },

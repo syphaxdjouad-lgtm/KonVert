@@ -17,19 +17,12 @@ export function buildTrackingScript(pageId: string, apiUrl: string): string {
   }
   // Vue de page
   t('view');
-  // Clics CTA
+  // Clics sur un bouton d'achat (data-cta, posé par les gabarits), quelle que
+  // soit la langue ou le libellé.
   document.addEventListener('click',function(ev){
     var el=ev.target;
-    while(el&&el!==document.body){
-      if(el.tagName==='A'||el.tagName==='BUTTON'){
-        var txt=(el.innerText||el.textContent||'').toLowerCase();
-        var href=el.getAttribute('href')||'';
-        if(txt.includes('command')||txt.includes('acheter')||txt.includes('buy')||
-           txt.includes('order')||txt.includes('cta')||el.dataset.cta){
-          t('cta_click');
-        }
-        break;
-      }
+    while(el&&el!==document.body&&el.hasAttribute){
+      if(el.hasAttribute('data-cta')){t('cta_click');break;}
       el=el.parentElement;
     }
   });

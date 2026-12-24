@@ -1,4 +1,5 @@
 import type { SectionKey } from '@/lib/templates/sections'
+import type { V3SectionKey } from '@/types/v3'
 
 // Single source of French labels for editor sections (list, overlay, side
 // panels). Typed against SectionKey so a new section cannot ship without a
@@ -27,7 +28,23 @@ const LABELS = {
   final_pitch:           'Argumentaire final',
 } satisfies Record<SectionKey, string>
 
-export const SECTION_LABELS: Record<string, string> = LABELS
+// Pages V3 (gallery et how_it_works : mêmes noms que ci-dessus).
+const V3_LABELS = {
+  hero:                  'Haut de page',
+  why_we_love:           'Pourquoi on l’aime',
+  thoughtfully_designed: 'Atouts du produit',
+  best_for:              'Idéal pour',
+  materials_breakdown:   'Matières',
+  compare_variants:      'Variantes',
+  reviews_ai_summary:    'Résumé des avis',
+  reviews:               'Avis clients',
+  press_quote:           'Citation presse',
+  care_instructions:     'Entretien',
+  faq:                   'Questions fréquentes',
+  brand_manifesto:       'Valeurs de la marque',
+} satisfies Record<Exclude<V3SectionKey, SectionKey>, string>
+
+export const SECTION_LABELS: Record<string, string> = { ...LABELS, ...V3_LABELS }
 
 export function getSectionLabel(key: string): string {
   return SECTION_LABELS[key] ?? key

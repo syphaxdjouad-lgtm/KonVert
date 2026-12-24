@@ -45,7 +45,7 @@ describe('renderHero', () => {
 
   it('includes price', () => {
     const html = renderHero(baseData, softTokens)
-    expect(html).toContain('79€')
+    expect(html).toMatch(/79,00\s€/)
   })
 
   it('includes rating value and count when present', () => {

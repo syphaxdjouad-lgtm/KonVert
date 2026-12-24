@@ -91,6 +91,7 @@ function safeImageUrl(url: string): boolean {
 
 import { ALLOWED_LANGS, LANGUAGE_NAMES } from '@/lib/i18n/languages'
 import { parsePrice } from '@/lib/price/parse-price'
+import { normalizeCurrency } from '@/lib/price/currency'
 
 function clampRating(n: unknown): number {
   const v = typeof n === 'number' ? n : Number(n)
@@ -100,13 +101,15 @@ function clampRating(n: unknown): number {
 
 // Normalise un prix en string numérique pur ("29.99", "1499", "0.99").
 // Parseur partagé avec le scraper (fourchettes, séparateurs de milliers).
-export function normalizePrice(p: string | number | null | undefined): string | undefined {
-  return parsePrice(p) ?? undefined
+export function normalizePrice(p: string | number | null | undefined, currency?: string | null): string | undefined {
+  return parsePrice(p, currency) ?? undefined
 }
 
 // Exportée pour les tests unitaires — ne pas appeler directement depuis le front.
 export function sanitizeLandingPageData(d: LandingPageData): LandingPageData {
   const lang = typeof d.language === 'string' && ALLOWED_LANGS.has(d.language) ? d.language : 'fr'
+
+  const currency = normalizeCurrency(d.currency)
 
   const out: LandingPageData = {
     headline:       escapeHtml(d.headline ?? ''),
@@ -119,8 +122,9 @@ export function sanitizeLandingPageData(d: LandingPageData): LandingPageData {
     cta:            escapeHtml(d.cta ?? ''),
     urgency:        escapeHtml(d.urgency ?? ''),
     product_name:   escapeHtml(d.product_name ?? ''),
-    price:          normalizePrice(d.price),
-    original_price: normalizePrice(d.original_price),
+    price:          normalizePrice(d.price, currency),
+    original_price: normalizePrice(d.original_price, currency),
+    ...(currency ? { currency } : {}),
     images:         (d.images ?? []).filter(safeImageUrl),
     language:       lang,
     category:       d.category ? escapeHtml(d.category) : undefined,
@@ -691,6 +695,7 @@ CIBLAGE PRODUIT (type: ${policy.productType ?? 'non détecté — socle universe
 - Sections à REMPLIR en priorité : ${policyToLegacyKeys(policy.recommended).join(', ') || 'aucune contrainte'}
 - Sections à NE PAS générer (hors-sujet pour ce produit) : ${policyToLegacyKeys(policy.discouraged).join(', ') || 'aucune'}
 - Vise entre ${policy.min} et ${policy.max} sections au total. Tu peux retirer une section du socle si non pertinente, ou en ajouter une hors socle si le produit le justifie clairement.` : ''
+  const unit = product.currency && product.currency !== 'EUR' ? ` ${product.currency}` : '€'
   return `Génère une landing page de vente complète et haute conversion pour ce produit e-commerce.
 
 TON DE RÉDACTION : ${toneInstruction}
@@ -698,8 +703,8 @@ TON DE RÉDACTION : ${toneInstruction}
 DONNÉES PRODUIT :
 - Nom : ${product.title}
 - Description : ${product.description}
-- Prix de vente : ${product.price ? `${product.price}€` : 'non défini'}
-- Prix original / barré : ${product.original_price ? `${product.original_price}€` : 'non défini'}
+- Prix de vente : ${product.price ? `${product.price}${unit}` : 'non défini'}
+- Prix original / barré : ${product.original_price ? `${product.original_price}${unit}` : 'non défini'}
 - Note clients : ${product.rating ? `${product.rating}/5 (${product.reviews_count?.toLocaleString()} avis)` : 'non disponible'}
 - Variantes : ${product.variants.map(v => `${v.name}: ${(v.values ?? []).join(', ')}`).join(' | ') || 'non renseignées — n\'affirme NI leur présence NI leur absence (jamais « version unique », « taille unique », « aucune variante »)'}
 
@@ -949,6 +954,7 @@ export async function generateLandingPage(
   // valeur du LLM : elle différait du reste de la page (prod 05/12, Rockies).
   data.price = product.price ?? ''
   data.original_price = product.original_price ?? ''
+  data.currency = product.currency
 
   if (product.images?.length > 0) {
     data.images = product.images

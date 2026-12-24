@@ -162,7 +162,7 @@ export function templateEtecAura(data: LandingPageData): string {
     <div class="nav-links-au" style="display:flex;align-items:center;gap:32px;">
       ${['Discover','Wellness','Rituals','About','Contact'].map(l => `<a href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:14px;color:${C.muted};font-family:'DM Sans',sans-serif;transition:color .2s;" onmouseover="this.style.color='${C.accent}'" onmouseout="this.style.color='${C.muted}'">${l}</a>`).join('')}
     </div>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accent};color:#fff;padding:11px 24px;border-radius:100px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">Start your ritual</a>
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accent};color:#fff;padding:11px 24px;border-radius:100px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">Start your ritual</a>
   </div>
 </nav>
 
@@ -188,7 +188,7 @@ export function templateEtecAura(data: LandingPageData): string {
         <p style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-style:italic;color:rgba(232,222,255,.7);margin-bottom:10px;">${data.product_name}</p>
         <p style="font-size:15px;color:rgba(232,222,255,.6);line-height:1.8;margin-bottom:36px;max-width:440px;font-family:'DM Sans',sans-serif;">${data.subtitle || `${data.product_name} — une formulation d'exception pour votre quotidien.`}</p>
         <div style="display:flex;gap:14px;flex-wrap:wrap;">
-          <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accent};color:#fff;padding:16px 34px;border-radius:100px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;display:inline-block;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">${data.cta || 'Begin your ritual'}</a>
+          <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accent};color:#fff;padding:16px 34px;border-radius:100px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;display:inline-block;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">${data.cta || 'Begin your ritual'}</a>
           <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:transparent;color:${C.accentLight};padding:16px 32px;border-radius:100px;font-size:14px;font-family:'DM Sans',sans-serif;border:1px solid rgba(232,222,255,.28);display:inline-block;transition:border-color .2s;" onmouseover="this.style.borderColor='rgba(232,222,255,.6)'" onmouseout="this.style.borderColor='rgba(232,222,255,.28)'">Learn more</a>
         </div>
       </div>
@@ -240,19 +240,19 @@ export function templateEtecAura(data: LandingPageData): string {
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">${thumbsHTML}</div>
       </div>
       <div>
-        <span style="display:inline-block;background:${C.accentLight};color:${C.accent};font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;font-family:'DM Sans',sans-serif;letter-spacing:.06em;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</span>
+        <span style="display:inline-block;background:${C.accentLight};color:${C.accent};font-size:11px;font-weight:600;padding:5px 14px;border-radius:100px;font-family:'DM Sans',sans-serif;letter-spacing:.06em;margin-bottom:16px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium'}</span>
         <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:${C.text};margin-bottom:12px;">${data.product_name}</h1>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">
           <span style="color:${C.gold};font-size:14px;letter-spacing:3px;">★★★★★</span>
           <span style="font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">4.8/5 · 214 reviews</span>
         </div>
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;padding:18px 20px;background:${C.accentLight};border-radius:14px;border:1px solid ${C.border};">
-          ${data.price ? `<span style="font-size:38px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-          ${data.original_price ? `<span style="font-size:18px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+          ${data.price ? `<span style="font-size:38px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+          ${data.original_price ? `<span style="font-size:18px;color:${C.muted};text-decoration:line-through;font-family:'DM Sans',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
           ${savePct > 0 ? `<span style="background:${C.gold};color:#fff;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;">-${savePct}%</span>` : ''}
         </div>
         <ul style="list-style:none;margin-bottom:28px;">${benefitsHTML}</ul>
-        <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:17px 32px;border-radius:100px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;margin-bottom:12px;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">${data.cta || 'Add to Ritual'}</a>
+        <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:${C.accent};color:#fff;padding:17px 32px;border-radius:100px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;margin-bottom:12px;transition:opacity .2s;" onmouseover="this.style.opacity='.87'" onmouseout="this.style.opacity='1'">${data.cta || 'Add to Ritual'}</a>
         <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;background:transparent;color:${C.accent};padding:15px 32px;border-radius:100px;font-size:14px;font-family:'DM Sans',sans-serif;border:1px solid ${C.border};margin-bottom:22px;transition:border-color .2s;" onmouseover="this.style.borderColor='${C.accent}'" onmouseout="this.style.borderColor='${C.border}'">Save to Wishlist</a>
         ${data.urgency ? `<div style="display:flex;align-items:center;gap:10px;background:${C.accentLight};border:1px solid ${C.border};border-radius:12px;padding:13px 16px;margin-bottom:22px;"><span style="color:${C.gold};font-size:16px;">⚡</span><p style="font-size:13px;color:${C.accent};font-weight:500;font-family:'DM Sans',sans-serif;">${data.urgency}</p></div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:${C.border};border:1px solid ${C.border};border-radius:14px;overflow:hidden;">
@@ -335,7 +335,7 @@ ${renderRichSections(data, withNativeFaq(AURA_THEME, data))}
     <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:48px;font-weight:700;color:#FFFFFF;letter-spacing:-.025em;margin-bottom:18px;line-height:1.12;">Your Ritual Awaits</h2>
     <p style="color:rgba(232,222,255,.65);font-size:16px;margin-bottom:14px;max-width:460px;margin-left:auto;margin-right:auto;font-family:'DM Sans',sans-serif;line-height:1.75;">${data.subtitle || 'Join 50,000+ people who transformed their wellness with a simple, daily ritual.'}</p>
     ${data.urgency ? `<p style="color:${C.gold};font-size:13px;font-weight:500;margin-bottom:36px;font-family:'DM Sans',sans-serif;">${data.urgency}</p>` : '<div style="margin-bottom:36px;"></div>'}
-    <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accentDark};padding:18px 54px;border-radius:100px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">${data.cta || 'Begin your ritual'} →</a>
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-block;background:#fff;color:${C.accentDark};padding:18px 54px;border-radius:100px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">${data.cta || 'Begin your ritual'} →</a>
     <p style="margin-top:20px;font-size:12px;color:rgba(232,222,255,.4);font-family:'DM Sans',sans-serif;">Secure payment · Legal warranty · Cancel anytime</p>
   </div>
 </section>

@@ -1,3 +1,4 @@
+import { readCurrency } from '@/lib/price/currency'
 import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import {
@@ -49,7 +50,7 @@ CRITICAL ANTI-HALLUCINATION RULES:
 - If the page shows a CAPTCHA, login wall, "Page not found", or generic placeholder content, return empty strings and empty arrays — do NOT invent values.
 - NEVER use generic example values like "Women Summer Dress", "Sample Product", "Product Title", "Men T-Shirt", "Default Product", or similar placeholders.
 - For images: only return REAL product images (high resolution from the product gallery). EXCLUDE icons, loaders (e.g. URLs containing "150x150", ".gif" loaders, "placeholder", "loading"), and tracking pixels.
-- For price: include the currency symbol exactly as shown on the page (€/£/$).
+- For price: include the currency symbol exactly as shown on the page (€, £, $, MAD, د.إ, ¥…) and keep its thousands separators.
 - For rating: only the numeric rating actually displayed (e.g. 4.7), not invented.
 - The product title may be labeled "name", "productName", "productTitle", "title" or "h1" on the page — return whatever is the most prominent product name.
 
@@ -83,6 +84,10 @@ Return: title, description, price, original_price (if discount visible), images 
 
   // 1. LLM extraction OK avec title non-générique
   if (item?.title && !isGenericDomainTitle(item.title)) {
+    // Devise des données structurées si le LLM l'a oubliée ou laissée ambiguë.
+    const read = readCurrency(item.price?.toString())
+    const structured = !read.certain && html ? parseProductFromHtml(html, url) : null
+    const known = !!structured?.currency && !structured.currency_uncertain
     const llmImages: string[] = Array.isArray(item.images) ? item.images.filter((i: unknown): i is string => typeof i === 'string') : []
     return {
       title:          item.title || '',
@@ -91,6 +96,8 @@ Return: title, description, price, original_price (if discount visible), images 
       images:         html ? extractGalleryImages(html, { primary: llmImages, baseUrl: url }) : llmImages.slice(0, 8),
       price:          item.price?.toString() || null,
       original_price: item.original_price?.toString() || null,
+      currency:       known ? structured.currency : read.code ?? structured?.currency,
+      currency_uncertain: !read.certain && !known,
       variants:       [],
       rating:         item.rating || null,
       reviews_count:  item.reviews_count || null,
@@ -126,6 +133,9 @@ Return: title, description, price, original_price (if discount visible), images 
                       : (fromHtml?.images?.length ? fromHtml.images : (fromMd?.images || []))).slice(0, 8),
     price:          item?.price?.toString() || fromHtml?.price || fromMd?.price || null,
     original_price: item?.original_price?.toString() || fromHtml?.original_price || null,
+    // Celle du prix retenu ci-dessus ; cleanProduct la lit dans le texte du LLM.
+    currency:       item?.price ? undefined : fromHtml?.price ? fromHtml.currency : fromMd?.currency,
+    currency_uncertain: item?.price ? undefined : fromHtml?.price ? fromHtml.currency_uncertain : fromMd?.currency_uncertain,
     variants:       [],
     rating:         item?.rating || fromHtml?.rating || null,
     reviews_count:  item?.reviews_count || fromHtml?.reviews_count || null,

@@ -78,7 +78,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
     ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length])
     : FALLBACK_IMGS
 
-  const prices        = resolveDisplayPrices(data.price, data.original_price, undefined, lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
   const price         = priceHtml(prices)
   const savePct       = prices.percent
 
@@ -115,7 +115,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
           <span style="font-size:18px;font-weight:700;color:${C.accent};font-family:'DM Sans',sans-serif;">${productPrices[i]}</span>
           <span style="font-size:12px;color:${C.gold};letter-spacing:2px;">${productRatings[i].stars} <span style="color:${C.muted};letter-spacing:0;font-size:11px;">${productRatings[i].score}</span></span>
         </div>
-        <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;margin-top:14px;background:${C.accentDark};color:#fff;padding:10px 16px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Add to bag</a>
+        <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:block;text-align:center;margin-top:14px;background:${C.accentDark};color:#fff;padding:10px 16px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Add to bag</a>
       </div>
     </div>`).join('')
 
@@ -230,7 +230,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
 
     <!-- CTA + hamburger -->
     <div style="display:flex;align-items:center;gap:14px;">
-      <a href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accentDark};color:#fff;padding:10px 24px;border-radius:100px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Shop now</a>
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="background:${C.accentDark};color:#fff;padding:10px 24px;border-radius:100px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Shop now</a>
       <!-- Hamburger (mobile) -->
       <button class="nav-hambv" style="display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;" aria-label="Menu">
         <span style="display:block;width:22px;height:2px;background:${C.accentDark};border-radius:2px;"></span>
@@ -288,7 +288,7 @@ export function templateEtecVelvety(data: LandingPageData): string {
 
         <!-- CTA -->
         <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px;">
-          <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:${C.accentDark};padding:15px 32px;border-radius:100px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:transform .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+          <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:${C.accentDark};padding:15px 32px;border-radius:100px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:transform .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
             Shop now →
           </a>
           <a href="#about-v" style="display:inline-flex;align-items:center;gap:8px;background:transparent;color:#fff;padding:15px 28px;border-radius:100px;font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;border:1.5px solid rgba(255,255,255,.35);transition:border-color .2s;" onmouseover="this.style.borderColor='rgba(255,255,255,.8)'" onmouseout="this.style.borderColor='rgba(255,255,255,.35)'">
@@ -579,7 +579,7 @@ ${renderRichSections(data, withNativeFaq(VELVETY_THEME, data))}
 <section style="background:${C.accentDark};border-top:1px solid rgba(74,124,89,.3);padding:72px 32px;text-align:center;">
   <div style="max-width:560px;margin:0 auto;">
     <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(214,232,217,.6);font-family:'DM Sans',sans-serif;margin-bottom:12px;">Stay in touch</p>
-    <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;color:#fff;margin-bottom:10px;line-height:1.25;">Subscribe to get 10% off your first order</h3>
+    <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:600;color:#fff;margin-bottom:10px;line-height:1.25;">${data._gallery_demo ? 'Subscribe to get 10% off your first order' : 'Subscribe to our newsletter'}</h3>
     <p style="font-size:14px;color:rgba(255,255,255,.55);margin-bottom:32px;font-family:'DM Sans',sans-serif;">Join our community of skin-conscious shoppers. No spam, ever.</p>
 
     <!-- Form -->
@@ -623,7 +623,7 @@ ${faqItems.length > 0 ? `<section style="background:${C.bg};padding:88px 0;borde
   <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:600;color:${C.text};letter-spacing:-.02em;line-height:1.15;margin-bottom:16px;max-width:600px;margin-left:auto;margin-right:auto;">${data.headline || data.product_name}</h2>
   <p style="font-size:16px;color:${C.muted};margin-bottom:10px;max-width:460px;margin-left:auto;margin-right:auto;font-family:'DM Sans',sans-serif;line-height:1.75;">${data.subtitle || ''}</p>
   ${data.urgency ? `<p style="font-size:14px;font-weight:600;color:${C.accent};margin-bottom:36px;font-family:'DM Sans',sans-serif;">${data.urgency}</p>` : '<div style="margin-bottom:36px;"></div>'}
-  <a href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-flex;align-items:center;gap:8px;background:${C.accentDark};color:#fff;padding:17px 48px;border-radius:100px;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 8px 28px rgba(30,61,47,.25);transition:transform .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+  <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="display:inline-flex;align-items:center;gap:8px;background:${C.accentDark};color:#fff;padding:17px 48px;border-radius:100px;font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 8px 28px rgba(30,61,47,.25);transition:transform .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
     ${data.cta || 'Shop the collection'} →
   </a>
   <p style="margin-top:20px;font-size:13px;color:${C.muted};font-family:'DM Sans',sans-serif;">Shipping and return terms at checkout · ${data.hero_badges?.[0] || 'Premium quality'} · ${data.hero_badges?.[1] || 'Legal warranty'}</p>

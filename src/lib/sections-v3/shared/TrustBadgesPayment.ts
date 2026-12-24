@@ -38,7 +38,7 @@ export interface TrustBadgesOptions {
   lang?: string
 }
 
-const DEFAULT_METHODS: PaymentMethod[] = ['visa', 'mastercard', 'paypal', 'apple_pay']
+export const DEFAULT_METHODS: PaymentMethod[] = ['visa', 'mastercard', 'paypal', 'apple_pay']
 
 // ─── SVG inline pour chaque méthode ───────────────────────────────────
 // Formes vectorielles simplifiées fidèles aux logotypes officiels.

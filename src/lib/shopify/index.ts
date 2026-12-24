@@ -78,6 +78,7 @@ export async function exchangeCodeForTokenWithCredentials(
 ): Promise<{ accessToken: string; scope: string }> {
   const res = await fetch(`https://${shop}/admin/oauth/access_token`, {
     method: 'POST',
+    redirect: 'manual', // le secret de l'application est dans le corps
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       client_id:     clientId,

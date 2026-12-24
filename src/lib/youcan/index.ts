@@ -28,6 +28,8 @@ function isAbortError(err: unknown): boolean {
   return err instanceof Error && err.name === 'AbortError'
 }
 
+export class YouCanNotFoundError extends Error {}
+
 export class YouCanClient {
   private token: string
 
@@ -53,7 +55,7 @@ export class YouCanClient {
 
       if (res.status === 401) throw new Error('Token YouCan invalide — régénère-le dans Paramètres → API')
       if (res.status === 403) throw new Error('Permissions insuffisantes — vérifie les droits du token')
-      if (res.status === 404) throw new Error('Ressource YouCan introuvable')
+      if (res.status === 404) throw new YouCanNotFoundError('Ressource YouCan introuvable')
       if (!res.ok) {
         const body = await res.text()
         throw new Error(`YouCan API ${res.status}: ${body.slice(0, 200)}`)

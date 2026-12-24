@@ -83,6 +83,8 @@ export async function scrapeViaBrightData(
     images:         (parsed?.images?.length ? parsed.images : (aliexpressData?.images || [])).slice(0, 8),
     price:          parsed?.price || aliexpressData?.price || null,
     original_price: parsed?.original_price || aliexpressData?.original_price || null,
+    currency:       parsed?.price ? parsed.currency : undefined,
+    currency_uncertain: parsed?.price ? parsed.currency_uncertain : undefined,
     variants:       [],
     rating:         parsed?.rating || aliexpressData?.rating || null,
     reviews_count:  parsed?.reviews_count || aliexpressData?.reviews_count || null,

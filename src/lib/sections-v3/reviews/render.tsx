@@ -1,5 +1,6 @@
 import type { V3PageData, V3Review } from '@/types/v3'
 import type { StyleTokens } from '@/lib/styles/types'
+import { deriveInitials } from '@/lib/reviews/derive-initials'
 import { escapeHtml, escapeAttr } from '@/lib/utils/html'
 import { t } from '@/lib/i18n/ui-labels'
 import { resolveLanguage } from '@/lib/i18n/languages'
@@ -119,7 +120,7 @@ function renderReviewCard(review: V3Review, index: number, tokens: StyleTokens, 
           background:${gradient};
           display:flex;align-items:center;justify-content:center;
           font-size:11px;font-weight:700;color:#fff
-        ">${escapeHtml(review.initials)}</div>
+        ">${escapeHtml(deriveInitials(review.author))}</div>
         <div style="min-width:0">
           <div style="font-size:13px;font-weight:600;color:${tokens.colors.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(review.author)}</div>
           <div style="font-size:11px;color:${tokens.colors.textMuted}">${escapeHtml(review.date)}</div>

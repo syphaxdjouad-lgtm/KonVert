@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { sanitizeTitleFallback } from './product-name'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { cleanProductName, sanitizeTitleFallback } from './product-name'
 
 describe('sanitizeTitleFallback', () => {
   it('retire le keyword stuffing AliExpress typique', () => {
@@ -51,5 +51,36 @@ describe('sanitizeTitleFallback', () => {
     expect(sanitizeTitleFallback('')).toBe('Produit')
     expect(sanitizeTitleFallback(null as unknown as string)).toBe('Produit')
     expect(sanitizeTitleFallback(undefined as unknown as string)).toBe('Produit')
+  })
+})
+
+describe('names outside the plain Latin alphabet', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const answer = (body: Record<string, unknown>) =>
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(body) } }] }))))
+
+  it.each([
+    'مصباح ليلي للأطفال',
+    'Лампа для чтения',
+    '儿童夜灯',
+    'Épilateur électrique rechargé',
+    'Lampe (petite)',
+  ])('keeps %s intact', (title) => {
+    expect(sanitizeTitleFallback(`— ${title} !`)).toBe(title)
+  })
+
+  it.each([
+    ['Wireless Noise Cancelling Headphones', 'fr', 'Casque sans fil', 'en'],
+    ['Children Night Light Lamp', 'ar', 'مصباح ليلي للأطفال', undefined],
+    ['مصباح ليلي للأطفال', 'ar', 'مصباح نوم', 'ar'],
+  ])('keeps the translated name of %s', async (raw, language, name, source_language) => {
+    answer({ name, category: 'x', product_type: 'tech', source_language })
+    expect((await cleanProductName(raw, language, 'k')).name).toBe(name)
+  })
+
+  it('still refuses an unrelated name in the same language', async () => {
+    answer({ name: 'Sérum visage', category: 'x', product_type: 'skincare', source_language: 'fr' })
+    expect((await cleanProductName('Blender mixeur 1500W', 'fr', 'k')).name).toBe('Blender mixeur 1500W')
   })
 })

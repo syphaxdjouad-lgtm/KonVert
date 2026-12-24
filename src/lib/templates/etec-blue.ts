@@ -7,7 +7,7 @@ import {
   type SectionTheme,
   renderHeroThumbs,
 } from './sections'
-import { formatPriceEur, computeSavings } from '@/lib/utils/price'
+import { formatPrice, computeSavings } from '@/lib/utils/price'
 import { CRUMB_ROW, CRUMB_CURRENT } from './breadcrumb'
 
 const BLUE_THEME: SectionTheme = {
@@ -33,10 +33,10 @@ export function templateEtecBlue(data: LandingPageData): string {
   const lang = data.language || 'fr'
   const _real = data.images?.filter(Boolean) ?? []; const imgs = _real.length >= 1 ? Array.from({ length: Math.max(4, _real.length) }, (_, i) => _real[i % _real.length]) : IMGS
   // Prix barré affiché tel quel, sans prétendre à une offre limitée.
-  const savings = computeSavings(data.price, data.original_price)
+  const savings = computeSavings(data.price, data.original_price, data.currency)
   const savePct = savings?.percent ?? 0
-  const priceLabel = formatPriceEur(data.price)
-  const originalPriceLabel = formatPriceEur(data.original_price)
+  const priceLabel = formatPrice(data.price, 'fr', data.currency)
+  const originalPriceLabel = formatPrice(data.original_price, 'fr', data.currency)
   const benefits = data.benefits.slice(0, 5)
 
   const faqHtml = data.faq.map((f, i) => `
@@ -130,7 +130,7 @@ ${data.urgency ? `<!-- URGENCY BANNER -->
           ${priceLabel ? `<span style="font-size:32px;font-weight:800;color:#1D1D1F;">${priceLabel}</span>` : ''}
           ${savings && originalPriceLabel ? `<s style="font-size:18px;color:#8E8E93;">${originalPriceLabel}</s>` : ''}
         </div>
-        ${savings ? `<p style="font-size:12px;color:#0055D4;font-weight:600;margin-top:4px;">${trans(lang, 'legacy.valueStack.youSave', { amount: formatPriceEur(savings.amount) })}</p>` : ''}
+        ${savings ? `<p style="font-size:12px;color:#0055D4;font-weight:600;margin-top:4px;">${trans(lang, 'legacy.valueStack.youSave', { amount: formatPrice(savings.amount, 'fr', data.currency) })}</p>` : ''}
       </div>
 
       <!-- BENEFITS -->
@@ -144,10 +144,10 @@ ${data.urgency ? `<!-- URGENCY BANNER -->
 
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:12px;">
-        <button class="blue-btn-primary" style="width:100%;justify-content:center;font-size:16px;padding:18px 32px;">
+        <button data-cta class="blue-btn-primary" style="width:100%;justify-content:center;font-size:16px;padding:18px 32px;">
           ${data.cta || trans(lang, 'cta.addToCart')} →
         </button>
-        <button class="blue-btn-secondary" style="width:100%;justify-content:center;">
+        <button data-cta class="blue-btn-secondary" style="width:100%;justify-content:center;">
           ${trans(lang, 'cta.buyNow')}
         </button>
       </div>
@@ -192,7 +192,7 @@ ${renderRichSections(data, withNativeFaq(BLUE_THEME, data))}
     <h2 style="font-size:36px;font-weight:900;color:#fff;letter-spacing:-0.03em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:16px;color:rgba(255,255,255,0.8);margin-bottom:32px;">${data.subtitle}</p>
     ${priceLabel ? `<p style="font-size:48px;font-weight:900;color:#fff;margin-bottom:32px;">${priceLabel}</p>` : ''}
-    <button style="background:#fff;color:#0055D4;border:none;border-radius:12px;padding:18px 48px;font-family:'Inter',sans-serif;font-size:17px;font-weight:800;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')} →</button>
+    <button data-cta style="background:#fff;color:#0055D4;border:none;border-radius:12px;padding:18px 48px;font-family:'Inter',sans-serif;font-size:17px;font-weight:800;cursor:pointer;">${data.cta || trans(lang, 'cta.orderNow')} →</button>
     <p style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:16px;">${trans(lang, 'hero.securePayment')}</p>
   </div>
 </section>

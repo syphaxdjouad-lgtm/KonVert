@@ -132,8 +132,8 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
 
       <!-- PRICE -->
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;">
-        ${data.price ? `<span style="font-size:36px;font-weight:700;color:#121212;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:36px;font-weight:700;color:#121212;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#999;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
       </div>
 
       <!-- BENEFITS -->
@@ -147,10 +147,10 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
 
       <!-- CTAs -->
       <div style="display:flex;flex-direction:column;gap:12px;">
-        <button class="cx-btn" style="width:100%;text-align:center;">
+        <button data-cta class="cx-btn" style="width:100%;text-align:center;">
           ${data.cta || trans(lang, 'cta.addToCart')}
         </button>
-        <button class="cx-btn-outline" style="width:100%;text-align:center;">
+        <button data-cta class="cx-btn-outline" style="width:100%;text-align:center;">
           ${trans(lang, 'cta.buyNow')}
         </button>
       </div>
@@ -227,7 +227,7 @@ body{font-family:'DM Sans',sans-serif;background:#FEFCFA;color:#121212;}
         <div style="color:#D4A853;font-size:13px;letter-spacing:3px;margin-bottom:16px;">★★★★★</div>
         <p style="font-size:14px;color:#444;line-height:1.75;margin-bottom:20px;font-style:italic;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:36px;height:36px;background:#334FB4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-radius:50%;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;background:#334FB4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border-radius:50%;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:600;color:#121212;">${r.name}</p>
             <p style="font-size:11px;color:#999;">${r.date} · ${trans(lang, 'reviews.verifiedPurchase')}</p>
@@ -257,8 +257,8 @@ ${renderRichSections(data, withNativeFaq(COSMETIX_THEME, data))}
     <p style="font-size:11px;font-weight:600;letter-spacing:0.15em;color:#334FB4;text-transform:uppercase;margin-bottom:16px;">Ne manquez pas</p>
     <h2 style="font-family:'Playfair Display',serif;font-size:38px;font-weight:600;color:#fff;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:32px;line-height:1.6;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-size:48px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
+    ${data.price ? `<p style="font-size:48px;font-weight:700;color:#fff;margin-bottom:32px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
+    <button data-cta style="background:#334FB4;color:#fff;border:none;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:background .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:20px;letter-spacing:0.03em;">Formule naturelle · ${trans(lang, 'trust.freeShippingOffered')} · ${trans(lang, 'trust.satisfiedOrRefunded')}</p>
   </div>
 </section>

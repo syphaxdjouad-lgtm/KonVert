@@ -96,7 +96,8 @@ const T: Record<string, Record<string, string>> = {
   testi_name2:     { fr: 'Isabelle R.', en: 'Isabelle R.', es: 'Isabelle R.', de: 'Isabelle R.', it: 'Isabelle R.', pt: 'Isabelle R.', nl: 'Isabelle R.', ar: 'إيزابيل ر.', zh: 'Isabelle R.' },
 
   // Newsletter
-  nl_title:        { fr: 'Abonnez-vous &amp; Obtenez 10% sur votre Première Commande', en: 'Subscribe &amp; Get 10% Off Your First Order', es: 'Suscríbete y Obtén 10% de Descuento en tu Primer Pedido', de: 'Abonnieren &amp; 10% Rabatt auf deine erste Bestellung erhalten', it: 'Iscriviti e Ottieni il 10% di Sconto sul tuo Primo Ordine', pt: 'Subscreva e Obtenha 10% de Desconto na sua Primeira Encomenda', nl: 'Abonneer je &amp; Ontvang 10% Korting op je Eerste Bestelling', ar: 'اشترك واحصل على خصم 10% على طلبك الأول', zh: '订阅即享首单9折优惠' },
+  nl_title_demo:   { fr: 'Abonnez-vous &amp; Obtenez 10% sur votre Première Commande', en: 'Subscribe &amp; Get 10% Off Your First Order', es: 'Suscríbete y Obtén 10% de Descuento en tu Primer Pedido', de: 'Abonnieren &amp; 10% Rabatt auf deine erste Bestellung erhalten', it: 'Iscriviti e Ottieni il 10% di Sconto sul tuo Primo Ordine', pt: 'Subscreva e Obtenha 10% de Desconto na sua Primeira Encomenda', nl: 'Abonneer je &amp; Ontvang 10% Korting op je Eerste Bestelling', ar: 'اشترك واحصل على خصم 10% على طلبك الأول', zh: '订阅即享首单9折优惠' },
+  nl_title:        { fr: 'Abonnez-vous à la newsletter', en: 'Subscribe to our newsletter', es: 'Suscríbete a la newsletter', de: 'Newsletter abonnieren', it: 'Iscriviti alla newsletter', pt: 'Subscreva a newsletter', nl: 'Abonneer je op de nieuwsbrief', ar: 'اشترك في النشرة الإخبارية', zh: '订阅我们的资讯' },
   nl_subtitle:     { fr: 'Rejoignez plus de 50 000 clients satisfaits et soyez le premier à connaître les nouveaux produits, offres exclusives et conseils.', en: 'Join 50,000+ satisfied customers and be the first to hear about new products, exclusive offers, and tips.', es: 'Únete a más de 50.000 clientes satisfechos y sé el primero en conocer nuevos productos, ofertas exclusivas y consejos.', de: 'Schließe dich über 50.000 zufriedenen Kunden an und erfahre als Erste(r) von neuen Produkten, exklusiven Angeboten und Tipps.', it: 'Unisciti a oltre 50.000 clienti soddisfatti e sii il primo a conoscere nuovi prodotti, offerte esclusive e consigli.', pt: 'Junte-se a mais de 50.000 clientes satisfeitos e seja o primeiro a saber sobre novos produtos, ofertas exclusivas e dicas.', nl: 'Sluit je aan bij meer dan 50.000 tevreden klanten en hoor als eerste over nieuwe producten, exclusieve aanbiedingen en tips.', ar: 'انضم إلى أكثر من 50,000 عميل راضٍ وكن أول من يعلم بالمنتجات الجديدة والعروض الحصرية.', zh: '加入超过5万名满意客户，第一时间获取新品、专属优惠和护肤贴士。' },
   nl_placeholder:  { fr: 'Entrez votre adresse email', en: 'Enter your email address', es: 'Introduce tu correo electrónico', de: 'E-Mail-Adresse eingeben', it: 'Inserisci il tuo indirizzo email', pt: 'Introduza o seu endereço de email', nl: 'Voer je e-mailadres in', ar: 'أدخل بريدك الإلكتروني', zh: '输入你的电子邮箱' },
   nl_btn:          { fr: 'S\'abonner', en: 'Subscribe', es: 'Suscribirse', de: 'Abonnieren', it: 'Iscriviti', pt: 'Subscrever', nl: 'Abonneren', ar: 'اشترك', zh: '订阅' },
@@ -206,7 +207,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
   const heroImg = _real[0] || HERO_IMG_FALLBACK
 
 
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '59.90', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
   const price         = priceHtml(prices)
   const savePct       = prices.percent
 
@@ -542,7 +543,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
     <span class="hero-badgeb">${data.hero_badges?.[0] || productName.split(' ')[0]}</span>
     <h1 class="hero-h1b">${data.headline || _('hero_fallback_headline')}</h1>
     <p class="hero-subtitleb">${data.subtitle || _('hero_fallback_subtitle')}</p>
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="hero-ctab">${data.cta || _('hero_fallback_cta')} &rarr;</a>
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="hero-ctab">${data.cta || _('hero_fallback_cta')} &rarr;</a>
   </div>
   <div class="hero-imgb">
     <div class="hero-img-wrapb">
@@ -606,7 +607,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
       <p class="sale-sublabelb">${_('sale_offer')}</p>
       <div class="pcard-priceb" style="justify-content:center;margin:8px 0;">
         <span class="pcard-price-currentb" style="color:inherit;font-size:22px;">${price}</span>
-        ${prices.originalPrice ? `<span class="pcard-price-origb"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="pcard-price-origb">${prices.originalPrice}</span>` : ''}
       </div>
       <div class="sale-timerb" id="countdown-blusho" aria-live="polite" ${EXAMPLE_ATTR}>
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-d">00</span><span class="timer-labelb">${_('sale_days')}</span></div>
@@ -615,7 +616,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
         <div class="timer-unitb"><span class="timer-numbb" id="cddb-s">00</span><span class="timer-labelb">${_('sale_secs')}</span></div>
       </div>
       <img class="sale-imgb" src="${imgs[2]}" alt="${productName}" loading="lazy" width="320" height="320"/>
-      <a href="javascript:void(0)" onclick="event.preventDefault()" class="sale-ctab">${_('sale_shop')} &rarr;</a>
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="sale-ctab">${_('sale_shop')} &rarr;</a>
     </aside>
   </div>
 </section>
@@ -660,7 +661,7 @@ export function templateEtecBlusho(data: LandingPageData): string {
 <!-- ══════════════════════════════════════════════════════════ -->
 <section class="newsletterb" aria-label="${_('nl_aria')}">
   <div class="nl-innerb">
-    <h2 class="nl-titleb">${_('nl_title')}</h2>
+    <h2 class="nl-titleb">${_(data._gallery_demo ? 'nl_title_demo' : 'nl_title')}</h2>
     <p class="nl-subtitleb">${_('nl_subtitle')}</p>
     <form class="nl-formb" onsubmit="return false;" aria-label="${_('nl_aria')}">
       <input class="nl-inputb" type="email" placeholder="${_('nl_placeholder')}" aria-label="${_('nl_placeholder')}" autocomplete="email"/>

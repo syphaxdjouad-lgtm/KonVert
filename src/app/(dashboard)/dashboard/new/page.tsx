@@ -24,12 +24,24 @@ import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
+import { newPageTarget, savePageRow, saveSaleFields, type SaleFields } from '@/lib/pages/save-page'
+import { useSaveConflict } from '@/components/editor/useSaveConflict'
+import { decodeHtmlEntities } from '@/lib/utils/html'
+import { CURRENCY_OPTIONS } from '@/lib/price/currency'
+import { resolveCurrency, type PriceSource } from '@/lib/price/currency-question'
+import { parsePrice } from '@/lib/price/parse-price'
+import { CurrencyQuestion } from './components/CurrencyQuestion'
+import { buyUrlError, normalizeBuyUrl, suggestBuyUrl, readBuyChoice, unsureButtonsMessage } from '@/lib/pages/buy-link'
+import type { ExportResult } from '@/lib/pages/export-page'
+import { BuyButtonPicker } from '@/components/editor/BuyButtonPicker'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const _Palette = Palette
 
 const BuilderLoader = dynamic(() => import('@/components/builder/BuilderLoader'), { ssr: false })
 const EditorRoot    = dynamic(() => import('@/components/editor/EditorRoot'),     { ssr: false })
+
+const NEW_EDITOR = process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true'
 
 type Mode = 'wizard' | 'generating' | 'editor'
 type InputMode = 'url' | 'manual'
@@ -377,7 +389,13 @@ function NewPageInner() {
   const fileInputRef  = useRef<HTMLInputElement>(null)
 
   const [pageId,       setPageId]       = useState<string | null>(null)
+  // Ligne de la page ouverte. Remplacée (jamais réutilisée) à chaque nouvelle
+  // génération : les enregistrements en cours gardent leur propre destination.
+  const [target,       setTarget]       = useState(() => newPageTarget())
+  // Photos déjà utilisées par un produit : elles ne passent pas au suivant.
+  const usedPhotosRef = useRef<{ product: string; photos: string[] } | null>(null)
   const [loadingPage,  setLoadingPage]  = useState(false)
+  const [loadError,    setLoadError]    = useState(false)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const beforeInputRef = useRef<HTMLInputElement>(null)
   const afterInputRef  = useRef<HTMLInputElement>(null)
@@ -392,6 +410,25 @@ function NewPageInner() {
     product_name: '', headline: '', subtitle: '',
     price: '', original_price: '', cta: 'Commander maintenant',
   })
+
+  // Lien d'achat : page de paiement ou fiche produit de la boutique du client,
+  // cible de tous les boutons d'achat. Facultatif ici, obligatoire pour
+  // exporter ou publier. Jamais prérempli avec l'URL source.
+  const [buyUrl, setBuyUrl] = useState('')
+
+  // Devise du prix. '' = automatique : celle de la page source ou du prix
+  // saisi (« 49 $ »), sinon l'euro. Le montant n'est jamais converti.
+  const [currency, setCurrency] = useState('')
+  // Produit auquel cette devise appartient (URL ou nom). null : choisie pour le
+  // prochain produit ; '' : produit dont la saisie manuelle reste à compléter.
+  const currencyForRef = useRef<string | null>(null)
+  /** Changement de produit : sa devise n'est pas celle du précédent. */
+  function forgetCurrency(product?: string) {
+    if (currencyForRef.current === null || currencyForRef.current === product) return
+    if (currencyForRef.current === '' && product !== undefined && inputMode === 'manual') return
+    currencyForRef.current = null
+    setCurrency('')
+  }
 
   // Step 2 — Photos produit
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([])
@@ -440,6 +477,13 @@ function NewPageInner() {
   // Step 8 — Récap + lancement
   const [title,       setTitle]       = useState('')
   const [html,        setHtml]        = useState('')
+  // HTML brut de la page ouverte : ce que l'éditeur doit garder à l'identique.
+  const [storedHtml, setStoredHtml] = useState<string | null>(null)
+  // HTML de la dernière version enregistrée, celle que reçoit la boutique.
+  const pageHtmlRef = useRef<string | null>(null)
+  // Page ouverte sans gabarit connu : ne pas lui attribuer celui du wizard.
+  const [unknownStyle, setUnknownStyle] = useState(false)
+  const pageStyle = unknownStyle ? null : selectedStyle
   const [landingData, setLandingData] = useState<LandingPageData | null>(null)
   const [error,       setError]       = useState<string | null>(null)
   // Warning non-bloquant : affiché quand le scrape a réussi en mode dégradé
@@ -451,6 +495,7 @@ function NewPageInner() {
   // Publication vers store
   const [stores,         setStores]         = useState<StoreOption[]>([])
   const [publishOpen,    setPublishOpen]     = useState(false)
+  const publishingRef = useRef(false) // un double clic part avant le rendu suivant
   const [publishing,     setPublishing]      = useState<string | null>(null)
   const [publishSuccess, setPublishSuccess]  = useState<{ name: string; url?: string } | null>(null)
   const [publishError,   setPublishError]    = useState<string | null>(null)
@@ -464,7 +509,8 @@ function NewPageInner() {
   // Le bouton de fermeture manuel reste disponible, mais on ne veut pas que le
   // message reste affiché indéfiniment et pollue l'écran une fois lu.
   useEffect(() => {
-    if (!partialWarning) return
+    // Nouvel éditeur : bandeau fermé par le client, il a le temps de le lire.
+    if (!partialWarning || NEW_EDITOR) return
     const timer = setTimeout(() => setPartialWarning(null), 8000)
     return () => clearTimeout(timer)
   }, [partialWarning])
@@ -500,7 +546,7 @@ function NewPageInner() {
         return
       }
       const d = draft.data as {
-        step?: number; inputMode?: InputMode; url?: string; manual?: typeof manual
+        step?: number; inputMode?: InputMode; url?: string; manual?: typeof manual; buyUrl?: string; currency?: string
         uploadedPhotos?: string[]; ugcVideos?: string[]; ugcLinks?: string[]
         beforePhotos?: string[]; afterPhotos?: string[]
         selectedStyle?: string; selectedTone?: string; platform?: string; resultLang?: string
@@ -509,6 +555,11 @@ function NewPageInner() {
       if (d.inputMode) setInputMode(d.inputMode)
       if (typeof d.url === 'string') setUrl(d.url)
       if (d.manual) setManual(d.manual)
+      if (typeof d.buyUrl === 'string') setBuyUrl(d.buyUrl)
+      if (d.currency) {
+        setCurrency(d.currency)
+        currencyForRef.current = (d.inputMode === 'manual' ? d.manual?.product_name : d.url) ?? ''
+      }
       if (Array.isArray(d.uploadedPhotos)) setUploadedPhotos(d.uploadedPhotos)
       if (Array.isArray(d.ugcVideos)) setUgcVideos(d.ugcVideos)
       if (Array.isArray(d.ugcLinks)) setUgcLinks(d.ugcLinks)
@@ -533,7 +584,7 @@ function NewPageInner() {
     if (step >= 8) return
     try {
       const data = {
-        step, inputMode, url, manual,
+        step, inputMode, url, manual, buyUrl, currency,
         uploadedPhotos, ugcVideos, ugcLinks,
         beforePhotos, afterPhotos,
         selectedStyle, selectedTone, platform, resultLang,
@@ -541,7 +592,7 @@ function NewPageInner() {
       localStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify({ ts: Date.now(), data }))
     } catch { /* quota dépassé / private mode — silencieux */ }
   }, [
-    mode, step, inputMode, url, manual,
+    mode, step, inputMode, url, manual, buyUrl, currency,
     uploadedPhotos, ugcVideos, ugcLinks,
     beforePhotos, afterPhotos,
     selectedStyle, selectedTone, platform, resultLang,
@@ -582,16 +633,18 @@ function NewPageInner() {
   useEffect(() => {
     const id = searchParams.get('page_id')
     if (!id) return
-    setPageId(id)
     setLoadingPage(true)
     const supabase = createClient()
     supabase
       .from('pages')
-      .select('id, title, product_url, html_content, json_content, template_id')
+      .select('id, title, product_url, html_content, json_content, template_id, updated_at')
       .eq('id', id)
       .single()
       .then(({ data, error }) => {
-        if (error || !data) { setLoadingPage(false); return }
+        // Écran bloquant : un wizard vide ici remplaçait la page à la 1re sauvegarde.
+        if (error || !data) { setLoadError(true); setLoadingPage(false); return }
+        setPageId(data.id)
+        setTarget(newPageTarget(data.id, data))
         const json = data.json_content as LandingPageData | null
         if (data.product_url) {
           setInputMode('url')
@@ -607,7 +660,14 @@ function NewPageInner() {
             cta:            json.cta || 'Commander maintenant',
           })
           setLandingData(json)
-          if (json.images?.length) setUploadedPhotos(json.images)
+          setBuyUrl(json.buy_url || '')
+          savedLinkRef.current = json.buy_url || ''
+          setCurrency(json.currency || '')
+          currencyForRef.current = data.product_url || json.product_name || ''
+          if (json.images?.length) {
+            setUploadedPhotos(json.images)
+            usedPhotosRef.current = { product: data.product_url || json.product_name || '', photos: json.images }
+          }
           // Le slug du template est stocke dans json_content._template_slug
           // (template_id en DB est un UUID FK qui reste null pour l'instant)
           const slug = (json as { _template_slug?: string })._template_slug
@@ -615,8 +675,12 @@ function NewPageInner() {
           // déjà résolu par la suggestion auto lors du generate() précédent).
           if (slug) { setSelectedStyle(slug); styleChosenExplicitly.current = true }
         }
-        if (data.title) setTitle(data.title)
+        setUnknownStyle(!(json as { _template_slug?: string } | null)?._template_slug)
+        if (data.title) setTitle(decodeHtmlEntities(data.title))
         if (data.html_content) {
+          setStoredHtml(data.html_content)
+          pageHtmlRef.current = data.html_content
+          if (!NEW_EDITOR && searchParams.get('focus') === 'buy_buttons') setButtonChoice({ html: data.html_content, message: 'Vérifie les boutons d’achat de cette page.' })
           // Page existante : même rendu que l'export et la publication (moteur
           // actuel, ou HTML stocké mis à niveau) — pas l'HTML figé de l'époque.
           const stored = { html_content: data.html_content, json_content: data.json_content }
@@ -627,7 +691,7 @@ function NewPageInner() {
           return
         }
         setLoadingPage(false)
-      })
+      }, () => { setLoadError(true); setLoadingPage(false) })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -640,17 +704,52 @@ function NewPageInner() {
   }, [])
 
   // ── Publication vers store ──
-  async function publishToStore(store: StoreOption) {
-    if (!pageId) return
+  // Ancien éditeur : boutons d'achat à choisir avant de publier ou d'exporter.
+  const [buttonChoice, setButtonChoice] = useState<{ html: string; store?: StoreOption; message?: string } | null>(null)
+
+  function askButtons(page: { html: string; store?: StoreOption }, exported: ExportResult): boolean {
+    if (exported.ok ? exported.unsure.length === 0 : exported.code !== 'BUY_BUTTON_CHOICE') return false
+    setButtonChoice({ ...page, message: exported.ok ? unsureButtonsMessage(exported.unsure) : undefined })
+    return true
+  }
+
+  async function confirmButtons(buy_buttons: Record<string, boolean>) {
+    const store = buttonChoice?.store
+    setLandingData(d => ({ ...d, buy_buttons } as LandingPageData))
+    try {
+      if (target.id) await saveSaleFields(createClient(), target, { buy_buttons })
+      setButtonChoice(null)
+      if (store) await publishToStore(store, true)
+    } catch (err) {
+      setButtonChoice(null)
+      setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+    }
+  }
+
+  async function publishToStore(store: StoreOption, buttonsChecked = false) {
+    if (!target.id || publishingRef.current) return
+    if (!NEW_EDITOR && buyUrlError(buyUrl)) {
+      setPublishError(buyUrlError(buyUrl))
+      return
+    }
+    publishingRef.current = true
     setPublishing(store.id)
     setPublishError(null)
     setPublishSuccess(null)
     try {
+      if (!NEW_EDITOR) {
+        await saveLink()
+        if (!buttonsChecked && pageHtmlRef.current) {
+          const { renderPageForExport } = await import('@/lib/pages/export-page')
+          const page = { html_content: pageHtmlRef.current, json_content: buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent }) }
+          if (askButtons({ html: page.html_content, store }, renderPageForExport(page))) return
+        }
+      }
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ store_id: store.id, page_id: pageId }),
+        body: JSON.stringify({ store_id: store.id, page_id: target.id }),
       })
       const json = await readJson(res)
       if (!res.ok) throw new Error(json.error)
@@ -664,6 +763,7 @@ function NewPageInner() {
     } catch (err) {
       setPublishError(err instanceof Error ? err.message : 'Erreur publication')
     } finally {
+      publishingRef.current = false
       setPublishing(null)
     }
   }
@@ -735,6 +835,19 @@ function NewPageInner() {
     }
   }
 
+  // Devise du prix, demandée au client si elle n'est pas sûre. null = annulé.
+  const [currencyQuestion, setCurrencyQuestion] = useState<{ price: string; suggestion?: string; answer: (c: string | null) => void } | null>(null)
+  async function askCurrency(source: PriceSource): Promise<string | undefined | null> {
+    const answer = resolveCurrency(source)
+    if (!answer.ask) return answer.currency
+    const chosen = await new Promise<string | null>(resolve => {
+      setCurrencyQuestion({ price: source.price ?? '', suggestion: answer.suggestion, answer: resolve })
+    })
+    setCurrencyQuestion(null)
+    if (chosen) setCurrency(chosen)
+    return chosen
+  }
+
   // ── Génération ──
   async function generate() {
     if (mode !== 'wizard') return // garde-fou anti double-clic
@@ -744,11 +857,34 @@ function NewPageInner() {
       return
     }
 
+    const badPrice = inputMode === 'manual' && [manual.price, manual.original_price].find(p => p.trim() && parsePrice(p) == null)
+    if (badPrice) {
+      setError(`Prix non reconnu : « ${badPrice} ». Écris le prix d’un seul exemplaire, par exemple 29,90 €.`)
+      setStep(1)
+      return
+    }
+
     setMode('generating')
     setError(null)
     track.newPageWizardCompleted()
     track.generateStarted('dashboard')
     const startedAt = Date.now()
+    const safeBuyUrl = normalizeBuyUrl(buyUrl)
+    savedLinkRef.current = safeBuyUrl ?? ''
+    // Nouvelle génération = nouvelle page, jamais celle ouverte avant.
+    const newTarget = newPageTarget()
+    setTarget(newTarget)
+    setPageId(null)
+    setStoredHtml(null)
+    pageHtmlRef.current = null
+    setUnknownStyle(false)
+    const productKey = inputMode === 'url' ? url : manual.product_name
+    currencyForRef.current = productKey
+    const used = usedPhotosRef.current
+    const photos = used && used.product !== productKey
+      ? uploadedPhotos.filter(photo => !used.photos.includes(photo))
+      : uploadedPhotos
+    if (photos.length !== uploadedPhotos.length) setUploadedPhotos(photos)
     // Style effectivement utilisé pour cette génération. Par défaut = ce que
     // l'user a dans le wizard (styleChosenExplicitly=true, ou fallback si la
     // suggestion ne trouve rien) — réassigné plus bas si une suggestion auto
@@ -774,6 +910,7 @@ function NewPageInner() {
 
         if (!scrapeRes.ok) {
           // Erreur scrape (401, 403, 500…) → bascule manuel avec message clair
+          currencyForRef.current = ''
           setInputMode('manual')
           setStep(1)
           setMode('wizard')
@@ -786,6 +923,8 @@ function NewPageInner() {
           description?: string
           price?: string | null
           original_price?: string | null
+          currency?: string
+          currency_uncertain?: boolean
           images?: string[]
           rating?: number | null
           reviews_count?: number | null
@@ -796,6 +935,7 @@ function NewPageInner() {
         const titleOk  = !!scraped.title && scraped.title.trim().length >= 3
         const imagesOk = Array.isArray(scraped.images) && scraped.images.length >= 1
         if (!titleOk || !imagesOk) {
+          currencyForRef.current = ''
           setInputMode('manual')
           // Texte décodé et sans widget/menu (cas prod 04/12 : « I'm shopping for... »).
           const prefill = manualPrefillFromScrape(scraped)
@@ -805,6 +945,7 @@ function NewPageInner() {
             subtitle:     prefill.subtitle || prev.subtitle,
             price:        prefill.price || prev.price,
           }))
+          if (!currency && scraped.currency && !scraped.currency_uncertain) setCurrency(scraped.currency)
           if (Array.isArray(scraped.images) && scraped.images.length > 0) {
             setUploadedPhotos(prev => [...scraped.images!, ...prev])
           }
@@ -830,10 +971,13 @@ function NewPageInner() {
           effectiveAccent = urlSuggestion?.accent ?? null
         }
 
+        const pageCurrency = await askCurrency({ price: scraped.price, chosen: currency, scraped })
+        if (pageCurrency === null) { setMode('wizard'); return }
+
         // Phase 2 — generate avec le product déjà scrapé.
         // /api/generate accepte body.product (skip scrape côté serveur).
         body = {
-          product: { ...scraped, tone: selectedTone },
+          product: { ...scraped, tone: selectedTone, currency: pageCurrency, currency_uncertain: false },
           style: effectiveStyle,
           ugcVideos: ugcVideos.length > 0 ? '[vidéos uploadées]' : ugcLinks.filter(l => l.trim()),
           beforeAfter: beforePhotos.length > 0 && afterPhotos.length > 0,
@@ -859,13 +1003,18 @@ function NewPageInner() {
           effectiveAccent = manualSuggestion?.accent ?? null
         }
 
+        const pageCurrency = await askCurrency({ price: manual.price || manual.original_price, chosen: currency })
+        if (pageCurrency === null) { setMode('wizard'); return }
+
         body = {
           product: {
             ...manual,
+            currency: pageCurrency,
+            currency_uncertain: false,
             benefits: [],
             faq: [],
             urgency: '',
-            images: uploadedPhotos,
+            images: photos,
             tone: selectedTone,
           },
           ugcVideos: ugcVideos.length > 0 ? '[vidéos uploadées]' : ugcLinks.filter(l => l.trim()),
@@ -885,9 +1034,18 @@ function NewPageInner() {
           engine: 'v3',
           styleId: selectedStyle,
           tone: LEGACY_TONE_TO_V3[selectedTone] || 'friendly',
-          images: uploadedPhotos.length > 0 ? uploadedPhotos : undefined,
+          images: photos.length > 0 ? photos : undefined,
           brand: brand.trim() || undefined,
         }
+      }
+
+      // Le serveur enregistre la page avant de répondre (cf persist-generated).
+      body.page = {
+        style: styleMode === 'v3' ? selectedStyle : effectiveStyle,
+        accent: effectiveAccent,
+        buy_url: safeBuyUrl,
+        product_url: inputMode === 'url' ? url : null,
+        images: photos,
       }
 
       const res  = await fetch('/api/generate', {
@@ -901,6 +1059,7 @@ function NewPageInner() {
       // saisie manuelle pré-remplie au lieu de lui balancer une erreur sèche.
       if (!res.ok && res.status === 422 && json.needsManualInput) {
         const partial = json.partialData || {}
+        currencyForRef.current = ''
         setInputMode('manual')
         const prefill = manualPrefillFromScrape(partial)
         setManual(prev => ({
@@ -909,6 +1068,7 @@ function NewPageInner() {
           subtitle:     prefill.subtitle || prev.subtitle,
           price:        prefill.price || prev.price,
         }))
+        if (!currency && partial.currency && !partial.currency_uncertain) setCurrency(partial.currency)
         if (Array.isArray(partial.images) && partial.images.length > 0) {
           setUploadedPhotos(prev => [...partial.images, ...prev])
         }
@@ -926,10 +1086,13 @@ function NewPageInner() {
       // product_type qui est un check legacy (V3 n'a pas la notion de "themed").
       if (json.engine === 'v3') {
         const v3Html = json.html as string
-        const v3Data = json.data as { product?: { title?: string }; images?: string[] } | null
+        const v3Data = {
+          ...(json.data as { product?: { title?: string }; images?: string[] } | null),
+          ...(safeBuyUrl ? { buy_url: safeBuyUrl } : {}),
+        }
         setHtml(v3Html)
         setLandingData(v3Data as unknown as LandingPageData)
-        const v3Title = v3Data?.product?.title || 'Nouvelle page'
+        const v3Title = decodeHtmlEntities(v3Data?.product?.title || '') || 'Nouvelle page'
         setTitle(v3Title)
         track.generateCompleted('dashboard', Date.now() - startedAt)
         track.pageGenerated('dashboard')
@@ -941,40 +1104,15 @@ function NewPageInner() {
         } else {
           setPartialWarning(null)
         }
-        // Autosave V3 — même logique que legacy, json_content tag _engine='v3'
-        if (!pageId) {
-          try {
-            const supabase = createClient()
-            const { data: { user } } = await supabase.auth.getUser()
-            if (user) {
-              const jsonWithSlug = { ...(v3Data as object), _template_slug: selectedStyle, _engine: 'v3' }
-              const { data: inserted, error: insertErr } = await supabase
-                .from('pages')
-                .insert({
-                  user_id:      user.id,
-                  title:        v3Title,
-                  product_url:  inputMode === 'url' ? url : null,
-                  html_content: v3Html,
-                  json_content: jsonWithSlug,
-                  status:       'draft',
-                })
-                .select('id')
-                .single()
-              if (!insertErr && inserted?.id) {
-                setPageId(inserted.id)
-                window.history.replaceState(null, '', `/dashboard/new?page_id=${inserted.id}`)
-              } else if (insertErr) {
-                console.warn('[autosave-v3] insert failed', insertErr.message)
-              }
-            }
-          } catch (autosaveErr) {
-            console.warn('[autosave-v3]', autosaveErr)
-          }
-        }
+        await keepPage(newTarget, json.page_id, {
+          title:        v3Title,
+          html_content: v3Html,
+          json_content: { ...(v3Data as object), _template_slug: selectedStyle, _engine: 'v3' },
+        })
         return
       }
 
-      const data: LandingPageData = json.data
+      const data: LandingPageData = { ...json.data, ...(safeBuyUrl ? { buy_url: safeBuyUrl } : {}) }
 
       // Mismatch produit ↔ template : si le template sélectionné est "themed"
       // (skincare, jewelry, tech…) et qu'on détecte un type différent dans le
@@ -1027,13 +1165,14 @@ function NewPageInner() {
         setPartialWarning(null)
       }
 
-      if (uploadedPhotos.length > 0) {
-        data.images = [...uploadedPhotos, ...(data.images || [])]
+      if (photos.length > 0) {
+        data.images = [...photos, ...(data.images || [])]
       }
+      usedPhotosRef.current = { product: productKey, photos }
       track.generateCompleted('dashboard', Date.now() - startedAt)
       track.pageGenerated('dashboard')
       setLandingData(data)
-      const pageTitle = data.product_name || 'Nouvelle page'
+      const pageTitle = decodeHtmlEntities(data.product_name || '') || 'Nouvelle page'
       setTitle(pageTitle)
 
       const { renderTemplate } = await import('@/lib/templates')
@@ -1049,114 +1188,126 @@ function NewPageInner() {
       setMode('editor')
       setSoloAccent(effectiveStyle === 'etec-solo' ? effectiveAccent : null)
 
-      // Autosave silencieux : si pas encore de pageId (nouvelle page),
-      // on crée la draft en DB tout de suite. Sans ça, le bouton Publier
-      // est caché tant que l'user n'a pas cliqué Save manuellement —
-      // énorme friction à la conversion (cf bug #10 audit lancement).
-      if (!pageId) {
-        try {
-          const supabase = createClient()
-          const { data: { user } } = await supabase.auth.getUser()
-          if (user) {
-            // template_id (uuid FK) reste null ; on stocke le slug dans json.
-            // _solo_accent (sibling de _template_slug) : source durable de
-            // l'accent adaptatif de Solo, relue par hydrateFromPage (nouvel
-            // éditeur) à la réouverture — cf store.ts.
-            const jsonWithSlug = {
-              ...data,
-              _template_slug: effectiveStyle,
-              ...(effectiveStyle === 'etec-solo' && effectiveAccent ? { _solo_accent: effectiveAccent } : {}),
-            }
-            const { data: inserted, error: insertErr } = await supabase
-              .from('pages')
-              .insert({
-                user_id:      user.id,
-                title:        pageTitle,
-                product_url:  inputMode === 'url' ? url : null,
-                html_content: generatedHtml,
-                json_content: jsonWithSlug,
-                status:       'draft',
-              })
-              .select('id')
-              .single()
-            if (!insertErr && inserted?.id) {
-              setPageId(inserted.id)
-              // Met à jour l'URL pour que F5 recharge bien la page
-              window.history.replaceState(null, '', `/dashboard/new?page_id=${inserted.id}`)
-            } else if (insertErr) {
-              console.warn('[autosave] insert failed', insertErr.message)
-            }
-          }
-        } catch (autosaveErr) {
-          // Non bloquant : l'user pourra toujours Save manuellement
-          console.warn('[autosave]', autosaveErr)
-        }
-      }
+      // template_id (uuid FK) reste null ; le slug vit dans json. _solo_accent :
+      // accent adaptatif de Solo, relu par hydrateFromPage (cf store.ts).
+      await keepPage(newTarget, json.page_id, {
+        title:        pageTitle,
+        html_content: generatedHtml,
+        json_content: {
+          ...data,
+          _template_slug: effectiveStyle,
+          ...(effectiveStyle === 'etec-solo' && effectiveAccent ? { _solo_accent: effectiveAccent } : {}),
+        },
+      })
     } catch (err) {
-      const reason = err instanceof Error ? err.message : 'Erreur'
+      // Connexion coupée : la page a pu être créée et enregistrée quand même.
+      const reason = err instanceof TypeError && /fetch|network|load failed/i.test(err.message)
+        ? 'Connexion interrompue. Regarde dans « Mes pages » : si ta page y est, elle est complète. Sinon, réessaie.'
+        : err instanceof Error ? err.message : 'Erreur'
       track.generateFailed('dashboard', reason)
       setError(reason)
       setMode('wizard')
     }
   }
 
+  // Page générée absente de la base : prévenir avant de fermer l'onglet.
+  const unsaved = mode === 'editor' && !pageId
+  useEffect(() => {
+    if (!unsaved) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved])
+
+  async function newPageFields() {
+    const { data: { user } } = await createClient().auth.getUser()
+    if (!user) throw new Error('Ta session a expiré. Reconnecte-toi dans un autre onglet, puis réessaie.')
+    return { user_id: user.id, product_url: inputMode === 'url' ? url : null }
+  }
+
+  // Rattache l'écran à la page enregistrée par le serveur. Sans identifiant
+  // (serveur pas encore à jour), l'écrit d'ici, avec un nouvel essai. Un échec
+  // ne perd pas la page : elle reste ouverte, avec un avertissement en quittant.
+  async function keepPage(dest: typeof target, savedId: unknown, row: { title: string; html_content: string; json_content: Record<string, unknown> }) {
+    try {
+      const write = () => savePageRow(createClient(), dest, row, newPageFields)
+      if (typeof savedId === 'string') dest.id = savedId
+      const id = dest.id ?? await write().catch(async () => {
+        await new Promise(resolve => setTimeout(resolve, 2000))
+        return dest.id ?? write()
+      })
+      setPageId(id)
+      // Met à jour l'URL pour que F5 recharge bien la page
+      window.history.replaceState(null, '', `/dashboard/new?page_id=${id}`)
+    } catch (err) {
+      console.warn('[keepPage]', err)
+      setError('Ta page est prête mais pas encore enregistrée. Enregistre-la avant de quitter.')
+    }
+  }
+
   // `redirect` (défaut true) distingue un save manuel (bouton Sauvegarder —
   // redirige vers /dashboard/pages, comportement historique) d'un auto-save
-  // silencieux (EditorRoot C2, redirect:false) qui ne doit jamais faire
-  // naviguer l'user hors de l'éditeur (bug prod : auto-save fantôme au mount
-  // éjectait l'user avant qu'il ait pu éditer quoi que ce soit).
-  async function savePage(savedHtml: string, options?: { redirect?: boolean }, editorJson?: object) {
-    const { redirect = true } = options ?? {}
-    setSaving(true)
+  // silencieux (redirect:false) qui ne doit jamais faire naviguer l'user hors
+  // de l'éditeur. Lève en cas d'échec : l'éditeur affiche « Sauvegardé »
+  // seulement si la ligne a été écrite.
+  const { saveOrAsk, dialog: conflictDialog } = useSaveConflict(target)
+
+  // Lien d'achat déjà en base pour la page ouverte.
+  const savedLinkRef = useRef('')
+
+  /** Ancien éditeur : le lien part seul, la page n'est pas remplacée. */
+  async function saveLink(): Promise<void> {
+    const link = normalizeBuyUrl(buyUrl) ?? ''
+    if (!target.id || link === savedLinkRef.current) return
+    await saveSaleFields(createClient(), target, { buy_url: link })
+    savedLinkRef.current = link
+  }
+
+  async function saveSale(fields: SaleFields, { redirect }: { redirect: boolean }) {
+    setError(null)
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('Non authentifié')
-
-      // template_id est un UUID FK vers public.templates — on n'y met PAS
-      // le slug 'etec-blue' (sinon Postgres rejette). Le slug est conservé
-      // dans json_content._template_slug pour la réouverture (cf F5).
-      // _solo_accent : idem pour l'accent adaptatif de Solo (cf generate()).
-      // editorJson (éditeur sections) porte _editor_state : sections masquées,
-      // ordre, réglages. Sans lui, le rechargement les perdait.
-      const jsonWithSlug = buildPageJsonContent({
-        editorJson,
-        landingData,
-        templateSlug: selectedStyle,
-        soloAccent,
-      })
-
-      if (pageId) {
-        // Mode édition — mise à jour de la page existante
-        const { error: updateErr } = await supabase.from('pages').update({
-          title:        title || 'Nouvelle page',
-          html_content: savedHtml,
-          json_content: jsonWithSlug,
-        }).eq('id', pageId)
-        if (updateErr) throw new Error(`Sauvegarde echouee : ${updateErr.message}`)
-      } else {
-        // Nouvelle page — on capture l'id pour pouvoir re-sauver
-        const { data: inserted, error: insertErr } = await supabase
-          .from('pages')
-          .insert({
-            user_id:      user.id,
-            title:        title || 'Nouvelle page',
-            product_url:  inputMode === 'url' ? url : null,
-            html_content: savedHtml,
-            json_content: jsonWithSlug,
-            status:       'draft',
-          })
-          .select('id')
-          .single()
-        if (insertErr) throw new Error(`Sauvegarde echouee : ${insertErr.message}`)
-        if (inserted?.id) setPageId(inserted.id)
-      }
+      if (Object.keys(fields).length > 0) await saveSaleFields(createClient(), target, fields)
       if (redirect) router.push('/dashboard/pages')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+      throw err
+    }
+  }
+
+  async function savePage(savedHtml: string, options?: { redirect?: boolean }, editorJson?: object) {
+    const { redirect = true } = options ?? {}
+    setSaving(true)
+    setError(null)
+    try {
+      // template_id est un UUID FK vers public.templates — on n'y met PAS
+      // le slug 'etec-blue' (sinon Postgres rejette). Le slug est conservé
+      // dans json_content._template_slug pour la réouverture (cf F5).
+      // editorJson (éditeur sections) porte _editor_state : sections masquées,
+      // ordre, réglages. Sans lui, le rechargement les perdait.
+      const json_content = buildPageJsonContent({ editorJson, landingData, templateSlug: pageStyle, soloAccent })
+      const row = { title: title.trim() || 'Nouvelle page', html_content: savedHtml, json_content }
+      const id = await saveOrAsk(() => savePageRow(createClient(), target, row, newPageFields))
+      savedLinkRef.current = normalizeBuyUrl(buyUrl) ?? ''
+      pageHtmlRef.current = savedHtml
+      setPageId(id)
+      if (redirect) router.push('/dashboard/pages')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+      throw err
     } finally {
       setSaving(false)
     }
+  }
+
+  // Export direct de l'ancien éditeur : mêmes blocages que la liste des pages.
+  async function prepareExport(rawHtml: string): Promise<string | null> {
+    const { renderPageForExport } = await import('@/lib/pages/export-page')
+    const json_content = buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent })
+    const exported = renderPageForExport({ html_content: rawHtml, json_content })
+    if (askButtons({ html: rawHtml }, exported)) return null
+    if (exported.ok) return exported.html
+    setError(exported.message)
+    return null
   }
 
   // Note : changeTemplate (switch de template inline post-génération) était
@@ -1174,14 +1325,43 @@ function NewPageInner() {
     )
   }
 
+  if (loadError) {
+    return (
+      <div role="alert" className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center" style={{ minHeight: '60vh' }}>
+        <AlertCircle className="w-8 h-8" style={{ color: '#dc2626' }} />
+        <p className="text-[15px] font-bold" style={{ color: '#1a1a2e' }}>Cette page n&apos;a pas pu être chargée.</p>
+        <p className="text-[13px] max-w-sm" style={{ color: '#5c5c7a' }}>Vérifie ta connexion et réessaie. Si elle a été supprimée, elle n&apos;apparaît plus dans « Mes pages ».</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button onClick={() => window.location.reload()} className="text-[13px] font-bold px-4 py-2.5 rounded-xl" style={{ background: '#7c3aed', color: '#fff' }}>Réessayer</button>
+          <Link href="/dashboard/pages" className="text-[13px] font-bold px-4 py-2.5 rounded-xl border" style={{ borderColor: '#E3E3E8', color: '#1a1a2e' }}>Mes pages</Link>
+        </div>
+      </div>
+    )
+  }
+
   // ── Vue éditeur ──
   if (mode === 'editor') {
     return (
       <div className="flex flex-col h-full">
-        <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
+        {conflictDialog}
+        {buttonChoice && (
+          <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: 'rgba(26,26,46,0.35)' }}>
+            <div role="dialog" aria-modal="true" aria-label="Boutons d’achat" className="w-full max-w-md bg-white rounded-2xl p-5">
+              <p className="text-[13px] mb-3" style={{ color: '#1a1a2e' }}>{buttonChoice.message ?? 'Aucun bouton d’achat n’a été reconnu sur cette page. Désigne-le ici.'}</p>
+              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} />
+              <button type="button" onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
+            </div>
+          </div>
+        )}
+        {/* Le nouvel éditeur est plein écran : il porte lui-même titre,
+            publication et messages. */}
+        {!NEW_EDITOR && <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setMode('wizard')}
+              onClick={() => {
+                if (unsaved && !window.confirm('Cette page n’est pas encore enregistrée. Quitter quand même ?')) return
+                setMode('wizard')
+              }}
               className="flex items-center gap-1.5 text-[13px] font-medium transition-colors"
               style={{ color: '#8b8b9e' }}
             >
@@ -1197,6 +1377,23 @@ function NewPageInner() {
             />
           </div>
           <div className="flex items-center gap-2">
+            {/* Seul endroit où saisir le lien d'achat dans l'ancien éditeur. */}
+              <input
+                type="url"
+                aria-label="Lien d’achat"
+                aria-invalid={!!buyUrlError(buyUrl)}
+                title={buyUrlError(buyUrl) ?? 'Page de ta boutique où mènent les boutons d’achat'}
+                value={buyUrl}
+                onChange={e => {
+                  setBuyUrl(e.target.value)
+                  setLandingData(d => ({ ...d, buy_url: normalizeBuyUrl(e.target.value) ?? '' } as LandingPageData))
+                }}
+                onBlur={() => { if (!buyUrlError(buyUrl)) saveLink().catch(err => setError(err instanceof Error ? err.message : 'Erreur sauvegarde')) }}
+                autoFocus={searchParams.get('focus') === 'buy_url'}
+                placeholder="Lien d’achat https://…"
+                className="w-28 sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
+                style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : '#E3E3E8', color: '#1a1a2e' }}
+              />
             {/* Bouton Publier */}
             {stores.length > 0 && pageId && (
               <div className="relative">
@@ -1243,30 +1440,49 @@ function NewPageInner() {
               </div>
             )}
           </div>
-        </div>
+        </div>}
         <div className="flex-1 overflow-hidden">
-          {process.env.NEXT_PUBLIC_KONVERT_NEW_EDITOR === 'true' ? (
+          {NEW_EDITOR ? (
             <EditorRoot
               jsonContent={
                 landingData
                   ? {
                       ...landingData,
-                      _template_slug: selectedStyle,
+                      ...(pageStyle ? { _template_slug: pageStyle } : {}),
                       ...(selectedStyle === 'etec-solo' && soloAccent ? { _solo_accent: soloAccent } : {}),
                     }
                   : undefined
               }
               defaultTemplateId={selectedStyle}
-              staticHtml={html}
+              staticHtml={storedHtml ?? html}
               onSave={async (savedHtml, jsonForDb, options) => {
                 await savePage(savedHtml, options, jsonForDb)
               }}
+              onSaveSale={saveSale}
               saving={saving}
+              title={title}
+              onTitleChange={setTitle}
+              stores={stores}
+              onPublish={async (storeId) => {
+                const store = stores.find(st => st.id === storeId)
+                if (store) await publishToStore(store)
+              }}
+              publishing={!!publishing}
+              publishError={publishError}
+              onDismissPublishError={() => setPublishError(null)}
+              publishSuccess={publishSuccess}
+              onDismissPublishSuccess={() => setPublishSuccess(null)}
+              unsaved={unsaved}
+              error={error}
+              warning={partialWarning}
+              onDismissWarning={() => setPartialWarning(null)}
+              initialFocus={(['price', 'buy_url', 'buy_buttons'] as const).find(f => f === searchParams.get('focus')) ?? null}
             />
           ) : (
-            <BuilderLoader html={html} onSave={savePage} />
+            <BuilderLoader html={html} onSave={savePage} prepareExport={prepareExport} />
           )}
         </div>
+        {!NEW_EDITOR && <>
         {error && (
           <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-sm">
             {error}
@@ -1331,11 +1547,16 @@ function NewPageInner() {
           </div>
         )}
         {publishOpen && <div className="fixed inset-0 z-40" onClick={() => setPublishOpen(false)} />}
+        </>}
       </div>
     )
   }
 
   // ── Vue génération ──
+  if (currencyQuestion) {
+    return <CurrencyQuestion price={currencyQuestion.price} suggestion={currencyQuestion.suggestion} onAnswer={currencyQuestion.answer} />
+  }
+
   if (mode === 'generating') {
     return (
       <div className="flex items-center justify-center h-full">
@@ -1362,8 +1583,9 @@ function NewPageInner() {
 
   // ── Wizard ──
   const STEP_LABELS = ['Source', 'Photos', 'Vidéos', 'Avant/Après', 'Style', 'Plateforme', 'Langue', 'Lancer']
+  const suggestedBuyUrl = inputMode === 'url' ? suggestBuyUrl(url, stores.map(st => st.store_url)) : null
   const canProceed  = step === 1
-    ? (inputMode === 'url' ? isValidHttpUrl(url) : manual.product_name.trim().length > 0)
+    ? (inputMode === 'url' ? isValidHttpUrl(url) : manual.product_name.trim().length > 0) && !buyUrlError(buyUrl)
     : true
 
   const progressPct = ((step - 1) / 7) * 100
@@ -1431,7 +1653,7 @@ function NewPageInner() {
               ].map(({ id, label, icon: Icon, desc }) => (
                 <button
                   key={id}
-                  onClick={() => setInputMode(id as InputMode)}
+                  onClick={() => { if (id !== inputMode) forgetCurrency(); setInputMode(id as InputMode) }}
                   className="flex-1 p-4 rounded-xl text-left border-2 transition-all"
                   style={inputMode === id
                     ? { borderColor: '#7c3aed', background: '#faf9ff' }
@@ -1453,7 +1675,7 @@ function NewPageInner() {
                 <input
                   type="url"
                   value={url}
-                  onChange={e => setUrl(e.target.value)}
+                  onChange={e => { setUrl(e.target.value); forgetCurrency(e.target.value) }}
                   placeholder="https://aliexpress.com/item/... ou ton-store.myshopify.com/products/..."
                   className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none transition-all"
                   style={{ borderColor: url ? '#7c3aed' : '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
@@ -1474,7 +1696,7 @@ function NewPageInner() {
                     <label className="block text-[13px] font-bold mb-1" style={{ color: '#1a1a2e' }}>{label}</label>
                     <input
                       value={manual[key as keyof typeof manual]}
-                      onChange={e => setManual({ ...manual, [key]: e.target.value })}
+                      onChange={e => { setManual({ ...manual, [key]: e.target.value }); if (key === 'product_name') forgetCurrency(e.target.value) }}
                       placeholder={placeholder}
                       className="w-full border rounded-xl px-4 py-2.5 text-[13px] outline-none transition-all"
                       style={{ borderColor: '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
@@ -1485,6 +1707,53 @@ function NewPageInner() {
                 ))}
               </div>
             )}
+
+            <div className="mt-5">
+              <label htmlFor="wizard-currency" className="block text-[13px] font-bold mb-1.5" style={{ color: '#1a1a2e' }}>Devise du prix</label>
+              <select
+                id="wizard-currency"
+                value={currency}
+                onChange={e => { setCurrency(e.target.value); currencyForRef.current = null }}
+                className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none"
+                style={{ borderColor: '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
+              >
+                <option value="">Automatique (lue avec le prix, sinon demandée)</option>
+                {CURRENCY_OPTIONS.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
+              </select>
+              <p className="text-[12px] mt-1.5" style={{ color: '#8b8b9e' }}>Le montant n&apos;est pas converti : vérifie le prix si tu changes de devise.</p>
+            </div>
+
+            {/* Lien d'achat — cible de tous les boutons d'achat de la page */}
+            <div className="mt-5">
+              <label htmlFor="wizard-buy-url" className="block text-[13px] font-bold mb-1.5" style={{ color: '#1a1a2e' }}>
+                Lien d&apos;achat <span className="font-medium" style={{ color: '#8b8b9e' }}>(obligatoire pour publier, modifiable plus tard)</span>
+              </label>
+              <input
+                id="wizard-buy-url"
+                type="url"
+                inputMode="url"
+                value={buyUrl}
+                onChange={e => setBuyUrl(e.target.value)}
+                aria-invalid={!!buyUrlError(buyUrl)}
+                aria-describedby="wizard-buy-url-help"
+                placeholder="https://ta-boutique.com/products/ton-produit"
+                className="w-full border rounded-xl px-4 py-3 text-[13px] outline-none transition-all"
+                style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : buyUrl ? '#7c3aed' : '#E3E3E8', background: '#fff', color: '#1a1a2e' }}
+              />
+              <p id="wizard-buy-url-help" className="text-[12px] mt-1.5" style={{ color: buyUrlError(buyUrl) ? '#dc2626' : '#8b8b9e' }}>
+                {buyUrlError(buyUrl) ?? 'La page de TA boutique où le client paie. Tous les boutons d’achat y mèneront.'}
+              </p>
+              {suggestedBuyUrl && suggestedBuyUrl !== buyUrl && (
+                <button
+                  type="button"
+                  onClick={() => setBuyUrl(suggestedBuyUrl)}
+                  className="text-[12px] font-bold mt-1 underline text-left"
+                  style={{ color: '#7c3aed' }}
+                >
+                  Utiliser la page de ma boutique
+                </button>
+              )}
+            </div>
           </div>
         )}
 

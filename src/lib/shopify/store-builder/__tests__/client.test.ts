@@ -24,6 +24,13 @@ describe('shopifyAdminRequest', () => {
     if (result.ok) expect(result.data.shop.id).toBe(1)
   })
 
+  it('ne suit aucune redirection : le jeton partirait vers un autre site', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 307, headers: { location: 'https://evil.example.net/' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    expect((await shopifyAdminRequest(ctx, '/themes.json')).ok).toBe(false)
+    expect(fetchMock.mock.calls.map(c => c[1].redirect)).toEqual(['manual'])
+  })
+
   it('mappe 429 en RATE_LIMITED avec retryAfterMs depuis le header', async () => {
     vi.stubGlobal(
       'fetch',

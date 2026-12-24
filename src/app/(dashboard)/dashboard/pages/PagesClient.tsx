@@ -448,10 +448,21 @@ function PageActions({ page, title, onDelete }: { page: Page; title: string; onD
           onClick={async () => {
             // Même chemin que la publication : page re-rendue avec le moteur
             // actuel, sans balisage éditeur, bloquée si le prix manque.
-            const { renderPageForExport } = await import('@/lib/pages/export-page')
+            const [{ renderPageForExport }, { unsureButtonsMessage }] = await Promise.all([import('@/lib/pages/export-page'), import('@/lib/pages/buy-link')])
             const exported = renderPageForExport(page)
             if (!exported.ok) {
-              window.alert(exported.message)
+              if (exported.code === 'BUY_BUTTON_MISSING') {
+                window.alert(exported.message)
+                return
+              }
+              const focus = exported.code === 'BUY_URL_MISSING' ? 'buy_url' : exported.code === 'BUY_BUTTON_CHOICE' ? 'buy_buttons' : 'price'
+              if (window.confirm(`${exported.message}\n\nOuvrir l’éditeur maintenant ?`)) {
+                window.location.href = `/dashboard/new?page_id=${page.id}&focus=${focus}`
+              }
+              return
+            }
+            if (exported.unsure.length > 0 && window.confirm(`${unsureButtonsMessage(exported.unsure)}\n\nOK pour les vérifier dans l’éditeur, Annuler pour exporter la page ainsi.`)) {
+              window.location.href = `/dashboard/new?page_id=${page.id}&focus=buy_buttons`
               return
             }
             const blob = new Blob([exported.html], { type: 'text/html' })

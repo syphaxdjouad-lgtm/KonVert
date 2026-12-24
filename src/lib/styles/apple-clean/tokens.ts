@@ -16,8 +16,8 @@ export const appleCleanTokens: StyleTokens = {
     star:    '#FF9F0A',   // cohérent avec warning (same apple amber)
   },
   fonts: {
-    heading: '"SF Pro Display", "Inter", system-ui, sans-serif',
-    body:    '"SF Pro Text", "Inter", system-ui, sans-serif',
+    heading: "'SF Pro Display', 'Inter', system-ui, sans-serif",
+    body:    "'SF Pro Text', 'Inter', system-ui, sans-serif",
   },
   spacing: { section: '120px', sectionMobile: '64px', card: '40px', gap: '24px' },
   radius:  { card: '12px', button: '980px', image: '12px' },

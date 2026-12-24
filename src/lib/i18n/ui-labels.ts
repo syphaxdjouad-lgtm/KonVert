@@ -324,11 +324,6 @@ export const UI_LABELS: Record<string, LabelDict> = {
     fr: 'Transparence', en: 'Transparency', es: 'Transparencia', de: 'Transparenz',
     it: 'Trasparenza', pt: 'Transparência', nl: 'Transparantie', ar: 'الشفافية', zh: '透明度',
   },
-  'manifesto.cta': {
-    fr: "Découvrir l'histoire", en: 'Discover the story', es: 'Descubre la historia',
-    de: 'Die Geschichte entdecken', it: 'Scopri la storia', pt: 'Descobrir a história',
-    nl: 'Ontdek het verhaal', ar: 'اكتشف القصة', zh: '了解我们的故事',
-  },
 
   // ── Sticky add-to-cart mobile (shared V3 + legacy) ─────────────
   'sticky.ariaLabel': {

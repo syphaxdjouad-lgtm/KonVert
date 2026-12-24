@@ -91,7 +91,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const subtitle      = data.subtitle       || 'Handcrafted from sustainably sourced oak. Designed to last a lifetime — and look better with every year that passes.'
   const ctaText       = data.cta            || 'Shop Now'
   const urgency       = data.urgency        || '🌿 Limited batch — Handcrafted in small quantities'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '249', lang)
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   const benefitsList = [
@@ -123,7 +123,7 @@ export function templateEtecCasa(data: LandingPageData): string {
   const reviewsHTML = REVIEWS_DATA.map((r, i) => `
     <div class="review-card">
       <div class="review-top">
-        <div class="review-av" style="background:${['#B5541B','#C9A96E','#7A6A5A','#1A1009'][i%4]}">${r.name[0]}</div>
+        <div class="review-av" style="background:${['#B5541B','#C9A96E','#7A6A5A','#1A1009'][i%4]}">${r.name[0] ?? ''}</div>
         <div>
           <div class="review-name">${r.name}</div>
           <div class="review-stars">${stars(r.rating)}</div>
@@ -337,7 +337,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.about')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Shop Now</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Shop Now</a>
 </nav>
 
 <section class="hero">
@@ -352,7 +352,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     </div>
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
-      <a href="javascript:void(0)" class="btn-main">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" class="btn-main">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-sec">View Details</a>
     </div>
   </div>
@@ -362,7 +362,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
     <div class="hero-chip">
       <div class="hero-chip-name">${productName}</div>
       <div class="hero-chip-price">${priceHtml(prices)}</div>
-      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
+      ${prices.originalPrice ? `<div class="hero-chip-orig">${prices.originalPrice}</div>` : ''}
       ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
@@ -395,11 +395,11 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
       </div>
       <div class="price-row">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">−${prices.percent}%</span>` : ''}
       </div>
       <p class="price-note">Shipping and return terms at checkout</p>
-      <button class="add-btn">${ctaText}</button>
+      <button data-cta class="add-btn">${ctaText}</button>
       <button class="sec-btn">Add to Wishlist</button>
       <div class="trust-row">
         <div class="trust-item">${ICON_TRUCK} Shipping costs at checkout</div>
@@ -448,9 +448,9 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div class="bundle-desc">Single piece · Ready to ship</div>
         <div>
           <span class="bundle-price">${priceHtml(prices)}</span>
-          ${prices.originalPrice ? `<span class="bundle-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+          ${prices.originalPrice ? `<span class="bundle-orig">${prices.originalPrice}</span>` : ''}
         </div>
-        <button class="bundle-btn outline">Add to Cart</button>
+        <button data-cta class="bundle-btn outline">Add to Cart</button>
       </div>
       <div class="bundle-card featured">
         <div class="bundle-badge">Best Value</div>
@@ -459,7 +459,7 @@ h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
         <div>
           <span class="bundle-price">${priceHtml(prices)}</span>${prices.price ? ' / pièce' : ''}
         </div>
-        <button class="bundle-btn">Get the Duo</button>
+        <button data-cta class="bundle-btn">Get the Duo</button>
       </div>
     </div>
   </div>

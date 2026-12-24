@@ -16,9 +16,9 @@ export const brutalistTokens: StyleTokens = {
     star:    '#E6AC00',   // jaune lisible sur fond off-white
   },
   fonts: {
-    heading: '"JetBrains Mono", "Courier New", monospace',
-    body:    '"JetBrains Mono", "Courier New", monospace',
-    mono:    '"JetBrains Mono", "Courier New", monospace',
+    heading: "'JetBrains Mono', 'Courier New', monospace",
+    body:    "'JetBrains Mono', 'Courier New', monospace",
+    mono:    "'JetBrains Mono', 'Courier New', monospace",
   },
   spacing: { section: '100px', sectionMobile: '56px', card: '24px', gap: '16px' },
   radius:  { card: '0', button: '0', image: '0' },

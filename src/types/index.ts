@@ -92,6 +92,8 @@ export interface Template {
 // ─── IA — GENERATED CONTENT ──────────────────────────────────────────────────
 
 export interface LandingPageData {
+  /** Galerie publique de modèles uniquement : montre les textes d'offre d'exemple. Jamais enregistré. */
+  _gallery_demo?: boolean
   headline: string
   subtitle: string
   benefits: string[]
@@ -101,6 +103,14 @@ export interface LandingPageData {
   product_name: string
   price?: string
   original_price?: string
+  // Page où mènent tous les boutons d'achat (https). Obligatoire pour exporter
+  // ou publier (cf lib/pages/export-page.ts), jamais prérempli avec la source.
+  buy_url?: string
+  // Page retouchée (HTML gardé tel quel) : boutons d'achat choisis par le client,
+  // par libellé (cf lib/pages/buy-link.ts listButtons).
+  buy_buttons?: Record<string, boolean>
+  // Code ISO 4217 (« USD »). Absent = page antérieure à ce champ → euros.
+  currency?: string
   images?: string[]
   // ISO code (fr, en, es…) utilisé pour <html lang="..."> dans les templates.
   // Sans ça, une page EN/ES/AR garde lang="fr" → mauvais signal SEO + a11y.
@@ -349,6 +359,11 @@ export interface ScrapedProduct {
   images: string[]
   price: string | null
   original_price: string | null
+  /** Code ISO 4217 lu sur la page source ou choisi par le client. */
+  currency?: string
+  /** Devise absente, inconnue ou ambiguë (« 49 $ ») : `currency` n'est au mieux
+   *  qu'une proposition, à faire confirmer par le client. */
+  currency_uncertain?: boolean
   variants: { name: string; values: string[] }[]
   rating: number | null
   reviews_count: number | null

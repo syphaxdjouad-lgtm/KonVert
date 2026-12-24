@@ -735,10 +735,10 @@ export function renderValueStack(d: LandingPageData, t: SectionTheme = DEFAULT_T
   // le montant écrit par l’IA (QA prod 06/12 : hero sans prix, récap à 199 €).
   // L’économie est recalculée sur ce prix ; sans prix ou sans total lisible,
   // elle n’est pas affichée.
-  const display = resolveDisplayPrices(d.price, d.original_price, undefined, lang)
-  const total = toAmount(vs.total)
-  const price = toAmount(d.price)
-  const savings = total != null && price != null && total > price ? formatPrice(total - price, lang) : ''
+  const display = resolveDisplayPrices(d.price, d.original_price, lang, d.currency)
+  const total = toAmount(vs.total, d.currency)
+  const price = toAmount(d.price, d.currency)
+  const savings = total != null && price != null && total > price ? formatPrice(total - price, lang, d.currency) : ''
 
   const rows = vs.items.map(it => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid ${t.border};">
@@ -911,7 +911,7 @@ ${mq('fp', `.fp-wrap{padding:60px 20px!important;}`)}
   <div style="max-width:680px;margin:0 auto;text-align:center;">
     <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:${t.textMuted};text-transform:uppercase;margin-bottom:16px;">${trans(lang, 'legacy.finalPitch.eyebrow')}</p>
     <p style="font-size:20px;color:${t.text};line-height:1.75;margin:0 0 40px 0;font-weight:400;">${d.final_pitch}</p>
-    <a href="#buy" style="display:inline-flex;align-items:center;gap:10px;background:${t.primary};color:#fff;padding:18px 40px;border-radius:100px;font-size:16px;font-weight:800;text-decoration:none;letter-spacing:0.01em;">
+    <a data-cta href="#buy" style="display:inline-flex;align-items:center;gap:10px;background:${t.primary};color:#fff;padding:18px 40px;border-radius:100px;font-size:16px;font-weight:800;text-decoration:none;letter-spacing:0.01em;">
       ${d.cta ?? trans(lang, 'cta.orderNow')}
       ${arrowIcon}
     </a>
@@ -1155,7 +1155,7 @@ function wrapWithKvtId(html: string, id: string): string {
 /** Génère la sticky bar mobile à partir de LandingPageData + SectionTheme. */
 function buildStickyCta(data: LandingPageData, theme: SectionTheme): string {
   if (process.env.KONVERT_STICKY_CTA === 'false') return ''
-  const priceAmount = data.price ? parseFloat(data.price.replace(/[^0-9.]/g, '')) : 0
+  const priceAmount = toAmount(data.price, data.currency) ?? 0
   if (!priceAmount) return ''
   const productImage = data.images?.[0] ?? ''
   return renderStickyAddToCartMobile({
@@ -1163,8 +1163,8 @@ function buildStickyCta(data: LandingPageData, theme: SectionTheme): string {
     productImage,
     price: {
       amount:    priceAmount,
-      currency:  'EUR',
-      compareAt: data.original_price ? parseFloat(data.original_price.replace(/[^0-9.]/g, '')) : undefined,
+      currency:  data.currency ?? 'EUR',
+      compareAt: toAmount(data.original_price, data.currency) ?? undefined,
     },
     ctaLabel:    data.cta || trans(data.language, 'cta.addToCart'),
     ctaColor:    theme.primary,
@@ -1216,7 +1216,18 @@ function wrapWithVisualSettings(
     styles.push(`text-align:${settings.alignment}`)
   }
   if (styles.length === 0) return html
-  return `<div data-kvt-visual-settings="${sectionId}" style="${styles.join(';')}">${html}</div>`
+  // La section porte son propre fond et ses titres leur propre alignement (styles
+  // en ligne) : réglés seulement sur l'enveloppe, ces choix restaient invisibles.
+  let inner = html
+  if (settings.bgColor) {
+    const bg = settings.bgColor
+    inner = inner.replace(/<section\b[^>]*?style="[^"]*/i, m => `${m};background:${bg}`)
+  }
+  if (settings.alignment) {
+    const align = settings.alignment
+    inner = inner.replace(/<(?:h[1-6]|p)\b[^>]*?style="[^"]*/gi, m => m.replace(/text-align:\s*(?:left|center|right)/, `text-align:${align}`))
+  }
+  return `<div data-kvt-visual-settings="${sectionId}" style="${styles.join(';')}">${inner}</div>`
 }
 
 /** Bornes du bloc de sections riches, lues par finalizePageHtml (post-process.ts). */

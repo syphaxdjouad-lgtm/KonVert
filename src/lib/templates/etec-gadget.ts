@@ -78,8 +78,8 @@ export function templateEtecGadget(data: LandingPageData): string {
   const headline      = data.headline       || 'Technology that disappears. Performance that doesn\'t.'
   const subtitle      = data.subtitle       || 'The most advanced wearable tech we\'ve ever built. Engineered to the millimeter. Designed to last a decade.'
   const ctaText       = data.cta            || 'Order Now'
-  const urgency       = data.urgency        || '⚡ Launch offer — Save 30% · Only 247 units left'
-  const prices        = resolveDisplayPrices(data.price, data.original_price, '219', lang)
+  const urgency       = data.urgency        || '⚡ Launch offer · Only 247 units left'
+  const prices        = resolveDisplayPrices(data.price, data.original_price, lang, data.currency)
 
   const benefitsRaw = data.benefits || []
   // Pas de bénéfices de démo (ils décrivaient un autre produit) : vide → masqué.
@@ -104,7 +104,7 @@ export function templateEtecGadget(data: LandingPageData): string {
   const reviewsHTML = gadgetReviews.map((r, i) => `
     <div class="review-card">
       <div class="review-head">
-        <div class="review-av" style="background:${['#0066CC','#6E6E73','#00C7BE','#1D1D1F'][i%4]}">${r.name[0]}</div>
+        <div class="review-av" style="background:${['#0066CC','#6E6E73','#00C7BE','#1D1D1F'][i%4]}">${r.name[0] ?? ''}</div>
         <div>
           <div class="review-name">${r.name}</div>
           <div class="review-stars">${stars(r.rating)}</div>
@@ -316,7 +316,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'bespoke.nav.reviewsShort')}</a>
     <a class="nav-link" href="javascript:void(0)">${trans(lang, 'legacy.competitorComparison.eyebrow')}</a>
   </div>
-  <a class="nav-cta" href="javascript:void(0)">Order Now</a>
+  <a data-cta class="nav-cta" href="javascript:void(0)">Order Now</a>
 </nav>
 
 <div class="announce">
@@ -335,7 +335,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     </div>
     <div class="hero-urgency"${exampleAttr(!data.urgency)}>${urgency}</div>
     <div class="hero-btns">
-      <a href="javascript:void(0)" class="btn-primary">${ctaText}</a>
+      <a data-cta href="javascript:void(0)" class="btn-primary">${ctaText}</a>
       <a href="javascript:void(0)" class="btn-secondary">See Full Specs</a>
     </div>
   </div>
@@ -344,7 +344,7 @@ body{font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;back
     ${renderHeroThumbs(data.images ?? [], GADGET_THEME, 'hero-main-img')}
     <div class="hero-chip">
       <div class="hero-chip-price">${priceHtml(prices)}</div>
-      ${prices.originalPrice ? `<div class="hero-chip-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</div>` : ''}
+      ${prices.originalPrice ? `<div class="hero-chip-orig">${prices.originalPrice}</div>` : ''}
       ${prices.percent > 0 ? `<div class="hero-chip-save">-${prices.percent}%</div>` : ''}
     </div>
   </div>
@@ -379,10 +379,10 @@ ${gadgetFeatures.length > 0 ? `<section class="features-section">
       </div>
       <div class="price-block">
         <span class="price-main">${priceHtml(prices)}</span>
-        ${prices.originalPrice ? `<span class="price-orig"${exampleAttr(prices.originalIsDefault)}>${prices.originalPrice}</span>` : ''}
+        ${prices.originalPrice ? `<span class="price-orig">${prices.originalPrice}</span>` : ''}
         ${prices.percent > 0 ? `<span class="price-save">-${prices.percent}%</span>` : ''}
       </div>
-      <button class="add-btn">${ctaText}</button>
+      <button data-cta class="add-btn">${ctaText}</button>
       <div class="trust-badges">
         <div class="trust-badge">${ICON_TRUCK} Shipping costs at checkout</div>
         <div class="trust-badge">${ICON_SHIELD} Legal warranty</div>
@@ -413,7 +413,7 @@ ${faqs.length > 0 ? `<section class="faq-section">
 <div class="cta-strip">
   <h2>Ready to upgrade?</h2>
   <p>Join 200,000+ customers who made the switch. Secure payment, legal warranty, return terms shown at checkout.</p>
-  <a href="javascript:void(0)">${ctaText}</a>
+  <a data-cta href="javascript:void(0)">${ctaText}</a>
 </div>
 
 <footer class="footer">

@@ -26,7 +26,7 @@ export function renderReviewsAiSummary(data: V3PageData, tokens: StyleTokens): s
         <span style="
           font-family:${tokens.fonts.heading};font-size:48px;
           color:${tokens.colors.text};display:block;font-weight:400
-        ">${rating.value}</span>
+        ">${escapeHtml(String(rating.value))}</span>
         <span style="color:${tokens.colors.accent};font-size:20px;letter-spacing:4px">★★★★★</span>
         <p style="color:${tokens.colors.textMuted};margin:8px 0 0">
           ${escapeHtml(t(lang, 'reviews.verifiedCount', { n: rating.count }))}

@@ -53,10 +53,15 @@ export interface V3PageData {
   // contenu généré par DeepSeek ET les libellés d'habillage (CTA, nav, FAQ
   // par défaut...). Fallback 'fr' si absent (cf resolveLanguage()).
   language?: string
+  /** Devise des prix (ISO 4217) ; absente sur les anciennes pages = euros. */
+  currency?: string
+  /** Lien d'achat du marchand (cf lib/pages/buy-link.ts). */
+  buy_url?: string
   product: {
     title: string
     description: string
     price?: string
+    original_price?: string
     rating?: { value: number; count: number }
     variants?: Array<{ name: string; image?: string; recommended?: boolean }>
     // Sprint 1 — catégorie produit utilisée pour les display-rules conditionnelles
@@ -64,6 +69,8 @@ export interface V3PageData {
   }
   images: string[]                       // ordre final, finalisé par user à l'étape Produit
   copy: {
+    /** Texte du bouton d'achat (défaut : libellé traduit). */
+    cta?: string
     brand?: string  // affiché en haut du hero + dans le manifesto
     hero?: { tagline: string; subtagline: string; social_proof_fallback?: string }
     why_we_love?: string

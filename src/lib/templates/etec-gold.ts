@@ -135,7 +135,7 @@ export function templateEtecGold(data: LandingPageData): string {
       <div style="width:100%;height:1px;background:${C.divider};margin-bottom:20px;"></div>
       <p style="font-size:14px;color:${C.muted};line-height:1.9;margin-bottom:24px;font-family:'Montserrat',sans-serif;font-style:italic;">"${r.text}"</p>
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:36px;height:36px;border-radius:2px;background:${C.accentLight};border:1px solid ${C.divider};color:${C.accent};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;">${r.name[0]}</div>
+        <div style="width:36px;height:36px;border-radius:2px;background:${C.accentLight};border:1px solid ${C.divider};color:${C.accent};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;">${r.name[0] ?? ''}</div>
         <div>
           <p style="font-size:13px;font-weight:600;color:${C.text};font-family:'Montserrat',sans-serif;letter-spacing:.03em;">${r.name}</p>
           <p style="font-size:11px;color:${C.muted};font-family:'Montserrat',sans-serif;">${r.date}</p>
@@ -222,8 +222,8 @@ export function templateEtecGold(data: LandingPageData): string {
 
       <!-- Prix -->
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;flex-wrap:wrap;padding:22px 24px;background:${C.accentLight};border:1px solid ${C.divider};">
-        ${data.price ? `<span style="font-size:42px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Montserrat',sans-serif;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-size:42px;font-weight:700;letter-spacing:-.02em;color:${C.text};font-family:'Playfair Display',Georgia,serif;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:20px;color:${C.muted};text-decoration:line-through;font-family:'Montserrat',sans-serif;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span style="border:1px solid ${C.accent};color:${C.accent};padding:5px 14px;font-size:12px;font-weight:600;font-family:'Montserrat',sans-serif;letter-spacing:.06em;">-${savePct}%</span>` : ''}
       </div>
 
@@ -237,7 +237,7 @@ export function templateEtecGold(data: LandingPageData): string {
 
       <!-- CTA principal — outline doré, background transparent avec hover ──
            Comportement hover simulé via onmouseover/onmouseout -->
-      <a href="javascript:void(0)" onclick="event.preventDefault()"
+      <a data-cta href="javascript:void(0)" onclick="event.preventDefault()"
         onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}';"
         onmouseout="this.style.background='transparent';this.style.color='${C.accent}';"
         style="display:block;text-align:center;background:transparent;color:${C.accent};padding:17px 32px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:12px;letter-spacing:.1em;text-transform:uppercase;font-family:'Montserrat',sans-serif;border:2px solid ${C.accent};transition:all .25s;"
@@ -403,7 +403,7 @@ ${renderRichSections(data, withNativeFaq(GOLD_THEME, data))}
   <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:40px;font-weight:600;color:${C.text};letter-spacing:-.01em;margin-bottom:18px;line-height:1.2;">${data.headline || 'L\'excellence mérite votre attention'}</h2>
   <p style="color:${C.muted};font-size:15px;margin-bottom:16px;max-width:480px;margin-left:auto;margin-right:auto;font-family:'Montserrat',sans-serif;line-height:1.85;">${data.subtitle || ''}</p>
   ${data.urgency ? `<p style="color:${C.accent};font-size:13px;font-weight:600;margin-bottom:40px;font-family:'Montserrat',sans-serif;letter-spacing:.04em;">${data.urgency}</p>` : '<div style="margin-bottom:40px;"></div>'}
-  <a href="javascript:void(0)" onclick="event.preventDefault()"
+  <a data-cta href="javascript:void(0)" onclick="event.preventDefault()"
     onmouseover="this.style.background='${C.accent}';this.style.color='${C.bg}';"
     onmouseout="this.style.background='transparent';this.style.color='${C.accent}';"
     style="display:inline-block;background:transparent;color:${C.accent};padding:18px 56px;border-radius:100px;font-size:13px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif;letter-spacing:.1em;text-transform:uppercase;border:2px solid ${C.accent};transition:all .25s;"

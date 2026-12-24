@@ -63,7 +63,7 @@ export function sanitizeTitleFallback(rawTitle: string | null | undefined): stri
   s = s
     .replace(/\s+/g, ' ')
     .replace(/[,;]\s*[,;]+/g, ',')
-    .replace(/^\W+|\W+$/g, '')
+    .replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N})]+$/gu, '')
     .trim()
 
   // Si tout est en CAPS (ALL CAPS = typique AliExpress) → Title Case
@@ -128,8 +128,10 @@ RÈGLE ABSOLUE : tu ne CHANGES PAS la nature du produit. Si l'input parle d'un s
 
 IMPORTANT : "name" et "category" doivent être rédigés en ${langName}. Si le titre brut est dans une autre langue, tu traduis vers ${langName}. "product_type" est TOUJOURS en anglais (c'est un enum technique).
 
+4. "source_language" : le code ISO 639-1 de la langue principale du titre brut (ex: "en", "fr", "zh").
+
 Tu réponds UNIQUEMENT avec ce JSON (sans markdown, sans commentaire) :
-{ "name": "string", "category": "string", "product_type": "string" }`
+{ "name": "string", "category": "string", "product_type": "string", "source_language": "string" }`
 
   const userPrompt = `Titre brut à nettoyer :
 """
@@ -177,6 +179,7 @@ Reformule en nom commercial propre + catégorie générique.`
       name?: unknown
       category?: unknown
       product_type?: unknown
+      source_language?: unknown
     }
     const name = typeof parsed.name === 'string' ? parsed.name.trim() : ''
     const category = typeof parsed.category === 'string' ? parsed.category.trim() : ''
@@ -193,7 +196,14 @@ Reformule en nom commercial propre + catégorie générique.`
 
     // Garde-fou anti-dérive : si le LLM a sorti un nom complètement déconnecté
     // du titre (aucun mot-clé en commun ≥ 4 chars), on préfère le fallback.
-    if (!name || name.length < 2 || !hasMinimalOverlap(rawTitle, name)) {
+    // Un nom traduit n'a par nature aucun mot commun avec le titre : la
+    // comparaison ne vaut que dans une même langue.
+    const sourceLang = typeof parsed.source_language === 'string'
+      ? parsed.source_language.trim().toLowerCase().slice(0, 2)
+      : ''
+    const translated = (sourceLang !== '' && sourceLang !== language.slice(0, 2).toLowerCase())
+      || isMostlyLatin(rawTitle) !== isMostlyLatin(name)
+    if (!name || name.length < 2 || (!translated && !hasMinimalOverlap(rawTitle, name))) {
       return { name: sanitizeTitleFallback(rawTitle), category, product_type }
     }
 
@@ -206,12 +216,19 @@ Reformule en nom commercial propre + catégorie générique.`
   }
 }
 
+function isMostlyLatin(s: string): boolean {
+  const letters = s.match(/\p{L}/gu) ?? []
+  return letters.filter(c => /\p{Script=Latin}/u.test(c)).length * 2 >= letters.length
+}
+
 // Vérifie qu'au moins un mot significatif (≥ 4 chars, hors stop words triviaux)
 // du titre brut se retrouve dans le nom propre. Évite la dérive sémantique
 // (LLM qui sort "Sérum visage" depuis un titre "Blender mixeur 1500W").
 // Désactive le check si le titre est trop court (< 8 chars) car overlap impossible.
 function hasMinimalOverlap(rawTitle: string, cleanName: string): boolean {
   if (rawTitle.length < 8) return true
+  // Mots comparables en écriture latine seulement (ni arabe, ni chinois).
+  if (!isMostlyLatin(rawTitle)) return true
 
   const normalize = (s: string) =>
     s

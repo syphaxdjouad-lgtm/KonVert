@@ -1,6 +1,8 @@
 import type { V3PageData, V3SectionKey } from '@/types/v3'
 import type { StyleId, StyleTokens } from '@/lib/styles/types'
-import { escapeHtml } from '@/lib/utils/html'
+import { decodeHtmlEntities, escapeAttr, escapeHtml } from '@/lib/utils/html'
+import { toAmount } from '@/lib/utils/price'
+import { normalizeCurrency } from '@/lib/price/currency'
 import { STYLE_IDS } from '@/lib/styles'
 import { t, isRtl } from '@/lib/i18n/ui-labels'
 import { resolveLanguage } from '@/lib/i18n/languages'
@@ -68,16 +70,29 @@ const SECTION_RENDERERS: Record<V3SectionKey, SectionRendererFn> = {
   'brand_manifesto':       renderBrandManifesto,
 }
 
+// Texts are stored escaped, and every renderer escapes what it prints: decode
+// first, otherwise the page shows « l&#39;eau ».
+function decodeTexts<T>(value: T): T {
+  if (typeof value === 'string') return decodeHtmlEntities(value) as T
+  if (Array.isArray(value)) return value.map(decodeTexts) as T
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decodeTexts(v)])) as T
+  }
+  return value
+}
+
 export function renderPageV3(
   styleId: StyleId,
-  data: V3PageData,
-  sectionOrder?: readonly V3SectionKey[],
+  stored: V3PageData,
+  // An { id, key } entry lets the editor tell two copies of a section apart.
+  sectionOrder?: readonly (V3SectionKey | { id: string; key: V3SectionKey })[],
 ): string {
   if (!STYLE_IDS.includes(styleId)) {
     throw new Error(`Unknown styleId: ${styleId}`)
   }
   const tokens = STYLE_TOKENS[styleId]
-  const order = sectionOrder ?? DEFAULT_SECTION_ORDER_V3
+  const data: V3PageData = { ...stored, product: decodeTexts(stored.product), copy: decodeTexts(stored.copy) }
+  const order = (sectionOrder ?? DEFAULT_SECTION_ORDER_V3).map(s => (typeof s === 'string' ? { id: s, key: s } : s))
   const lang = resolveLanguage(data.language)
 
   // (key, html) conservés ensemble avant le .filter(Boolean) sur le html —
@@ -90,16 +105,16 @@ export function renderPageV3(
   // script d'édition est injecté séparément, côté client uniquement, dans
   // PreviewIframe.tsx).
   const sectionsWithKeys = order
-    .filter(key => shouldRenderSection(key, data))
-    .map(key => ({ key, html: SECTION_RENDERERS[key](data, tokens) }))
+    .filter(({ key }) => shouldRenderSection(key, data))
+    .map(({ id, key }) => ({ id, html: SECTION_RENDERERS[key](data, tokens) }))
     .filter(({ html }) => html.trim().length > 0)
 
   // T3 Sprint 4 — injecter id="main-content" sur la première section afin
   // que le skip link du nav ("Aller au contenu") y pointe correctement.
   const sections = sectionsWithKeys
-    .map(({ key, html }, idx) => {
+    .map(({ id, html }, idx) => {
       const idAttr = idx === 0 ? ' id="main-content"' : ''
-      return html.replace('<section', `<section${idAttr} data-section-id="${key}"`)
+      return html.replace('<section', () => `<section${idAttr} data-section-id="${escapeAttr(id)}"`)
     })
     .join('\n')
 
@@ -107,10 +122,10 @@ export function renderPageV3(
   // Avant ce fix, le sticky n'apparaissait que si priceAmount > 0. AliExpress retourne
   // souvent un prix null/vide → sticky CTA absent sur ~30% des pages V3.
   // Fix : fallback prix à 0 → on affiche quand même la barre avec "Voir l'offre".
-  const priceAmount = data.product.price
-    ? parseFloat(data.product.price.replace(/[^0-9.]/g, ''))
-    : 0
-  const hasPriceData = Number.isFinite(priceAmount) && priceAmount > 0
+  const currency = normalizeCurrency(data.currency) ?? 'EUR'
+  const priceAmount = toAmount(data.product.price, currency) ?? 0
+  const originalAmount = toAmount(data.product.original_price, currency) ?? 0
+  const hasPriceData = priceAmount > 0
   // Sprint 4 T4 — mapper stock_signal vers le sticky CTA mobile.
   // data.copy.stock_signal est le signal sanitisé (sans chiffre, gate anti-count
   // appliqué dans route.ts). Le composant gère low/critical avec les couleurs
@@ -118,19 +133,20 @@ export function renderPageV3(
   const stockSignalForSticky = data.copy.stock_signal
     ? {
         type:  data.copy.stock_signal.tone,  // 'low' | 'critical'
-        label: data.copy.stock_signal.label, // toujours sans chiffre
+        label: escapeHtml(data.copy.stock_signal.label), // toujours sans chiffre
       } as const
     : undefined
 
   const stickyHtml = renderStickyAddToCartMobile({
-    productName:  data.product.title,
-    productImage: data.images[0] ?? '',
+    productName:  escapeHtml(data.product.title),
+    productImage: escapeAttr(data.images[0] ?? ''),
     price: {
       amount:   hasPriceData ? priceAmount : 0,
-      currency: 'EUR',
+      currency,
+      compareAt: hasPriceData && originalAmount > priceAmount ? originalAmount : undefined,
     },
     // Si pas de prix valide : libellé "Voir l'offre" + prix masqué (évite "0,00 €")
-    ctaLabel:    hasPriceData ? t(lang, 'cta.addToCart') : t(lang, 'cta.viewOffer'),
+    ctaLabel:    escapeHtml(data.copy.cta || (hasPriceData ? t(lang, 'cta.addToCart') : t(lang, 'cta.viewOffer'))),
     showPrice:   hasPriceData,
     ctaColor:    tokens.colors.accent,
     fontFamily:  tokens.fonts.body,

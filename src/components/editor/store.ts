@@ -4,6 +4,9 @@ import type { EditorState, SectionInstance, VisualSettings, GlobalStyles, PanelM
 import type { LandingPageData } from '@/types'
 import { DEFAULT_ORDER } from '@/lib/templates/sections'
 import type { SectionKey } from '@/lib/templates/sections'
+import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
+import { isFrozenPage } from '@/lib/pages/render-stored-page'
+import { fillEditedShapes } from './editors/shapes'
 
 // Edit form state for SubPanelEdit (C1 minimal)
 export interface EditFormState {
@@ -12,6 +15,11 @@ export interface EditFormState {
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
+
+export type SaveJson = (jsonForDb: object) => Promise<void>
+
+/** Panneau « Produit » : clé réservée dans sectionData et editingSectionId. */
+export const PRODUCT_PANEL_ID = '_product'
 
 export type SectionData = Record<string, Record<string, unknown>>
 
@@ -32,7 +40,13 @@ interface EditorActions {
   updateSectionField: (sectionId: string, fieldPath: string, value: unknown) => void
   updateVisualSetting: (sectionId: string, patch: Partial<VisualSettings[string]>) => void
   setSaveStatus: (status: SaveStatus) => void
-  scheduleAutoSave: (pageId: string, onSave: (jsonForDb: object) => Promise<void>) => void
+  scheduleAutoSave: (pageId: string, onSave: SaveJson) => void
+  /** Enregistre tout de suite l'état courant. false = échec (statut « error »). */
+  saveNow: (onSave: SaveJson) => Promise<boolean>
+  /** Rejoue le dernier enregistrement échoué, avec l'état courant. */
+  retrySave: () => Promise<boolean>
+  /** Envoie sans attendre l'auto-save en attente (page quittée, onglet masqué). */
+  flushAutoSave: () => void
   getRenderOverrides: () => { sectionOrder: SectionInstance[]; visualSettings: VisualSettings }
 }
 
@@ -45,9 +59,9 @@ interface EditorStore {
   selectedSectionId: string | null
   panelMode: PanelMode
   device: Device
-  // V3 — html rendu serveur (renderPageV3) pour bypass renderTemplate côté
-  // client. Set par EditorRoot via staticHtml prop quand engine V3 a généré
-  // la page (le client ne peut pas re-render les 13 sections V3, c'est serveur).
+  /** Page au contenu gardé tel quel dans son HTML (cf isFrozenPage). */
+  frozen: boolean
+  // HTML stocké, servi à l'identique pour ces pages. Set par EditorRoot.
   staticHtml: string
   setStaticHtml: (html: string) => void
   // v2 panel state
@@ -59,6 +73,9 @@ interface EditorStore {
   sectionData: SectionData
   saveStatus: SaveStatus
   lastSavedAt: Date | null
+  /** Des modifications ne sont pas encore enregistrées. */
+  dirty: boolean
+  openProductPanel: () => void
   hydrate: EditorActions['hydrate']
   moveSection: EditorActions['moveSection']
   toggleVisible: EditorActions['toggleVisible']
@@ -75,12 +92,34 @@ interface EditorStore {
   updateVisualSetting: EditorActions['updateVisualSetting']
   setSaveStatus: EditorActions['setSaveStatus']
   scheduleAutoSave: EditorActions['scheduleAutoSave']
+  saveNow: EditorActions['saveNow']
+  retrySave: EditorActions['retrySave']
+  flushAutoSave: EditorActions['flushAutoSave']
   getRenderOverrides: EditorActions['getRenderOverrides']
 }
 
-// Timer ref pour debounce auto-save. Hors store pour éviter de re-render.
-// Reset par chaque scheduleAutoSave (debounce).
-let autoSaveTimerRef: ReturnType<typeof setTimeout> | null = null
+// ─── Enregistrement ─────────────────────────────────────────────────────────
+// Une session = une page ouverte (créée par hydrate). Chaque enregistrement
+// fige à la programmation les données ET la destination (closure onSave) :
+// lire l'état au déclenchement écrivait la page B dans la ligne de la page A.
+const AUTOSAVE_DELAY_MS = 3000
+const RETRY_DELAY_MS = 2000
+
+type SaveSession = { seq: number }
+type EditorSnapshot = Parameters<typeof buildJsonForDb>[0]
+type SaveJob = { session: SaveSession; snapshot: EditorSnapshot; onSave: SaveJson }
+
+let session: SaveSession = { seq: 0 }
+let pending: { timer: ReturnType<typeof setTimeout>; job: SaveJob } | null = null
+let lastOnSave: SaveJson | null = null
+
+function takePending(): SaveJob | null {
+  if (!pending) return null
+  clearTimeout(pending.timer)
+  const { job } = pending
+  pending = null
+  return job
+}
 
 const emptyLanding: LandingPageData = {
   headline: '', subtitle: '', benefits: [], faq: [],
@@ -98,6 +137,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   selectedSectionId: null,
   panelMode: 'sections',
   device: 'desktop',
+  frozen: false,
   staticHtml: '',
   setStaticHtml: (html: string) => set({ staticHtml: html }),
   // v2 panel state
@@ -109,13 +149,20 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   sectionData: {},
   saveStatus: 'idle',
   lastSavedAt: null,
+  dirty: false,
 
-  hydrate: (state) => set({
+  hydrate: (state) => {
+    // Page précédente quittée avec une modification en attente : l'enregistrer.
+    get().flushAutoSave()
+    session = { seq: 0 }
+    lastOnSave = null
+    set({
     templateId: state.templateId,
     landingData: state.landingData,
     sectionOrder: state.sectionOrder,
     visualSettings: state.visualSettings,
     globalStyles: state.globalStyles,
+    frozen: state.frozen ?? false,
     selectedSectionId: null,
     panelOpen: false,
     subPanelEditOpen: false,
@@ -124,7 +171,9 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     sectionData: {},
     saveStatus: 'idle',
     lastSavedAt: null,
-  }),
+    dirty: false,
+    })
+  },
 
   moveSection: (fromIndex, toIndex) => set(state => {
     const order = [...state.sectionOrder]
@@ -182,6 +231,7 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   // "sélectionnée" — évite d'avoir à appeler les 2 actions à chaque call site
   // (canvas iframe click, liste, kebab "Modifier"...).
   openSubPanelEdit: (sectionId) => set({ selectedSectionId: sectionId, subPanelEditOpen: true, editingSectionId: sectionId }),
+  openProductPanel: () => set({ selectedSectionId: null, subPanelEditOpen: true, editingSectionId: PRODUCT_PANEL_ID }),
 
   // ─── C2 ────────────────────────────────────────────────────────────────────
   updateSectionField: (sectionId, fieldPath, value) => set(state => ({
@@ -207,26 +257,28 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   setSaveStatus: (status) => set({ saveStatus: status }),
 
   scheduleAutoSave: (_pageId, onSave) => {
-    if (autoSaveTimerRef) clearTimeout(autoSaveTimerRef)
-    autoSaveTimerRef = setTimeout(async () => {
-      set({ saveStatus: 'saving' })
-      const state = get()
-      const jsonForDb = buildJsonForDb(state)
-      try {
-        await onSave(jsonForDb)
-        set({ saveStatus: 'saved', lastSavedAt: new Date() })
-      } catch {
-        // Retry 1x après 2s (T10 affinera)
-        setTimeout(async () => {
-          try {
-            await onSave(jsonForDb)
-            set({ saveStatus: 'saved', lastSavedAt: new Date() })
-          } catch {
-            set({ saveStatus: 'error' })
-          }
-        }, 2000)
-      }
-    }, 3000)
+    takePending()
+    lastOnSave = onSave
+    set({ dirty: true })
+    const job: SaveJob = { session, snapshot: get(), onSave }
+    const timer = setTimeout(() => {
+      pending = null
+      void runSave(job, true)
+    }, AUTOSAVE_DELAY_MS)
+    pending = { timer, job }
+  },
+
+  saveNow: (onSave) => {
+    takePending()
+    lastOnSave = onSave
+    return runSave({ session, snapshot: get(), onSave }, false)
+  },
+
+  retrySave: async () => (lastOnSave ? get().saveNow(lastOnSave) : false),
+
+  flushAutoSave: () => {
+    const job = takePending()
+    if (job) void runSave(job, true)
   },
 
   getRenderOverrides: () => {
@@ -237,6 +289,37 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     }
   },
 }))
+
+async function runSave(job: SaveJob, retry: boolean): Promise<boolean> {
+  const mine = ++job.session.seq
+  // Statut affiché seulement s'il concerne encore la page ouverte et le
+  // dernier enregistrement lancé.
+  const current = () => job.session === session && mine === job.session.seq
+  const show = (patch: Partial<EditorStore>) => { if (current()) useEditorStore.setState(patch) }
+
+  const attempt = async () => {
+    await job.onSave(buildJsonForDb(job.snapshot))
+    show({ saveStatus: 'saved', lastSavedAt: new Date(), dirty: pending !== null })
+  }
+
+  show({ saveStatus: 'saving' })
+  try {
+    await attempt()
+    return true
+  } catch {
+    if (retry) {
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS))
+      // Un enregistrement plus récent a pris le relais : ne pas l'écraser.
+      if (mine !== job.session.seq) return false
+      try {
+        await attempt()
+        return true
+      } catch { /* échec affiché ci-dessous */ }
+    }
+    show({ saveStatus: 'error', dirty: true })
+    return false
+  }
+}
 
 // ─── buildJsonForDb ─────────────────────────────────────────────────────────
 // Assemble landingData + sectionData (mergé via path resolver) + _editor_state
@@ -249,15 +332,22 @@ export function buildJsonForDb(state: {
   visualSettings: VisualSettings
   globalStyles: GlobalStyles
   templateId: string
+  frozen?: boolean
 }): object {
   // Merge sectionData dans landingData via nested paths (ex: "features.0.title")
-  const merged: Record<string, unknown> = { ...state.landingData }
+  // Copie profonde : sans elle, les chemins imbriqués modifiaient landingData.
+  const merged = structuredClone(state.landingData) as unknown as Record<string, unknown>
+  const edited: string[] = []
   for (const sectionId of Object.keys(state.sectionData)) {
     const fields = state.sectionData[sectionId]
     for (const path of Object.keys(fields)) {
       setNestedValue(merged, path, fields[path])
+      edited.push(path)
     }
   }
+  // Données d'origine telles quelles : pas de gabarit ni d'ordre inventés.
+  if (state.frozen) return merged
+  fillEditedShapes(merged, edited)
   return {
     ...merged,
     _template_slug: state.templateId,
@@ -282,7 +372,8 @@ export function setNestedValue(obj: Record<string, unknown>, path: string, value
     const curObj = cur as Record<string, unknown>
     const idxKey = /^\d+$/.test(key) ? Number(key) : key
     const existing = Array.isArray(cur) ? cur[idxKey as number] : curObj[key]
-    if (existing === undefined || existing === null) {
+    // Valeur simple là où un objet est attendu (ex. final_pitch) : remplacée.
+    if (typeof existing !== 'object' || existing === null) {
       const created = nextIsIndex ? [] : {}
       if (Array.isArray(cur)) (cur as unknown[])[idxKey as number] = created
       else curObj[key] = created
@@ -363,13 +454,28 @@ export function hasDataForSection(data: LandingPageData, key: SectionKey): boole
   }
 }
 
-export function hydrateFromPage(jsonContent: PageJsonContent): EditorState {
+export function hydrateFromPage(jsonContent: PageJsonContent, storedHtml?: string | null): EditorState {
   const templateId = jsonContent._template_slug || 'etec-blue'
   const editorState = jsonContent._editor_state
   // _solo_accent (top-level, durable) sert de fallback tant que
   // _editor_state.globalStyles.accent n'a pas encore été écrit par un save
   // passé par buildJsonForDb — une fois présent, ce dernier prend priorité.
   const soloAccentFallback = jsonContent._solo_accent ? { accent: jsonContent._solo_accent } : {}
+
+  if (isFrozenPage({ html_content: storedHtml ?? null, json_content: jsonContent })) {
+    return { templateId, landingData: jsonContent, sectionOrder: [], visualSettings: {}, globalStyles: {}, frozen: true }
+  }
+
+  // Page V3 : ses propres sections.
+  if (isV3Style(templateId)) {
+    return {
+      templateId,
+      landingData: jsonContent,
+      sectionOrder: (v3Sections(jsonContent, storedHtml) ?? []) as SectionInstance[],
+      visualSettings: {},
+      globalStyles: {},
+    }
+  }
 
   // Page recente : preserve l'etat complet
   if (editorState?.sectionOrder) {

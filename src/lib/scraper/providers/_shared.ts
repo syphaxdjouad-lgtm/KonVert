@@ -2,6 +2,8 @@ import { extractSocialLinks } from '../social-links'
 import type { ScrapedProduct } from '@/types'
 import { isJunkText } from '../junk'
 import { extractGalleryImages } from '../gallery'
+import { CURRENCY_MARK, normalizeCurrency, readCurrency } from '@/lib/price/currency'
+import { isPartialPrice, parseMachinePrice, parsePrice } from '@/lib/price/parse-price'
 
 // ─── Détection titres génériques (page bloquée / hallucination LLM) ─────────
 // Un titre = nom du domaine signifie qu'on a hit une page splash anti-bot.
@@ -29,6 +31,32 @@ export function isGenericDomainTitle(title: string): boolean {
   return false
 }
 
+// ─── Premier prix d'un texte libre ──────────────────────────────────────────
+// Nombre complet avec ses séparateurs de milliers (« 1 299,00 », « 1.299,00 »,
+// « 1,299.00 »), collé à une devise, avant ou après. Le premier trouvé gagne,
+// sauf mensualité ou lot (« 3 x 29,90 € »).
+const D = '[\\d\\u0660-\\u0669\\u06f0-\\u06f9]'
+const NUMBER = new RegExp(
+  `${D}{1,2}(?:,${D}{2})+,${D}{3}(?!${D})|${D}{1,3}(?:[ \\u00a0\\u202f.,'’\\u066c]${D}{3})+(?:[.,\\u066b]${D}{1,3})?(?!${D})|${D}+(?:[.,\\u066b]${D}{1,3})?(?!${D})`, 'g')
+const MARK_AFTER = new RegExp(`^\\s*(?:${CURRENCY_MARK})`)
+// Une devise déjà collée au montant précédent (« 29,90 € 5 ans ») est la sienne.
+const MARK_BEFORE = new RegExp(`(?<!${D}\\s*)(?:${CURRENCY_MARK})\\s*$`)
+
+type TextPrice = { price: string | null } & Pick<ScrapedProduct, 'currency' | 'currency_uncertain'>
+
+function findPriceInText(text: string): TextPrice {
+  for (const m of text.matchAll(NUMBER)) {
+    const before = text.slice(Math.max(0, m.index - 24), m.index)
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 24)
+    const mark = MARK_BEFORE.exec(before)?.[0] ?? null
+    const next = MARK_AFTER.exec(after)?.[0] ?? null
+    if ((mark === null && next === null) || isPartialPrice(before, after)) continue
+    const { code, certain } = readCurrency(mark !== null ? `${mark}${m[0]}` : `${m[0]}${next}`)
+    return { price: parsePrice(m[0], code), ...(code ? { currency: code } : {}), ...(certain ? {} : { currency_uncertain: true }) }
+  }
+  return { price: null }
+}
+
 // ─── Parser markdown : 1er h1 + recherche de prix ───────────────────────────
 
 export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'source_url'> | null {
@@ -36,8 +64,7 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
   const title = h1Match?.[1]?.trim().replace(/[*_`]/g, '') || ''
   if (!title) return null
 
-  const priceMatch = md.match(/(?:€|EUR|\$|USD|£|GBP)\s*(\d+[.,]?\d*)/) || md.match(/(\d+[.,]?\d*)\s*(?:€|EUR|\$|USD|£|GBP)/)
-  const price = priceMatch?.[1]?.replace(',', '.') ?? null
+  const found = findPriceInText(md)
 
   const paragraphs = md.split('\n\n').filter(p => {
     const t = p.trim()
@@ -58,7 +85,7 @@ export function parseProductFromMarkdown(md: string): Omit<ScrapedProduct, 'sour
     title:          title.slice(0, 200),
     description,
     images:         images.slice(0, 8),
-    price,
+    ...found,
     original_price: null,
     variants:       [],
     rating:         null,
@@ -105,7 +132,8 @@ function parseProductFromHtmlCore(html: string, baseUrl?: string): Omit<ScrapedP
   if (!title) return null
 
   const description = getMeta('og:description') || getMeta('description')
-  const price = getMeta('product:price:amount') || getMeta('og:price:amount') || null
+  const currency = normalizeCurrency(getMeta('product:price:currency') || getMeta('og:price:currency'))
+  const price = parseMachinePrice(getMeta('product:price:amount') || getMeta('og:price:amount') || null, currency)
 
   return {
     title:          title.slice(0, 200),
@@ -113,6 +141,7 @@ function parseProductFromHtmlCore(html: string, baseUrl?: string): Omit<ScrapedP
     images:         extractGalleryImages(html, { baseUrl }),
     price,
     original_price: null,
+    ...(currency ? { currency } : {}),
     variants:       [],
     rating:         null,
     reviews_count:  null,
@@ -158,24 +187,11 @@ function extractJsonLdProduct(html: string, pageUrl?: string): Omit<ScrapedProdu
       if (Array.isArray(imagesRaw)) imagesRaw.forEach(collectImage)
       else collectImage(imagesRaw)
 
+      // `highPrice` = variante la plus chère, jamais un ancien prix : une gamme
+      // de 20 à 80 € s'affichait « 20 €, 80 € barré, -75 % ».
       const offers = product.offers
-      let price: string | null = null
-      let originalPrice: string | null = null
-      const extractPrice = (o: unknown): string | null => {
-        if (!o || typeof o !== 'object') return null
-        const obj = o as Record<string, unknown>
-        const p = obj.price ?? obj.lowPrice
-        return p != null ? String(p) : null
-      }
-      if (Array.isArray(offers)) {
-        price = extractPrice(pickOffer(offers, pageUrl))
-      } else if (offers) {
-        price = extractPrice(offers)
-        const obj = offers as Record<string, unknown>
-        if (obj.highPrice && obj.highPrice !== obj.price) {
-          originalPrice = String(obj.highPrice)
-        }
-      }
+      const offer = (Array.isArray(offers) ? pickOffer(offers, pageUrl) : offers) as Record<string, unknown> | null | undefined
+      const offered = readOffer(offer)
 
       const aggregateRating = product.aggregateRating as Record<string, unknown> | undefined
       const rating = aggregateRating?.ratingValue ? Number(aggregateRating.ratingValue) : null
@@ -189,8 +205,8 @@ function extractJsonLdProduct(html: string, pageUrl?: string): Omit<ScrapedProdu
         title:          title.slice(0, 200),
         description:    description.slice(0, 1000),
         images:         images.slice(0, 8),
-        price,
-        original_price: originalPrice,
+        ...offered,
+        original_price: null,
         variants:       [],
         rating:         Number.isFinite(rating) ? rating : null,
         reviews_count:  Number.isFinite(reviewsCount) ? reviewsCount : null,
@@ -201,6 +217,21 @@ function extractJsonLdProduct(html: string, pageUrl?: string): Omit<ScrapedProdu
   }
 
   return null
+}
+
+function readOffer(offer: Record<string, unknown> | null | undefined): TextPrice {
+  if (!offer || typeof offer !== 'object') return { price: null }
+  const specs = [offer.priceSpecification].flat()
+  const spec = specs.find((s): s is Record<string, unknown> => !!s && typeof s === 'object')
+  const raw = offer.price ?? offer.lowPrice ?? spec?.price
+  const given = normalizeCurrency(offer.priceCurrency ?? spec?.priceCurrency)
+  const read = readCurrency(raw)
+  const currency = given ?? read.code
+  return {
+    price: parseMachinePrice(raw, currency),
+    ...(currency ? { currency } : {}),
+    ...(!given && read.found && !read.certain ? { currency_uncertain: true } : {}),
+  }
 }
 
 // Une offre par variante (Shopify, WooCommerce) : offers[0] n'est pas

@@ -120,8 +120,8 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
       <p style="font-size:15px;color:#7A7067;line-height:1.7;margin-bottom:28px;">${data.subtitle}</p>
 
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #E8E0D8;">
-        ${data.price ? `<span style="font-family:'Lora',serif;font-size:36px;font-weight:600;color:#2C2420;">${formatPrice(data.price, data.language)}</span>` : ''}
-        ${data.original_price ? `<span style="font-size:18px;color:#A09688;text-decoration:line-through;">${formatPrice(data.original_price, data.language)}</span>` : ''}
+        ${data.price ? `<span style="font-family:'Lora',serif;font-size:36px;font-weight:600;color:#2C2420;">${formatPrice(data.price, data.language, data.currency)}</span>` : ''}
+        ${data.original_price ? `<span style="font-size:18px;color:#A09688;text-decoration:line-through;">${formatPrice(data.original_price, data.language, data.currency)}</span>` : ''}
       </div>
 
       <ul style="list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;">
@@ -133,7 +133,7 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
       </ul>
 
       <div style="display:flex;gap:12px;">
-        <button class="hs-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
+        <button data-cta class="hs-btn" style="flex:1;text-align:center;">${data.cta || trans(lang, 'cta.addToCart')}</button>
         <button class="hs-btn-outline" style="flex:1;text-align:center;">Voir en 3D</button>
       </div>
 
@@ -214,7 +214,7 @@ body{font-family:'DM Sans',sans-serif;background:#FAF7F2;color:#2C2420;}
         <div style="color:#8B6914;font-size:13px;letter-spacing:2px;margin-bottom:14px;">★★★★★</div>
         <p style="font-size:14px;color:#555;line-height:1.75;margin-bottom:20px;">"${r.text}"</p>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:36px;height:36px;border-radius:50%;background:#2C2420;color:#D4C5A9;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0]}</div>
+          <div style="width:36px;height:36px;border-radius:50%;background:#2C2420;color:#D4C5A9;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${r.name[0] ?? ''}</div>
           <div>
             <p style="font-size:13px;font-weight:600;color:#2C2420;">${r.name}</p>
             <p style="font-size:11px;color:#A09688;">Il y a ${r.date}</p>
@@ -242,8 +242,8 @@ ${renderRichSections(data, withNativeFaq(HOMESTYLE_THEME, data))}
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <h2 style="font-family:'Lora',serif;font-size:38px;font-weight:600;color:#FAF7F2;letter-spacing:-0.02em;margin-bottom:16px;">${data.headline}</h2>
     <p style="font-size:15px;color:rgba(250,247,242,0.5);margin-bottom:36px;line-height:1.7;">${data.subtitle}</p>
-    ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language)}</p>` : ''}
-    <button style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
+    ${data.price ? `<p style="font-family:'Lora',serif;font-size:48px;font-weight:600;color:#D4C5A9;margin-bottom:36px;">${formatPrice(data.price, data.language, data.currency)}</p>` : ''}
+    <button data-cta style="background:#8B6914;color:#fff;border:none;border-radius:6px;padding:18px 52px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;">${data.cta || trans(lang, 'cta.orderNow')}</button>
     <p style="font-size:12px;color:rgba(250,247,242,0.3);margin-top:20px;">${[trans(lang, 'trust.freeShippingOffered'), trans(lang, 'trust.warrantyYears'), trans(lang, 'trust.returnsAccepted')].join(' · ')}</p>
   </div>
 </section>

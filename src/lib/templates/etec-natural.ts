@@ -1035,8 +1035,8 @@ export function templateEtecNatural(data: LandingPageData): string {
       ${(price || benefits.length > 0) ? `
       ${price ? `
       <div class="nat-price-row">
-        <span class="nat-price">${formatPrice(price, data.language)}</span>
-        ${origPrice ? `<span class="nat-price-orig">${formatPrice(origPrice, data.language)}</span>` : ''}
+        <span class="nat-price">${formatPrice(price, data.language, data.currency)}</span>
+        ${origPrice ? `<span class="nat-price-orig">${formatPrice(origPrice, data.language, data.currency)}</span>` : ''}
         ${savePct > 0 ? `<span class="nat-save-badge">-${savePct}%</span>` : ''}
       </div>` : ''}
 
@@ -1050,7 +1050,7 @@ export function templateEtecNatural(data: LandingPageData): string {
       </ul>` : ''}
       ` : ''}
 
-      <a href="#final-cta" class="nat-cta-primary">
+      <a data-cta href="#final-cta" class="nat-cta-primary">
         ${ctaText} ${ICO.arrow_r}
       </a>
       <a href="#story" class="nat-cta-secondary">
@@ -1229,8 +1229,8 @@ export function templateEtecNatural(data: LandingPageData): string {
     <p class="nat-section-eyebrow">${trans(lang, 'natural.final_eyebrow')}</p>
     <h2 class="nat-final-h2" id="nat-final-h2">${data.headline}</h2>
     <p class="nat-final-sub">${data.subtitle}</p>
-    ${price ? `<p class="nat-final-price">${formatPrice(price, data.language)}</p>` : ''}
-    <a href="javascript:void(0)" onclick="event.preventDefault()" class="nat-btn-outlined">
+    ${price ? `<p class="nat-final-price">${formatPrice(price, data.language, data.currency)}</p>` : ''}
+    <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" class="nat-btn-outlined">
       ${trans(lang, 'natural.final_cta')} ${ICO.arrow_r}
     </a>
     <p class="nat-final-note">${trans(lang, 'natural.final_sub')}</p>

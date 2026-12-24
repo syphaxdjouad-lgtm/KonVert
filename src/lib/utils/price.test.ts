@@ -5,8 +5,8 @@ import {
 
 describe('resolveDisplayPrices — langue et prix manquant', () => {
   it("écrit l'euro à la manière de la langue, jamais de $", () => {
-    expect(plain(resolveDisplayPrices('20.9', undefined, undefined, 'en').price)).toBe('€20.90')
-    expect(plain(resolveDisplayPrices('20.9', undefined, undefined, 'ar').price)).toBe('20,90 €')
+    expect(plain(resolveDisplayPrices('20.9', undefined, 'en').price)).toBe('€20.90')
+    expect(plain(resolveDisplayPrices('20.9', undefined, 'ar').price)).toBe('20,90 €')
   })
   it('priceHtml : repère « Prix à compléter » si prix inconnu', () => {
     expect(priceHtml(resolveDisplayPrices(undefined, undefined))).toContain(PRICE_MISSING_LABEL)
@@ -44,26 +44,19 @@ describe('computeSavings', () => {
 })
 
 describe('resolveDisplayPrices', () => {
-  it('prix inconnu : vide, jamais de valeur par défaut, pas de remise', () => {
-    const r = resolveDisplayPrices(undefined, undefined, '149')
-    expect(r.price).toBe('')
-    expect(r.percent).toBe(0)
-    expect(plain(r.originalPrice)).toBe('149,00 €')
-    expect(r.originalIsDefault).toBe(true)
+  it('prix inconnu : vide, pas de remise', () => {
+    expect(resolveDisplayPrices(undefined, '149')).toMatchObject({ price: '', percent: 0 })
   })
-  it('prix barré par défaut inférieur ou égal au prix réel : masqué', () => {
-    expect(resolveDisplayPrices('199', undefined, '149').originalPrice).toBe('')
-    expect(resolveDisplayPrices('149', undefined, '149').originalPrice).toBe('')
+  it('sans prix barré donné : aucun prix barré, aucune remise', () => {
+    expect(resolveDisplayPrices('20.9', undefined)).toMatchObject({ originalPrice: '', percent: 0 })
+  })
+  it('prix barré inférieur ou égal au prix réel : masqué', () => {
+    expect(resolveDisplayPrices('199', '149').originalPrice).toBe('')
+    expect(resolveDisplayPrices('149', '149').originalPrice).toBe('')
   })
   it('remise calculée sur les deux prix affichés', () => {
-    const r = resolveDisplayPrices('20.9', undefined, '149')
-    expect(plain(r.price)).toBe('20,90 €')
-    expect(r.percent).toBe(86)
-  })
-  it('le prix barré réel prime sur le défaut', () => {
-    const r = resolveDisplayPrices('20.9', '29.9', '149')
+    const r = resolveDisplayPrices('20.9', '29.9')
     expect(plain(r.originalPrice)).toBe('29,90 €')
-    expect(r.originalIsDefault).toBe(false)
     expect(r.percent).toBe(30)
   })
 })

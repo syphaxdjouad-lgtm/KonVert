@@ -108,6 +108,8 @@ export async function shopifyAdminRequest<T>(
         'Content-Type': 'application/json',
         ...options.headers,
       },
+      // Un en-tête propre à Shopify suivrait une redirection vers un autre site.
+      redirect: 'manual',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
   } catch (err) {

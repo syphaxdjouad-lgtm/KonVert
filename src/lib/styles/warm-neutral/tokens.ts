@@ -17,8 +17,8 @@ export const warmNeutralTokens: StyleTokens = {
   },
   fonts: {
     // PP Editorial New (Pangram) = propriétaire — swap par DM Serif Display (Google Fonts)
-    heading: '"DM Serif Display", Georgia, serif',
-    body:    '"Inter", system-ui, sans-serif',
+    heading: "'DM Serif Display', Georgia, serif",
+    body:    "'Inter', system-ui, sans-serif",
   },
   spacing: { section: '128px', sectionMobile: '64px', card: '32px', gap: '24px' },
   radius:  { card: '8px', button: '999px', image: '8px' },

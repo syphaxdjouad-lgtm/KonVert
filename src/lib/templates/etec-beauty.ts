@@ -60,7 +60,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
   const mainImg    = imgs[0]
   const productImg = imgs[1] || imgs[0]
 
-  const prices   = resolveDisplayPrices(data.price, data.original_price, undefined, data.language)
+  const prices   = resolveDisplayPrices(data.price, data.original_price, data.language, data.currency)
   const price    = priceHtml(prices)
   const savePct  = prices.percent
 
@@ -87,7 +87,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
     {
       icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${C.white}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
       bg: '#7C5CBF',
-      title: data.features?.[0]?.title || data.unique_mechanism || 'Premium Quality',
+      title: data.features?.[0]?.title || data.unique_mechanism?.name || 'Premium Quality',
       desc: data.benefits[0] || `${data.product_name} est formulé pour des résultats visibles et durables.`,
     },
     {
@@ -250,7 +250,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
 
     <!-- Colonne texte -->
     <div class="hero-text" style="flex:1;padding-left:40px;padding-right:32px;z-index:2;">
-      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};font-family:'DM Sans',sans-serif;margin-bottom:18px;">${data.hero_badges?.[0] || data.unique_mechanism || 'Premium'}</p>
+      <p style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.orange};font-family:'DM Sans',sans-serif;margin-bottom:18px;">${data.hero_badges?.[0] || data.unique_mechanism?.name || 'Premium'}</p>
 
       <h1 class="hero-title" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:68px;font-weight:600;line-height:1.0;letter-spacing:-.02em;color:${C.text};margin-bottom:20px;">
         Ultra<br/>${data.product_name}
@@ -259,7 +259,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
       <p style="font-size:16px;color:${C.muted};line-height:1.75;max-width:420px;margin-bottom:36px;font-family:'DM Sans',sans-serif;">${data.subtitle || `Découvrez ${data.product_name} — des résultats visibles, une formule d'exception.`}</p>
 
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <button class="btn-orange">
+        <button data-cta class="btn-orange">
           Buy Now &nbsp;|&nbsp; ${price}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
@@ -325,7 +325,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
     <div class="stats-bar" style="display:flex;align-items:stretch;">
       ${[
         { label: 'QUALITY', value: data.hero_badges?.[0] || 'Premium' },
-        { label: 'FORMULA', value: data.unique_mechanism || 'Premium' },
+        { label: 'FORMULA', value: data.unique_mechanism?.name || 'Premium' },
         { label: 'VARIANTS', value: data.hero_badges?.[1] || data.benefits[0]?.split(' ').slice(0,2).join(' ') || 'Multi-usage' },
         { label: 'FORMAT', value: data.hero_badges?.[2] || 'Optimal' },
         { label: 'DELIVERY', value: 'Free' },
@@ -420,7 +420,7 @@ export function templateEtecBeauty(data: LandingPageData): string {
           <div style="padding:20px 24px 24px;">
             <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600;color:${C.text};margin-bottom:6px;">${card.title}</h3>
             <p style="font-size:13px;color:${C.muted};line-height:1.7;font-family:'DM Sans',sans-serif;margin-bottom:14px;">${card.desc}</p>
-            <a href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:13px;font-weight:700;color:${C.orange};font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:gap .2s;" onmouseover="this.style.gap='10px'" onmouseout="this.style.gap='6px'">
+            <a data-cta href="javascript:void(0)" onclick="event.preventDefault()" style="font-size:13px;font-weight:700;color:${C.orange};font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:gap .2s;" onmouseover="this.style.gap='10px'" onmouseout="this.style.gap='6px'">
               Order Now
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>

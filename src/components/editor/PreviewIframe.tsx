@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditorStore, buildJsonForDb } from './store'
 import { renderTemplate } from '@/lib/templates'
 import { upgradeLegacyHtml } from '@/lib/pages/upgrade-legacy-html'
+import { isV3Style, v3Sections } from '@/lib/pages/v3-page'
+import { keepStoredHtml, renderStoredPage } from '@/lib/pages/render-stored-page'
 import type { LandingPageData } from '@/types'
 import { withExampleBadges } from '@/lib/templates/example-marker'
 import { withPromiseFlags } from '@/lib/templates/promise-marker'
@@ -94,15 +96,6 @@ function withV3EditScript(html: string): string {
     : html + KVT_V3_EDIT_SCRIPT
 }
 
-// Styles V3 — rendus côté serveur via renderPageV3 (sections-v3/render-page).
-// PreviewIframe NE PEUT PAS les rendre côté client (renderTemplate legacy
-// connaît uniquement les etec-*). Quand templateId matche un V3 styleId,
-// on fetch directement le html_content sauvegardé en DB (via /api/pages/[id]).
-const V3_STYLE_IDS = new Set([
-  'soft', 'editorial', 'apple-clean', 'luxe-noir', 'organic',
-  'brutalist', 'warm-neutral', 'minimal-mono', 'vibrant', 'bold',
-])
-
 function isKvtMessage(data: unknown): data is KvtMessageIn {
   if (!data || typeof data !== 'object') return false
   const d = data as Record<string, unknown>
@@ -125,6 +118,7 @@ export default function PreviewIframe() {
   // buildJsonForDb, comme à la sauvegarde) — sans ça l'aperçu les ignorait.
   const sectionData = useEditorStore(s => s.sectionData)
   const device = useEditorStore(s => s.device)
+  const frozen = useEditorStore(s => s.frozen)
   const staticHtml = useEditorStore(s => s.staticHtml)
   const selectedSectionId = useEditorStore(s => s.selectedSectionId)
   const setSelectedSection = useEditorStore(s => s.setSelectedSection)
@@ -145,17 +139,25 @@ export default function PreviewIframe() {
   // Compute render inputs — memoized to debounce only real changes
   // C2 : visualSettings inclus pour re-render quand on tweak padding/bg/align
   const renderInputs = useMemo(() => ({
-    templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, staticHtml,
-  }), [templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, staticHtml])
+    templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, frozen, staticHtml,
+  }), [templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles, frozen, staticHtml])
 
   useEffect(() => {
     if (!templateId) return
 
-    // ─── Path V3 — html rendu serveur (renderPageV3) ───────────────────────
-    // renderTemplate côté client ne connaît pas les styleId V3 (apple-clean, etc.)
+    const json = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles })
+    const v3 = isV3Style(templateId)
+
+    // Page figée : son HTML, tel qu'il sera exporté.
+    if (frozen && staticHtml) {
+      setSrcdoc(withPromiseFlags(withExampleBadges(keepStoredHtml({ html_content: staticHtml, json_content: json }))))
+      return
+    }
+
+    // ─── Page V3 trop ancienne pour être re-rendue : HTML stocké ───────────
     // 1er essai : staticHtml du store (passé via EditorRoot prop après generate)
     // Fallback : fetch html_content depuis Supabase via page_id de l'URL
-    if (V3_STYLE_IDS.has(templateId)) {
+    if (v3 && !v3Sections(json)) {
       if (staticHtml) {
         setSrcdoc(withPromiseFlags(withExampleBadges(withV3EditScript(upgradeLegacyHtml(staticHtml, { lang: landingData.language, images: landingData.images })))))
         return
@@ -190,16 +192,20 @@ export default function PreviewIframe() {
       return
     }
 
-    // ─── Path legacy — renderTemplate côté client (inchangé) ───────────────
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
       try {
         // Même pipeline que l'export et la publication (renderStoredPage) :
         // données + textes modifiés, gabarit actuel, passe de mise à niveau.
-        const data = buildJsonForDb({ templateId, landingData, sectionData, sectionOrder, visualSettings, globalStyles }) as LandingPageData
+        if (v3) {
+          const page = renderStoredPage({ html_content: null, json_content: json })
+          setSrcdoc(withPromiseFlags(withExampleBadges(withV3EditScript(page))))
+          return
+        }
+        const data = json as LandingPageData
         const html = upgradeLegacyHtml(
           renderTemplate(templateId, data, { sectionOrder, visualSettings, globalStyles, editMode: true }),
-          { lang: data.language, images: data.images, price: data.price, originalPrice: data.original_price },
+          { lang: data.language, images: data.images, price: data.price, originalPrice: data.original_price, currency: data.currency },
         )
         // Badges « Exemple — à remplacer » : aperçu éditeur uniquement.
         setSrcdoc(withPromiseFlags(withExampleBadges(html)))

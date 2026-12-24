@@ -17,6 +17,7 @@ export interface StyleTokens {
     danger?:   string   // flash sale, stock critique — défaut '#DC2626'
     star?:     string   // couleur étoiles reviews — défaut '#F59E0B'
   }
+  /** Noms entre guillemets SIMPLES : ces valeurs vont dans des attributs style="…". */
   fonts: {
     heading: string
     body: string

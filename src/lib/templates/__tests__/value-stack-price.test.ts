@@ -21,7 +21,7 @@ const data = {
   },
 }
 
-const heroPrice = resolveDisplayPrices(data.price, data.original_price, undefined, 'fr').price
+const heroPrice = resolveDisplayPrices(data.price, data.original_price, 'fr').price
 
 describe('renderValueStack — même prix que le hero', () => {
   it('« Vous payez » affiche le prix réel, pas le montant IA', () => {
@@ -46,7 +46,7 @@ describe('renderValueStack — même prix que le hero', () => {
     const order: SectionInstance[] = [{ id: 'v', key: 'value_stack', visible: true }]
     const res = renderPageForExport({
       html_content: null,
-      json_content: { ...data, _template_slug: 'etec-pulse', _editor_state: { sectionOrder: order } },
+      json_content: { ...data, buy_url: 'https://ma-boutique.fr/p', _template_slug: 'etec-pulse', _editor_state: { sectionOrder: order } },
     })
     expect(res.ok).toBe(true)
     if (!res.ok) return

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { keepThisVersion, newPageTarget, PageConflictError, savePageRow, saveSaleFields } from '../save-page'
+import { changedElsewhere, keepThisVersion, newPageTarget, PageConflictError, savePageRow, saveSaleFields } from '../save-page'
 
 type Call = { op: 'insert' | 'update'; id?: string; row: Record<string, unknown> }
 
@@ -150,6 +150,37 @@ describe('page ouverte dans deux onglets', () => {
     await savePageRow(db.client, one, row('onglet 1 bis'), create)
     await expect(savePageRow(db.client, two, row('onglet 2'), create)).rejects.toBeInstanceOf(PageConflictError)
     expect(db.state.row.title).toBe('onglet 1 bis')
+  })
+
+  it('« garder celle-ci » puis panne : la version de l’autre onglet n’est pas prise pour la sienne', async () => {
+    const db = oneRowDb(stored)
+    const [one, two] = [open(db), open(db)]
+    await savePageRow(db.client, one, row('onglet 1'), create)
+    await savePageRow(db.client, two, row('onglet 2'), create).catch(() => {})
+    keepThisVersion(two)
+    // Panne : l'enregistrement choisi n'a pas lieu. La base garde l'autre version.
+    expect(await changedElsewhere(db.client, two)).toBe(true)
+    // Une visite et un réglage de vente ne reposent pas la question déjà tranchée.
+    db.touch({ views: 3 })
+    await saveSaleFields(db.client, two, { buy_url: 'https://a.fr/' })
+    expect(await changedElsewhere(db.client, two)).toBe(true)
+    db.touch({ views: 4 })
+    await savePageRow(db.client, two, row('onglet 2'), create)
+    expect(db.state.row.title).toBe('onglet 2')
+    expect(await changedElsewhere(db.client, two)).toBe(false)
+  })
+
+  it('« garder celle-ci », écrit malgré l’absence de réponse : aucune alerte', async () => {
+    const db = oneRowDb(stored)
+    const [one, two] = [open(db), open(db)]
+    await savePageRow(db.client, one, row('onglet 1'), create)
+    await savePageRow(db.client, two, row('onglet 2'), create).catch(() => {})
+    keepThisVersion(two)
+    db.state.loseNextAnswer = true
+    await savePageRow(db.client, two, row('onglet 2'), create).catch(() => {})
+    expect(await changedElsewhere(db.client, two)).toBe(false)
+    await savePageRow(db.client, two, row('onglet 2 bis'), create)
+    expect(db.state.row.title).toBe('onglet 2 bis')
   })
 
   it('enregistrements à la suite dans le même onglet : aucun faux conflit', async () => {

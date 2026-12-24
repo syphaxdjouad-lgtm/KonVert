@@ -7,6 +7,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { mockLandingDataFull } from '@/lib/templates/__fixtures__/mock-landing-data-full'
+import { generateInputSchema } from '@/app/api/generate/input'
 import { renderPageForExport } from '@/lib/pages/export-page'
 import { renderTemplate } from '@/lib/templates'
 
@@ -411,4 +412,122 @@ describe.each([['ancien', false], ['nouvel', true]])('devise, %s éditeur', (_na
     await generate('https://a.example/2')
     expect(sent()).toEqual([['Lampe de chevet', 'CAD'], ['Vase bleu', 'EUR']])
   }, LONG)
+})
+
+describe('assistant : tout ce que l’écran propose est accepté par le serveur', () => {
+  const cards = () => [...document.querySelectorAll<HTMLButtonElement>('button.rounded-2xl.border-2')]
+  // Lecture directe : les recherches par rôle ou par texte sont lentes sur un si grand écran.
+  const button = (label: string) => [...document.querySelectorAll('button')].find(b => b.textContent!.trim().startsWith(label))
+  const goTo = (label: 'Suivant' | 'Précédent', until = () => false) => {
+    for (let i = 0; i < 8 && !until() && button(label); i++) fireEvent.click(button(label)!)
+  }
+  const inStep = (title: RegExp) => {
+    const there = () => [...document.querySelectorAll('h1')].some(h => title.test(h.textContent!.trim()))
+    goTo('Précédent')
+    goTo('Suivant', there)
+    expect(there()).toBe(true)
+  }
+  const styleStep = () => inStep(/^Style & Ton/)
+  const tab = (name: 'Templates' | 'Styles V3') => fireEvent.click(button(name)!)
+  /** Lance la génération et rend ce que le serveur en dirait. */
+  async function send() {
+    goTo('Suivant')
+    const before = calls().length
+    fireEvent.click(screen.getByText(/Générer ma page/))
+    await waitFor(() => expect(calls().length).toBeGreaterThan(before))
+    const body = calls().at(-1)![1] as { engine?: string; language?: string; page: { style: string } }
+    await screen.findByText(/Générer ma page/)
+    const res = generateInputSchema.safeParse(body)
+    return { ok: res.success, v3: body.engine === 'v3', style: body.page.style, body }
+  }
+  const fill = async () => {
+    await wait()
+    fireEvent.click(screen.getByText(/Saisie manuelle/))
+    fireEvent.change(screen.getByPlaceholderText(/Montre connectée/), { target: { value: 'Tapis berbère' } })
+    fireEvent.change(screen.getByPlaceholderText('49,99€'), { target: { value: '29,90' } })
+    fireEvent.change(screen.getByDisplayValue(/Automatique/), { target: { value: 'EUR' } })
+  }
+  const start = async (query = '') => { h.query = query; h.failGeneration = true; await open(false); await wait() }
+
+  // Un test par carte : chacun prend aussi un ton, une plateforme et une langue
+  // différents, si bien que toutes les options de l'écran sont passées.
+  describe.each([['Templates', 11], ['Styles V3', 10]] as const)('%s', (name, count) => {
+    const sentBefore = new Set<string>()
+    const options = () => [...document.querySelectorAll<HTMLButtonElement>('button.rounded-xl.border-2')]
+    const pick = (i: number) => {
+      expect(options().length).toBeGreaterThan(1)
+      expect(options().length).toBeLessThanOrEqual(count)
+      fireEvent.click(options()[i % options().length]!)
+    }
+
+    it.each(Array.from({ length: count }, (_, i) => i))('carte %i', async (i) => {
+      await start(); await fill()
+      styleStep(); tab(name)
+      expect(cards()).toHaveLength(count)
+      fireEvent.click(cards()[i]!); pick(i)
+      inStep(/^Plateforme cible$/); pick(i)
+      inStep(/^Langue de la page$/); pick(i)
+      const languages = options().length
+      const sent = await send()
+      expect(sent).toMatchObject({ ok: true, v3: name === 'Styles V3' })
+      expect([...sentBefore]).not.toContain(sent.style)
+      if (i < languages) expect([...sentBefore]).not.toContain(sent.body.language)
+      sentBefore.add(sent.style).add(sent.body.language!)
+    }, LONG)
+  })
+
+  it.each(['V', 'VT', 'Vv', 'VvT', 'VvTV', 'TtV', 'TtVT', 'TtVvT', 'VvTtV', 'VTV'])('onglets et choix dans l’ordre %s', async (path) => {
+    await start(); await fill()
+    const steps = { T: () => tab('Templates'), V: () => tab('Styles V3'), t: () => fireEvent.click(cards()[3]!), v: () => fireEvent.click(cards()[2]!) }
+    styleStep()
+    for (const key of path) steps[key as keyof typeof steps]()
+    expect(await send()).toMatchObject({ ok: true, v3: path.replace(/[tv]/g, '').endsWith('V') })
+  }, LONG)
+
+  it('revenir sur un onglet retrouve son choix, la carte cochée est celle envoyée', async () => {
+    await start(); await fill()
+    styleStep(); tab('Templates'); fireEvent.click(cards()[3]!)
+    const chosen = (await send()).style
+    styleStep(); tab('Styles V3'); fireEvent.click(cards()[2]!); tab('Templates')
+    expect((await send()).style).toBe(chosen)
+  }, 2 * LONG)
+
+  it('brouillon repris : style V3, ou modèle qui n’existe plus', async () => {
+    for (const [selectedStyle, v3] of [['apple-clean', true], ['etec-disparu', false]] as const) {
+      cleanup()
+      localStorage.clear()
+      await start(); await fill(); styleStep()
+      const key = 'konvert-wizard-draft'
+      const draft = JSON.parse(localStorage.getItem(key)!)
+      cleanup()
+      localStorage.setItem(key, JSON.stringify({ ...draft, data: { ...draft.data, selectedStyle } }))
+      await start()
+      expect(await send()).toMatchObject({ ok: true, v3 })
+    }
+  }, 2 * LONG)
+
+  it('page V3 ouverte puis « Retour » : la nouvelle génération est acceptée', async () => {
+    row().json_content = { ...row().json_content, _template_slug: 'soft', _engine: 'v3', product_name: 'Tapis', price: '29,90', currency: 'EUR' }
+    await start('page_id=p1')
+    await screen.findByText('GRAPES', {}, loaded)
+    fireEvent.click(screen.getByText('Retour'))
+    await fill()
+    expect(await send()).toMatchObject({ ok: true, v3: true, style: 'soft' })
+  }, 2 * LONG)
+
+  it('page au modèle disparu puis « Retour » : l’assistant demande d’en choisir un', async () => {
+    row().json_content = { ...row().json_content, _template_slug: 'etec-disparu' }
+    await start('page_id=p1')
+    await screen.findByText('GRAPES', {}, loaded)
+    fireEvent.click(screen.getByText('Retour'))
+    await fill()
+    goTo('Suivant')
+    fireEvent.click(screen.getByText(/Générer ma page/))
+    await wait()
+    expect(screen.getByText(/^Style & Ton/)).toBeTruthy()
+    expect(screen.getByText(/Choisis un modèle/)).toBeTruthy()
+    expect(calls()).toEqual([])
+    fireEvent.click(cards()[1]!)
+    expect(await send()).toMatchObject({ ok: true })
+  }, 2 * LONG)
 })

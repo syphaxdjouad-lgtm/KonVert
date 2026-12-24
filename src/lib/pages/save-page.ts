@@ -21,6 +21,9 @@ export interface PageTarget {
   known: string[]
   /** Version venue d'ailleurs, montrée au client par le dernier conflit. */
   conflict?: { version: string; key: string }
+  /** La même, une fois que le client a choisi de la remplacer. Elle reste celle
+   *  d'un autre onglet tant que l'enregistrement n'a pas réussi. */
+  accepted?: { version: string; key: string }
 }
 
 export class PageConflictError extends Error {
@@ -57,8 +60,7 @@ export function newPageTarget(id: string | null = null, opened?: Content & { upd
  */
 export function keepThisVersion(target: PageTarget): void {
   if (!target.conflict) return
-  target.version = target.conflict.version
-  target.known.push(target.conflict.key)
+  target.accepted = target.conflict
   target.conflict = undefined
 }
 
@@ -76,6 +78,7 @@ function contentKey({ title, html_content, json_content }: Content): string {
 function written(target: PageTarget, row: PageRow, updatedAt: unknown): void {
   target.version = typeof updatedAt === 'string' ? updatedAt : null
   target.known = [contentKey(row)]
+  target.accepted = undefined
 }
 
 /**
@@ -85,11 +88,16 @@ function written(target: PageTarget, row: PageRow, updatedAt: unknown): void {
 async function refreshVersion(supabase: SupabaseClient, target: PageTarget, id: string, signal: AbortSignal): Promise<void> {
   const data = await readRow(supabase, id, signal)
   const key = contentKey(data)
+  if (key === target.accepted?.key) {
+    target.accepted = { version: data.updated_at, key }
+    return
+  }
   if (!target.known.includes(key)) {
     target.conflict = { version: data.updated_at, key }
     throw new PageConflictError()
   }
   target.version = data.updated_at
+  target.accepted = undefined
 }
 
 /**
@@ -147,6 +155,7 @@ async function writeSaleFields(supabase: SupabaseClient, target: PageTarget, fie
     // Une version venue d'ailleurs reste inconnue de cet écran : son prochain
     // enregistrement complet devra encore demander.
     const seen = target.known.includes(contentKey(current))
+    const accepted = contentKey(current) === target.accepted?.key
     if (seen) target.known.push(contentKey({ ...current, json_content }))
     const byId = supabase.from('pages').update({ json_content }).eq('id', id)
     const { data, error } = await (current.updated_at ? byId.eq('updated_at', current.updated_at) : byId)
@@ -155,6 +164,7 @@ async function writeSaleFields(supabase: SupabaseClient, target: PageTarget, fie
     if (error) throw new Error(`Sauvegarde échouée : ${error.message}`)
     if (data?.length) {
       if (seen && target.version) target.version = data[0]!.updated_at ?? null
+      if (accepted) target.accepted = { version: data[0]!.updated_at, key: contentKey({ ...current, json_content }) }
       return
     }
   }
@@ -182,7 +192,8 @@ async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow,
     const key = contentKey(row)
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const byId = supabase.from('pages').update(row).eq('id', id)
-      const { data, error } = await (target.version ? byId.eq('updated_at', target.version) : byId)
+      const version = target.accepted?.version ?? target.version
+      const { data, error } = await (version ? byId.eq('updated_at', version) : byId)
         .select('id, updated_at')
         .abortSignal(signal)
         .then((res) => res, (err) => {
@@ -199,7 +210,7 @@ async function write(supabase: SupabaseClient, target: PageTarget, row: PageRow,
       }
       // 0 ligne = modifiée entre-temps, supprimée ailleurs ou session expirée :
       // rien n'est écrit.
-      if (!target.version) throw new Error(PAGE_GONE)
+      if (!version) throw new Error(PAGE_GONE)
       await refreshVersion(supabase, target, id, signal)
     }
     // Contenu vérifié inchangé à chaque essai : ce n'est pas un conflit.

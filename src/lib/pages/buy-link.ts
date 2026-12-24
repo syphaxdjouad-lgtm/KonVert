@@ -111,14 +111,14 @@ function labelOf(attrs: Attrs, inner: string): string {
   return decodeHtmlEntities(aria.replace(/^["']|["']$/g, '')).trim()
 }
 
-function buttonKind(tag: string, attrs: Attrs, inner: string, own: string, choice: BuyButtonChoice, prominent: boolean): ButtonKind {
+function buttonKind(tag: string, attrs: Attrs, inner: string, own: ReadonlySet<string>, choice: BuyButtonChoice, prominent: boolean): ButtonKind {
   if (attrs.some((a) => a.name === 'data-cta')) return 'marked'
   const label = labelOf(attrs, inner)
   const key = normalizeLabel(label)
   if (key && Object.hasOwn(choice, key)) return choice[key] ? 'buy' : 'other'
   if (attrs.some((a) => a.name === 'id' && /^"(?:kvt-sticky-cta-btn|main-cta)"$/.test(a.value ?? ''))) return 'buy'
   if (!normalizeLabel(inner)) return 'other'
-  if (key === own) return 'buy'
+  if (own.has(key)) return 'buy'
   // « Commander » du menu qui descend vers une section : navigation. Un libellé
   // écrit par le client sur une ancre peut être son bouton : à confirmer.
   const href = attrs.find((a) => a.name === 'href')?.value ?? ''
@@ -129,6 +129,24 @@ function buttonKind(tag: string, attrs: Attrs, inner: string, own: string, choic
     !attrs.some((a) => a.name === 'onclick' && !/^["']?(?:event\.preventDefault\(\);?|return false;?)?["']?$/.test(a.value ?? ''))
   const meaning = readBuyLabel(label, prominent && inert)
   return meaning === 'maybe' && !inert ? 'other' : meaning
+}
+
+/** Textes d'achat propres à la page : bouton du client, boutons de son gabarit. */
+export type OwnLabels = string | readonly string[] | null | undefined
+
+// Textes d'achat vagues que seuls ces gabarits écrivent : certains chez eux, un
+// doute partout ailleurs.
+const TEMPLATE_OWN_LABELS: Record<string, readonly string[]> = {
+  'etec-artisan': ['Offrir'],
+  'etec-jewel': ['Offrir'],
+  'etec-glow': ['Offrir en cadeau'],
+  'etec-prime': ['Get Started'],
+  'etec-aura': ['Start your ritual'],
+}
+
+export function ownBuyLabels(json: { cta?: unknown; _template_slug?: unknown } | null | undefined): string[] {
+  const slug = typeof json?._template_slug === 'string' ? json._template_slug : ''
+  return [...(typeof json?.cta === 'string' ? [json.cta] : []), ...(Object.hasOwn(TEMPLATE_OWN_LABELS, slug) ? TEMPLATE_OWN_LABELS[slug]! : [])]
 }
 
 const SCRIPT_OR_STYLE_RE = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi
@@ -150,8 +168,9 @@ interface FoundButton {
  * pour tous les boutons de même texte : le client raisonne par texte, et la
  * liste de choix aussi.
  */
-function findButtons(html: string, ctaLabel: string | null | undefined, choice: BuyButtonChoice): FoundButton[] {
-  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
+function findButtons(html: string, own: OwnLabels, choice: BuyButtonChoice): FoundButton[] {
+  const labels = new Set((typeof own === 'string' ? [own] : own ?? []).map(normalizeLabel))
+  labels.delete('')
   const screen = readScreen(html)
   // Même longueur : les positions restent celles du HTML d'origine.
   const markup = html.replace(SCRIPT_OR_STYLE_RE, (m) => ' '.repeat(m.length))
@@ -161,7 +180,7 @@ function findButtons(html: string, ctaLabel: string | null | undefined, choice: 
     const seen = screen.get(m.index)
     return {
       index: m.index, tag: m[1]!, rawAttrs: m[2]!, label, key: normalizeLabel(label),
-      kind: buttonKind(m[1]!, attrs, m[3]!, own, choice, !!seen?.filled && seen.visible.includes(true)),
+      kind: buttonKind(m[1]!, attrs, m[3]!, labels, choice, !!seen?.filled && seen.visible.includes(true)),
       screens: seen?.visible ?? SCREEN_WIDTHS.map(() => false),
     }
   })
@@ -175,14 +194,14 @@ function findButtons(html: string, ctaLabel: string | null | undefined, choice: 
  * éditeur) : reconnaît les boutons d'achat au choix du client, sinon à leur
  * libellé. Un bouton déjà relié par le client reste le sien.
  */
-export function markBuyButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): string {
+export function markBuyButtons(html: string, own?: OwnLabels, choice: BuyButtonChoice = {}): string {
   let out = ''
   let from = 0
-  for (const b of findButtons(html, ctaLabel, choice)) {
+  for (const b of findButtons(html, own, choice)) {
     if (b.kind !== 'buy') continue
     const at = b.index + 1 + b.tag.length
-    const own = b.tag.toLowerCase() === 'a' && hasRealHref(parseAttrs(b.rawAttrs)) ? '="own"' : ''
-    out += `${html.slice(from, at)} data-cta${own}`
+    const mark = b.tag.toLowerCase() === 'a' && hasRealHref(parseAttrs(b.rawAttrs)) ? '="own"' : ''
+    out += `${html.slice(from, at)} data-cta${mark}`
     from = at
   }
   return out + html.slice(from)
@@ -199,9 +218,9 @@ export interface PageButton {
 }
 
 /** Boutons et liens de la page, une fois par libellé, pour que le client choisisse. */
-export function listButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): PageButton[] {
+export function listButtons(html: string, own?: OwnLabels, choice: BuyButtonChoice = {}): PageButton[] {
   const found = new Map<string, PageButton>()
-  for (const { key, label, kind, screens } of findButtons(html, ctaLabel, choice)) {
+  for (const { key, label, kind, screens } of findButtons(html, own, choice)) {
     if (!key) continue
     const button = found.get(key) ?? { key, label, buy: false, locked: false, visible: false }
     button.buy ||= kind === 'buy' || kind === 'marked'
@@ -213,9 +232,9 @@ export function listButtons(html: string, ctaLabel?: string | null, choice: BuyB
 }
 
 /** Libellés probablement d'achat, ni reliés ni écartés par le client. */
-export function unsureButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): string[] {
+export function unsureButtons(html: string, own?: OwnLabels, choice: BuyButtonChoice = {}): string[] {
   const labels = new Map<string, string>()
-  for (const b of findButtons(html, ctaLabel, choice)) if (b.kind === 'maybe' && !labels.has(b.key)) labels.set(b.key, b.label)
+  for (const b of findButtons(html, own, choice)) if (b.kind === 'maybe' && !labels.has(b.key)) labels.set(b.key, b.label)
   return [...labels.values()]
 }
 
@@ -223,8 +242,8 @@ export function unsureButtons(html: string, ctaLabel?: string | null, choice: Bu
  * true si le visiteur voit un bouton d'achat, sur téléphone comme sur
  * ordinateur. Choix déjà validé par le client : un des deux écrans suffit.
  */
-export function showsBuyButton(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): boolean {
-  const buys = findButtons(html, ctaLabel, choice).filter((b) => b.kind === 'buy' || b.kind === 'marked')
+export function showsBuyButton(html: string, own?: OwnLabels, choice: BuyButtonChoice = {}): boolean {
+  const buys = findButtons(html, own, choice).filter((b) => b.kind === 'buy' || b.kind === 'marked')
   const seen = SCREEN_WIDTHS.map((_, i) => buys.some((b) => b.screens[i]))
   return Object.keys(choice).length > 0 ? seen.includes(true) : seen.every(Boolean)
 }

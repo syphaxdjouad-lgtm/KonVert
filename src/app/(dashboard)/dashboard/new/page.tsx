@@ -185,6 +185,10 @@ const LEGACY_TONE_TO_V3: Record<string, 'friendly' | 'premium' | 'bold' | 'story
   informatif: 'educational',
 }
 
+const DEFAULT_TEMPLATE = 'etec-solo'
+const modeOf = (style: string): 'legacy' | 'v3' => (V3_STYLES.some(s => s.id === style) ? 'v3' : 'legacy')
+const isKnownStyle = (style: string) => modeOf(style) === 'v3' || TEMPLATES.some(t => t.id === style)
+
 // Détecte si une couleur hex (#RRGGBB) est foncée (luminance perceived <140).
 // Sert à choisir la couleur de texte sur un button accent dans la preview V3 :
 // fond clair → texte foncé, fond foncé → texte blanc.
@@ -445,17 +449,35 @@ function NewPageInner() {
   // Step 5 — Style & Ton
   // Solo est le défaut : template universel adaptatif dont l'accent se
   // colore selon le produit détecté (cf suggestTemplateForProduct plus bas).
-  const [selectedStyle, setSelectedStyle] = useState('etec-solo')
+  const [selectedStyle, setSelectedStyle] = useState(DEFAULT_TEMPLATE)
   // Phase 1 — toggle UI entre la liste des templates legacy (etec-*) et la
   // liste des nouveaux styles V3. Engine de génération reste legacy pour
   // l'instant (Phase 2 branchera engine V3 quand l'UI sera validée).
-  const [styleMode, setStyleMode] = useState<'legacy' | 'v3'>('legacy')
+  // L'onglet se déduit du style : les deux ne peuvent pas se contredire, y
+  // compris après un brouillon repris ou une page V3 rouverte.
+  const styleMode = modeOf(selectedStyle)
+  // Dernier choix de chaque onglet, retrouvé en y revenant.
+  const lastStyle = useRef<{ legacy?: string; v3?: string }>({})
   // Suggestion auto de template (11 curés) — vrai dès que l'user a cliqué un
   // template à la main (liste legacy OU v3) ou qu'une page existante/un
   // draft a été restauré avec un style déjà choisi. Empêche la suggestion
   // d'écraser un choix explicite. Ref (pas de state) : lu de façon synchrone
   // dans generate(), pas besoin de re-render sur ce flag.
   const styleChosenExplicitly = useRef(false)
+  function chooseStyle(id: string) {
+    lastStyle.current[modeOf(id)] = id
+    styleChosenExplicitly.current = true
+    setSelectedStyle(id)
+    setError(null)
+  }
+  function openStyleTab(next: 'legacy' | 'v3') {
+    if (next === styleMode) return
+    if (styleChosenExplicitly.current) lastStyle.current[styleMode] = selectedStyle
+    const last = lastStyle.current[next]
+    // Aucun modèle choisi à la main : la suggestion selon le produit reprend.
+    styleChosenExplicitly.current = next === 'v3' || !!last
+    setSelectedStyle(last ?? (next === 'v3' ? V3_STYLES[0].id : DEFAULT_TEMPLATE))
+  }
   // Accent adaptatif d'etec-solo (Option B — couleur du type détecté, cf
   // suggestTemplateForProduct). null si Solo n'est pas le template actif ou
   // qu'aucun type n'a été détecté (fallback indigo par défaut du template).
@@ -567,7 +589,7 @@ function NewPageInner() {
       if (Array.isArray(d.afterPhotos)) setAfterPhotos(d.afterPhotos)
       // Un style restauré depuis un draft compte comme un choix explicite —
       // la suggestion auto ne doit pas l'écraser au prochain edit de champ.
-      if (d.selectedStyle) { setSelectedStyle(d.selectedStyle); styleChosenExplicitly.current = true }
+      if (d.selectedStyle && isKnownStyle(d.selectedStyle)) { setSelectedStyle(d.selectedStyle); styleChosenExplicitly.current = true }
       if (d.selectedTone) setSelectedTone(d.selectedTone)
       if (d.platform) setPlatform(d.platform)
       if (d.resultLang) setResultLang(d.resultLang)
@@ -751,7 +773,9 @@ function NewPageInner() {
       }
       // La boutique reçoit la page enregistrée, pas celle de cet écran.
       if (await changedElsewhere(createClient(), target)) {
-        throw new Error('Cette page a été modifiée dans un autre onglet. Rien n’est publié : recharge-la pour voir la version enregistrée, puis publie.')
+        throw new Error(target.accepted
+          ? 'Ta version n’est pas encore enregistrée. Rien n’est publié : clique sur « Sauvegarder », puis publie.'
+          : 'Cette page a été modifiée dans un autre onglet. Rien n’est publié : recharge-la pour voir la version enregistrée, puis publie.')
       }
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {
@@ -869,6 +893,13 @@ function NewPageInner() {
     if (badPrice) {
       setError(`Prix non reconnu : « ${badPrice} ». Écris le prix d’un seul exemplaire, par exemple 29,90 €.`)
       setStep(1)
+      return
+    }
+
+    // Page ouverte dont le modèle n'existe plus : aucune carte n'est cochée.
+    if (!isKnownStyle(selectedStyle)) {
+      setError('Le modèle de cette page n’existe plus. Choisis un modèle, puis relance la génération.')
+      setStep(5)
       return
     }
 
@@ -1356,7 +1387,7 @@ function NewPageInner() {
           <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: 'rgba(26,26,46,0.35)' }}>
             <div role="dialog" aria-modal="true" aria-label="Boutons d’achat" className="w-full max-w-md bg-white rounded-2xl p-5">
               <p className="text-[13px] mb-3" style={{ color: '#1a1a2e' }}>{buttonChoice.message ?? 'Aucun bouton d’achat n’a été reconnu sur cette page. Désigne-le ici.'}</p>
-              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} busy={buttonChoice.saving} />
+              <BuyButtonPicker html={buttonChoice.html} page={{ cta: landingData?.cta, _template_slug: pageStyle }} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} busy={buttonChoice.saving} />
               {buttonChoice.error && <p role="alert" className="mt-2 text-[12px]" style={{ color: '#dc2626' }}>{buttonChoice.error} Ton choix n’est pas enregistré et rien n’est publié. Réessaie.</p>}
               <button type="button" disabled={buttonChoice.saving} onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
             </div>
@@ -2358,7 +2389,7 @@ function NewPageInner() {
             {/* ── Toggle Templates / Styles V3 ── */}
             <div className="flex gap-2 mb-4 p-1 rounded-xl" style={{ background: '#f3f0ff' }}>
               <button
-                onClick={() => setStyleMode('legacy')}
+                onClick={() => openStyleTab('legacy')}
                 className="flex-1 px-4 py-2 rounded-lg text-[13px] font-bold transition-all"
                 style={styleMode === 'legacy'
                   ? { background: '#fff', color: '#7c3aed', boxShadow: '0 1px 2px rgba(124,58,237,0.08)' }
@@ -2368,7 +2399,7 @@ function NewPageInner() {
                 Templates
               </button>
               <button
-                onClick={() => setStyleMode('v3')}
+                onClick={() => openStyleTab('v3')}
                 className="flex-1 px-4 py-2 rounded-lg text-[13px] font-bold transition-all relative"
                 style={styleMode === 'v3'
                   ? { background: '#fff', color: '#7c3aed', boxShadow: '0 1px 2px rgba(124,58,237,0.08)' }
@@ -2397,7 +2428,7 @@ function NewPageInner() {
                   return (
                     <button
                       key={s.id}
-                      onClick={() => { styleChosenExplicitly.current = true; setSelectedStyle(s.id) }}
+                      onClick={() => chooseStyle(s.id)}
                       className="w-full text-left rounded-2xl border-2 overflow-hidden transition-all hover:shadow-md"
                       style={{
                         height: 200,
@@ -2602,7 +2633,7 @@ function NewPageInner() {
                   return (
                     <button
                       key={s.id}
-                      onClick={() => { styleChosenExplicitly.current = true; setSelectedStyle(s.id) }}
+                      onClick={() => chooseStyle(s.id)}
                       className="w-full text-left rounded-2xl border-2 overflow-hidden transition-all hover:shadow-md"
                       style={{
                         height: 200,

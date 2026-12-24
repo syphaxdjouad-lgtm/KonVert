@@ -14,7 +14,7 @@ type Row = Record<string, unknown> & { updated_at: string; html_content: string 
 type Call = [url: string, body: Record<string, unknown> & { product?: Record<string, unknown> }]
 
 const h = vi.hoisted(() => ({
-  query: '', row: null as unknown, writes: [] as Record<string, unknown>[], calls: [] as unknown[], scrapes: [] as unknown[], clock: 0, failGeneration: false,
+  query: '', row: null as unknown, writes: [] as Record<string, unknown>[], calls: [] as unknown[], scrapes: [] as unknown[], clock: 0, failGeneration: false, failSave: false,
 }))
 const row = () => h.row as Row
 const calls = () => h.calls as Call[]
@@ -44,6 +44,7 @@ vi.mock('@/lib/supabase/client', () => ({
           eq: (k: string, v: unknown) => { filters.push([k, v]); return chain },
           select: () => chain,
           abortSignal: async () => {
+            if (h.failSave) return { data: null, error: { message: 'réseau coupé' } }
             if (!filters.every(([k, v]) => row()[k] === v)) return { data: [], error: null }
             h.writes.push(patch)
             Object.assign(row(), structuredClone(patch), { updated_at: `t${++h.clock}` })
@@ -62,7 +63,7 @@ const json = { ...mockLandingDataFull, language: 'ar', price: '29.9', buy_url: u
 const reply = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
 beforeEach(() => {
-  Object.assign(h, { query: 'page_id=p1', writes: [], calls: [], scrapes: [], clock: 0, failGeneration: false })
+  Object.assign(h, { query: 'page_id=p1', writes: [], calls: [], scrapes: [], clock: 0, failGeneration: false, failSave: false })
   h.row = { id: 'p1', title: 'A', product_url: null, html_content: renderTemplate('etec-solo', json as never), json_content: JSON.parse(JSON.stringify(json)), updated_at: 't0' }
   Element.prototype.scrollTo = (() => {}) as never
   Element.prototype.scrollIntoView = () => {}
@@ -108,6 +109,12 @@ describe('ancien éditeur : lien d’achat', () => {
     await wait(200)
   }
   beforeEach(async () => { await open(false); await screen.findByText('GRAPES', {}, loaded); await wait() }, LONG)
+
+  it('téléphone : le champ du lien a sa propre ligne, il ne pousse pas Publier hors de l’écran', () => {
+    const bar = field().closest('.flex-wrap')
+    expect(bar?.contains(screen.getByText('Publier'))).toBe(true)
+    expect([...field().classList]).toEqual(expect.arrayContaining(['order-last', 'w-full', 'sm:order-none', 'sm:w-56']))
+  }, LONG)
 
   it('taper le lien puis Publier suffit, et le HTML n’est jamais réécrit', async () => {
     const before = structuredClone(row())
@@ -184,6 +191,38 @@ describe('nouvel éditeur : lien d’achat', () => {
     expect(h.writes).toEqual([])
   }, LONG)
 
+  it('texte changé dans un autre onglet : la publication s’arrête et le dit', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
+    fireEvent.change(await screen.findByLabelText(/^Lien d’achat/), { target: { value: BUY } })
+    Object.assign(row(), { title: 'Autre onglet', updated_at: 't-ailleurs' })
+    await publish()
+    expect(pushes()).toBe(0)
+    expect(screen.getByText(/modifiée dans un autre onglet/)).toBeTruthy()
+    expect(row()).toMatchObject({ title: 'Autre onglet', json_content: { buy_url: BUY } })
+  }, LONG)
+
+  it('visite ou publication entre-temps, contenu inchangé : publier marche', async () => {
+    row().json_content!.buy_url = BUY
+    cleanup()
+    await open(true)
+    await screen.findByTitle('Preview', {}, loaded)
+    await wait()
+    row().updated_at = 't-visite'
+    await publish()
+    await waitFor(() => expect(pushes()).toBe(1))
+  }, LONG)
+
+  it('ouvrir une page ne dit pas « Sauvegardé »', async () => {
+    cleanup()
+    vi.resetModules()
+    const { default: Page } = await import('./page')
+    render(<React.StrictMode><Page /></React.StrictMode>)
+    await screen.findByTitle('Preview', {}, loaded)
+    await wait(3600)
+    expect(screen.queryAllByText(/Sauvegardé à/)).toEqual([])
+    expect(h.writes).toEqual([])
+  }, LONG)
+
   it('texte modifié : la page entière est enregistrée avant la publication', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Produit' }))
     fireEvent.change(await screen.findByLabelText(/^Lien d’achat/), { target: { value: BUY } })
@@ -239,6 +278,59 @@ describe.each([['ancien', false], ['nouvel', true]])('page retouchée, %s édite
     expect(row().html_content).toBe(before.html_content)
     const sent = renderPageForExport(row())
     expect(sent.ok && sent.html.split(`href="${BUY}"`).length - 1).toBe(body.split('<button').length - 1)
+  }, LONG)
+
+  it('choix non enregistré : rien n’est publié, un nouveau clic réessaie', async () => {
+    // Un bouton relié, un autre à choisir : la page partirait avec un bouton mort.
+    touched('<p>29,90 €</p><button>Commander</button><button>Ma lampe à 29,90 €</button>')
+    await start()
+    await publish()
+    if (newEditor) fireEvent.click(screen.getByRole('button', { name: 'Compléter' }))
+    fireEvent.click(await screen.findByLabelText(/Ma lampe/))
+    h.failSave = true
+    const send = async () => {
+      if (newEditor) await publish()
+      else { fireEvent.click(screen.getByText('Valider ces boutons')); await wait(200) }
+    }
+    if (newEditor) { fireEvent.click(screen.getByText('Valider ces boutons')); await wait(100) }
+    for (let i = 0; i < 2; i++) {
+      await send()
+      expect(pushes()).toBe(0)
+      expect(screen.getAllByText(/réseau coupé/).length).toBeGreaterThan(0)
+    }
+    h.failSave = false
+    await send()
+    await waitFor(() => expect(pushes()).toBe(1))
+    expect(row().json_content!.buy_buttons).toMatchObject({ 'ma lampe à 29,90': true })
+  }, LONG)
+
+  if (!newEditor) it('choix non enregistré puis abandonné : publier redemande', async () => {
+    touched('<p>29,90 €</p><button>Commander</button><button>Ma lampe à 29,90 €</button>')
+    await start()
+    await publish()
+    fireEvent.click(await screen.findByLabelText(/Ma lampe/))
+    h.failSave = true
+    fireEvent.click(screen.getByText('Valider ces boutons'))
+    await wait(200)
+    fireEvent.click(screen.getByText('Annuler'))
+    h.failSave = false
+    fireEvent.click(screen.getByText('Ma boutique'))
+    await wait(300)
+    expect(pushes()).toBe(0)
+    expect(screen.getByText('Valider ces boutons')).toBeTruthy()
+  }, LONG)
+
+  if (newEditor) it('lien saisi dans un autre onglet : valider les boutons ici ne l’efface pas', async () => {
+    touched('<p>29,90 €</p><button>Commander</button><button>Ma lampe à 29,90 €</button>')
+    delete row().json_content!.buy_url
+    h.query = 'page_id=p1&focus=buy_buttons'
+    await start()
+    Object.assign(row(), { json_content: { ...row().json_content, buy_url: BUY }, updated_at: 't-ailleurs' })
+    fireEvent.click(await screen.findByLabelText(/Ma lampe/))
+    fireEvent.click(screen.getByText('Valider ces boutons'))
+    fireEvent.click(screen.getByRole('button', { name: /Sauvegarder/ }))
+    await waitFor(() => expect(h.writes).toHaveLength(1))
+    expect(row().json_content).toMatchObject({ buy_url: BUY, buy_buttons: { 'ma lampe à 29,90': true } })
   }, LONG)
 
   it('lien « vérifier les boutons » de Mes pages : la liste est ouverte', async () => {

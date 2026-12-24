@@ -1,5 +1,6 @@
-import { UI_LABELS } from '@/lib/i18n/ui-labels'
 import { decodeHtmlEntities, escapeAttr } from '@/lib/utils/html'
+import { isKnownBuyLabel, normalizeLabel, readBuyLabel } from './buy-label'
+import { readScreen, SCREEN_WIDTHS } from './page-screen'
 
 // Lien d'achat de la page (json_content.buy_url), appliqué au rendu final
 // (export, publication). Les gabarits marquent leurs boutons d'achat avec
@@ -90,33 +91,6 @@ function mapMarkup(html: string, fn: (chunk: string) => string): string {
     .join('')
 }
 
-function normalizeLabel(raw: string): string {
-  return decodeHtmlEntities(raw.replace(/<[^>]+>/g, ' ').replace(/&(?:rarr|nbsp|#x2192);/gi, ' '))
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
-}
-
-const BUY_LABEL_KEYS = ['cta.addToCart', 'cta.orderNow', 'cta.buyNow']
-const KNOWN_BUY_LABELS = new Set(
-  BUY_LABEL_KEYS.flatMap((key) => Object.values(UI_LABELS[key] ?? {})).map((label) => normalizeLabel(String(label))),
-)
-
-// Début d'un libellé d'achat écrit par le client (« Je veux mon sérum »).
-const BUY_START_RE = /^(?:je (?:le |la |les )?(?:veux|commande|craque|prends)|je (?:l['’]|les )adopte|j['’](?:en profite|ach[eè]te|en veux)|command(?:er|ez|e)\b|achet(?:er|ez)\b|ach[eè]te\b|ajout(?:er|ez|e) au panier|mettre dans (?:mon|le) panier|(?:en )?profite[rz]?\b|r[ée]serve[rz]? (?:le|la|les|mon|ma|mes)\b|voir l['’]offre$|d[ée]couvrir maintenant$|offrir(?: en cadeau)?$|add$|obten(?:ir|ez)\b|(?:yes,? )?i want|i need|order\b|buy\b|shop now|check ?out(?: now)?$|(?:get|grab|claim|reserve) (?:it|mine|yours|my|your|the)\b|add to|(?:lo |la )?quiero|compr(?:ar|a|e)\b|pedir|p[ií]de|(?:jetzt )?(?:kaufen|bestellen)|in den warenkorb|ich will|(?:lo )?voglio|acquista|compra|ordina|eu quero|quero|encomendar|(?:nu )?(?:kopen|bestellen)|koop\b|bestel\b|in (?:de )?winkelwagen|ik wil|(?:hemen )?sat[ıi]n al|hemen al|sipari[şs] ver|sepete ekle|купить|заказать|оформить заказ|(?:добавить )?в корзину|kup(?: teraz)?$|zam[óo]w|(?:dodaj )?do koszyka|köp|beställ|lägg i|اشتر|شراء|اطلب|للطلب|اضغط هنا للطلب|أريد|احصل|立即|购买|我要|下单|カートに|購入|今すぐ購入|注文する|구매|주문하기|장바구니)/
-// Même début, autre intention : information, compte, commande déjà passée.
-const NOT_BUY_RE = /savoir plus|learn more|newsletter|guide|suivi|suivre|track|status|histor|avis\b|review|livraison|shipping|retour|return|condition|\bfaq\b|contact|en gros|wholesale|wishlist|favoris|liste d['’]envies|échantillon|comment |how to/
-// Mot d'achat ou prix ailleurs dans le libellé : probable, à confirmer.
-const MAYBE_BUY_RE = /^get started\b|^start your|panier|\bcart\b|command|achet|achat|\bbuy\b|\border|checkout|réserv|offre\b|\bpayer\b|warenkorb|carrito|comprar|carrello|winkelwagen|sepet|корзин|koszyk|السلة|للطلب|购物车|カート|장바구니|\d\s*(?:\p{Sc}|eur|usd|mad|dzd|tnd|dh|dt|da)(?![\p{L}])|\p{Sc}\s*\d/u
-const PRICE_PREFIX_RE = /^(?:\p{Sc}\s*)?\d[\d\s.,]*(?:\p{Sc}|[a-z]{2,3}(?![\p{L}]))?[^\p{L}\p{N}]+/u
-const MAX_BUY_LABEL = 60
-
-function readsAsBuy(label: string): boolean {
-  if (KNOWN_BUY_LABELS.has(label)) return true
-  if (label.length > MAX_BUY_LABEL || NOT_BUY_RE.test(label)) return false
-  return BUY_START_RE.test(label) || BUY_START_RE.test(label.replace(PRICE_PREFIX_RE, ''))
-}
-
 /** Choix du client, par libellé (`listButtons`) : bouton d'achat ou non. */
 export type BuyButtonChoice = Record<string, boolean>
 
@@ -137,24 +111,63 @@ function labelOf(attrs: Attrs, inner: string): string {
   return decodeHtmlEntities(aria.replace(/^["']|["']$/g, '')).trim()
 }
 
-function buttonKind(tag: string, attrs: Attrs, inner: string, own: string, choice: BuyButtonChoice): ButtonKind {
+function buttonKind(tag: string, attrs: Attrs, inner: string, own: string, choice: BuyButtonChoice, prominent: boolean): ButtonKind {
   if (attrs.some((a) => a.name === 'data-cta')) return 'marked'
-  const label = normalizeLabel(labelOf(attrs, inner))
-  if (label && Object.hasOwn(choice, label)) return choice[label] ? 'buy' : 'other'
+  const label = labelOf(attrs, inner)
+  const key = normalizeLabel(label)
+  if (key && Object.hasOwn(choice, key)) return choice[key] ? 'buy' : 'other'
   if (attrs.some((a) => a.name === 'id' && /^"(?:kvt-sticky-cta-btn|main-cta)"$/.test(a.value ?? ''))) return 'buy'
   if (!normalizeLabel(inner)) return 'other'
-  if (label === own) return 'buy'
-  const buy = readsAsBuy(label)
-  // Bouton d'envoi d'un formulaire : souvent une newsletter, à confirmer.
-  if (attrs.some((a) => a.name === 'type' && /submit/i.test(a.value ?? ''))) return buy ? 'maybe' : 'other'
+  if (key === own) return 'buy'
   // « Commander » du menu qui descend vers une section : navigation. Un libellé
   // écrit par le client sur une ancre peut être son bouton : à confirmer.
   const href = attrs.find((a) => a.name === 'href')?.value ?? ''
-  if (/^["']?#(?!buy\b)[\w-]/.test(href)) return buy && !KNOWN_BUY_LABELS.has(label) && label.includes(' ') ? 'maybe' : 'other'
-  if (buy) return 'buy'
+  if (/^["']?#(?!buy\b)[\w-]/.test(href)) return !isKnownBuyLabel(key) && key.includes(' ') && readBuyLabel(label) !== 'other' ? 'maybe' : 'other'
+  // Bouton d'envoi d'un formulaire : souvent une newsletter, à confirmer.
+  if (attrs.some((a) => a.name === 'type' && /submit/i.test(a.value ?? ''))) return readBuyLabel(label) === 'other' ? 'other' : 'maybe'
   const inert = !(tag.toLowerCase() === 'a' && hasRealHref(attrs)) &&
     !attrs.some((a) => a.name === 'onclick' && !/^["']?(?:event\.preventDefault\(\);?|return false;?)?["']?$/.test(a.value ?? ''))
-  return inert && label.length <= MAX_BUY_LABEL && MAYBE_BUY_RE.test(labelOf(attrs, inner).toLowerCase()) && !NOT_BUY_RE.test(label) ? 'maybe' : 'other'
+  const meaning = readBuyLabel(label, prominent && inert)
+  return meaning === 'maybe' && !inert ? 'other' : meaning
+}
+
+const SCRIPT_OR_STYLE_RE = /<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi
+
+interface FoundButton {
+  /** Position de la balise ouvrante dans le HTML. */
+  index: number
+  tag: string
+  rawAttrs: string
+  key: string
+  label: string
+  kind: ButtonKind
+  /** Vu par le visiteur, à chaque largeur de SCREEN_WIDTHS. */
+  screens: boolean[]
+}
+
+/**
+ * Boutons et liens de la page, dans l'ordre. Un texte relié à un endroit vaut
+ * pour tous les boutons de même texte : le client raisonne par texte, et la
+ * liste de choix aussi.
+ */
+function findButtons(html: string, ctaLabel: string | null | undefined, choice: BuyButtonChoice): FoundButton[] {
+  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
+  const screen = readScreen(html)
+  // Même longueur : les positions restent celles du HTML d'origine.
+  const markup = html.replace(SCRIPT_OR_STYLE_RE, (m) => ' '.repeat(m.length))
+  const found = [...markup.matchAll(CLICKABLE_RE)].map((m): FoundButton => {
+    const attrs = parseAttrs(m[2]!)
+    const label = labelOf(attrs, m[3]!)
+    const seen = screen.get(m.index)
+    return {
+      index: m.index, tag: m[1]!, rawAttrs: m[2]!, label, key: normalizeLabel(label),
+      kind: buttonKind(m[1]!, attrs, m[3]!, own, choice, !!seen?.filled && seen.visible.includes(true)),
+      screens: seen?.visible ?? SCREEN_WIDTHS.map(() => false),
+    }
+  })
+  const linked = new Set(found.filter((b) => b.kind === 'buy' || b.kind === 'marked').map((b) => b.key))
+  for (const b of found) if (b.key && b.kind !== 'marked' && linked.has(b.key)) b.kind = 'buy'
+  return found
 }
 
 /**
@@ -163,15 +176,16 @@ function buttonKind(tag: string, attrs: Attrs, inner: string, own: string, choic
  * libellé. Un bouton déjà relié par le client reste le sien.
  */
 export function markBuyButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): string {
-  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
-  return mapMarkup(html, (chunk) =>
-    chunk.replace(CLICKABLE_RE, (match, tag: string, rawAttrs: string, inner: string) => {
-      const attrs = parseAttrs(rawAttrs)
-      if (buttonKind(tag, attrs, inner, own, choice) !== 'buy') return match
-      const value = tag.toLowerCase() === 'a' && hasRealHref(attrs) ? '="own"' : ''
-      return `<${tag} data-cta${value}${rawAttrs}>${inner}</${tag}>`
-    }),
-  )
+  let out = ''
+  let from = 0
+  for (const b of findButtons(html, ctaLabel, choice)) {
+    if (b.kind !== 'buy') continue
+    const at = b.index + 1 + b.tag.length
+    const own = b.tag.toLowerCase() === 'a' && hasRealHref(parseAttrs(b.rawAttrs)) ? '="own"' : ''
+    out += `${html.slice(from, at)} data-cta${own}`
+    from = at
+  }
+  return out + html.slice(from)
 }
 
 export interface PageButton {
@@ -180,40 +194,39 @@ export interface PageButton {
   buy: boolean
   /** Marqué par le gabarit : toujours un bouton d'achat. */
   locked: boolean
-}
-
-function eachButton(html: string, ctaLabel: string | null | undefined, choice: BuyButtonChoice, fn: (key: string, label: string, kind: ButtonKind) => void): void {
-  const own = ctaLabel ? normalizeLabel(ctaLabel) : ''
-  mapMarkup(html, (chunk) => {
-    for (const m of chunk.matchAll(CLICKABLE_RE)) {
-      const attrs = parseAttrs(m[2])
-      const label = labelOf(attrs, m[3])
-      const key = normalizeLabel(label)
-      if (key) fn(key, label, buttonKind(m[1], attrs, m[3], own, choice))
-    }
-    return chunk
-  })
+  /** Affiché sur au moins un écran (la barre collante a perdu son script). */
+  visible: boolean
 }
 
 /** Boutons et liens de la page, une fois par libellé, pour que le client choisisse. */
 export function listButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): PageButton[] {
   const found = new Map<string, PageButton>()
-  eachButton(html, ctaLabel, choice, (key, label, kind) => {
-    const button = found.get(key) ?? { key, label, buy: false, locked: false }
+  for (const { key, label, kind, screens } of findButtons(html, ctaLabel, choice)) {
+    if (!key) continue
+    const button = found.get(key) ?? { key, label, buy: false, locked: false, visible: false }
     button.buy ||= kind === 'buy' || kind === 'marked'
     button.locked ||= kind === 'marked'
+    button.visible ||= screens.includes(true)
     found.set(key, button)
-  })
+  }
   return [...found.values()]
 }
 
 /** Libellés probablement d'achat, ni reliés ni écartés par le client. */
 export function unsureButtons(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): string[] {
   const labels = new Map<string, string>()
-  eachButton(html, ctaLabel, choice, (key, label, kind) => {
-    if (kind === 'maybe' && !labels.has(key)) labels.set(key, label)
-  })
+  for (const b of findButtons(html, ctaLabel, choice)) if (b.kind === 'maybe' && !labels.has(b.key)) labels.set(b.key, b.label)
   return [...labels.values()]
+}
+
+/**
+ * true si le visiteur voit un bouton d'achat, sur téléphone comme sur
+ * ordinateur. Choix déjà validé par le client : un des deux écrans suffit.
+ */
+export function showsBuyButton(html: string, ctaLabel?: string | null, choice: BuyButtonChoice = {}): boolean {
+  const buys = findButtons(html, ctaLabel, choice).filter((b) => b.kind === 'buy' || b.kind === 'marked')
+  const seen = SCREEN_WIDTHS.map((_, i) => buys.some((b) => b.screens[i]))
+  return Object.keys(choice).length > 0 ? seen.includes(true) : seen.every(Boolean)
 }
 
 export const unsureButtonsMessage = (labels: string[]) =>

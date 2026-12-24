@@ -17,12 +17,13 @@ export function BuyButtonPicker({ html, cta, choice, onConfirm, busy }: Props) {
   const { buttons, unsure } = useMemo(() => {
     const unsure = new Set(unsureButtons(html, cta, choice))
     // Ceux qui comptent d'abord : achats, puis doutes, puis le reste.
-    const rank = (b: { buy: boolean; label: string }) => (b.buy ? 0 : unsure.has(b.label) ? 1 : 2)
+    const rank = (b: { buy: boolean; label: string; visible: boolean }) => (!b.visible ? 3 : b.buy ? 0 : unsure.has(b.label) ? 1 : 2)
     return { buttons: listButtons(html, cta, choice).sort((a, b) => rank(a) - rank(b)), unsure }
   }, [html, cta, choice])
   const [edits, setEdits] = useState<BuyButtonChoice>({})
   const isBuy = (b: { key: string; buy: boolean }) => edits[b.key] ?? b.buy
-  const none = !buttons.some(isBuy)
+  // Un bouton caché, seul, laisserait la page sans moyen d'acheter.
+  const none = !buttons.some((b) => isBuy(b) && b.visible)
 
   if (buttons.length === 0) {
     return <p style={{ fontSize: '13px', color: '#6F6A63', margin: 0 }}>Cette page ne contient aucun bouton ni lien.</p>
@@ -49,7 +50,8 @@ export function BuyButtonPicker({ html, cta, choice, onConfirm, busy }: Props) {
                 onChange={(e) => setEdits((prev) => ({ ...prev, [b.key]: e.target.checked }))}
               />
               <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{b.label}</span>
-              {unsure.has(b.label) && <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#8A5A00', flexShrink: 0 }}>à vérifier</span>}
+              {!b.visible && <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#6F6A63', flexShrink: 0 }}>non affiché</span>}
+              {b.visible && unsure.has(b.label) && <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#8A5A00', flexShrink: 0 }}>à vérifier</span>}
             </label>
           ))}
         </div>

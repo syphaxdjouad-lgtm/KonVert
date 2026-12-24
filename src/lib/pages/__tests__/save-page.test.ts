@@ -140,6 +140,18 @@ describe('page ouverte dans deux onglets', () => {
     await expect(savePageRow(db.client, one, row('onglet 1 bis'), create)).rejects.toBeInstanceOf(PageConflictError)
   })
 
+  it('« garder celle-ci » ne vaut que pour la version vue, pas pour une troisième', async () => {
+    const db = oneRowDb(stored)
+    const [one, two] = [open(db), open(db)]
+    await savePageRow(db.client, one, row('onglet 1'), create)
+    await savePageRow(db.client, two, row('onglet 2'), create).catch(() => {})
+    keepThisVersion(two)
+    // Entre-temps (panne, hésitation), l'autre onglet enregistre encore.
+    await savePageRow(db.client, one, row('onglet 1 bis'), create)
+    await expect(savePageRow(db.client, two, row('onglet 2'), create)).rejects.toBeInstanceOf(PageConflictError)
+    expect(db.state.row.title).toBe('onglet 1 bis')
+  })
+
   it('enregistrements à la suite dans le même onglet : aucun faux conflit', async () => {
     const db = oneRowDb(stored)
     const target = open(db)

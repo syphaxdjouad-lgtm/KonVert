@@ -19,6 +19,8 @@ export interface PageTarget {
   version: string | null
   /** Contenus lus ou envoyés par cet écran, dont ceux sans réponse reçue. */
   known: string[]
+  /** Version venue d'ailleurs, montrée au client par le dernier conflit. */
+  conflict?: { version: string; key: string }
 }
 
 export class PageConflictError extends Error {
@@ -49,9 +51,15 @@ export function newPageTarget(id: string | null = null, opened?: Content & { upd
   }
 }
 
-/** Le client choisit la version de cet écran : elle remplacera l'autre. */
+/**
+ * Le client choisit la version de cet écran : elle remplacera celle du conflit,
+ * et elle seule. Une troisième version, arrivée depuis, redemandera.
+ */
 export function keepThisVersion(target: PageTarget): void {
-  target.version = null
+  if (!target.conflict) return
+  target.version = target.conflict.version
+  target.known.push(target.conflict.key)
+  target.conflict = undefined
 }
 
 type Content = { title: string | null; html_content: string | null; json_content: unknown }
@@ -76,8 +84,24 @@ function written(target: PageTarget, row: PageRow, updatedAt: unknown): void {
  */
 async function refreshVersion(supabase: SupabaseClient, target: PageTarget, id: string, signal: AbortSignal): Promise<void> {
   const data = await readRow(supabase, id, signal)
-  if (!target.known.includes(contentKey(data))) throw new PageConflictError()
+  const key = contentKey(data)
+  if (!target.known.includes(key)) {
+    target.conflict = { version: data.updated_at, key }
+    throw new PageConflictError()
+  }
   target.version = data.updated_at
+}
+
+/**
+ * true si la page en base n'est plus celle de cet écran. Une visite ou une
+ * publication change la date sans toucher au contenu : ce n'en est pas un cas.
+ */
+export async function changedElsewhere(supabase: SupabaseClient, target: PageTarget, timeoutMs = SAVE_TIMEOUT_MS): Promise<boolean> {
+  await target.tail.catch(() => {})
+  // Page tout juste générée par le serveur : aucun contenu à comparer.
+  if (!target.id || target.known.length === 0) return false
+  const data = await readRow(supabase, target.id, AbortSignal.timeout(timeoutMs))
+  return data.updated_at !== target.version && !target.known.includes(contentKey(data))
 }
 
 async function readRow(supabase: SupabaseClient, id: string, signal: AbortSignal): Promise<Content & { updated_at: string }> {

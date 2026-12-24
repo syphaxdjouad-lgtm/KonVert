@@ -24,7 +24,7 @@ import { PlatformLogo } from '@/components/ui/platform-logo'
 import { readJson } from '@/lib/http/read-json'
 import { manualPrefillFromScrape } from '@/lib/scraper/prefill'
 import { buildPageJsonContent } from '@/lib/pages/json-content'
-import { newPageTarget, savePageRow, saveSaleFields, type SaleFields } from '@/lib/pages/save-page'
+import { changedElsewhere, newPageTarget, savePageRow, saveSaleFields, type SaleFields } from '@/lib/pages/save-page'
 import { useSaveConflict } from '@/components/editor/useSaveConflict'
 import { decodeHtmlEntities } from '@/lib/utils/html'
 import { CURRENCY_OPTIONS } from '@/lib/price/currency'
@@ -705,7 +705,7 @@ function NewPageInner() {
 
   // ── Publication vers store ──
   // Ancien éditeur : boutons d'achat à choisir avant de publier ou d'exporter.
-  const [buttonChoice, setButtonChoice] = useState<{ html: string; store?: StoreOption; message?: string } | null>(null)
+  const [buttonChoice, setButtonChoice] = useState<{ html: string; store?: StoreOption; message?: string; saving?: boolean; error?: string } | null>(null)
 
   function askButtons(page: { html: string; store?: StoreOption }, exported: ExportResult): boolean {
     if (exported.ok ? exported.unsure.length === 0 : exported.code !== 'BUY_BUTTON_CHOICE') return false
@@ -714,16 +714,20 @@ function NewPageInner() {
   }
 
   async function confirmButtons(buy_buttons: Record<string, boolean>) {
-    const store = buttonChoice?.store
-    setLandingData(d => ({ ...d, buy_buttons } as LandingPageData))
+    if (!buttonChoice || buttonChoice.saving) return
+    const { store } = buttonChoice
+    setButtonChoice({ ...buttonChoice, saving: true, error: undefined })
     try {
       if (target.id) await saveSaleFields(createClient(), target, { buy_buttons })
-      setButtonChoice(null)
-      if (store) await publishToStore(store, true)
     } catch (err) {
-      setButtonChoice(null)
-      setError(err instanceof Error ? err.message : 'Erreur sauvegarde')
+      // La boutique lit la page enregistrée : sans succès ici, le choix reste à
+      // valider et rien n'est publié.
+      setButtonChoice({ ...buttonChoice, error: err instanceof Error ? err.message : 'Erreur sauvegarde' })
+      return
     }
+    setLandingData(d => ({ ...d, buy_buttons } as LandingPageData))
+    setButtonChoice(null)
+    if (store) await publishToStore(store, true)
   }
 
   async function publishToStore(store: StoreOption, buttonsChecked = false) {
@@ -744,6 +748,10 @@ function NewPageInner() {
           const page = { html_content: pageHtmlRef.current, json_content: buildPageJsonContent({ landingData, templateSlug: pageStyle, soloAccent }) }
           if (askButtons({ html: page.html_content, store }, renderPageForExport(page))) return
         }
+      }
+      // La boutique reçoit la page enregistrée, pas celle de cet écran.
+      if (await changedElsewhere(createClient(), target)) {
+        throw new Error('Cette page a été modifiée dans un autre onglet. Rien n’est publié : recharge-la pour voir la version enregistrée, puis publie.')
       }
       const endpoint = store.platform === 'youcan' ? '/api/youcan/push' : store.platform === 'woocommerce' ? '/api/woocommerce/push' : '/api/shopify/push'
       const res  = await fetch(endpoint, {
@@ -1348,21 +1356,22 @@ function NewPageInner() {
           <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" style={{ background: 'rgba(26,26,46,0.35)' }}>
             <div role="dialog" aria-modal="true" aria-label="Boutons d’achat" className="w-full max-w-md bg-white rounded-2xl p-5">
               <p className="text-[13px] mb-3" style={{ color: '#1a1a2e' }}>{buttonChoice.message ?? 'Aucun bouton d’achat n’a été reconnu sur cette page. Désigne-le ici.'}</p>
-              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} />
-              <button type="button" onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
+              <BuyButtonPicker html={buttonChoice.html} cta={landingData?.cta} choice={readBuyChoice(landingData?.buy_buttons)} onConfirm={confirmButtons} busy={buttonChoice.saving} />
+              {buttonChoice.error && <p role="alert" className="mt-2 text-[12px]" style={{ color: '#dc2626' }}>{buttonChoice.error} Ton choix n’est pas enregistré et rien n’est publié. Réessaie.</p>}
+              <button type="button" disabled={buttonChoice.saving} onClick={() => setButtonChoice(null)} className="mt-2 w-full text-[13px] font-bold py-2" style={{ color: '#5c5c7a' }}>Annuler</button>
             </div>
           </div>
         )}
         {/* Le nouvel éditeur est plein écran : il porte lui-même titre,
             publication et messages. */}
-        {!NEW_EDITOR && <div className="h-14 flex items-center justify-between px-4 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
-          <div className="flex items-center gap-3">
+        {!NEW_EDITOR && <div className="min-h-14 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 border-b bg-white flex-shrink-0" style={{ borderColor: '#E3E3E8' }}>
+          <div className="flex flex-1 min-w-0 items-center gap-3">
             <button
               onClick={() => {
                 if (unsaved && !window.confirm('Cette page n’est pas encore enregistrée. Quitter quand même ?')) return
                 setMode('wizard')
               }}
-              className="flex items-center gap-1.5 text-[13px] font-medium transition-colors"
+              className="flex items-center gap-1.5 text-[13px] font-medium transition-colors flex-shrink-0"
               style={{ color: '#8b8b9e' }}
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Retour
@@ -1371,12 +1380,13 @@ function NewPageInner() {
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="text-[13px] font-bold bg-transparent focus:outline-none border-b border-transparent focus:border-purple-400"
+              className="w-full min-w-0 text-[13px] font-bold bg-transparent focus:outline-none border-b border-transparent focus:border-purple-400"
               style={{ color: '#1a1a2e' }}
               placeholder="Titre de la page"
             />
           </div>
-          <div className="flex items-center gap-2">
+          {/* Téléphone : le lien passe sous le titre, « Publier » reste à l'écran. */}
+          <div className="contents sm:flex sm:flex-shrink-0 sm:items-center sm:gap-2">
             {/* Seul endroit où saisir le lien d'achat dans l'ancien éditeur. */}
               <input
                 type="url"
@@ -1391,7 +1401,7 @@ function NewPageInner() {
                 onBlur={() => { if (!buyUrlError(buyUrl)) saveLink().catch(err => setError(err instanceof Error ? err.message : 'Erreur sauvegarde')) }}
                 autoFocus={searchParams.get('focus') === 'buy_url'}
                 placeholder="Lien d’achat https://…"
-                className="w-28 sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
+                className="order-last w-full sm:order-none sm:w-56 min-w-0 text-[12px] border rounded-lg px-2.5 py-1.5 outline-none"
                 style={{ borderColor: buyUrlError(buyUrl) ? '#dc2626' : '#E3E3E8', color: '#1a1a2e' }}
               />
             {/* Bouton Publier */}
